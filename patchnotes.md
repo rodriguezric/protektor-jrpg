@@ -1,5 +1,12 @@
 # Patch Notes
 
+## 2026-11-30 16:33 EST — `feature_juicy_icon` (v0.65.0)
+
+A new app icon: a Protektor standing guard in front of its planet.
+
+- The icon was a plain green planet with a thin shield line. It is now a Protektor from the chest up, its V visor and chest core blazing cyan, framed by Terra Virex glowing behind it like a halo, with a teal sunburst, sparkles and a gold bevelled frame. A thick shield arc sweeps round its left side, and an ember bolt bursts into sparks against it. It stays readable at small launcher sizes.
+- Code: new `_bust`, `_halo`, `_add` and `_twinkle` and a rewritten `_icon` in tools/make_branding.gd; icon.png regenerated (the boot splash is unchanged).
+
 ## 2026-11-25 15:07 EST — `bugfix_mom_door_alignment` (v0.64.12)
 
 Your mother comes through the middle of your bedroom door.
