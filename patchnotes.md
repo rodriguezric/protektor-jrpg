@@ -1,5 +1,12 @@
 # Patch Notes
 
+## 2026-12-01 14:51 EST — `bugfix_assist_mode_banks_combat_achievements` (v0.74.2)
+
+Combat medals can't be collected later from progress made in Assist mode.
+
+- Assist mode already kept combat achievements (shot streaks, block chains, flawless clears) from unlocking, but the streaks and counts still climbed in the background, so switching assist off later handed them all out at the next hit. Now nothing banks while assist is on, and a streak doesn't carry over when it's switched off.
+- Code: `Achievements.shot_hit()`, `blocked()` and `mission_cleared()` skip the combat stats while `Access.assist()` is on (scripts/achievements.gd). The `access` autotest checks it.
+
 ## 2026-12-01 14:50 EST — `bugfix_toggle_run_resets_on_map_change` (v0.74.1)
 
 Toggled running stays on when you go through a door.

@@ -15,7 +15,8 @@ class_name Access
 ##   assist         deployments: half damage, threats at 80% speed. Story,
 ##                  world and ending achievements still unlock; the combat
 ##                  ones (aim, block and flawless streaks) don't while it's on,
-##                  since they measure doing it unassisted.
+##                  since they measure doing it unassisted. Their progress doesn't bank either
+##                  (Achievements skips the combat stats).
 ##
 ## Instant text is the "Instant" text speed. A larger dialog font was
 ## considered and left out: the 10 px pixel font at twice the size leaves
