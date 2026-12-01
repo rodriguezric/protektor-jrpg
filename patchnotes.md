@@ -1,5 +1,12 @@
 # Patch Notes
 
+## 2026-12-01 13:01 EST — `bugfix_fullscreen_sync_reconnect_after_reload` (v0.70.2)
+
+Returning to the title from the "Something went wrong" panel no longer logs a signal error.
+
+- After the crash panel's Return to title reloads the game, the window's fullscreen watcher was connected a second time, logging "Signal 'size_changed' is already connected". It is now connected only once, so the log stays clean and fullscreen keeps syncing as before.
+- Code: scripts/shell.gd `_ready` checks `is_connected` before connecting the static `Fullscreen.sync` to the root viewport's `size_changed`.
+
 ## 2026-12-01 12:59 EST — `bugfix_title_disabled_row_hidden_by_selection_bar` (v0.70.1)
 
 Greyed-out title options stay readable when the cursor is on them.

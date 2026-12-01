@@ -49,7 +49,10 @@ func _ready() -> void:
 	touch = TouchControls.new()
 	add_child(touch)
 	get_viewport().size_changed.connect(_layout)
-	get_viewport().size_changed.connect(Fullscreen.sync)
+	# a static callable on the root window: it outlives this shell, so a
+	# reloaded scene (the crash panel's Return to title) must not add it twice
+	if not get_viewport().size_changed.is_connected(Fullscreen.sync):
+		get_viewport().size_changed.connect(Fullscreen.sync)
 	_layout()
 
 
