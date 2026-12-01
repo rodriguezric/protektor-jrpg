@@ -123,13 +123,20 @@ func _process(delta: float) -> void:
 		return
 	var old := index
 	var n := entries.size()
-	if Input.is_action_just_pressed("down"):
-		index = (index + cols) % n if index + cols < n or cols == 1 else index % cols
-	elif Input.is_action_just_pressed("up"):
-		index = index - cols if index - cols >= 0 else (n - 1 if cols == 1 else index)
-	elif Input.is_action_just_pressed("right") and cols > 1:
+	# a held direction stops at the ends; a fresh press wraps round
+	if Nav.pressed("down"):
+		if index + cols < n:
+			index += cols
+		elif not Nav.is_repeat("down"):
+			index = 0 if cols == 1 else index % cols
+	elif Nav.pressed("up"):
+		if index - cols >= 0:
+			index -= cols
+		elif not Nav.is_repeat("up") and cols == 1:
+			index = n - 1
+	elif Nav.pressed("right") and cols > 1:
 		index = mini(index + 1, n - 1)
-	elif Input.is_action_just_pressed("left") and cols > 1:
+	elif Nav.pressed("left") and cols > 1:
 		index = maxi(index - 1, 0)
 	elif Input.is_action_just_pressed("accept"):
 		if entries[index].get("enabled", true):

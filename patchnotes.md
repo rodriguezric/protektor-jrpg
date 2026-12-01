@@ -1,5 +1,14 @@
 # Patch Notes
 
+## 2026-12-01 14:17 EST — `feature_full_controller_navigation` (v0.72.0)
+
+The whole game plays on a gamepad alone, and holding the d-pad or stick now scrolls through lists.
+
+- Holding a direction in a menu or list keeps moving (after a short pause, then quickly): Options values (hold to sweep a volume), menus, save slots, the starmap, training, achievements, the console shelf and name entry. A held direction stops at the end of a list; a fresh press still wraps round. On/off switches (VSync, fullscreen, display mode, vibration) and TV channels still take one press each.
+- Name entry: Start jumps the cursor to End (Esc or P on a keyboard), so you don't have to work round the Look and Brows row; the hint line says so.
+- Checked screen by screen with a pad only: walking with the stick, Start for the field menu and the Controls page, dialog choices, Options, the starmap, training, the workshop, achievements, a deployment (stick aims, A fires, Start pauses, A resumes, retreat and results), the Starbox console and its pause, the High-Low hub game, the TV, the escape run, and title, New Game, slot and name entry into the prologue. No mouse- or touch-only steps were found.
+- Code: new `Nav` autoload (scripts/nav.gd) with `pressed(dir)` (press or held repeat, 0.35 s then every 0.08 s) and `is_repeat(dir)`, used by menu.gd, achievements_screen.gd, console_screen.gd, name_entry.gd, options_screen.gd, slot_screen.gd, starmap.gd and training.gd; Menu doesn't wrap on a repeat. New `padplay` autotest scenario drives every screen with synthetic joypad events only (24 checks).
+
 ## 2026-12-01 14:09 EST — `feature_control_scheme_prompts` (v0.71.0)
 
 Every control hint now shows the buttons you're actually using: keycaps on keyboard, the right face buttons on Xbox, PlayStation, Switch and Steam Deck pads, and tap wording on touch, switching the moment you change.

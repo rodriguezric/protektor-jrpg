@@ -141,9 +141,9 @@ func _choose() -> int:
 	while true:
 		await get_tree().process_frame
 		var old := sel
-		if Input.is_action_just_pressed("down"):
+		if Nav.pressed("down"):
 			sel = (sel + 1) % Game.SLOTS
-		elif Input.is_action_just_pressed("up"):
+		elif Nav.pressed("up"):
 			sel = (sel - 1 + Game.SLOTS) % Game.SLOTS
 		elif Input.is_action_just_pressed("cancel"):
 			Sfx.play("cancel")

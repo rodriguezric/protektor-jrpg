@@ -50,6 +50,270 @@ func hold(action: String, t: float) -> void:
 	_send(action, false)
 
 
+
+# ------------------------------------------------------------ gamepad only ---
+# full_controller_navigation: synthetic joypad events, nothing else.
+
+func ptap(btn: JoyButton, t: float = 0.25) -> void:
+	var e := InputEventJoypadButton.new()
+	e.button_index = btn
+	e.pressed = true
+	Input.parse_input_event(e)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var r := e.duplicate()
+	r.pressed = false
+	Input.parse_input_event(r)
+	await wait(t)
+
+
+func phold(btn: JoyButton, secs: float) -> void:
+	var e := InputEventJoypadButton.new()
+	e.button_index = btn
+	e.pressed = true
+	Input.parse_input_event(e)
+	await wait(secs)
+	var r := e.duplicate()
+	r.pressed = false
+	Input.parse_input_event(r)
+	await wait(0.1)
+
+
+func pstick(x: float, y: float, secs: float) -> void:
+	for a in [[JOY_AXIS_LEFT_X, x], [JOY_AXIS_LEFT_Y, y]]:
+		var m := InputEventJoypadMotion.new()
+		m.axis = a[0]
+		m.axis_value = a[1]
+		Input.parse_input_event(m)
+	await wait(secs)
+	for a in [JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y]:
+		var m := InputEventJoypadMotion.new()
+		m.axis = a
+		m.axis_value = 0.0
+		Input.parse_input_event(m)
+	await wait(0.1)
+
+
+var pad_fails: Array = []
+
+
+func pcheck(what: String, ok: bool) -> void:
+	print("[padplay] %s %s" % ["PASS" if ok else "FAIL", what])
+	if not ok:
+		pad_fails.append(what)
+
+
+func _padplay() -> void:
+	auto_talk = false
+	Game.testing = true
+	Game.player_name = "Ari"
+	Game.chapter = "hub"
+	Game.story.credits = 400
+	for p in ["terra_virex", "glacien_ix"]:
+		Game._unlock(p)
+	Game.mark_completed("terra_virex", 1)
+	main.fade_rect.color.a = 0.0
+	var run := func(f: Callable, box: Dictionary) -> void:
+		box.result = await f.call()
+		box.done = true
+	# --- field: walk with the stick, Start opens the menu, read Controls ---
+	main.load_map(Maps.commons(), Vector2i(6, 12), 1)
+	await wait(1.0)
+	main.world.busy = false
+	var x0: float = main.world.player.position.x
+	await pstick(1.0, 0.0, 0.6)
+	pcheck("field: left stick walks", main.world.player.position.x > x0 + 4)
+	await ptap(JOY_BUTTON_START, 0.6)
+	var ps: Array = main.ui.get_children().filter(func(c): return c is PilotStatus)
+	pcheck("field: Start opens the field menu", not ps.is_empty())
+	if not ps.is_empty():
+		for i in 4:
+			await ptap(JOY_BUTTON_DPAD_DOWN, 0.15)
+		await ptap(JOY_BUTTON_A, 0.8)
+		await shot("pad_controls_page")
+		pcheck("field: Controls page opens", main.dialog.visible)
+		for i in 12:
+			if not main.dialog.visible:
+				break
+			await ptap(JOY_BUTTON_A, 0.6)
+		await ptap(JOY_BUTTON_B, 0.6)
+		pcheck("field: B closes the menu", main.ui.get_children().filter(func(c): return c is PilotStatus).is_empty())
+	# the screens below run over the field: keep stray B presses from
+	# opening its menu underneath them
+	main.world.busy = true
+	# --- a dialog choice ---
+	var ask := {"done": false}
+	run.call(func(): return await main.dialog.ask("Pad test?", ["First", "Second"], "", {"sys": true}), ask)
+	await wait(2.0)
+	await ptap(JOY_BUTTON_DPAD_DOWN, 0.2)
+	await ptap(JOY_BUTTON_A, 0.6)
+	pcheck("dialog: d-pad + A picks the second choice (got %s)" % ask.get("result", "none"), ask.get("done", false) and ask.get("result", -1) == 1)
+	# --- options from the field menu path: repeat on a held d-pad ---
+	var o := OptionsScreen.new()
+	main.ui.add_child(o)
+	var od := {"done": false}
+	run.call(o.run, od)
+	await wait(0.5)
+	var vol := int(Game.settings.music)
+	await phold(JOY_BUTTON_DPAD_LEFT, 0.9)
+	pcheck("options: holding the d-pad repeats (music %d -> %d)" % [vol, int(Game.settings.music)], int(Game.settings.music) <= vol - 3)
+	await phold(JOY_BUTTON_DPAD_RIGHT, 0.9)
+	await phold(JOY_BUTTON_DPAD_DOWN, 1.2)
+	pcheck("options: held d-pad walks to the end and stops (row %d of %d)" % [o.menu.index, o.rows.size()], o.menu.index == o.rows.size() - 1)
+	await shot("pad_options")
+	await ptap(JOY_BUTTON_B, 0.5)
+	pcheck("options: B closes", od.done)
+	o.queue_free()
+	# --- starmap ---
+	var sd := {"done": false}
+	run.call(main.starmap.bind(true), sd)
+	await wait(2.0)
+	var sm: Array = main.cine_layer.get_children().filter(func(c): return c is StarMap)
+	if sm.is_empty():
+		sm = main.ui.get_children().filter(func(c): return c is StarMap)
+	var sel0: int = sm[0].sel if not sm.is_empty() else -1
+	await ptap(JOY_BUTTON_DPAD_RIGHT, 0.4)
+	pcheck("starmap: d-pad moves the cursor", not sm.is_empty() and sm[0].sel != sel0)
+	await shot("pad_starmap")
+	await ptap(JOY_BUTTON_B, 0.5)
+	await ptap(JOY_BUTTON_B, 1.0)
+	pcheck("starmap: B leaves", sd.done)
+	# --- training ---
+	var td := {"done": false}
+	run.call(main.training, td)
+	await wait(1.5)
+	await ptap(JOY_BUTTON_DPAD_RIGHT, 0.3)
+	await ptap(JOY_BUTTON_A, 0.5)
+	await shot("pad_training")
+	await ptap(JOY_BUTTON_B, 0.4)
+	await ptap(JOY_BUTTON_B, 1.2)
+	pcheck("training: A opens tiers, B backs out", td.done)
+	# --- workshop ---
+	var wd := {"done": false}
+	run.call(main.workshop, wd)
+	await wait(1.2)
+	await phold(JOY_BUTTON_DPAD_DOWN, 0.7)
+	await shot("pad_workshop")
+	await ptap(JOY_BUTTON_B, 1.2)
+	pcheck("workshop: B leaves", wd.done)
+	# --- achievements ---
+	var scr := AchievementsScreen.new()
+	main.cine_layer.add_child(scr)
+	var ad := {"done": false}
+	run.call(scr.run, ad)
+	await wait(1.0)
+	var tab0: int = scr.tab
+	await ptap(JOY_BUTTON_DPAD_UP, 0.3)       # up from the grid to the tabs
+	await ptap(JOY_BUTTON_DPAD_RIGHT, 0.3)
+	await phold(JOY_BUTTON_DPAD_DOWN, 0.6)
+	pcheck("achievements: d-pad changes tab", scr.tab != tab0)
+	await ptap(JOY_BUTTON_B, 0.8)
+	pcheck("achievements: B leaves", ad.done)
+	if is_instance_valid(scr):
+		scr.queue_free()
+	# --- a deployment: stick aims, A fires, Start pauses, A resumes ---
+	main.world.busy = true
+	var md := {"done": false}
+	run.call(main.start_mission.bind("terra_virex_level_01", false, false), md)
+	var ms: Array = []
+	for i in 40:
+		await wait(0.25)
+		ms = main.mission_layer.get_children().filter(func(c): return c is Mission)
+		if not ms.is_empty() and ms[0].running:
+			break
+	var m: Mission = ms[0]
+	var f0: Vector2 = m.facing
+	await pstick(-1.0, 0.0, 0.8)
+	pcheck("mission: left stick turns the Protektor", m.facing.distance_to(f0) > 0.3)
+	await phold(JOY_BUTTON_A, 1.0)
+	await ptap(JOY_BUTTON_START, 0.5)
+	pcheck("mission: Start pauses", m.paused)
+	await shot("pad_mission_pause")
+	await ptap(JOY_BUTTON_A, 0.5)
+	pcheck("mission: A resumes", not m.paused)
+	await ptap(JOY_BUTTON_START, 0.5)
+	await ptap(JOY_BUTTON_DPAD_DOWN, 0.2)
+	await ptap(JOY_BUTTON_A, 2.5)     # Retreat
+	for i in 20:
+		if md.done:
+			break
+		await ptap(JOY_BUTTON_A, 0.6)
+	pcheck("mission: retreat and the result screen work by pad", md.done)
+	# --- the Starbox console ---
+	var cd := {"done": false}
+	run.call(main.console, cd)
+	await wait(4.0)
+	await ptap(JOY_BUTTON_A, 3.0)
+	await shot("pad_console_game")
+	await ptap(JOY_BUTTON_START, 0.6)
+	await shot("pad_console_pause")
+	await ptap(JOY_BUTTON_B, 1.5)
+	for i in 6:
+		if cd.done:
+			break
+		await ptap(JOY_BUTTON_B, 1.0)
+	pcheck("console: play, Start pauses, B quits and powers off", cd.done)
+	# --- hub game: High-Low by d-pad, B quits ---
+	var hd := {"done": false}
+	run.call(main.hub_game.bind("cards"), hd)
+	await wait(2.5)
+	for i in 4:
+		await ptap(JOY_BUTTON_DPAD_UP if i % 2 == 0 else JOY_BUTTON_DPAD_DOWN, 0.8)
+	await shot("pad_hubgame")
+	for i in 6:
+		if hd.done:
+			break
+		await ptap(JOY_BUTTON_B, 1.0)
+	pcheck("hub game: plays and quits by pad", hd.done)
+	# --- TV ---
+	var tvd := {"done": false}
+	run.call(main.tv.bind(1), tvd)
+	await wait(2.0)
+	await ptap(JOY_BUTTON_DPAD_UP, 1.0)
+	for i in 4:
+		if tvd.done:
+			break
+		await ptap(JOY_BUTTON_B, 1.0)
+	pcheck("tv: channel and B leave", tvd.done)
+	# --- escape run: the stick steers ---
+	var e := Escape.new()
+	main.cine_layer.add_child(e)
+	e.run()
+	await wait(2.5)
+	var p0: Vector2 = e.pos
+	await pstick(0.0, -1.0, 0.8)
+	pcheck("escape: left stick steers", e.pos.distance_to(p0) > 4)
+	e.queue_free()
+	# --- title, new game, slot and name entry by pad ---
+	main.world.queue_free()
+	main.world = null
+	Game.testing = false
+	var title_d := {"done": false}
+	run.call(main.title, title_d)
+	await wait(7.0)
+	await ptap(JOY_BUTTON_A, 1.5)      # New Game
+	await ptap(JOY_BUTTON_A, 1.5)      # slot 1
+	for i in 3:
+		if main.cine_layer.get_children().any(func(c): return c is NameEntry):
+			break
+		await ptap(JOY_BUTTON_A, 1.2)  # any keep-upgrades question
+	pcheck("title: New Game and a slot by pad", main.cine_layer.get_children().any(func(c): return c is NameEntry))
+	await ptap(JOY_BUTTON_B, 0.2)
+	await ptap(JOY_BUTTON_B, 0.2)
+	await ptap(JOY_BUTTON_A, 0.2)
+	await ptap(JOY_BUTTON_DPAD_RIGHT, 0.15)
+	await ptap(JOY_BUTTON_A, 0.2)
+	await shot("pad_name_entry")
+	await ptap(JOY_BUTTON_START, 0.3)     # jump to End
+	await ptap(JOY_BUTTON_A, 2.0)
+	pcheck("name entry: typed and finished by pad (name '%s')" % Game.player_name, Game.player_name.length() >= 1 and not main.cine_layer.get_children().any(func(c): return c is NameEntry))
+	for i in 6:
+		await ptap(JOY_BUTTON_A, 0.8)
+	await shot("pad_prologue")
+	print("[padplay] done: %d failed %s" % [pad_fails.size(), pad_fails])
+	get_tree().quit()
+
+
 func _boom() -> void:
 	## A deliberate script error for the hardening scenario's crash panel.
 	var d := {}
@@ -886,6 +1150,8 @@ func _run(scenario: String) -> void:
 			print("[edition] slot reloads=%s name=%s" % [Game.load_slot(3), Game.player_name])
 			print("[edition] user dir=%s" % OS.get_user_data_dir())
 			get_tree().quit()
+		"padplay":
+			await _padplay()
 		"prompts":
 			# control_scheme_prompts: a sheet of every glyph, the same hints in
 			# each scheme, live switching from real input events, and the real
