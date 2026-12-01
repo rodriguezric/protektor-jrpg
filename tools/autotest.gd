@@ -448,6 +448,124 @@ func _key(code: Key) -> InputEventKey:
 	return e
 
 
+
+func _access_test() -> void:
+	auto_talk = false
+	if OS.get_environment("PK_ACCESS_PHASE") == "check":
+		await wait(0.5)
+		pcheck("relaunch keeps the settings", int(Game.settings.shake) == 1 and int(Game.settings.flashes) == 1 and Game.settings.run_toggle and Game.settings.auto_advance and Game.settings.colour_assist and Game.settings.assist)
+		print("[padplay] done: %d failed %s" % [pad_fails.size(), pad_fails])
+		get_tree().quit()
+		return
+	main.fade_rect.color.a = 0.0
+	Game.player_name = "Ari"
+	main.load_map(Maps.commons(), Vector2i(6, 12), 1)
+	main.world.busy = true
+	# Options > Accessibility by pad
+	var o := OptionsScreen.new()
+	main.ui.add_child(o)
+	var od := {"done": false}
+	var runner := func() -> void:
+		await o.run()
+		od.done = true
+	runner.call()
+	await wait(0.4)
+	o.menu.index = o.rows.find("access")
+	o.menu._place_cursor()
+	await ptap(JOY_BUTTON_A, 0.6)
+	var ap: OptionsScreen = o.get_children().filter(func(x): return x is OptionsScreen)[0]
+	pcheck("Accessibility page opens", ap.page == "access")
+	await shot("access_page")
+	# shake: Full -> Low by d-pad left
+	await ptap(JOY_BUTTON_DPAD_LEFT, 0.4)
+	pcheck("shake Low", int(Game.settings.shake) == 1)
+	main.shake_t = 0.0
+	main.shake(5.0, 0.3)
+	pcheck("Low shake is 40%% (%.1f)" % main.shake_amt, absf(main.shake_amt - 2.0) < 0.01)
+	await ptap(JOY_BUTTON_DPAD_LEFT, 0.4)
+	main.shake_t = 0.0
+	main.shake_amt = 0.0
+	main.shake(5.0, 0.3)
+	pcheck("Off: no shake", main.shake_amt == 0.0)
+	await ptap(JOY_BUTTON_DPAD_RIGHT, 0.3)   # back to Low
+	# flashes Reduced
+	await ptap(JOY_BUTTON_DPAD_DOWN, 0.2)
+	await ptap(JOY_BUTTON_DPAD_RIGHT, 0.3)
+	main.flash(Pal.WHITE, 0.5, 0.9)
+	pcheck("reduced flash at about a third (%.2f)" % main.fade_rect.color.a, main.fade_rect.color.a < 0.4)
+	pcheck("no HUD glitching", not Access.glitches())
+	# toggle run, auto-advance, colour assist, assist: A on each
+	for id in ["run_toggle", "auto_advance", "colour_assist", "assist"]:
+		ap.menu.index = ap.rows.find(id)
+		ap.menu._place_cursor()
+		await ptap(JOY_BUTTON_A, 0.4)
+		pcheck("%s on" % id, bool(Game.settings[id]))
+	await shot("access_set")
+	await ptap(JOY_BUTTON_B, 0.5)
+	await ptap(JOY_BUTTON_B, 0.5)
+	pcheck("B leaves Options", od.done)
+	o.queue_free()
+	# toggle run: one press of Run, then walking is running
+	main.world.busy = false
+	await wait(0.3)
+	var x0: float = main.world.player.position.x
+	await pstick(1.0, 0.0, 0.5)
+	var walk: float = main.world.player.position.x - x0
+	await ptap(JOY_BUTTON_X, 0.2)       # run on
+	x0 = main.world.player.position.x
+	await pstick(-1.0, 0.0, 0.5)
+	var run_d: float = x0 - main.world.player.position.x
+	await ptap(JOY_BUTTON_X, 0.2)       # and off again
+	pcheck("toggle run: one press runs (walk %.0f px, run %.0f px)" % [walk, run_d], run_d > walk * 1.3)
+	main.world.busy = true
+	# auto-advance: two pages, no input
+	var t0 := Time.get_ticks_msec()
+	var said := {"done": false}
+	var sayer := func() -> void:
+		await main.dialog.say(["One page with a few words.", "Another page."], "", {"sys": true})
+		said.done = true
+	sayer.call()
+	for i in 40:
+		if said.done:
+			break
+		await wait(0.25)
+	pcheck("auto-advance finishes with no input (%.1f s)" % ((Time.get_ticks_msec() - t0) / 1000.0), said.done)
+	# assist + colour assist in a deployment with armor and shooters
+	Game.story.upgrades = {"cooldown": 0, "armor": 2, "missile": 0}
+	Game.testing = true
+	main.start_mission("glacien_ix_level_02", false, false)
+	var ms: Array = []
+	for i in 40:
+		await wait(0.25)
+		ms = main.mission_layer.get_children().filter(func(x): return x is Mission)
+		if not ms.is_empty() and ms[0].running:
+			break
+	var m: Mission = ms[0]
+	pcheck("assist pace 0.8 (%.2f)" % m.pace(), absf(m.pace() - 0.8) < 0.01)
+	var before: float = m.red_hp + m.hp
+	m.damage_player(1.0, null)
+	pcheck("assist halves damage (%.1f -> %.1f)" % [before, m.red_hp + m.hp], absf(before - (m.red_hp + m.hp) - 0.5) < 0.01)
+	# a few enemy shots (slow, so they stay on screen), drawn both ways
+	for k in 4:
+		var a := TAU * k / 4.0 + 0.4
+		m.spawn_enemy_shot(Mission.CENTER + Vector2.from_angle(a) * 70.0, -Vector2.from_angle(a), 4.0, 0.0, 2.5, "drone")
+	await wait(0.2)
+	await shot("access_colour_assist")
+	Game.settings.colour_assist = false
+	await wait(0.1)
+	await shot("access_colour_normal")
+	Game.settings.colour_assist = true
+	# combat achievements stay locked under assist, others don't
+	Game.testing = false
+	Game.unlock_achievement("aim_10")
+	Game.unlock_achievement("clear_terra_virex")
+	pcheck("assist blocks combat achievements", not Game.achieved.has("aim_10"))
+	pcheck("assist keeps world achievements", Game.achieved.has("clear_terra_virex"))
+	Game.save_settings()
+	print("[padplay] done: %d failed %s" % [pad_fails.size(), pad_fails])
+	get_tree().quit()
+
+
 func _boom() -> void:
 	## A deliberate script error for the hardening scenario's crash panel.
 	var d := {}
@@ -1284,6 +1402,8 @@ func _run(scenario: String) -> void:
 			print("[edition] slot reloads=%s name=%s" % [Game.load_slot(3), Game.player_name])
 			print("[edition] user dir=%s" % OS.get_user_data_dir())
 			get_tree().quit()
+		"access":
+			await _access_test()
 		"rebind":
 			await _rebind_test()
 		"padplay":

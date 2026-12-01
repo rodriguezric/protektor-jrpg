@@ -154,7 +154,7 @@ func _ready() -> void:
 func tick(delta: float) -> void:
 	if dying:
 		return
-	var sd: float = delta * m.speed_scale
+	var sd: float = delta * m.pace()
 	_anim += sd
 	_clock += sd
 	if _flash_t > 0.0:
@@ -268,7 +268,7 @@ func _attacks(list: Array, sd: float) -> void:
 		var tell := float(a.get("tell", 0.0))
 		if tell > 0.0:
 			_tell(tell)
-			get_tree().create_timer(tell / maxf(0.05, m.speed_scale), false).timeout.connect(_fire_attack.bind(a))
+			get_tree().create_timer(tell / maxf(0.05, m.pace()), false).timeout.connect(_fire_attack.bind(a))
 		else:
 			_fire_attack(a)
 
@@ -303,7 +303,7 @@ func _fire_attack(a: Dictionary) -> void:
 		var back: Vector2 = -m.facing
 		for k in int(a.get("n", 1)):
 			var ang: float = back.angle() + (k - (int(a.get("n", 1)) - 1) / 2.0) * deg_to_rad(float(a.get("spread_deg", 18.0)))
-			get_tree().create_timer((0.25 + k * float(a.get("gap", 0.25))) / maxf(0.05, m.speed_scale), false).timeout.connect(func() -> void:
+			get_tree().create_timer((0.25 + k * float(a.get("gap", 0.25))) / maxf(0.05, m.pace()), false).timeout.connect(func() -> void:
 				if not dying and is_inside_tree() and m.alive and not m.finished:
 					_shoot_from(m._edge_point(Vector2.from_angle(ang), -10.0), spd, r, dmg))
 		return
@@ -315,7 +315,7 @@ func _fire_attack(a: Dictionary) -> void:
 				if k == 0:
 					_shoot_from(lp, spd, r, dmg)
 				else:
-					get_tree().create_timer(gap * k / maxf(0.05, m.speed_scale), false).timeout.connect(func() -> void:
+					get_tree().create_timer(gap * k / maxf(0.05, m.pace()), false).timeout.connect(func() -> void:
 						if not dying and is_inside_tree() and m.alive and not m.finished:
 							_shoot_from(lp, spd, r, dmg))
 		"arc_burst":
@@ -415,7 +415,7 @@ func punish() -> void:
 		return
 	_punish_cd = 0.9
 	_tell(0.3)
-	get_tree().create_timer(0.3 / maxf(0.05, m.speed_scale), false).timeout.connect(func() -> void:
+	get_tree().create_timer(0.3 / maxf(0.05, m.pace()), false).timeout.connect(func() -> void:
 		if not dying and is_inside_tree() and m.alive and not m.finished:
 			_shoot_from(lp, 230.0, 8.0, 1.0))
 

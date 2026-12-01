@@ -177,7 +177,7 @@ func target() -> Vector2:
 func tick(delta: float) -> void:
 	if dying:
 		return
-	var sd: float = delta * m.speed_scale
+	var sd: float = delta * m.pace()
 	_anim += sd
 	if _spawn_intro > 0.0:
 		_spawn_intro = maxf(0.0, _spawn_intro - sd)

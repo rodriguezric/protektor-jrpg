@@ -96,7 +96,7 @@ func _process(delta: float) -> void:
 		if not shut:
 			blink_t = randf_range(2.0, 5.0)
 	t += delta
-	if glitch > 0.0:
+	if glitch > 0.0 and Access.glitches():
 		for l in labels:
 			l.position.x = (8 if l.position.x < 40 else 76) + (randi_range(-1, 1) if randf() < glitch * 0.15 else 0)
 			l.modulate.a = 0.4 if randf() < glitch * 0.05 else 1.0

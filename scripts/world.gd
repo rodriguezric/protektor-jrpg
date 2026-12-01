@@ -442,6 +442,8 @@ func _process(delta: float) -> void:
 		if not player.scripted:
 			player.moving = false
 		return
+	if Input.is_action_just_pressed("run"):
+		_run_on = not _run_on
 	var v := Input.get_vector("left", "right", "up", "down")
 	if v.length() > 0.2:
 		var d: int
@@ -450,7 +452,7 @@ func _process(delta: float) -> void:
 		else:
 			d = 0 if v.y > 0 else 1
 		player.face(d)
-		var spd := SPEED * (1.6 if Input.is_action_pressed("run") else 1.0)
+		var spd := SPEED * (1.6 if _running() else 1.0)
 		var step := v.normalized() * spd * delta
 		var before := player.position
 		_try_move(Vector2(step.x, 0))
@@ -462,7 +464,7 @@ func _process(delta: float) -> void:
 			if step_t > 18.0:
 				step_t = 0.0
 				Sfx.play("step", randf_range(0.9, 1.1), -22.0)
-				if Input.is_action_pressed("run"):
+				if _running():
 					_dust(player.position)
 			_after_step()
 	else:
@@ -476,6 +478,14 @@ func _process(delta: float) -> void:
 
 
 var _stuck_t := 0.0
+## Run toggled on (Access: toggle run, keyboard and pad).
+var _run_on := false
+
+
+func _running() -> bool:
+	if Access.run_toggle() and not Prompts.is_touch():
+		return _run_on
+	return Input.is_action_pressed("run")
 
 
 func _safety_net(delta: float) -> void:

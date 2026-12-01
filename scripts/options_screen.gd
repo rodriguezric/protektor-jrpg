@@ -3,7 +3,8 @@ extends Control
 ## Options: music and sound volume, text speed, (on touch devices)
 ## vibration and how arrow minigames are played (swipe, buttons or both), and
 ## fullscreen (web) or a Display page (desktop: see Display), and a Controls
-## page to rebind keys and pad buttons (see Controls).
+## page to rebind keys and pad buttons (see Controls), and Accessibility (see
+## Access).
 ## Left/Right change the selected row, Z cycles it (a second tap does the
 ## same by touch; tapping along a volume bar sets it), X or Back leaves.
 ## Changes apply at once and are saved to the settings file when the screen
@@ -15,13 +16,24 @@ var bars: Dictionary = {}
 var help: Label
 var title_box: Control
 var dirty := false
-## "main", "display" (desktop display page) or "controls" (rebinding).
+## "main", "display" (desktop display page), "controls" (rebinding) or
+## "access" (accessibility).
 var page := "main"
 ## Controls page: the action waiting for a key or button, and the seconds
 ## left before it gives up.
 var capturing := ""
 var capture_left := 0.0
 const CAPTURE_SECS := 5.0
+## Accessibility page: one line under the list for the row you're on.
+const ACCESS_HELP := {
+	"shake": "How hard the screen shakes on hits and impacts.",
+	"flashes": "Reduced: dimmer flashes, no HUD glitching.",
+	"run_toggle": "Toggle: press Run once to run, again to walk.",
+	"auto_advance": "Text moves on by itself. Choices still wait.",
+	"colour_assist": "Bright yellow enemy shots, orange armor cells.",
+	"assist": "Half damage, slower threats. No combat medals.",
+	"back": "",
+}
 
 
 func _init(p_page: String = "main") -> void:
@@ -37,13 +49,15 @@ func _init(p_page: String = "main") -> void:
 	tb.size = Vector2(160, 16)
 	add_child(tb)
 	title_box = tb
-	var title := Art.label({"main": "OPTIONS", "display": "OPTIONS: DISPLAY", "controls": "OPTIONS: CONTROLS"}[page], Pal.SYNC)
+	var title := Art.label({"main": "OPTIONS", "display": "OPTIONS: DISPLAY", "controls": "OPTIONS: CONTROLS", "access": "OPTIONS: ACCESSIBILITY"}[page], Pal.SYNC)
 	title.position = Vector2(5, 3)
 	tb.add_child(title)
 	if page == "display":
 		rows = ["mode", "window", "scaling", "borders", "vsync", "fps", "unfocused", "back"]
 	elif page == "controls":
 		rows = Controls.ACTIONS + ["reset", "back"]
+	elif page == "access":
+		rows = ["shake", "flashes", "run_toggle", "auto_advance", "colour_assist", "assist", "back"]
 	else:
 		rows = ["music", "sfx", "text"]
 		if Game.touch_active or OS.has_feature("mobile"):
@@ -52,6 +66,7 @@ func _init(p_page: String = "main") -> void:
 		# a phone without a pad has nothing to rebind
 		if not OS.has_feature("mobile") or not Input.get_connected_joypads().is_empty():
 			rows.append("controls")
+		rows.append("access")
 		if Display.available():
 			rows.append("display")
 		elif Fullscreen.available():
@@ -83,7 +98,9 @@ func _label(id: String) -> String:
 	return {"music": "Music", "sfx": "Sound", "text": "Text speed", "vibration": "Vibration", "touch_arrows": "Arrow games", "fullscreen": "Fullscreen", "back": "Back",
 		"display": "Display...", "mode": "Display mode", "window": "Window size", "scaling": "Scaling", "borders": "Borders",
 		"vsync": "VSync", "fps": "Frame cap", "unfocused": "Unfocused",
-		"controls": "Controls...", "reset": "Reset to defaults"}.get(id, Controls.NAMES.get(id, id))
+		"controls": "Controls...", "reset": "Reset to defaults", "access": "Accessibility...",
+		"shake": "Screen shake", "flashes": "Flashes", "run_toggle": "Run", "auto_advance": "Auto-advance text",
+		"colour_assist": "Colour assist", "assist": "Assist mode"}.get(id, Controls.NAMES.get(id, id))
 
 
 func _value(id: String) -> String:
@@ -117,6 +134,15 @@ func _value(id: String) -> String:
 			return Display.UNFOCUSED[int(Game.settings.unfocused)]
 	if id in Controls.ACTIONS:
 		return _binding_text(id)
+	match id:
+		"shake":
+			return Access.SHAKES[int(Game.settings.shake)]
+		"flashes":
+			return Access.FLASHES[int(Game.settings.flashes)]
+		"run_toggle":
+			return "Toggle" if bool(Game.settings.run_toggle) else "Hold"
+		"auto_advance", "colour_assist", "assist":
+			return "On" if bool(Game.settings[id]) else "Off"
 	return ""
 
 
@@ -135,7 +161,7 @@ func _binding_text(action: String) -> String:
 func _entries() -> Array:
 	var out := []
 	for id in rows:
-		out.append({"text": _label(id), "right": _value(id)} if id not in ["back", "display", "controls", "reset"] else {"text": _label(id)})
+		out.append({"text": _label(id), "right": _value(id)} if id not in ["back", "display", "controls", "reset", "access"] else {"text": _label(id)})
 	return out
 
 
@@ -150,6 +176,9 @@ func _refresh() -> void:
 		help.text = "Press a key or button for %s  (%d)" % [Controls.NAMES[capturing], ceili(capture_left)]
 	elif page == "controls":
 		help.text = Prompts.text("{accept} rebind   {cancel} back", "Tap a row, tap again to rebind")
+	elif page == "access":
+		help.text = ACCESS_HELP.get(rows[menu.index], "")
+		help.position.x = floorf(160 - Art.text_width(help.text) / 2.0)
 	else:
 		help.text = Prompts.text("{leftright} change   {cancel} back", "Tap a row, tap again to change")
 
@@ -199,6 +228,17 @@ func _change(id: String, step: int, wrap: bool) -> void:
 		"window", "scaling", "borders", "vsync", "fps", "unfocused":
 			if not _step_display(id, step, wrap):
 				return
+		"shake", "flashes":
+			var n: int = (Access.SHAKES if id == "shake" else Access.FLASHES).size()
+			var v := int(Game.settings[id]) + step
+			v = (v + n) % n if wrap else clampi(v, 0, n - 1)
+			if v == int(Game.settings[id]):
+				return
+			Game.settings[id] = v
+			if id == "shake" and v > 0:
+				Game.main.shake(2.0, 0.25)   # a sample of the new strength
+		"run_toggle", "auto_advance", "colour_assist", "assist":
+			Game.settings[id] = not bool(Game.settings[id])
 		_:
 			return
 	dirty = true
@@ -224,7 +264,7 @@ func _process(d: float) -> void:
 		_refresh_fullscreen()
 	var id: String = rows[menu.index]
 	# ranges repeat while held; on/off switches take one press each
-	var once := id in ["vibration", "fullscreen", "vsync", "mode"]
+	var once := id in ["vibration", "fullscreen", "vsync", "mode", "run_toggle", "auto_advance", "colour_assist", "assist"]
 	if Nav.pressed("right") if not once else Input.is_action_just_pressed("right"):
 		_change(id, 1, false)
 	elif Nav.pressed("left") if not once else Input.is_action_just_pressed("left"):
@@ -339,7 +379,7 @@ func run() -> void:
 			Sfx.play("chime", 1.0, -6.0)
 			_refresh()
 			continue
-		if rows[r] == "display" or rows[r] == "controls":
+		if rows[r] in ["display", "controls", "access"]:
 			var d := OptionsScreen.new(rows[r])
 			add_child(d)
 			# the sub-page covers this one: hide its title, list and help

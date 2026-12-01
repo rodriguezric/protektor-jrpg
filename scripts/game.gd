@@ -423,7 +423,7 @@ func has_achievement(id: String) -> bool:
 
 
 func unlock_achievement(id: String) -> void:
-	if testing or achieved.has(id):
+	if testing or achieved.has(id) or Access.blocks_achievement(id):
 		return
 	achieved[id] = int(Time.get_unix_time_from_system())
 	save_achievements()
@@ -663,6 +663,7 @@ const TOUCH_ARROWS := ["Swipe", "Buttons", "Both"]
 
 func load_settings() -> void:
 	settings.merge(Display.DEFAULTS)
+	settings.merge(Access.DEFAULTS)
 	var d = _read(_p(SETTINGS_PATH))
 	if d is Dictionary:
 		for k in settings:
@@ -675,6 +676,7 @@ func load_settings() -> void:
 	settings.touch_arrows = clampi(int(settings.touch_arrows), 0, TOUCH_ARROWS.size() - 1)
 	settings.fullscreen = bool(settings.fullscreen) if settings.fullscreen is bool else Fullscreen.default_on()
 	Display.clean_settings(settings)
+	Access.clean_settings(settings)
 	Sfx.apply_volumes(settings.music, settings.sfx)
 
 

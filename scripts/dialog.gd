@@ -209,12 +209,21 @@ func say(lines: Array, speaker: String = "", opts: Dictionary = {}) -> void:
 			continue
 		arrow.visible = true
 		_armed = Engine.get_process_frames()
-		while not (_pressed("accept") or _pressed("cancel") or skip_all):
-			await get_tree().process_frame
+		await _wait_page(pages[i])
 		Sfx.play("blip", 1.3, -10.0)
 		arrow.visible = false
 	if not opts.get("keep", false):
 		close()
+
+
+func _wait_page(page: String) -> void:
+	## Until the player moves the page on, or (Access: auto-advance) until
+	## they've had time to read it. Choices never auto-advance.
+	var limit := Access.reading_pause(page) if Access.auto_advance() else INF
+	var waited := 0.0
+	while not (_pressed("accept") or _pressed("cancel") or skip_all or waited >= limit):
+		await get_tree().process_frame
+		waited += get_process_delta_time()
 
 
 func _type(line: String, voice: String, auto: bool) -> void:
@@ -278,8 +287,7 @@ func ask(question: String, options: Array, speaker: String = "", opts: Dictionar
 		await _type(pages[i], opts.get("voice", "narrator"), false)
 		arrow.visible = true
 		_armed = Engine.get_process_frames()
-		while not (_pressed("accept") or _pressed("cancel") or skip_all):
-			await get_tree().process_frame
+		await _wait_page(pages[i])
 		Sfx.play("blip", 1.3, -10.0)
 		arrow.visible = false
 	await _type(pages[-1], opts.get("voice", "narrator"), false)
