@@ -1,5 +1,16 @@
 # Patch Notes
 
+## 2026-12-01 17:16 EST — `feature_itch_release` (v0.78.0)
+
+One command builds every itch.io version, full game and demo, browser, Windows and Linux, and can push them all with butler.
+
+- `./export_itch` builds six itch channels, one folder each: html5, windows, linux, and html5-demo, windows-demo, linux-demo, under exports/itch/. `web` / `windows` / `linux` build one platform, `--full` / `--demo` one edition.
+- `./export_itch push` builds and then pushes each folder to ITCH_TARGET:<channel> with the game's version, so the page shows it and later pushes upload only what changed. Before exporting anything it checks that butler is installed and logged in and that ITCH_TARGET is set, and says what's missing.
+- Every itch build leaves out Steam-only files (GodotSteam, steam_appid.txt) and reports itself as an itch build; demo builds also leave out the later worlds. The Windows builds carry the icon and version like the Steam ones.
+- The script header documents the channels, presets and the itch page settings for each upload.
+- Checked: all six channels build; the Linux full and demo builds launch as full/itch and demo/itch; the demo .exe carries v0.78.0's version resource; push stops with a clear message without butler. Not done yet: no upload has been made (no itch page exists yet, butler isn't installed). That first real push is the new card itch_first_push.
+- Code: export_itch rewritten for all platforms, editions and push; tools/preset_features.sh adds the Steam-only excludes to itch presets.
+
 ## 2026-12-01 17:14 EST — `feature_itch_web_build` (v0.77.0)
 
 A browser version built for itch.io's game page, full game and demo, with a "Click or tap to play" start.
