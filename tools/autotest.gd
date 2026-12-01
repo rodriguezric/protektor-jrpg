@@ -1504,6 +1504,21 @@ func _run(scenario: String) -> void:
 			seen.append(watched.text)
 			print("[prompts] keys->pad->touch->keys: ", seen.map(func(t): return t.to_utf8_buffer().hex_encode() if t.unicode_at(0) >= 0xE000 else t), " schemes ok=", Prompts.scheme == "keys")
 			watched.queue_free()
+			# the starmap's help line fits between its header and the screen edge
+			# in every scheme
+			var smp := StarMap.new()
+			main.cine_layer.add_child(smp)
+			smp.setup(true, false)
+			for sc in [["keys", "generic"], ["pad", "xbox"], ["pad", "ps"], ["pad", "switch"], ["touch", "generic"]]:
+				Prompts.set_scheme_for_test(sc[0], sc[1])
+				await get_tree().process_frame
+				await get_tree().process_frame
+				var right: float = smp.help.position.x + Art.text_width(smp.help.text)
+				pcheck("starmap help fits (%s/%s: %d..%d)" % [sc[0], sc[1], smp.help.position.x, right], right <= 318.0 and smp.help.position.x >= StarMap.HELP_LEFT - 1)
+			Prompts.set_scheme_for_test("keys")
+			await wait(0.3)
+			await shot("prompts_starmap_keys")
+			smp.queue_free()
 			# real screens with a pad: starmap, options, name entry, mission HUD
 			Prompts.set_scheme_for_test("pad", "ps")
 			main.fade_rect.color.a = 0.0

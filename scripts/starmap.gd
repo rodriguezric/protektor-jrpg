@@ -72,6 +72,23 @@ func setup(p_arcade: bool, p_first: bool) -> void:
 	_update_info()
 
 
+## The help line sits right-aligned on the top bar, between the header box and
+## the screen edge.
+const HELP_RIGHT := 316.0
+const HELP_LEFT := 158.0
+
+
+func _set_help() -> void:
+	## The full hint if it fits; four arrow keycaps make the keyboard one too
+	## wide, so it drops "choose" (the arrows explain themselves).
+	var t := Prompts.text("{move} choose   {accept} select   {cancel} back", "Tap a world, tap again")
+	if Art.text_width(t) > HELP_RIGHT - HELP_LEFT:
+		t = Prompts.text("{accept} select   {cancel} back", "Tap a world, tap again")
+	if help.text != t:
+		help.text = t
+	help.position.x = HELP_RIGHT - Art.text_width(t)
+
+
 func _unlocked(p: String) -> bool:
 	return Game.seen.has(p) if arcade else Game.is_planet_unlocked(p)
 
@@ -79,7 +96,7 @@ func _unlocked(p: String) -> bool:
 func _process(delta: float) -> void:
 	t += delta
 	cursor_ring += delta
-	help.text = Prompts.text("{move} choose   {accept} select   {cancel} back", "Tap a world, tap again")
+	_set_help()
 	drawer.queue_redraw()
 
 
