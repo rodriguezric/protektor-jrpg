@@ -68,7 +68,7 @@ func _init() -> void:
 func _process(delta: float) -> void:
 	t += delta
 	credits_l.text = str(Game.credits())
-	help.text = "Tap a module, tap again" if Game.touch_active else "Z select  X back"
+	help.text = Prompts.text("{accept} select  {cancel} back", "Tap a module, tap again")
 	drawer.queue_redraw()
 
 

@@ -79,7 +79,7 @@ func _unlocked(p: String) -> bool:
 func _process(delta: float) -> void:
 	t += delta
 	cursor_ring += delta
-	help.text = "Tap a world, tap again" if Game.touch_active else "Arrows choose   Z select   X back"
+	help.text = Prompts.text("{move} choose   {accept} select   {cancel} back", "Tap a world, tap again")
 	drawer.queue_redraw()
 
 

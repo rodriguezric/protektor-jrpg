@@ -136,7 +136,8 @@ var cells: Array = []
 var sync_label: Label
 var sync_bar: ColorRect
 var prog_bar: ColorRect
-## "Esc pause": hidden while playing by touch (the pause button sits there).
+## "[Esc] pause" / "(start) pause": hidden while playing by touch (the pause
+## button sits there).
 var pause_hint: Label
 var _comms_queue: Array = []
 ## Bosses and mini-bosses (data/bosses.json) alive in the arena, the ids
@@ -489,7 +490,8 @@ func _build_right() -> void:
 	prog_bar.position = Vector2(6, 38)
 	prog_bar.size = Vector2(0, 3)
 	yb.add_child(prog_bar)
-	pause_hint = Art.label("Esc pause", Pal.TEXT_DIM)
+	pause_hint = Art.label("", Pal.TEXT_DIM)
+	Prompts.watch(pause_hint, "{pause} pause")
 	pause_hint.position = Vector2(5, 44)
 	yb.add_child(pause_hint)
 	_sync0 = Game.sync_percent()
@@ -2387,8 +2389,9 @@ func _begin_victory() -> void:
 	if arcade:
 		next = await _arcade_menu(overlay, 88.0, 157.0, true)
 	else:
-		var press := Art.shadow_label(Art.press_prompt(), Pal.TEXT)
-		press.position = Vector2(88 - Art.text_width(press.text) / 2.0, 160)
+		var press := Art.shadow_label("", Pal.TEXT)
+		press.position.y = 160
+		Prompts.watch_press(press, "", 88)
 		overlay.add_child(press)
 		while not Input.is_action_just_pressed("accept"):
 			press.visible = fmod(Time.get_ticks_msec() / 1000.0, 1.0) < 0.65
@@ -2434,8 +2437,9 @@ func _begin_death() -> void:
 	if arcade:
 		_finish("lose", await _arcade_menu(self, 160.0, 140.0, false))
 		return
-	var press := Art.shadow_label(Art.press_prompt(), Pal.TEXT)
-	press.position = Vector2(160 - Art.text_width(press.text) / 2.0, 150)
+	var press := Art.shadow_label("", Pal.TEXT)
+	press.position.y = 150
+	Prompts.watch_press(press, "", 160)
 	add_child(press)
 	while not Input.is_action_just_pressed("accept"):
 		press.visible = fmod(Time.get_ticks_msec() / 1000.0, 1.0) < 0.65

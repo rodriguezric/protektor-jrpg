@@ -17,7 +17,8 @@ extends Control
 ## READY card and the result take an ordinary tap.
 
 const TITLES := {"pingpong": "PING-PONG", "cards": "HIGH - LOW", "drill": "SYNC-REFLEX DRILL"}
-const HELP := {"pingpong": "Z / tap when the ball reaches your paddle", "cards": "Up: higher   Down: lower", "drill": "Press the arrow that lights up"}
+## Keys / pad wording, with Prompts tokens.
+const HELP := {"pingpong": "{accept} when the ball reaches your paddle", "cards": "{up} higher   {down} lower", "drill": "Press the direction that lights up"}
 ## Touch layout per game, and the touch wording of its help line.
 const TOUCH := {"pingpong": "tap", "cards": "ud", "drill": "arrows"}
 const TOUCH_KEYS := {"pingpong": "Tap anywhere when the ring turns gold", "cards": "UP: higher   DOWN: lower",
@@ -119,8 +120,8 @@ func run(p_kind: String, opp: Dictionary = {}) -> Dictionary:
 
 func _help() -> String:
 	## The help line, in touch words while playing by touch.
-	if not Game.touch_active:
-		return HELP[kind] + "   X quit"
+	if not Prompts.is_touch():
+		return Prompts.text(HELP[kind] + "   {cancel} quit")
 	var k = TOUCH_KEYS[kind]
 	return k[int(Game.settings.get("touch_arrows", 0))] if k is Array else str(k)
 

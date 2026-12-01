@@ -1,5 +1,15 @@
 # Patch Notes
 
+## 2026-12-01 14:09 EST — `feature_control_scheme_prompts` (v0.71.0)
+
+Every control hint now shows the buttons you're actually using: keycaps on keyboard, the right face buttons on Xbox, PlayStation, Switch and Steam Deck pads, and tap wording on touch, switching the moment you change.
+
+- New pixel-art glyphs drawn inline in the game's font: keyboard keys (letters, digits, arrows, Esc, Shift, Enter, Space and more), pad face buttons (A/B/X/Y, cross/circle/square/triangle), shoulders and triggers (LB/RB, L1/R1, L/R, ZL/ZR), Start/Back (and +/- on Switch), the d-pad with a direction arrow, the stick and the mouse.
+- The game watches your last input: press a key and hints show keys, touch a pad and they show its buttons (Switch shows B where Xbox shows A on the same bottom button), touch the screen and they switch to tap wording. Hints already on screen update straight away.
+- Hints come from the actual key bindings, so once rebinding lands they'll show your keys.
+- Updated everywhere a control was named: "Press Z" lines (mission results, endings), the deployment's pause hint, the field menu's Controls page (separate keyboard, pad and touch versions), Options, the starmap, save slots, training, name entry, the console and its pause and score screens, the hub minigames, and the escape run ("Steer with the stick" on touch).
+- Code: new `Glyphs` (scripts/glyphs.gd) builds the glyph bitmaps; `PixFont.build()` packs them as private-use characters (variable-width atlas). New `Prompts` autoload (scripts/input_prompts.gd): `scheme` / `pad`, `changed` signal, `text(keys_text, touch_text)` with tokens ({accept} {cancel} {pause} {run} {up}... {move} {leftright} {updown} {stick} {click}), `press()`, `watch()` / `watch_press()` for labels made once. `Art.press_prompt()` now goes through Prompts; `PilotStatus.controls_lines()`. New `prompts` autotest scenario (glyph sheet, every scheme, live switching from real events).
+
 ## 2026-12-01 13:56 EST — `bugfix_endflow_autotest_stale` (v0.70.3)
 
 The automated ending test plays the Pala escape all the way back to the title again.

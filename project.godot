@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="Protektor: Children of the Void"
-config/version="0.70.3"
+config/version="0.71.0"
 run/main_scene="res://scenes/shell.tscn"
 config/features=PackedStringArray("4.6")
 run/flush_stdout_on_print=true
@@ -25,6 +25,7 @@ config/icon="res://icon.png"
 Art="*res://scripts/art.gd"
 Sfx="*res://scripts/sfx.gd"
 Game="*res://scripts/game.gd"
+Prompts="*res://scripts/input_prompts.gd"
 
 [debug]
 

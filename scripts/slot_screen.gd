@@ -105,7 +105,7 @@ func _card(n: int, info: Dictionary) -> Control:
 
 func _process(delta: float) -> void:
 	t += delta
-	help.text = "Tap, tap again" if Game.touch_active else "Z choose  X back"
+	help.text = Prompts.text("{accept} choose  {cancel} back", "Tap, tap again")
 	for i in cards.size():
 		var c: Control = cards[i]
 		var target_x := 14.0 + (6.0 if i == sel else 0.0)

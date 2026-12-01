@@ -886,6 +886,99 @@ func _run(scenario: String) -> void:
 			print("[edition] slot reloads=%s name=%s" % [Game.load_slot(3), Game.player_name])
 			print("[edition] user dir=%s" % OS.get_user_data_dir())
 			get_tree().quit()
+		"prompts":
+			# control_scheme_prompts: a sheet of every glyph, the same hints in
+			# each scheme, live switching from real input events, and the real
+			# screens with a pad.
+			auto_talk = false
+			Game.testing = true
+			var sheet := ColorRect.new()
+			sheet.color = Pal.INK
+			sheet.size = Vector2(320, 180)
+			main.ui.add_child(sheet)
+			var all := Glyphs.all().keys()
+			var line := ""
+			var y := 2
+			for ch in all:
+				line += ch + " "
+				if Art.text_width(line) > 300:
+					var l := Art.label(line, Pal.TEXT)
+					l.position = Vector2(4, y)
+					sheet.add_child(l)
+					line = ""
+					y += 11
+			var last := Art.label(line, Pal.TEXT)
+			last.position = Vector2(4, y)
+			sheet.add_child(last)
+			await shot("prompts_glyphs")
+			sheet.queue_free()
+			var hints := ["{accept} select   {cancel} back   {pause} pause   {run} run", "{move} choose   {leftright} change   {updown}", "{up} higher   {down} lower   {click} fire"]
+			for sc in [["keys", "generic"], ["pad", "xbox"], ["pad", "ps"], ["pad", "switch"], ["pad", "deck"], ["touch", "generic"]]:
+				Prompts.set_scheme_for_test(sc[0], sc[1])
+				var box := ColorRect.new()
+				box.color = Pal.INK
+				box.size = Vector2(320, 180)
+				main.ui.add_child(box)
+				var head := Art.label("%s / %s" % sc, Pal.SYNC)
+				head.position = Vector2(6, 4)
+				box.add_child(head)
+				for i in hints.size():
+					var hl := Art.label(Prompts.text(hints[i], "(touch line)"), Pal.TEXT)
+					hl.position = Vector2(6, 20 + i * 12)
+					box.add_child(hl)
+				var pl := Art.label(Prompts.press("to continue"), Pal.TEXT)
+				pl.position = Vector2(6, 60)
+				box.add_child(pl)
+				var cl := PilotStatus.controls_lines()
+				for i in cl.size():
+					var cll := Art.label(str(cl[i]).substr(0, 64), Pal.TEXT_DIM)
+					cll.position = Vector2(6, 80 + i * 12)
+					box.add_child(cll)
+				await shot("prompts_%s_%s" % sc)
+				box.queue_free()
+			# live: a watched label follows real input events
+			Prompts.set_scheme_for_test("keys")
+			var watched := Art.label("", Pal.TEXT)
+			main.ui.add_child(watched)
+			Prompts.watch(watched, "{accept} select", "Tap to select", 160)
+			var seen := [watched.text]
+			var jb := InputEventJoypadButton.new()
+			jb.button_index = JOY_BUTTON_A
+			jb.pressed = true
+			Input.parse_input_event(jb)
+			await get_tree().process_frame
+			seen.append(watched.text)
+			var st := InputEventScreenTouch.new()
+			st.pressed = true
+			st.position = Vector2(10, 10)
+			Input.parse_input_event(st)
+			await get_tree().process_frame
+			seen.append(watched.text)
+			var k := InputEventKey.new()
+			k.physical_keycode = KEY_SPACE
+			k.pressed = true
+			Input.parse_input_event(k)
+			await get_tree().process_frame
+			seen.append(watched.text)
+			print("[prompts] keys->pad->touch->keys: ", seen.map(func(t): return t.to_utf8_buffer().hex_encode() if t.unicode_at(0) >= 0xE000 else t), " schemes ok=", Prompts.scheme == "keys")
+			watched.queue_free()
+			# real screens with a pad: starmap, options, name entry, mission HUD
+			Prompts.set_scheme_for_test("pad", "ps")
+			main.fade_rect.color.a = 0.0
+			main.load_map(Maps.commons(), Vector2i(6, 12), 1)
+			var o := OptionsScreen.new()
+			main.ui.add_child(o)
+			await wait(0.5)
+			await shot("prompts_options_ps")
+			o.queue_free()
+			Prompts.set_scheme_for_test("pad", "xbox")
+			main.start_mission("terra_virex_level_01", false, false)
+			await wait(3.0)
+			await shot("prompts_mission_xbox")
+			Prompts.set_scheme_for_test("keys")
+			await wait(0.3)
+			await shot("prompts_mission_keys")
+			get_tree().quit()
 		"display":
 			# desktop_display_options: the Display page, every setting live,
 			# Steam Deck / ultrawide letterboxing, focus pause, and (second run

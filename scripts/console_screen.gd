@@ -233,7 +233,7 @@ func _show_shelf() -> void:
 		var best := best_score(g.id)
 		var sub_l := _text(("HI %06d" % best) if have else "- empty slot -", Vector2(20, y + 8), Pal.TEXT_DIM)
 		_labels.append([name_l, sub_l, cart])
-	_centered("Z play   X power off" if not Game.touch_active else "Tap a game, tap again to play", 70, Pal.TEXT_DIM)
+	Prompts.watch(_centered("", 70, Pal.TEXT_DIM), "{accept} play   {cancel} power off", "Tap a game, tap again to play", SW / 2.0)
 	_mark_sel()
 
 
@@ -351,8 +351,9 @@ func _pause() -> void:
 	var l := Art.label("PAUSED", Color("ffd36b"))
 	l.position = Vector2(floorf(SW / 2.0 - Art.text_width("PAUSED") / 2.0), 26)
 	dim.add_child(l)
-	var h := Art.label("Z resume  X quit", Pal.TEXT_DIM)
-	h.position = Vector2(floorf(SW / 2.0 - Art.text_width("Z resume  X quit") / 2.0), 42)
+	var h := Art.label("", Pal.TEXT_DIM)
+	h.position.y = 42
+	Prompts.watch(h, "{accept} resume  {cancel} quit", "Tap: resume   B: quit", SW / 2.0)
 	dim.add_child(h)
 	await get_tree().process_frame
 	while true:
@@ -388,7 +389,7 @@ func _game_over(def: Dictionary, sc: int) -> bool:
 	if rank >= 0:
 		Sfx.play("chime", 1.2, -6.0)
 		_centered("NEW HIGH SCORE!", 63, Color("ffd36b"))
-	_centered("Z again   X shelf" if not Game.touch_active else "Tap: again   B: shelf", 72, Pal.TEXT_DIM)
+	Prompts.watch(_centered("", 72, Pal.TEXT_DIM), "{accept} again   {cancel} shelf", "Tap: again   B: shelf", SW / 2.0)
 	_tap_sel = -1
 	var t := 0.0
 	while true:
