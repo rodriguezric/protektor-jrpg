@@ -2,7 +2,7 @@ class_name OptionsScreen
 extends Control
 ## Options: music and sound volume, text speed, (on touch devices)
 ## vibration and how arrow minigames are played (swipe, buttons or both), and
-## fullscreen (desktop and web).
+## fullscreen (web) or a Display page (desktop: see Display).
 ## Left/Right change the selected row, Z cycles it (a second tap does the
 ## same by touch; tapping along a volume bar sets it), X or Back leaves.
 ## Changes apply at once and are saved to the settings file when the screen
@@ -13,9 +13,12 @@ var rows: Array = []
 var bars: Dictionary = {}
 var help: Label
 var dirty := false
+## "main", or "display" for the desktop display page.
+var page := "main"
 
 
-func _init() -> void:
+func _init(p_page: String = "main") -> void:
+	page = p_page
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	var dim := ColorRect.new()
 	dim.color = Color(Pal.INK, 0.82)
@@ -25,16 +28,21 @@ func _init() -> void:
 	tb.position = Vector2(80, 30)
 	tb.size = Vector2(160, 16)
 	add_child(tb)
-	var title := Art.label("OPTIONS", Pal.SYNC)
+	var title := Art.label("OPTIONS" if page == "main" else "OPTIONS: DISPLAY", Pal.SYNC)
 	title.position = Vector2(5, 3)
 	tb.add_child(title)
-	rows = ["music", "sfx", "text"]
-	if Game.touch_active or OS.has_feature("mobile"):
-		rows.append("vibration")
-		rows.append("touch_arrows")
-	if Fullscreen.available():
-		rows.append("fullscreen")
-	rows.append("back")
+	if page == "display":
+		rows = ["mode", "window", "scaling", "borders", "vsync", "fps", "unfocused", "back"]
+	else:
+		rows = ["music", "sfx", "text"]
+		if Game.touch_active or OS.has_feature("mobile"):
+			rows.append("vibration")
+			rows.append("touch_arrows")
+		if Display.available():
+			rows.append("display")
+		elif Fullscreen.available():
+			rows.append("fullscreen")
+		rows.append("back")
 	menu = Menu.make(self, _entries(), Vector2(80, 50), Vector2(160, rows.size() * 10 + 7))
 	for i in rows.size():
 		if rows[i] == "music" or rows[i] == "sfx":
@@ -58,7 +66,9 @@ func _init() -> void:
 
 
 func _label(id: String) -> String:
-	return {"music": "Music", "sfx": "Sound", "text": "Text speed", "vibration": "Vibration", "touch_arrows": "Arrow games", "fullscreen": "Fullscreen", "back": "Back"}[id]
+	return {"music": "Music", "sfx": "Sound", "text": "Text speed", "vibration": "Vibration", "touch_arrows": "Arrow games", "fullscreen": "Fullscreen", "back": "Back",
+		"display": "Display...", "mode": "Display mode", "window": "Window size", "scaling": "Scaling", "borders": "Borders",
+		"vsync": "VSync", "fps": "Frame cap", "unfocused": "Unfocused"}[id]
 
 
 func _value(id: String) -> String:
@@ -74,13 +84,29 @@ func _value(id: String) -> String:
 		"fullscreen":
 			# the real window mode, so it is right after Esc in a browser too
 			return "On" if Fullscreen.is_on() else "Off"
+		"mode":
+			return Display.MODES[Display.mode_index()]
+		"window":
+			var k := mini(int(Game.settings.window_scale), Display.max_scale())
+			return "%dx  %dx%d" % [k, 320 * k, 180 * k]
+		"scaling":
+			return Display.SCALINGS[int(Game.settings.scaling)]
+		"borders":
+			return Display.BORDERS[int(Game.settings.borders)]
+		"vsync":
+			return "On" if bool(Game.settings.vsync) else "Off"
+		"fps":
+			var cap: int = Display.FPS_CAPS[int(Game.settings.fps_cap)]
+			return "Off" if cap == 0 else str(cap)
+		"unfocused":
+			return Display.UNFOCUSED[int(Game.settings.unfocused)]
 	return ""
 
 
 func _entries() -> Array:
 	var out := []
 	for id in rows:
-		out.append({"text": _label(id), "right": _value(id)} if id != "back" else {"text": "Back"})
+		out.append({"text": _label(id), "right": _value(id)} if id not in ["back", "display"] else {"text": _label(id)})
 	return out
 
 
@@ -125,6 +151,20 @@ func _change(id: String, step: int, wrap: bool) -> void:
 			Sfx.play("blip", 1.0, -8.0)
 			_refresh.call_deferred()
 			return
+		"mode":
+			var n := Display.MODES.size()
+			var v := Display.mode_index() + step
+			v = (v + n) % n if wrap else clampi(v, 0, n - 1)
+			if v == Display.mode_index():
+				return
+			Display.set_mode_index(v)
+			Sfx.play("blip", 1.0 + step * 0.08, -8.0)
+			# the window changes size a frame or two later
+			get_tree().create_timer(0.3).timeout.connect(_refresh)
+			return
+		"window", "scaling", "borders", "vsync", "fps", "unfocused":
+			if not _step_display(id, step, wrap):
+				return
 		_:
 			return
 	dirty = true
@@ -137,7 +177,7 @@ func _change(id: String, step: int, wrap: bool) -> void:
 func _process(_d: float) -> void:
 	if not menu.active:
 		return
-	if rows.has("fullscreen") and Engine.get_process_frames() % 15 == 0:
+	if (rows.has("fullscreen") or rows.has("mode")) and Engine.get_process_frames() % 15 == 0:
 		_refresh_fullscreen()
 	var id: String = rows[menu.index]
 	if Input.is_action_just_pressed("right"):
@@ -146,11 +186,39 @@ func _process(_d: float) -> void:
 		_change(id, -1, false)
 
 
+func _step_display(id: String, step: int, wrap: bool) -> bool:
+	## One of the Display page's settings; false if nothing changed.
+	var key: String = {"window": "window_scale", "scaling": "scaling", "borders": "borders", "vsync": "vsync", "fps": "fps_cap", "unfocused": "unfocused"}[id]
+	if id == "vsync":
+		Game.settings.vsync = not bool(Game.settings.vsync)
+		Display.apply_vsync()
+		return true
+	var lo := 2 if id == "window" else 0
+	var hi: int = {"window": Display.max_scale(), "scaling": Display.SCALINGS.size() - 1, "borders": Display.BORDERS.size() - 1,
+		"fps": Display.FPS_CAPS.size() - 1, "unfocused": Display.UNFOCUSED.size() - 1}[id]
+	var cur := mini(int(Game.settings[key]), hi)
+	var v := cur + step
+	v = lo + (v - lo + (hi - lo + 1)) % (hi - lo + 1) if wrap else clampi(v, lo, hi)
+	if v == cur:
+		return false
+	Game.settings[key] = v
+	match id:
+		"window":
+			Display.apply_window_size()
+		"scaling", "borders":
+			Game.shell._layout()
+		"fps":
+			Display.apply_fps()
+	return true
+
+
 func _refresh_fullscreen() -> void:
 	## F11 or the browser can change fullscreen while Options is open.
-	var i := rows.find("fullscreen")
-	if menu.entries[i].get("right", "") != _value("fullscreen"):
-		_refresh()
+	for id in ["fullscreen", "mode"]:
+		var i := rows.find(id)
+		if i >= 0 and menu.entries[i].get("right", "") != _value(id):
+			_refresh()
+			return
 
 
 func tap(p: Vector2) -> bool:
@@ -177,6 +245,14 @@ func run() -> void:
 		var r := await menu.ask()
 		if r < 0 or rows[r] == "back":
 			break
+		if rows[r] == "display":
+			var d := OptionsScreen.new("display")
+			add_child(d)
+			menu.visible = false
+			await d.run()
+			d.queue_free()
+			menu.visible = true
+			continue
 		_change(rows[r], 1, true)
 	remove_from_group("tap_targets")
 	if dirty:

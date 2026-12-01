@@ -56,6 +56,7 @@ func _ready() -> void:
 	_init_save_dir()
 	load_settings()
 	Fullscreen.apply_startup()
+	Display.apply_startup()
 	_migrate_legacy_save()
 	load_profile()
 	new_game()
@@ -73,6 +74,10 @@ func _notification(what: int) -> void:
 		CrashGuard.session_ended()
 	elif what == NOTIFICATION_APPLICATION_RESUMED:
 		CrashGuard.session_started()
+	elif what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		Display.focus_changed(false)
+	elif what == NOTIFICATION_APPLICATION_FOCUS_IN:
+		Display.focus_changed(true)
 
 
 func new_game() -> void:
@@ -646,7 +651,8 @@ func buzz(ms: int) -> void:
 
 ## Options: volumes 0-10, text speed index into TEXT_SPEEDS, vibration, and
 ## how arrow minigames are played by touch (0 swipe, 1 buttons, 2 both), and
-## fullscreen (see Fullscreen; -1 until first decided for this machine).
+## fullscreen (see Fullscreen; -1 until first decided for this machine), plus
+## the desktop display settings in Display.DEFAULTS.
 ## Kept in their own file, shared by every slot.
 const SETTINGS_PATH := "user://protektor_settings.json"
 const TEXT_SPEEDS := [["Slow", 28.0], ["Normal", 48.0], ["Fast", 96.0], ["Instant", 0.0]]
@@ -655,6 +661,7 @@ const TOUCH_ARROWS := ["Swipe", "Buttons", "Both"]
 
 
 func load_settings() -> void:
+	settings.merge(Display.DEFAULTS)
 	var d = _read(_p(SETTINGS_PATH))
 	if d is Dictionary:
 		for k in settings:
@@ -666,6 +673,7 @@ func load_settings() -> void:
 	settings.vibration = bool(settings.vibration)
 	settings.touch_arrows = clampi(int(settings.touch_arrows), 0, TOUCH_ARROWS.size() - 1)
 	settings.fullscreen = bool(settings.fullscreen) if settings.fullscreen is bool else Fullscreen.default_on()
+	Display.clean_settings(settings)
 	Sfx.apply_volumes(settings.music, settings.sfx)
 
 
