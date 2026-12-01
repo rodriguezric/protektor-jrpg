@@ -426,6 +426,13 @@ func _style_menu() -> void:
 	sel_bar.position = menu._slot(menu.index) + Vector2(-3, 0)
 	menu.add_child(sel_bar)
 	menu.move_child(sel_bar, 0)
+	# an ink shadow under every row: the dim grey of a disabled row (Continue
+	# or Load Game with no saves) is about as bright as the cyan bar, so
+	# without it the highlighted row read as empty
+	for l in menu.labels:
+		(l as Label).add_theme_color_override("font_shadow_color", Pal.INK)
+		(l as Label).add_theme_constant_override("shadow_offset_x", 1)
+		(l as Label).add_theme_constant_override("shadow_offset_y", 1)
 
 
 func run() -> String:

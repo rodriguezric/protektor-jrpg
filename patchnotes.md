@@ -1,5 +1,12 @@
 # Patch Notes
 
+## 2026-12-01 12:59 EST — `bugfix_title_disabled_row_hidden_by_selection_bar` (v0.70.1)
+
+Greyed-out title options stay readable when the cursor is on them.
+
+- With no saves, moving onto Load Game (or Continue) used to show an empty highlighted row: the grey text was about as bright as the cyan bar behind it. Every title menu row now has a 1-pixel ink shadow, so a disabled row reads as dim but visible text on the highlight.
+- Code: `_style_menu()` in scripts/title_screen.gd adds the shadow to the menu's labels.
+
 ## 2026-12-01 12:39 EST — `feature_desktop_display_options` (v0.70.0)
 
 Desktop players get a full Display page: window or fullscreen kind, window size, sharp or fill scaling, border colour, VSync, a frame cap, and what happens when the window loses focus.
