@@ -1,5 +1,12 @@
 # Patch Notes
 
+## 2026-12-01 13:56 EST — `bugfix_endflow_autotest_stale` (v0.70.3)
+
+The automated ending test plays the Pala escape all the way back to the title again.
+
+- No change in the game. The `endflow` autotest used to stop in the Commons ('returned to title: false'), because it pressed talk once at a fixed time while the Commons was still playing its arrival lines. It now waits until the Commons is free, walks up to Pala wherever she stands, retries until her conversation starts, and reaches the title ('returned to title: true chapter=done').
+- Code: the `endflow` scenario in tools/autotest.gd.
+
 ## 2026-12-01 13:01 EST — `bugfix_fullscreen_sync_reconnect_after_reload` (v0.70.2)
 
 Returning to the title from the "Something went wrong" panel no longer logs a signal error.
