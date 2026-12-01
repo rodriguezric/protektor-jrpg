@@ -1,5 +1,20 @@
 # Patch Notes
 
+## 2026-12-01 12:39 EST — `feature_desktop_display_options` (v0.70.0)
+
+Desktop players get a full Display page: window or fullscreen kind, window size, sharp or fill scaling, border colour, VSync, a frame cap, and what happens when the window loses focus.
+
+- Options > Display... (desktop builds: Windows, Linux, macOS, Steam Deck) has:
+  - Display mode: Windowed, Borderless (a borderless window over the whole screen) or Fullscreen (exclusive). F11 and Alt+Enter toggle with the kind you chose.
+  - Window size: 2x to 6x of 320x180 (640x360 up to 1920x1080), capped to what fits your screen; the window re-centres.
+  - Scaling: Sharp (whole-number steps, every pixel the same size) or Fill (as big as fits, keeping the shape).
+  - Borders: Ink or Black for the letterbox bars.
+  - VSync on/off, and a Frame cap (Off, 30, 60, 120, 144).
+  - Unfocused: Keep playing, Pause, or Pause + mute when the window goes to the background. Back in a deployment, the pause menu opens so you resume when ready.
+- Everything applies at once and is remembered per machine. On web the Options page still has the single Fullscreen row.
+- Clean letterboxing on odd screens, e.g. Steam Deck 1280x800 = 4x with 40 px bars top and bottom, ultrawide 3440x1440 = 8x with 440 px side bars.
+- Code: new `Display` helper (scripts/display.gd) owns the settings keys in `Display.DEFAULTS` and applies them (`apply_startup`, `apply_window_size` through the root Window, `apply_vsync`, `apply_fps`, `fullscreen_mode`, `focus_changed`); Game merges its defaults into settings, applies them at startup and forwards focus notifications. `Fullscreen` uses the chosen fullscreen kind and restores the window size when leaving fullscreen. `Shell.scale_for()` picks the scale (Sharp/Fill on desktop, the old near-whole rule on web and phones) and the border colour. OptionsScreen takes a page ("main" / "display"). New `display` autotest scenario (PK_DISP_PHASE=check for relaunch; PK_FOCUS=1 lets focus pausing run in tests); the `fullscreen` scenario uses the Display page on desktop.
+
 ## 2026-12-01 12:32 EST — `feature_fullscreen_mode` (v0.69.0)
 
 Fullscreen on desktop and in the browser: from Options, F11, Alt+Enter, or a small button on the title screen, and remembered for next time.

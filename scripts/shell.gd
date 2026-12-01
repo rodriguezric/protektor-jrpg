@@ -18,14 +18,15 @@ var touch: TouchControls
 ## one game pixel.
 var game_rect := Rect2()
 var game_scale := 1.0
+var bg: ColorRect
 
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	Game.shell = self
-	var bg := ColorRect.new()
-	bg.color = Pal.INK
+	bg = ColorRect.new()
+	bg.color = Display.border_color()
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(bg)
@@ -54,11 +55,8 @@ func _ready() -> void:
 
 func _layout() -> void:
 	var win := get_viewport_rect().size
-	var fit := minf(win.x / GAME_SIZE.x, win.y / GAME_SIZE.y)
-	# whole-number scaling keeps every pixel the same size; only fall back to a
-	# fractional fit when whole numbers would waste a lot of the screen
-	var whole := floorf(fit)
-	game_scale = whole if whole >= 1.0 and whole / fit >= 0.88 else fit
+	game_scale = scale_for(win)
+	bg.color = Display.border_color()
 	var sz := Vector2(GAME_SIZE) * game_scale
 	game_rect = Rect2(((win - sz) / 2.0).round(), sz.round())
 	screen.position = game_rect.position
@@ -69,6 +67,20 @@ func _layout() -> void:
 
 func _process(_d: float) -> void:
 	Fullscreen.guard_alt_enter()
+
+
+static func scale_for(win: Vector2) -> float:
+	## How many window pixels make one game pixel in a window this size.
+	var fit := minf(win.x / GAME_SIZE.x, win.y / GAME_SIZE.y)
+	var whole := floorf(fit)
+	if Display.available():
+		# desktop: the player's choice, Sharp (whole-number steps, every pixel
+		# the same size) or Fill (as big as fits, keeping the shape)
+		return whole if Display.sharp() and whole >= 1.0 else fit
+	# web and phones: whole-number scaling keeps every pixel the same size;
+	# only fall back to a fractional fit when whole numbers would waste a lot
+	# of the screen
+	return whole if whole >= 1.0 and whole / fit >= 0.88 else fit
 
 
 func to_game(window_pos: Vector2) -> Vector2:

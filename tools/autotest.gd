@@ -886,6 +886,111 @@ func _run(scenario: String) -> void:
 			print("[edition] slot reloads=%s name=%s" % [Game.load_slot(3), Game.player_name])
 			print("[edition] user dir=%s" % OS.get_user_data_dir())
 			get_tree().quit()
+		"display":
+			# desktop_display_options: the Display page, every setting live,
+			# Steam Deck / ultrawide letterboxing, focus pause, and (second run
+			# with PK_DISP_PHASE=check and the same PK_SAVE_DIR) relaunch.
+			auto_talk = false
+			var st := func(tag: String) -> void:
+				print("[display] %s: mode=%d win=%s scale=%s vsync=%d max_fps=%d settings=%s" % [tag, DisplayServer.window_get_mode(), DisplayServer.window_get_size(), Game.shell.game_scale, DisplayServer.window_get_vsync_mode(), Engine.max_fps,
+					{"fs": Game.settings.fullscreen, "kind": Game.settings.fs_kind, "ws": Game.settings.window_scale, "sc": Game.settings.scaling, "b": Game.settings.borders, "v": Game.settings.vsync, "f": Game.settings.fps_cap, "u": Game.settings.unfocused}])
+			if OS.get_environment("PK_DISP_PHASE") == "check":
+				await wait(1.5)
+				st.call("after relaunch")
+				get_tree().quit()
+				return
+			st.call("start")
+			print("[display] max_scale=%d" % Display.max_scale())
+			for w in [Vector2(1280, 800), Vector2(3440, 1440), Vector2(2560, 1080), Vector2(1920, 1080), Vector2(1366, 768)]:
+				var k := Shell.scale_for(w)
+				print("[display] sharp layout %s -> %sx, picture %s, bars %s" % [w, k, Vector2(320, 180) * k, (w - Vector2(320, 180) * k) / 2.0])
+			main.title()
+			await wait(7.0)
+			var o := OptionsScreen.new()
+			main.ui.add_child(o)
+			var ran := {"v": false}
+			var runner := func() -> void:
+				await o.run()
+				ran.v = true
+			runner.call()
+			await wait(0.4)
+			o.menu.index = o.rows.find("display")
+			o.menu._place_cursor()
+			await shot("disp_options_main")
+			await tap("accept", 0.6)
+			var d: OptionsScreen = o.get_children().filter(func(c): return c is OptionsScreen)[0]
+			await shot("disp_page")
+			var pick := func(id: String) -> void:
+				d.menu.index = d.rows.find(id)
+				d.menu._place_cursor()
+			# window size: 3x, then back to 4x
+			pick.call("window")
+			await tap("left", 0.8)
+			st.call("window 3x")
+			print("[display] 3x shell rect=%s root size=%s" % [Game.shell.get_viewport_rect().size, get_tree().root.size])
+			await wait(1.0)
+			st.call("window 3x +1s")
+			await window_shot("disp_window_3x")
+			await tap("right", 0.8)
+			st.call("window 4x")
+			# Steam Deck sized window, sharp then fill, ink then black borders
+			get_tree().root.size = Vector2i(1280, 800)
+			await wait(0.8)
+			st.call("deck window sharp")
+			await window_shot("disp_deck_sharp")
+			pick.call("borders")
+			await tap("right", 0.5)
+			await window_shot("disp_deck_black")
+			get_tree().root.size = Vector2i(1000, 700)
+			await wait(0.6)
+			st.call("1000x700 sharp")
+			pick.call("scaling")
+			await tap("right", 0.5)
+			st.call("1000x700 fill")
+			await window_shot("disp_fill")
+			await tap("left", 0.3)
+			pick.call("borders")
+			await tap("left", 0.3)
+			pick.call("vsync")
+			await tap("accept", 0.4)
+			pick.call("fps")
+			await tap("right", 0.2)
+			await tap("right", 0.4)
+			st.call("vsync off, cap 60")
+			# display mode: borderless, fullscreen (exclusive), windowed
+			pick.call("mode")
+			await tap("right", 1.5)
+			st.call("borderless")
+			await shot("disp_page_borderless")
+			await tap("right", 1.5)
+			st.call("exclusive")
+			await tap("left", 0.3)
+			await tap("left", 1.5)
+			st.call("windowed again")
+			await tap("cancel", 0.4)
+			await tap("cancel", 0.6)
+			print("[display] options closed=%s" % ran.v)
+			# focus: pause + mute in a deployment, pause menu on return
+			Game.settings.unfocused = 2
+			OS.set_environment("PK_FOCUS", "1")
+			Game.testing = true
+			main.start_mission("terra_virex_level_01", false, false)
+			var ms: Array = []
+			while ms.is_empty() or not ms[0].running:
+				await wait(0.2)
+				ms = main.mission_layer.get_children().filter(func(c): return c is Mission)
+			Display.focus_changed(false)
+			await get_tree().process_frame
+			print("[display] unfocused: tree paused=%s master muted=%s" % [get_tree().paused, AudioServer.is_bus_mute(0)])
+			Display.focus_changed(true)
+			await wait(0.5)
+			print("[display] focused again: tree paused=%s muted=%s mission pause menu=%s" % [get_tree().paused, AudioServer.is_bus_mute(0), ms[0].paused])
+			await shot("disp_focus_return")
+			Game.settings.unfocused = 1
+			Game.settings.window_scale = 3
+			Game.save_settings()
+			print("[display] settings file: ", FileAccess.get_file_as_string(Game._p(Game.SETTINGS_PATH)))
+			get_tree().quit()
 		"fullscreen":
 			# fullscreen_mode: F11, Alt+Enter, the title's corner button, the
 			# Options row, leaving fullscreen outside the game, and (with a
@@ -1001,7 +1106,15 @@ func _run(scenario: String) -> void:
 			main.ui.add_child(o)
 			o.run()
 			await wait(0.5)
-			o.menu.index = o.rows.find("fullscreen")
+			if Display.available():
+				# desktop: Options > Display... > Display mode
+				o.menu.index = o.rows.find("display")
+				o.menu._place_cursor()
+				await tap("accept", 0.6)
+				o = o.get_children().filter(func(c): return c is OptionsScreen)[0]
+				o.menu.index = o.rows.find("mode")
+			else:
+				o.menu.index = o.rows.find("fullscreen")
 			o.menu._place_cursor()
 			await shot("fs_options_off")
 			await tap("accept", 1.5)

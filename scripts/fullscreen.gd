@@ -36,7 +36,10 @@ static func set_on(on: bool) -> void:
 	if not available():
 		return
 	pending = false
-	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if on else DisplayServer.WINDOW_MODE_WINDOWED)
+	DisplayServer.window_set_mode(Display.fullscreen_mode() if on else DisplayServer.WINDOW_MODE_WINDOWED)
+	if not on:
+		# back to the chosen window size (desktop)
+		Display.apply_window_size.call_deferred()
 	if bool(Game.settings.fullscreen) != on:
 		Game.settings.fullscreen = on
 		Game.save_settings()
@@ -52,7 +55,7 @@ static func apply_startup() -> void:
 	if OS.has_feature("web"):
 		pending = true
 	else:
-		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
+		DisplayServer.window_set_mode(Display.fullscreen_mode())
 
 
 static func on_user_input() -> void:
