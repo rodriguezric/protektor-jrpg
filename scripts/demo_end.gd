@@ -9,6 +9,8 @@ extends Control
 const SLIDE_SECS := 2.2
 
 var skip := false
+## The thank-you card's menu (store buttons, then Back to title).
+var card_menu: Menu
 var montage_layer: Control
 
 
@@ -110,12 +112,17 @@ func _card() -> void:
 	for o in opts:
 		w = maxi(w, Art.text_width(o))
 	var m := Menu.make(self, opts, Vector2(160 - (w + 20) / 2.0, 108), Vector2(w + 20, opts.size() * 10 + 7))
+	card_menu = m
 	m.cancellable = false
 	await get_tree().process_frame
 	while true:
 		var r := await m.ask()
 		if r < urls.size():
-			OS.shell_open(urls[r])
+			if Build.dev_env("PK_TEST") != "":
+				# automated runs never open a browser
+				print("[demo_end] would open ", urls[r])
+			else:
+				OS.shell_open(urls[r])
 			continue
 		break
 

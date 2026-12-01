@@ -1,5 +1,12 @@
 # Patch Notes
 
+## 2026-12-01 17:52 EST — `bugfix_demo_autotest_presses_store_buttons` (v0.78.1)
+
+The demo test works whether or not the store links are filled in, and automated runs never open a browser.
+
+- No change for players. The `demo` autotest assumed data/store.json was empty: with links filled in it chose the first store button instead of Back to title, failed, and opened the link in the system browser. It now checks there's one button per filled-in link, picks Back to title by position, and in automated runs a store button only logs its URL.
+- Code: `DemoEnd.card_menu`, and the PK_TEST guard around `OS.shell_open` (scripts/demo_end.gd); the end-card part of `_demo_test` in tools/autotest.gd.
+
 ## 2026-12-01 17:16 EST — `feature_itch_release` (v0.78.0)
 
 One command builds every itch.io version, full game and demo, browser, Windows and Linux, and can push them all with butler.
