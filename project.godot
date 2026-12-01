@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="Protektor: Children of the Void"
-config/version="0.67.0"
+config/version="0.68.0"
 run/main_scene="res://scenes/shell.tscn"
 config/features=PackedStringArray("4.6")
 run/flush_stdout_on_print=true
@@ -25,6 +25,12 @@ config/icon="res://icon.png"
 Art="*res://scripts/art.gd"
 Sfx="*res://scripts/sfx.gd"
 Game="*res://scripts/game.gd"
+
+[debug]
+
+file_logging/enable_file_logging=true
+file_logging/log_path="user://logs/godot.log"
+file_logging/max_log_files=5
 
 [display]
 

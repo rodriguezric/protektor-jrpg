@@ -51,6 +51,7 @@ var touch_running := false
 
 func _ready() -> void:
 	rng.randomize()
+	CrashGuard.install()
 	print("Protektor v%s, %s build" % [ProjectSettings.get_setting("application/config/version", "?"), Build.describe()])
 	_init_save_dir()
 	load_settings()
@@ -58,6 +59,19 @@ func _ready() -> void:
 	load_profile()
 	new_game()
 	load_achievements()
+
+
+func _exit_tree() -> void:
+	CrashGuard.session_ended()
+
+
+func _notification(what: int) -> void:
+	# Android may kill a backgrounded app without a clean exit: that isn't a
+	# crash, so drop the crash marker while in the background.
+	if what == NOTIFICATION_APPLICATION_PAUSED:
+		CrashGuard.session_ended()
+	elif what == NOTIFICATION_APPLICATION_RESUMED:
+		CrashGuard.session_started()
 
 
 func new_game() -> void:
@@ -413,7 +427,7 @@ func unlock_achievement(id: String) -> void:
 
 func _ach_path() -> String:
 	## Test runs can point achievements at a scratch file (PK_ACH).
-	return OS.get_environment("PK_ACH") if OS.get_environment("PK_ACH") != "" else _p(ACH_PATH)
+	return Build.dev_env("PK_ACH") if Build.dev_env("PK_ACH") != "" else _p(ACH_PATH)
 
 
 func save_achievements() -> void:
@@ -443,10 +457,10 @@ var save_dir := "user://"
 
 
 func _init_save_dir() -> void:
-	var custom := OS.get_environment("PK_SAVE_DIR")
+	var custom := Build.dev_env("PK_SAVE_DIR")
 	if custom != "":
 		save_dir = custom.trim_suffix("/") + "/"
-	elif OS.get_environment("PK_TEST") != "":
+	elif Build.dev_env("PK_TEST") != "":
 		save_dir = "user://autotest/"
 		var abs_dir := ProjectSettings.globalize_path(save_dir)
 		var d := DirAccess.open(abs_dir)

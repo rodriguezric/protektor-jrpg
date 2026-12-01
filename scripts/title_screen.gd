@@ -444,7 +444,8 @@ func run() -> String:
 	opts.append("Achievements")
 	opts.append("Starbox")
 	opts.append("Options")
-	opts.append("Quit")
+	if CrashGuard.can_quit():
+		opts.append("Quit")
 	menu = Menu.make(self, opts, Vector2(22, 186), Vector2(84, opts.size() * 10 + 7))
 	menu.cancellable = false
 	menu.index = 0 if has else 1

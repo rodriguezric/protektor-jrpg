@@ -38,7 +38,7 @@ func _ready() -> void:
 		m.volume_db = -60.0
 		m.bus = MUSIC_BUS
 		add_child(m)
-	muted_music = OS.get_environment("PK_MUTE") != ""
+	muted_music = Build.dev_env("PK_MUTE") != ""
 
 
 ## Every sound goes through one of these two buses, so the Options volumes

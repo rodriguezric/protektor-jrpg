@@ -29,7 +29,7 @@ const STORES := ["steam", "itch"]
 
 
 static func is_demo() -> bool:
-	return OS.has_feature("demo") or _dev_override("PK_DEMO") not in ["", "0"]
+	return OS.has_feature("demo") or dev_env("PK_DEMO").to_lower() not in ["", "0"]
 
 
 static func edition() -> String:
@@ -42,7 +42,7 @@ static func store() -> String:
 	for s in STORES:
 		if OS.has_feature(s):
 			return s
-	var o := _dev_override("PK_STORE")
+	var o := dev_env("PK_STORE").to_lower()
 	return o if o in STORES else ""
 
 
@@ -55,7 +55,18 @@ static func describe() -> String:
 	return "%s/%s" % [edition(), store() if store() != "" else "site"]
 
 
-static func _dev_override(name: String) -> String:
+# ------------------------------------------------------------- dev hooks ---
+# Every developer switch (PK_* environment variables, ./run_mission's
+# command-line flags) is read through these two, so a release export ignores
+# them all. Debug exports and editor runs still honour them.
+
+static func dev_env(name: String) -> String:
+	## The PK_* variable's value in debug builds, "" in release builds.
 	if not OS.is_debug_build():
 		return ""
-	return OS.get_environment(name).strip_edges().to_lower()
+	return OS.get_environment(name).strip_edges()
+
+
+static func dev_args() -> PackedStringArray:
+	## Command-line user args (after --) in debug builds, none in release.
+	return OS.get_cmdline_user_args() if OS.is_debug_build() else PackedStringArray()

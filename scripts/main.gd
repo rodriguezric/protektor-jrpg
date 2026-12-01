@@ -61,7 +61,9 @@ func _ready() -> void:
     ui.add_child(fade_rect)
     story = Story.new()
     add_child(story)
-    if OS.get_environment("PK_TEST") != "":
+    # Dev hooks (PK_TEST autotests, ./run_mission flags) only work in debug
+    # builds; release exports ignore them and don't ship tools/.
+    if Build.dev_env("PK_TEST") != "" and ResourceLoader.exists("res://tools/autotest.gd"):
         add_child(load("res://tools/autotest.gd").new())
         return
     var test_mission := _arg("--mission=")
@@ -69,11 +71,12 @@ func _ready() -> void:
         test_level(test_mission)
         return
     await company_splash()
+    await CrashGuard.notice_previous(self)
     title()
 
 
 func _arg(prefix: String) -> String:
-    for a in OS.get_cmdline_user_args():
+    for a in Build.dev_args():
         if a.begins_with(prefix):
             return a.substr(prefix.length())
     return ""
@@ -86,7 +89,7 @@ func test_level(level_id: String) -> void:
     Game.player_name = "Tester"
     Game.chapter = "hub"
     # loadout flags: --weapon=beam --cooldown=3 --armor=2 --missile[=1-3] --shield, or --upgrades=max
-    var user_args := OS.get_cmdline_user_args()
+    var user_args := Build.dev_args()
     var maxed := _arg("--upgrades=") == "max"
     Game.dev_loadout = true
     Game.story.weapons = ["basic", "wave", "beam", "auto"]
