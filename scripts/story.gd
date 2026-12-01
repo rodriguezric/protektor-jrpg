@@ -432,7 +432,7 @@ func _trace(kind: String, who: String, pts: Array, via_edge: bool) -> void:
 	## PK_TRACE=1 (autotests): audit a walk-on / walk-off. Every step must
 	## stay on the map and off solid wall, except inside a door, doorway or
 	## stairs, or on the final stretch off an open map edge.
-	if OS.get_environment("PK_TRACE") == "":
+	if Build.dev_env("PK_TRACE") == "":
 		return
 	var walls := 0
 	var outside := 0

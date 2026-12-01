@@ -103,7 +103,10 @@ func _process(delta: float) -> void:
 
 
 func run() -> String:
-	var m := Menu.make(self, ["Close", "Save", "Options", "Files", "Controls", "Title"], Vector2(6, 6), Vector2(70, 67))
+	var opts := ["Close", "Save", "Options", "Files", "Controls", "Title"]
+	if CrashGuard.can_quit():
+		opts.append("Quit game")
+	var m := Menu.make(self, opts, Vector2(6, 6), Vector2(70, opts.size() * 10 + 7))
 	while true:
 		var r := await m.ask()
 		if r == 1:
@@ -137,6 +140,11 @@ func run() -> String:
 			var c: int = await Game.main.dialog.ask("Return to the title screen? Progress is saved at each interval.", ["Stay", "Return to title"], "", {"sys": true})
 			if c == 1:
 				return "title"
+			continue
+		if r == 3:
+			var q: int = await Game.main.dialog.ask("Quit the game? Progress is saved at each interval.", ["Stay", "Quit game"], "", {"sys": true})
+			if q == 1:
+				get_tree().quit()
 			continue
 		break
 	Sfx.play("cancel")

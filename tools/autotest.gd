@@ -50,6 +50,12 @@ func hold(action: String, t: float) -> void:
 	_send(action, false)
 
 
+func _boom() -> void:
+	## A deliberate script error for the hardening scenario's crash panel.
+	var d := {}
+	var _x = d.nope
+
+
 func _apply_loadout() -> void:
 	var w := OS.get_environment("PK_WEAPON")
 	if w != "":
@@ -879,6 +885,73 @@ func _run(scenario: String) -> void:
 			print("[edition] slot stamp edition=%s store='%s'" % [d.get("edition"), d.get("store")])
 			print("[edition] slot reloads=%s name=%s" % [Game.load_slot(3), Game.player_name])
 			print("[edition] user dir=%s" % OS.get_user_data_dir())
+			get_tree().quit()
+		"hardening":
+			# release_build_hardening: the quit entries in the field menu and
+			# the mission pause, and the crash panel (PK_CRASH_UI=1 to see it).
+			Game.testing = true
+			auto_talk = false
+			# the next-launch notice after a hard crash
+			CrashGuard.previous_crash = "user://logs/crash_test.txt"
+			var nd := {"v": false}
+			var notice := func() -> void:
+				await CrashGuard.notice_previous(main)
+				nd.v = true
+			notice.call()
+			await wait(0.5)
+			await shot("hard_crash_notice")
+			await tap("accept", 0.5)
+			print("[hardening] notice closed=%s" % nd.v)
+			Game.player_name = "Ari"
+			main.fade_rect.color.a = 0.0
+			main.load_map(Maps.hall(), Vector2i(5, 9), 0)
+			await wait(1.0)
+			main.field_menu()
+			await wait(0.8)
+			await shot("hard_field_menu")
+			for i in 6:
+				await tap("down", 0.15)
+			await tap("accept", 3.0)
+			await shot("hard_field_quit_confirm")
+			await tap("accept", 0.8)   # Stay
+			await tap("cancel", 0.8)   # close the field menu
+			await shot("hard_field_closed")
+			main.world.busy = true
+			main.start_mission("terra_virex_level_01", false, false)
+			var ms: Array = main.mission_layer.get_children().filter(func(c): return c is Mission)
+			while ms.is_empty() or not ms[0].running:
+				await wait(0.2)
+				ms = main.mission_layer.get_children().filter(func(c): return c is Mission)
+			await wait(0.5)
+			await tap("cancel", 0.6)
+			await shot("hard_pause")
+			await tap("down", 0.15)
+			await tap("down", 0.15)
+			await tap("accept", 0.5)
+			await shot("hard_pause_quit_confirm")
+			await tap("accept", 0.5)   # Keep playing
+			await tap("cancel", 0.5)
+			await wait(0.5)
+			await shot("hard_resumed")
+			print("[hardening] triggering a script error")
+			_boom.call_deferred()
+			await wait(1.0)
+			await shot("hard_crash_panel")
+			# Return to title reloads the scene; keep this driver alive on the
+			# root and stop main from starting another autotest.
+			OS.set_environment("PK_TEST", "")
+			reparent(get_tree().root)
+			await tap("down", 0.2)
+			await tap("accept", 0.2)
+			for i in 40:
+				await wait(0.25)
+				if is_instance_valid(Game.main) and Game.main.cine_layer.get_children().any(func(c): return c is TitleScreen):
+					break
+			await wait(4.0)
+			await shot("hard_after_return")
+			print("[hardening] back on title=%s paused=%s" % [Game.main.cine_layer.get_children().any(func(c): return c is TitleScreen), get_tree().paused])
+			var logs := DirAccess.get_files_at("user://logs/")
+			print("[hardening] logs: ", Array(logs).filter(func(f): return f.begins_with("crash_") or f == "godot.log"))
 			get_tree().quit()
 		"levelcheck":
 			await _levelcheck()

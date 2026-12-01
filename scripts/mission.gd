@@ -285,7 +285,7 @@ func _build() -> void:
 	add_child(arena)
 	space = TextureRect.new()
 	# ./run_mission ... --no-nebula: plain dark space, to compare the look
-	var nebula := not OS.get_cmdline_user_args().has("--no-nebula")
+	var nebula := not Build.dev_args().has("--no-nebula")
 	space.texture = Art.space(176, 176, planet_key, nebula)
 	space.modulate.a = NEBULA_ALPHA
 	arena.add_child(space)
@@ -2242,8 +2242,18 @@ func _pause_menu() -> void:
 	title.position = Vector2(160 - Art.text_width("PAUSED", 2) / 2.0, 50)
 	dim.add_child(title)
 	var opts := ["Resume", "Retreat (counts as failed)" if not arcade else "Abort mission"]
-	var m := Menu.make(dim, opts, Vector2(100, 84), Vector2(130, 27))
+	if CrashGuard.can_quit():
+		opts.append("Quit game")
+	var m := Menu.make(dim, opts, Vector2(100, 84), Vector2(130, opts.size() * 10 + 7))
 	var r := await m.ask()
+	while r == 2:
+		var sure := Menu.make(dim, ["Keep playing", "Quit game (this mission is lost)"], Vector2(84, 120), Vector2(162, 27))
+		var q := await sure.ask()
+		sure.queue_free()
+		if q == 1:
+			get_tree().quit()
+			return
+		r = await m.ask()
 	dim.queue_free()
 	paused = false
 	if r == 1:

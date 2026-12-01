@@ -1,5 +1,16 @@
 # Patch Notes
 
+## 2026-12-01 12:25 EST — `feature_release_build_hardening` (v0.68.0)
+
+Shipping builds are locked down: no developer switches, errors no longer leave a frozen screen, crashes leave a report, and you can quit from the menus.
+
+- If the game hits an unexpected error, a "Something went wrong" panel now appears instead of the game silently freezing. You can keep playing, return to the title, or quit, and a report is saved in the game's logs folder.
+- If the game ever closes unexpectedly, the next launch says so once after the studio splash ("Sorry about that"), saves a report with the end of that session's log, and reassures you that progress up to your last save is safe.
+- Quit game is now in the field menu and the mission pause menu (with a confirmation; quitting mid-mission loses that mission). The title's Quit, and these, are hidden in the web version, where quitting would only leave a blank tab.
+- The game keeps a rotating log at logs/godot.log in its save folder (last 5 sessions); crash reports keep the newest 10. The version was already on the title screen and is now in every crash report.
+- Release builds ignore every developer switch (PK_TEST autotests, PK_DEMO / PK_STORE, PK_SAVE_DIR and the rest, and ./run_mission's flags), and no export ships tools/ any more.
+- Code: `Build.dev_env()` and `Build.dev_args()` (scripts/build.gd) read all PK_* variables and command-line flags, returning nothing in release builds; story.gd, game.gd, sfx.gd, main.gd and mission.gd use them, and main.gd only loads tools/autotest.gd when it exists. New `CrashGuard` (scripts/crash_guard.gd), a Godot `Logger` installed by Game: writes user://logs/crash_<time>.txt and shows the panel inside the game's viewport; a session marker (user://logs/session_running.txt) catches hard crashes that release builds turn into segfaults (not on web or in editor runs; Android drops it while backgrounded); `CrashGuard.can_quit()` decides where Quit shows. File logging set in project.godot [debug]. tools/preset_features.sh now also keeps `tools/*` and `exports/*` in every preset's exclude_filter. New `hardening` autotest scenario (PK_CRASH_UI=1 shows the panel in tests). Verified on a release Linux export: PK_* ignored, logs written, hard crash reported on the next launch.
+
 ## 2026-12-01 12:13 EST — `feature_build_edition_tags` (v0.67.0)
 
 The game now knows which edition (full or demo) and which store (Steam, itch.io or the site) each build is for, so one codebase can ship to all of them.
