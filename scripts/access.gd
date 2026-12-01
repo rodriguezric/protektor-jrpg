@@ -56,6 +56,11 @@ static func glitches() -> bool:
 	return int(_s("flashes")) == 0
 
 
+## Toggle run: whether you're running right now. Kept here, not on the
+## World, so it survives map changes; reset when the option changes.
+static var running_on := false
+
+
 static func run_toggle() -> bool:
 	return bool(_s("run_toggle"))
 

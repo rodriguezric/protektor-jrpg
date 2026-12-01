@@ -515,8 +515,17 @@ func _access_test() -> void:
 	x0 = main.world.player.position.x
 	await pstick(-1.0, 0.0, 0.5)
 	var run_d: float = x0 - main.world.player.position.x
-	await ptap(JOY_BUTTON_X, 0.2)       # and off again
 	pcheck("toggle run: one press runs (walk %.0f px, run %.0f px)" % [walk, run_d], run_d > walk * 1.3)
+	# still running after a map change
+	main.load_map(Maps.commons(), Vector2i(6, 12), 1)
+	await wait(1.0)
+	main.world.busy = false
+	x0 = main.world.player.position.x
+	await pstick(1.0, 0.0, 0.5)
+	var after_d: float = main.world.player.position.x - x0
+	pcheck("toggle run survives a map change (%.0f px)" % after_d, after_d > walk * 1.3)
+	await ptap(JOY_BUTTON_X, 0.2)       # and off again
+	pcheck("second press walks again", not Access.running_on)
 	main.world.busy = true
 	# auto-advance: two pages, no input
 	var t0 := Time.get_ticks_msec()

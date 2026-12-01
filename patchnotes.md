@@ -1,5 +1,12 @@
 # Patch Notes
 
+## 2026-12-01 14:50 EST — `bugfix_toggle_run_resets_on_map_change` (v0.74.1)
+
+Toggled running stays on when you go through a door.
+
+- With Run set to Toggle, running switched off at every door and staircase, and switching the option to Toggle could start you already running. Running now stays on across maps until you press Run again, and always starts off as walking when you pick Toggle.
+- Code: the toggle state moved from World (rebuilt on every map change) to `Access.running_on`; it only flips while Toggle is on and resets when the option changes (scripts/world.gd, scripts/access.gd, scripts/options_screen.gd). The `access` autotest checks it across a map change.
+
 ## 2026-12-01 14:30 EST — `feature_accessibility_options` (v0.74.0)
 
 New Options > Accessibility page: screen shake, flashes, toggle run, auto-advancing text, colour assist and an assist mode for deployments.
