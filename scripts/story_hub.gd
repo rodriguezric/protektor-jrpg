@@ -799,9 +799,9 @@ func deploy(level_id: String) -> Dictionary:
 	Sfx.play("gasp", 1.0, -6.0)
 	c.effect = "warp"
 	c.effect_k = 1.2
-	c.set_vignette(0.6, 0.5)
 	Sfx.play("warp", 1.1, -6.0)
 	await s.wait(0.9)
 	if m.world:
 		m.world.visible = false
-	return await m.start_mission(level_id, false, true, c)
+	# the mission's own warp takes over from this one without a cut
+	return await m.start_mission(level_id, false, true, c, {}, false, "warp")

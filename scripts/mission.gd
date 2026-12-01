@@ -43,6 +43,9 @@ const ASSIST_CONE := 0.42
 var level_id := ""
 var arcade := false
 var play_intro := true
+## What the cinematic before the mission already showed: "" (nothing, start
+## from black), "warp" (stars streaming) or "planet" (the planet close up).
+var intro_from := ""
 var data := {}
 var header := {}
 var planet_key := "green_planet"
@@ -535,6 +538,12 @@ const NEBULA_ALPHA := 0.5
 
 var _zoom_loop: AudioStreamPlayer
 var _intro_black: ColorRect
+var _intro_warp: IntroWarp
+
+
+static func intro_close_scale() -> float:
+	## planet_scale of the close-up the warp ends on.
+	return ARENA.size.x * INTRO_PLANET_SCREEN_FILL / 16.0
 
 
 func _intro_prep() -> void:
@@ -548,10 +557,28 @@ func _intro_prep() -> void:
 	# the galaxy backdrop stays hidden until the planet has pulled back out
 	space.modulate.a = 0.0
 	stars.warp = 0.0
+	# The warp streams across the whole screen (not just the arena square),
+	# from the arena's centre, over the same ink as the rest of the screen.
+	_intro_warp = IntroWarp.new()
+	_intro_warp.m = self
+	add_child(_intro_warp)
+	move_child(_intro_warp, 1)
 	_intro_black = ColorRect.new()
-	_intro_black.size = ARENA.size
-	_intro_black.color = Color(0, 0, 0, 1)
-	overlay.add_child(_intro_black)
+	_intro_black.size = Vector2(320, 180)
+	_intro_black.color = Pal.INK
+	_intro_black.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_intro_black)
+	move_child(_intro_black, 2)
+	if intro_from == "warp":
+		# the cinematic's warp is already at speed: no black, no spin-up
+		_intro_black.color.a = 0.0
+		stars.warp = 0.68
+	elif intro_from == "planet":
+		# the cinematic ends on the planet close up: start right there
+		_intro_black.color.a = 0.0
+		core.modulate.a = 1.0
+		core.planet_scale = intro_close_scale()
+		return
 	# The zoom loop starts the moment the mission loads, like the original.
 	_zoom_loop = AudioStreamPlayer.new()
 	var stream = load("res://music/zooming_loop2.mp3")
@@ -586,35 +613,41 @@ func _intro() -> void:
 	_intro_running = true
 	_watch_skip()
 	Sfx.stop_music(0.8)
-	var max_scale := ARENA.size.x * INTRO_PLANET_SCREEN_FILL / 16.0
-	await get_tree().create_timer(INTRO_BLACK_HOLD_SEC).timeout
-	# 1. Star warp: the streaks accelerate while the black lifts (the zoom
-	# loop is the only sound here).
-	var t1 := create_tween().set_parallel(true)
-	t1.tween_property(stars, "warp", 0.68, INTRO_STAR_WARP_SEC).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
-	t1.tween_property(_intro_black, "color:a", 0.0, INTRO_STAR_WARP_SEC * 0.68)
-	await t1.finished
-	# 2. Warp to the planet: it rushes up out of the tunnel to fill the view.
-	var t2 := create_tween().set_parallel(true)
-	t2.tween_property(stars, "warp", 1.0, INTRO_WARP_TO_PLANET_SEC).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
-	t2.tween_property(core, "planet_scale", max_scale, INTRO_WARP_TO_PLANET_SEC).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
-	t2.tween_property(core, "modulate:a", 1.0, INTRO_WARP_TO_PLANET_SEC * 0.78).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	await t2.finished
-	stars.warp = 0.0
-	# 3. The planet's name, after a white flash; the zoom loop begins its long fade.
-	if _zoom_loop and _zoom_loop.playing:
-		var zf := _zoom_loop.create_tween()
-		zf.tween_property(_zoom_loop, "volume_db", -60.0, INTRO_ZOOM_LOOP_FADE_OUT_SEC).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-		zf.tween_callback(_zoom_loop.stop)
-	var flash := ColorRect.new()
-	flash.size = ARENA.size
-	flash.color = Color(1, 1, 1, 0)
-	overlay.add_child(flash)
-	var tf := create_tween()
-	tf.tween_property(flash, "color:a", 1.0, INTRO_NAME_FLASH_IN_SEC).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	tf.tween_property(flash, "color:a", 0.0, INTRO_NAME_FLASH_OUT_SEC).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
-	await tf.finished
-	flash.queue_free()
+	var max_scale := intro_close_scale()
+	if intro_from != "planet":
+		if intro_from != "warp":
+			await get_tree().create_timer(INTRO_BLACK_HOLD_SEC).timeout
+			# 1. Star warp: the streaks accelerate while the black lifts (the
+			# zoom loop is the only sound here).
+			var t1 := create_tween().set_parallel(true)
+			t1.tween_property(stars, "warp", 0.68, INTRO_STAR_WARP_SEC).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+			t1.tween_property(_intro_black, "color:a", 0.0, INTRO_STAR_WARP_SEC * 0.68)
+			await t1.finished
+		# 2. Warp to the planet: it appears as a speck at the end of the tunnel
+		# and rushes up to fill the view (it grows; it doesn't fade in).
+		core.modulate.a = 1.0
+		var t2 := create_tween().set_parallel(true)
+		t2.tween_property(stars, "warp", 1.0, INTRO_WARP_TO_PLANET_SEC).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+		t2.tween_property(core, "planet_scale", max_scale, INTRO_WARP_TO_PLANET_SEC).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+		await t2.finished
+		stars.warp = 0.0
+		# 3. The planet's name, after a white flash over the whole screen; the
+		# zoom loop begins its long fade.
+		if _zoom_loop and _zoom_loop.playing:
+			var zf := _zoom_loop.create_tween()
+			zf.tween_property(_zoom_loop, "volume_db", -60.0, INTRO_ZOOM_LOOP_FADE_OUT_SEC).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+			zf.tween_callback(_zoom_loop.stop)
+		var flash := ColorRect.new()
+		flash.size = Vector2(320, 180)
+		flash.color = Color(1, 1, 1, 0)
+		flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(flash)
+		var tf := create_tween()
+		tf.tween_property(flash, "color:a", 1.0, INTRO_NAME_FLASH_IN_SEC).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		tf.tween_property(flash, "color:a", 0.0, INTRO_NAME_FLASH_OUT_SEC).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+		await tf.finished
+		flash.queue_free()
+	_intro_warp.queue_free()
 	var name_l := Art.shadow_label(str(header.get("planet_name", planet_type)).to_upper(), Pal.TEXT, 2)
 	overlay.add_child(name_l)
 	name_l.position = Vector2(88 - Art.text_width(name_l.text, 2) / 2.0, 14)
@@ -2436,6 +2469,48 @@ func _finish(result: String, next: String = "") -> void:
 
 # ============================================================ inner nodes ===
 
+class IntroWarp extends Node2D:
+	## The intro's star warp, full screen: coloured streaks pouring out of the
+	## arena's centre (the same look as the cinematic warp), at m.stars.warp speed.
+	var m
+	var pts := []
+	const C := Vector2(160, 90)
+
+	func _ready() -> void:
+		for i in 150:
+			pts.append(_star(true))
+
+	func _star(anywhere: bool) -> Dictionary:
+		var cols := [Pal.SYNC.lerp(Pal.BLUE, 0.3), Pal.SYNC, Pal.LEMON, Pal.WHITE, Pal.WHITE]
+		var r := randf_range(4.0, 170.0) if anywhere else randf_range(2.0, 24.0)
+		return {"p": C + Vector2.from_angle(randf() * TAU) * r, "z": randf_range(0.25, 1.0), "c": cols[randi() % cols.size()]}
+
+	func _process(delta: float) -> void:
+		var k: float = 0.15 + m.stars.warp * 1.6
+		for s in pts:
+			var v: Vector2 = s.p - C
+			s.p += v.normalized() * (6.0 + k * 300.0) * s.z * (0.35 + v.length() / 90.0) * delta
+			if not Rect2(-20, -20, 360, 220).has_point(s.p):
+				var f := _star(false)
+				s.p = f.p
+				s.z = f.z
+				s.c = f.c
+		queue_redraw()
+
+	func _draw() -> void:
+		var k: float = 0.15 + m.stars.warp * 1.6
+		for s in pts:
+			var p: Vector2 = s.p
+			var dirv: Vector2 = (p - C).normalized()
+			var dist := (p - C).length()
+			var length: float = (1.0 + k * 22.0 * s.z) * clampf(dist / 60.0, 0.2, 1.6)
+			var col: Color = s.c
+			col.a = clampf(0.25 + s.z * 0.75, 0.0, 1.0) * clampf(dist / 20.0, 0.0, 1.0)
+			var n := maxi(1, int(length))
+			for i in n:
+				draw_rect(Rect2((p - dirv * i).round(), Vector2.ONE), Color(col, col.a * (1.0 - float(i) / n)))
+
+
 class StarLayer extends Node2D:
 	var m
 	var pts := []
@@ -2474,8 +2549,7 @@ class StarLayer extends Node2D:
 			var p: Vector2 = (s.p + sway * s.z).round()
 			var a: float = 0.4 + 0.6 * (0.5 + 0.5 * sin(t * 2.0 + s.ph))
 			if warp > 0.0:
-				var dirv: Vector2 = (s.p - Vector2(88, 88)).normalized()
-				draw_line(p, p - dirv * (4.0 + warp * 20.0 * s.z), Color(Pal.SYNC.lerp(Pal.WHITE, s.z), 0.8), 1.0)
+				continue # the full-screen IntroWarp draws the streaks
 			elif s.k == 0:
 				draw_rect(Rect2(p, Vector2.ONE), Color(Pal.WHITE, a * s.z))
 			else:

@@ -474,12 +474,14 @@ func deploy_first() -> void:
 	c.particles.clear()
 	c.set_vignette(1.3, 0.3)
 	Sfx.play("warp_hit", 0.7, -6.0)
-	var big := c.sprite(Art.planet("green_planet", 150, 0), Vector2(160, 100))
+	# the same close-up the mission intro holds on, so the hand-over is seamless
+	var big := c.sprite(Art.planet("green_planet", 128, 0), Vector2(160, 90))
+	big.scale = Vector2.ONE * Mission.intro_close_scale() * 16.0 / 128.0
 	await s.say("", ["Everything stops.", "A planet fills your vision.", "Terra Virex. Whole. Fragile."])
 	await s.say("~", "I am it.")
 	if m.world:
 		m.world.visible = false
-	var res: Dictionary = await m.start_mission("terra_virex_level_01", false, true, c)
+	var res: Dictionary = await m.start_mission("terra_virex_level_01", false, true, c, {}, false, "planet")
 	await aftermath(res)
 
 

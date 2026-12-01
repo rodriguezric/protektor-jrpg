@@ -1,5 +1,15 @@
 # Patch Notes
 
+## 2026-11-30 21:46 EST — `bugfix_level_loading_intro` (v0.66.1)
+
+The warp into a level fills the whole screen, on the same dark background as everything else.
+
+- The star warp at the start of a level used to stream only inside the square play area, with empty bars on either side. It also faded in from a pure-black square that didn't match the dark ink around it, and the white flash at the planet was a square too. The warp now pours out across the whole screen in the same colored streaks as the story's warp, and the fade-in and flash cover the full screen in the same ink.
+- The planet no longer fades in, half see-through, during the warp. It appears solid as a speck at the end of the tunnel and zooms up to fill the view.
+- Deploying from the hub no longer cuts from the story's warp (seen through a round vignette) back to black and then warps again. The level's warp carries straight on from the one already running.
+- First mission: the story already warps you in and shows Terra Virex up close, so the level no longer warps a second time. It picks up on that same close-up, shows the planet's name, pulls back and forms the Protektor.
+- Code: new `Mission.IntroWarp` (full-screen warp) and `intro_from` ("warp" / "planet") with `Mission.intro_close_scale()` in scripts/mission.gd; `start_mission(..., intro_from)` in scripts/main.gd; `StoryHub.deploy` (scripts/story_hub.gd) and the first mission hand-over in scripts/story_academy.gd. The `introcheck` autotest takes `PK_FROM=planet`.
+
 ## 2026-11-30 21:25 EST — `feature_juicy_title` (v0.66.0)
 
 The title screen got a visual overhaul.
