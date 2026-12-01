@@ -2255,6 +2255,14 @@ func _run(scenario: String) -> void:
 			if OS.get_environment("PK_DEPLOY") != "":
 				main.load_map(Maps.commons(), Vector2i(12, 12), 1)
 				main.story.hub.deploy("terra_virex_level_01")
+			elif OS.get_environment("PK_FROM") == "planet":
+				# the first story mission's hand-over: the planet close up on a cinematic
+				var c := Cinema.open()
+				var big := c.sprite(Art.planet("green_planet", 128, 0), Vector2(160, 90))
+				big.scale = Vector2.ONE * Mission.intro_close_scale() * 16.0 / 128.0
+				await wait(0.5)
+				await shot("intro_cover")
+				main.start_mission("terra_virex_level_01", false, true, c, {}, false, "planet")
 			else:
 				main.start_mission("terra_virex_level_01", false, true)
 			var n := int(OS.get_environment("PK_N")) if OS.get_environment("PK_N") != "" else 45

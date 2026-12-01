@@ -327,15 +327,18 @@ func wipe_out() -> void:
     await tw.finished
 
 
-func start_mission(level_id: String, arcade_mode: bool = false, intro: bool = true, cover: CanvasItem = null, data: Dictionary = {}, training_mode: bool = false) -> Dictionary:
+func start_mission(level_id: String, arcade_mode: bool = false, intro: bool = true, cover: CanvasItem = null, data: Dictionary = {}, training_mode: bool = false, intro_from: String = "") -> Dictionary:
     ## Plays one mission JSON. Returns {result, score, ...}.
     ## cover: a cinematic still on screen; the mission starts beneath it and the
     ## cover dissolves away, so there is no cut or flash into the warp.
+    ## intro_from: what the cover already showed, so the intro picks up from it
+    ## ("warp": the stars are already streaming; "planet": the planet fills the view).
     if world:
         world.visible = false
         world.paused = true
     var m := Mission.new()
     mission_layer.add_child(m)
+    m.intro_from = intro_from
     m.setup(level_id, arcade_mode, intro, data, training_mode)
     await get_tree().process_frame
     if cover:
