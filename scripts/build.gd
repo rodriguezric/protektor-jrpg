@@ -1,0 +1,61 @@
+class_name Build
+## What this build is: edition (full game or demo) and storefront (Steam,
+## itch.io or none). Every edition/store check in the game goes through here,
+## never OS.has_feature() directly, so there is one place to change.
+##
+## The answers come from custom feature tags set on each export preset
+## (custom_features in export_presets.cfg):
+##   demo         the demo edition (absent = full game)
+##   steam / itch the storefront (absent = the rodriguezric.com site builds)
+## Preset matrix (the export scripts create / check these):
+##   web, Android, Windows Desktop (site builds) ...... ""
+##   Steam Windows, Steam Linux ....................... "steam"
+##   Steam Windows Demo, Steam Linux Demo ............. "steam,demo"
+##   itch Windows, itch Linux, itch Web ............... "itch"
+##   itch Windows Demo, itch Linux Demo, itch Web Demo  "itch,demo"
+##
+## Custom tags only exist in exported builds, so editor and autotest runs can
+## pretend with PK_DEMO=1 and PK_STORE=steam|itch. Those are read only in debug
+## builds; a release export ignores them.
+##
+## Saves: every edition and store must share one user:// folder so a demo save
+## continues in the full game. Godot names that folder after
+## application/config/name, so never override the name per tag (no
+## "config/name.demo"); set the demo's window title in code instead. Leave
+## use_custom_user_dir off too: turning it on moves desktop saves out of
+## app_userdata/ and existing players would lose them.
+
+const STORES := ["steam", "itch"]
+
+
+static func is_demo() -> bool:
+	return OS.has_feature("demo") or _dev_override("PK_DEMO") not in ["", "0"]
+
+
+static func edition() -> String:
+	## "demo" or "full".
+	return "demo" if is_demo() else "full"
+
+
+static func store() -> String:
+	## "steam", "itch", or "" for the site builds and dev runs.
+	for s in STORES:
+		if OS.has_feature(s):
+			return s
+	var o := _dev_override("PK_STORE")
+	return o if o in STORES else ""
+
+
+static func is_store(s: String) -> bool:
+	return store() == s
+
+
+static func describe() -> String:
+	## For logs and crash reports, e.g. "demo/steam" or "full/site".
+	return "%s/%s" % [edition(), store() if store() != "" else "site"]
+
+
+static func _dev_override(name: String) -> String:
+	if not OS.is_debug_build():
+		return ""
+	return OS.get_environment(name).strip_edges().to_lower()

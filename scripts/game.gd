@@ -51,6 +51,7 @@ var touch_running := false
 
 func _ready() -> void:
 	rng.randomize()
+	print("Protektor v%s, %s build" % [ProjectSettings.get_setting("application/config/version", "?"), Build.describe()])
 	_init_save_dir()
 	load_settings()
 	_migrate_legacy_save()
@@ -475,7 +476,8 @@ func save() -> void:
 		return
 	profile.weapon = story.get("weapon", "basic")
 	var data := {"player_name": player_name, "look": look, "brows": brows, "vars": vars, "story": story, "chapter": chapter,
-		"saved_at": int(Time.get_unix_time_from_system())}
+		"saved_at": int(Time.get_unix_time_from_system()),
+		"edition": Build.edition(), "store": Build.store()}
 	var f := FileAccess.open(slot_path(slot), FileAccess.WRITE)
 	if f:
 		f.store_string(JSON.stringify(data))

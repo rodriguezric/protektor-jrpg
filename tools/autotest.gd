@@ -867,6 +867,19 @@ func _run(scenario: String) -> void:
 		await _touch_mg()
 		return
 	match scenario:
+		"edition":
+			# Build tags (PK_DEMO / PK_STORE stand in for export tags in debug
+			# runs) and the edition/store stamp on a slot save.
+			print("[edition] demo=%s edition=%s store='%s' describe=%s debug=%s" % [Build.is_demo(), Build.edition(), Build.store(), Build.describe(), OS.is_debug_build()])
+			Game.in_story = true
+			Game.slot = 3
+			Game.player_name = "EDITION"
+			Game.save()
+			var d = JSON.parse_string(FileAccess.get_file_as_string(Game.slot_path(3)))
+			print("[edition] slot stamp edition=%s store='%s'" % [d.get("edition"), d.get("store")])
+			print("[edition] slot reloads=%s name=%s" % [Game.load_slot(3), Game.player_name])
+			print("[edition] user dir=%s" % OS.get_user_data_dir())
+			get_tree().quit()
 		"levelcheck":
 			await _levelcheck()
 			get_tree().quit()
