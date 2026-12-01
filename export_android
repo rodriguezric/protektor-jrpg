@@ -10,6 +10,8 @@
 # Every build is copied to the server and its download URL printed.
 # Needs the Android export templates and the SDK / JDK paths set in Godot's
 # Editor Settings (Export > Android); the debug keystore is ~/.android/debug.keystore.
+# Site build: the preset carries no edition/store tags (see scripts/build.gd for
+# the preset matrix); the tags are reset on every build.
 cd "$(dirname "$0")"
 GAME="protektor_rpg"
 DEST="rohins@rohins.com:/home/rohins/web/sites/rodriguezric.com/apks/"
@@ -32,6 +34,7 @@ if [ "$mode" = release ] && [ -z "$GODOT_ANDROID_KEYSTORE_RELEASE_PATH" ]; then
 	echo "Release builds need GODOT_ANDROID_KEYSTORE_RELEASE_PATH, _USER and _PASSWORD (see ./export_android help)." >&2
 	exit 1
 fi
+tools/preset_features.sh "Android" "" || exit 1
 version=$(sed -n 's/^config\/version="\(.*\)"/\1/p' project.godot)
 # keep the Android preset's version in step with the game's (code = major*10000+minor*100+patch)
 if [ -n "$version" ]; then

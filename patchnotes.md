@@ -1,5 +1,14 @@
 # Patch Notes
 
+## 2026-12-01 12:13 EST — `feature_build_edition_tags` (v0.67.0)
+
+The game now knows which edition (full or demo) and which store (Steam, itch.io or the site) each build is for, so one codebase can ship to all of them.
+
+- Nothing changes in play yet. This is the groundwork for the demo, Steam and itch.io builds: each export preset declares what it is, and every fix and feature lands in every edition automatically.
+- Saves record which edition and store wrote them, so the full game will be able to continue a demo save. Saves stay in the same folder as before; no one loses progress.
+- The game logs its version and build kind at startup (e.g. `Protektor v0.67.0, full/site build`).
+- Code: new `Build` helper (scripts/build.gd) with `is_demo()`, `edition()`, `store()`, `is_store()` and `describe()`, reading the custom feature tags `demo`, `steam` and `itch`. Debug runs can pretend with `PK_DEMO=1` and `PK_STORE=steam|itch`; release exports ignore them. The preset matrix is documented in scripts/build.gd. Slot saves in scripts/game.gd gain `edition` and `store`. The config name is deliberately not overridden per tag and `use_custom_user_dir` stays off, because either would move the desktop save folder. New tools/preset_features.sh sets a preset's tags; export_web, export_windows and export_android reset their site presets to no tags on every build (export_web also stops on a failed export now). New `edition` autotest scenario prints the build state and checks the save stamp.
+
 ## 2026-11-30 21:46 EST — `bugfix_level_loading_intro` (v0.66.1)
 
 The warp into a level fills the whole screen, on the same dark background as everything else.

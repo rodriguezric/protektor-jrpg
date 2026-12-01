@@ -6,6 +6,8 @@
 # The game data is embedded in the .exe (binary_format/embed_pck=true), so the
 # one file is the whole game. Every build is copied to the server and its
 # download URL printed. Needs the Windows export templates for this Godot version.
+# Site build: the preset carries no edition/store tags (see scripts/build.gd for
+# the preset matrix); the tags are reset on every build.
 cd "$(dirname "$0")"
 GAME="protektor_rpg"
 DEST="rohins@rohins.com:/home/rohins/web/sites/rodriguezric.com/exes/"
@@ -23,6 +25,7 @@ if [ ! -f export_presets.cfg ] || ! grep -q "^name=\"$PRESET\"" export_presets.c
 	echo "No \"$PRESET\" preset in export_presets.cfg: add one in Project > Export." >&2
 	exit 1
 fi
+tools/preset_features.sh "$PRESET" "" || exit 1
 version=$(sed -n 's/^config\/version="\(.*\)"/\1/p' project.godot)
 # keep the .exe's file/product version in step with the game's (Windows wants four parts)
 if [ -n "$version" ]; then

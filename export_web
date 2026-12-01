@@ -1,5 +1,12 @@
 #!/bin/bash
-
-godot --headless --export-release "web" exports/index.html
+# Build the web version with the "web" export preset and upload it to
+# rodriguezric.com/protektor_rpg.
+# Site build: the preset carries no edition/store tags (see scripts/build.gd for
+# the preset matrix); the tags are reset on every build.
+cd "$(dirname "$0")"
+if ! tools/preset_features.sh "web" ""; then
+	echo "No \"web\" preset in export_presets.cfg: add one in Project > Export." >&2
+	exit 1
+fi
+godot --headless --export-release "web" exports/index.html || exit 1
 scp exports/index* rohins@rohins.com:/home/rohins/web/sites/rodriguezric.com/protektor_rpg
-
