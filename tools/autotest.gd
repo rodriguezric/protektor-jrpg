@@ -697,7 +697,23 @@ func _demo_test() -> void:
 		await shot("demo_end_montage2")
 		await tap("accept", 1.5)       # skip the montage
 		await shot("demo_end_card")
-		pcheck("no store buttons while the links are empty", DemoEnd.buttons().is_empty())
+		# one button per store link that's filled in (none while store.json is
+		# empty), then Back to title, which is always last
+		var l := Demo.links()
+		var want := 0
+		match Build.store():
+			"itch":
+				want = int(str(l.get("steam_store_url", "")) != "") + int(str(l.get("itch_url", "")) != "")
+			"steam":
+				want = int(str(l.get("steam_store_url", "")) != "")
+			_:
+				want = int(str(l.get("steam_store_url", "")) != "") + int(str(l.get("site_url", "")) != "")
+		pcheck("store buttons match the links (%d)" % want, DemoEnd.buttons().size() == want)
+		if want > 0:
+			await tap("accept", 0.8)   # a store button: logged, never opened in tests
+			pcheck("store button keeps the card open", is_instance_valid(de) and de.card_menu != null)
+		de.card_menu.index = de.card_menu.entries.size() - 1
+		de.card_menu._place_cursor()
 		await tap("accept", 2.5)       # Back to title
 	var back := false
 	for i in 20:
