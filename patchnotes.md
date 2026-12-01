@@ -1,5 +1,17 @@
 # Patch Notes
 
+## 2026-12-01 17:14 EST — `feature_itch_web_build` (v0.77.0)
+
+A browser version built for itch.io's game page, full game and demo, with a "Click or tap to play" start.
+
+- `./export_itch` builds the itch.io browser version into exports/itch/html5/ (and a zip beside it); `--demo` builds the demo into html5_demo/. 9 files, about 129 MB (107 MB for the demo), within itch.io's limits. Nothing is uploaded.
+- It runs single-threaded, so the itch page doesn't need its SharedArrayBuffer option, and has no install-as-app service worker (it only caches stale builds inside itch's frame). The canvas fills the embed.
+- itch web builds open on "Click or tap to play": that first click gives the game keyboard focus inside itch's frame and lets the browser start the sound. The first time, it also says saves stay in this browser and don't carry over to the desktop versions.
+- The script header lists the itch page settings to use: HTML, played in the browser, 1280x720 viewport, mobile friendly (landscape), fullscreen button on, SharedArrayBuffer off.
+- Checked in Chromium, inside a 1280x720 iframe like itch's: the start screen and note, the click into the title, keys working after the click, and the note staying gone after a reload (settings kept in browser storage). Not checked: Firefox, Safari, phones, and itch.io itself.
+- The export scripts now put a .gdignore in exports/ so the editor never imports exported files.
+- Code: new `WebStart` (scripts/web_start.gd), shown from main.gd before the studio card when `WebStart.needed()` (web + itch; PK_WEBSTART=1 in debug runs); `web_note_seen` joins the settings. tools/ensure_preset.py can make Web presets. New `export_itch` script ("itch Web" with tag itch, "itch Web Demo" with itch,demo).
+
 ## 2026-12-01 17:03 EST — `feature_demo_build` (v0.76.0)
 
 The demo edition: the prologue, the academy and all of Terra Virex up to the Aegis Relay, then a short story beat, a look at the six worlds still to come, and a thank-you card. Its save carries straight into the full game.

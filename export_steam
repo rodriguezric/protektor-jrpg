@@ -20,6 +20,8 @@
 # signing and notarization).
 # Needs the Windows and Linux export templates for this Godot version.
 cd "$(dirname "$0")"
+# keep the editor from importing anything that lands in exports/
+mkdir -p exports && touch exports/.gdignore
 mode=release
 demo=0
 platforms=(windows linux)

@@ -70,6 +70,8 @@ func _ready() -> void:
     if test_mission != "":
         test_level(test_mission)
         return
+    if WebStart.needed():
+        await WebStart.present(self)
     await company_splash()
     await CrashGuard.notice_previous(self)
     title()
