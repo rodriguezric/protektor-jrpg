@@ -19,6 +19,8 @@ func _init(p_s: Story) -> void:
 
 
 static func unlocked(id: String) -> bool:
+	if Demo.room_sealed(id):
+		return false
 	var n := Game.completed_count()
 	match id:
 		"archive":
@@ -33,6 +35,8 @@ static func unlocked(id: String) -> bool:
 
 
 static func unlock_hint(id: String) -> String:
+	if Demo.room_sealed(id):
+		return Demo.FULL_GAME_HINT
 	match id:
 		"archive":
 			return "Opens after two deployments."

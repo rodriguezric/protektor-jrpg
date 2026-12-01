@@ -52,6 +52,8 @@ var touch_running := false
 func _ready() -> void:
 	rng.randomize()
 	CrashGuard.install()
+	if Demo.on():
+		DisplayServer.window_set_title(Demo.window_title())
 	print("Protektor v%s, %s build" % [ProjectSettings.get_setting("application/config/version", "?"), Build.describe()])
 	_init_save_dir()
 	load_settings()

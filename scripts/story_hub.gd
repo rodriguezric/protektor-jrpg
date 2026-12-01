@@ -18,6 +18,10 @@ func _init(p_s: Story) -> void:
 
 func enter(res: Dictionary) -> void:
 	var m = s.m
+	if Demo.cut_reached():
+		# a demo save past the boss: straight to the end screen
+		await demo_end(false)
+		return
 	last_res = res
 	var resumed := res.is_empty() and int(Game.story.get("interval_count", 0)) > 0
 	if resumed:
@@ -785,7 +789,46 @@ func _terminal() -> void:
 		Sfx.music("low_mechanical_ambient", 1.0)
 		return
 	var res: Dictionary = await deploy(pick)
+	if Demo.cut_reached():
+		await demo_end()
+		return
 	await enter(res)
+
+
+func demo_end(fresh: bool = true) -> void:
+	## The demo's cut-off (Demo): after the Terra Virex boss, a short beat in
+	## the Commons, then DemoEnd's montage and thank-you card, then the title.
+	## The save is left where the full game picks it up: the interval after
+	## the boss, not yet used.
+	var m = s.m
+	if fresh:
+		Game.story.interval_used = false
+		Game.story.interval_count = int(Game.story.get("interval_count", 0)) + 1
+		used = false
+		s.save_at("hub")
+		m.load_map(_map(), Vector2i(12, 12), 1)
+		s.w.busy = true
+		Sfx.music("low_sync_hum", 1.2)
+		await m.fade_in(0.8)
+		var pala_here := s.a("pala") != null
+		await s.say("", ["The Aegis Relay goes dark. Terra Virex is quiet, for now.",
+			"Back in the Commons, the others drift in. Pala is already at the archive console." if pala_here else "Back in the Commons, the others drift in."])
+		if s.a("pala") != null:
+			s.a("pala").emote("...")
+			await s.say("pala", ["Did you see the readout before it cut out? It wasn't attacking the planet.", "It was listening. For us."], "anxious")
+			await s.say("pala", "Six more worlds on the board. And somebody already decided which of us comes back.", "sad")
+		await s.say("", "Your badge is warm. Synchronization: %d%%." % Game.sync_percent())
+		await m.fade_out(1.0)
+	var d := DemoEnd.new()
+	m.cine_layer.add_child(d)
+	await m.fade_in(0.5)
+	await d.run()
+	await m.fade_out(0.6)
+	d.queue_free()
+	if m.world:
+		m.world.queue_free()
+		m.world = null
+	m.title()
 
 
 func deploy(level_id: String) -> Dictionary:

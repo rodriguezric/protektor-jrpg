@@ -1,0 +1,16 @@
+# Left out of every demo pack (presets tagged "demo"; tools/preset_features.sh
+# adds these to the preset's exclude_filter). Only content the demo can't
+# reach (Demo.allows_planet keeps the story and Free Missions on Terra Virex):
+# the later worlds' missions and their planet music. Everything here is loaded
+# on demand (mission JSON when deployed, music by name), never preloaded.
+data/missions/glacien_ix_*
+data/missions/ignara_prime_*
+data/missions/tempestris_*
+data/missions/viscera_nova_*
+data/missions/umbra_vacua_*
+data/missions/mechanon_ascens_*
+music/ice_planet.*
+music/ignara_prime.*
+music/mechanon_ascens.*
+music/umbra_vacua.*
+music/viscera_nova.*
