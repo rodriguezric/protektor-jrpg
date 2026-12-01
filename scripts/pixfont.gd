@@ -100,10 +100,25 @@ const GLYPHS := {
 
 
 static func build() -> FontFile:
-	var keys := GLYPHS.keys()
-	var cols := 16
-	var rows := ceili(keys.size() / float(cols))
-	var atlas := Image.create_empty(cols * CELL.x, rows * CELL.y, false, Image.FORMAT_RGBA8)
+	## The letters above plus the control-prompt glyphs (Glyphs), packed left
+	## to right in rows of CELL.y; prompt glyphs are wider than a letter cell.
+	var glyphs := GLYPHS.duplicate()
+	glyphs.merge(Glyphs.all())
+	var keys := glyphs.keys()
+	const ATLAS_W := 512
+	var place := {}
+	var x := 0
+	var y := 0
+	for ch in keys:
+		var gw := 0
+		for ln in (glyphs[ch] as String).split("|"):
+			gw = maxi(gw, ln.length())
+		if x + gw + 1 > ATLAS_W:
+			x = 0
+			y += CELL.y
+		place[ch] = [x, y, gw]
+		x += gw + 1
+	var atlas := Image.create_empty(ATLAS_W, y + CELL.y, false, Image.FORMAT_RGBA8)
 	var f := FontFile.new()
 	var sz := Vector2i(SIZE, 0)
 	f.fixed_size = SIZE
@@ -111,19 +126,16 @@ static func build() -> FontFile:
 	f.allow_system_fallback = false
 	f.set_cache_ascent(0, SIZE, ASCENT)
 	f.set_cache_descent(0, SIZE, SIZE - ASCENT)
-	for i in keys.size():
-		var ch: String = keys[i]
-		var lines: PackedStringArray = (GLYPHS[ch] as String).split("|")
-		var gw := 0
-		for ln in lines:
-			gw = maxi(gw, ln.length())
-		var ax := (i % cols) * CELL.x
-		var ay := (i / cols) * CELL.y
-		for y in lines.size():
-			for x in lines[y].length():
-				if lines[y][x] == "#":
-					atlas.set_pixel(ax + x, ay + y, Color.WHITE)
-		var cp := ch.unicode_at(0)
+	for ch in keys:
+		var lines: PackedStringArray = (glyphs[ch] as String).split("|")
+		var ax: int = place[ch][0]
+		var ay: int = place[ch][1]
+		var gw: int = place[ch][2]
+		for gy in lines.size():
+			for gx in lines[gy].length():
+				if lines[gy][gx] == "#":
+					atlas.set_pixel(ax + gx, ay + gy, Color.WHITE)
+		var cp := (ch as String).unicode_at(0)
 		f.set_glyph_advance(0, SIZE, cp, Vector2(gw + 1, 0))
 		f.set_glyph_offset(0, sz, cp, Vector2(0, -ASCENT))
 		f.set_glyph_size(0, sz, cp, Vector2(gw, CELL.y))

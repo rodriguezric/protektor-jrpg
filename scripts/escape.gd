@@ -67,8 +67,9 @@ func run() -> void:
 	var banner := Art.shadow_label("ESCAPE", Pal.SYNC, 2)
 	banner.position = Vector2(160 - Art.text_width("ESCAPE", 2) / 2.0, 70)
 	add_child(banner)
-	var help := Art.shadow_label("Arrows steer. Don't stop.", Pal.TEXT)
-	help.position = Vector2(160 - Art.text_width(help.text) / 2.0, 92)
+	var help := Art.shadow_label("", Pal.TEXT)
+	help.position.y = 92
+	Prompts.watch(help, "{move} steer. Don't stop.", "Steer with the stick. Don't stop.", 160)
 	add_child(help)
 	var tw := create_tween()
 	tw.tween_interval(1.6)

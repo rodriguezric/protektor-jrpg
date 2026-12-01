@@ -89,7 +89,7 @@ func _init() -> void:
 
 func _process(delta: float) -> void:
 	t += delta
-	help.text = "Tap letters to type   B erase" if Game.touch_active else "Z type   X erase   Left/Right on Look/Brows to change"
+	help.text = Prompts.text("{accept} type   {cancel} erase   {leftright} on Look/Brows to change", "Tap letters to type   B erase")
 	var spec := Game.player_spec("home")
 	pic.texture = Art.portrait(spec, "", false, false, 2)
 	sprite.texture = Art.person(spec, 0, [0, 1, 0, 3][int(t * 6.0) % 4])

@@ -102,6 +102,23 @@ func _process(delta: float) -> void:
 			l.modulate.a = 0.4 if randf() < glitch * 0.05 else 1.0
 
 
+static func controls_lines() -> Array:
+	## The Controls page, for the way you're playing right now (Prompts).
+	var shield := "Your BACK raises the shield. Turn away from asteroids and enemy fire to block them. Drones must be shot."
+	match Prompts.scheme:
+		"touch":
+			return ["The stick on the left walks (push far to run). Tap to talk and confirm; tap a choice, then tap it again.",
+				"In a deployment the stick on the left aims. Tap anywhere else to fire, and hold to keep firing.", shield,
+				"The top-right button pauses a deployment."]
+		"pad":
+			return [Prompts.text("{stick} or {move} walk; hold {run} to run. {accept} talks, examines and confirms. {cancel} opens this menu."),
+				Prompts.text("In a deployment, turn with {stick}. {accept} fires the beam from your FRONT."), shield,
+				Prompts.text("{pause} pauses a deployment.")]
+	return [Prompts.text("{move} or WASD walk; hold {run} to run. {accept} talks, examines and confirms. {cancel} opens this menu."),
+		Prompts.text("In a deployment, turn with {move}, WASD or the mouse. {accept} or {click} fires the beam from your FRONT."), shield,
+		Prompts.text("{pause} pauses a deployment.")]
+
+
 func run() -> String:
 	var opts := ["Close", "Save", "Options", "Files", "Controls", "Title"]
 	if CrashGuard.can_quit():
@@ -129,12 +146,7 @@ func run() -> String:
 		if r >= 4:
 			r -= 3
 		if r == 1:
-			await Game.main.dialog.say(["Arrows/WASD walk. Shift runs. Z talks, examines and confirms. X opens this menu.",
-				"In a deployment, turn with the arrows, WASD, the mouse or a stick. Z, Space or left-click fires the beam from your FRONT.",
-				"Your BACK raises the shield. Turn away from asteroids and enemy fire to block them. Drones must be shot.",
-				"Esc pauses a deployment.",
-				"Touch: the stick on the left walks (push far to run). Tap to talk and confirm; tap a choice, then tap it again.",
-				"In a deployment the stick on the left aims. Tap anywhere else to fire, and hold to keep firing. The top-right button pauses."], "", {"sys": true, "voice": "system"})
+			await Game.main.dialog.say(controls_lines(), "", {"sys": true, "voice": "system"})
 			continue
 		if r == 2:
 			var c: int = await Game.main.dialog.ask("Return to the title screen? Progress is saved at each interval.", ["Stay", "Return to title"], "", {"sys": true})

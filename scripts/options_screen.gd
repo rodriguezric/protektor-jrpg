@@ -117,7 +117,7 @@ func _refresh() -> void:
 	menu._place_cursor()
 	for id in bars:
 		bars[id].size = Vector2(50.0 * int(Game.settings[id]) / 10.0, 4)
-	help.text = "Tap a row, tap again to change" if Game.touch_active else "Left/Right change   X back"
+	help.text = Prompts.text("{leftright} change   {cancel} back", "Tap a row, tap again to change")
 
 
 func _change(id: String, step: int, wrap: bool) -> void:
