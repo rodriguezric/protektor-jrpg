@@ -2712,13 +2712,31 @@ func _run(scenario: String) -> void:
 			Game.mark_completed("terra_virex", 1)
 			Game.story.relationships.pala = 3
 			main.story.begin("hub")
-			await wait(5.0)
-			var w0 = main.world
-			var pala: Actor = w0.actor("pala")
-			w0.player.position = pala.position + Vector2(0, 14)
-			w0.player.face(1)
-			await wait(0.3)
-			await tap("accept", 0.5)
+			# The Commons plays its arrival lines first: wait until it is free,
+			# then walk up to Pala wherever she stands and talk, trying again
+			# until her conversation has started.
+			var talked := false
+			for i in 120:
+				await wait(0.5)
+				if Game.story.get("story_ending_requested", false) or main.dialog.visible and main.dialog.name_label.text.to_lower() == "pala":
+					talked = true
+					break
+				var w0 = main.world
+				if not is_instance_valid(w0) or w0.def.id != "commons":
+					continue
+				if main.dialog.visible:
+					await tap("accept", 0.2)
+					continue
+				if w0.busy:
+					continue
+				var pala: Actor = w0.actor("pala")
+				if pala == null:
+					continue
+				w0.player.position = pala.position + Vector2(0, 14)
+				w0.player.face(1)
+				await wait(0.2)
+				await tap("accept", 0.6)
+			print("[endflow] talked to pala=%s" % talked)
 			var got := false
 			for i in 150:
 				await wait(1.0)
