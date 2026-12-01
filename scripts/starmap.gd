@@ -90,6 +90,8 @@ func _set_help() -> void:
 
 
 func _unlocked(p: String) -> bool:
+	if not Demo.allows_planet(p):
+		return false
 	return Game.seen.has(p) if arcade else Game.is_planet_unlocked(p)
 
 
@@ -177,6 +179,13 @@ func _update_info() -> void:
 		return
 	var p: String = visible_planets[sel]
 	var info: Dictionary = Data.PLANET_INFO[p]
+	if not Demo.allows_planet(p) and (Game.seen.has(p) if arcade else Game.is_planet_unlocked(p)):
+		# a world the story has reached, kept for the full game
+		info_name.text = info.name.to_upper()
+		info_blurb.text = Demo.FULL_GAME_HINT
+		info_levels.text = ""
+		info_tag.text = "FULL GAME"
+		return
 	if not _unlocked(p):
 		info_name.text = "UNKNOWN SIGNAL"
 		info_blurb.text = "Access not granted."

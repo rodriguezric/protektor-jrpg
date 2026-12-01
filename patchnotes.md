@@ -1,5 +1,17 @@
 # Patch Notes
 
+## 2026-12-01 17:03 EST — `feature_demo_build` (v0.76.0)
+
+The demo edition: the prologue, the academy and all of Terra Virex up to the Aegis Relay, then a short story beat, a look at the six worlds still to come, and a thank-you card. Its save carries straight into the full game.
+
+- What the demo covers: the prologue, the academy (first deployment, Terra Virex 1), the hub intervals after Terra Virex 1 and 2, and the Terra Virex 3 boss. Beating the Aegis Relay ends the demo after the result screen.
+- The ending: a beat in the Commons (Pala at the archive console: the Relay was listening, six more worlds, someone has decided who comes back), then "Six worlds still calling" with each locked world and the boss that holds it, then "Thank you for playing" with what the full game has. Accept skips the montage.
+- Store buttons come from data/store.json (Steam page, itch.io page, the site). The links are empty for now, so the card shows only "Back to title"; a button appears as soon as its URL is filled in. Steam builds link the Steam page, itch builds the Steam wishlist and itch.io, site builds the site.
+- Inside the demo, Glacien IX and Ignara Prime still appear when the story unlocks them, but say "FULL GAME: Available in the full game" on the starmap and in Free Missions; Free Missions only offers Terra Virex. The Observation deck, Memorial and Rooftop say "Available in the full game" instead of their deployment counts.
+- Saves carry over: the demo leaves its save at the interval after the boss, and the full game continues from there. Continuing a finished demo save in the demo shows the ending again. Web demo saves stay in the browser, and the card says so.
+- The title shows a DEMO badge and the window title says "(Demo)". The demo pack leaves out the later worlds' missions and music (about 23 MB smaller).
+- Code: new `Demo` (scripts/demo.gd: allows_planet, cut_reached, room_sealed, links, window_title) and `DemoEnd` (scripts/demo_end.gd). `StoryHub.demo_end()` runs from the terminal after the boss and from `enter()` for a finished demo save. Locks in StarMap._unlocked / _update_info and StoryWing.unlocked / unlock_hint; badge in title_screen.gd; window title in game.gd. New data/store.json; new tools/demo_exclude.txt, applied by tools/preset_features.sh to every preset tagged demo. New `demo` autotest scenario (PK_DEMO=1; PK_DEMO_PHASE=carry loads the save in the full game).
+
 ## 2026-12-01 16:38 EST — `feature_steam_desktop_exports` (v0.75.0)
 
 Steam-ready Windows and Linux builds, full game and demo, from one command.

@@ -1,0 +1,8 @@
+{
+	"_note": "Store links for the demo's end screen and later Steamworks. Leave a URL empty and its button is hidden; an app ID of 0 means not set yet.",
+	"steam_store_url": "",
+	"steam_app_id": 0,
+	"steam_demo_app_id": 0,
+	"itch_url": "",
+	"site_url": ""
+}

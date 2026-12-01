@@ -586,6 +586,138 @@ func _access_test() -> void:
 	get_tree().quit()
 
 
+
+func _demo_test() -> void:
+	## PK_DEMO=1: the demo's locks, the Terra Virex boss cut-off, the end
+	## screens and the save; PK_DEMO_PHASE=carry (without PK_DEMO, same
+	## PK_SAVE_DIR) loads that save in the full game.
+	if OS.get_environment("PK_DEMO_PHASE") == "carry":
+		pcheck("full game build", not Demo.on())
+		pcheck("demo save found", Game.load_slot(1))
+		var ed = JSON.parse_string(FileAccess.get_file_as_string(Game.slot_path(1))).get("edition")
+		pcheck("save is from the demo (edition %s)" % ed, ed == "demo")
+		main.story.begin(Game.chapter)
+		for i in 40:
+			await wait(0.5)
+			if is_instance_valid(main.world) and main.world.def.id == "commons" and not main.cine_layer.get_children().any(func(c): return c is DemoEnd):
+				break
+		await wait(3.0)
+		await shot("demo_carry_commons")
+		pcheck("full game continues in the Commons after the boss", is_instance_valid(main.world) and main.world.def.id == "commons" and Game.highest("terra_virex") >= 3)
+		pcheck("next worlds open in the full game", Demo.allows_planet("glacien_ix") and Game.is_planet_unlocked("glacien_ix"))
+		print("[padplay] done: %d failed %s" % [pad_fails.size(), pad_fails])
+		get_tree().quit()
+		return
+	pcheck("demo build", Demo.on())
+	main.title()
+	await wait(6.0)
+	await shot("demo_title")
+	for c in main.cine_layer.get_children():
+		c.queue_free()
+	# a demo save that has cleared Terra Virex 1 and 2
+	Game.new_game()
+	Game.slot = 1
+	Game.player_name = "Ari"
+	Game.mark_completed("terra_virex", 1)
+	Game.mark_completed("terra_virex", 2)
+	Game.story.interval_count = 2
+	Game.story.interval_used = true
+	Game.story.terminal_seen = true
+	Game.chapter = "hub"
+	pcheck("Glacien IX unlocked by the story but kept for the full game", Game.is_planet_unlocked("glacien_ix") and not Demo.allows_planet("glacien_ix"))
+	pcheck("archive opens, observation sealed for the full game", StoryWing.unlocked("archive") and not StoryWing.unlocked("observation") and StoryWing.unlock_hint("observation") == Demo.FULL_GAME_HINT)
+	# Free Missions: only Terra Virex even if the others were seen
+	Game.seen.append("glacien_ix")
+	var fm := StarMap.new()
+	main.cine_layer.add_child(fm)
+	fm.setup(true, false)
+	pcheck("Free Missions: Glacien IX locked", not fm._unlocked("glacien_ix") and fm._unlocked("terra_virex"))
+	fm.sel = fm.visible_planets.find("glacien_ix")
+	fm._update_info()
+	await wait(0.3)
+	await shot("demo_freemissions_locked")
+	fm.queue_free()
+	Game.seen.erase("glacien_ix")
+	# the hub, then the terminal: deploy to the boss
+	main.story.begin("hub")
+	for i in 30:
+		await wait(0.5)
+		if is_instance_valid(main.world) and main.world.def.id == "commons" and not main.world.busy and not main.dialog.visible:
+			break
+	var td := {"done": false}
+	var term := func() -> void:
+		await main.story.hub._terminal()
+		td.done = true
+	term.call()
+	var sm: StarMap = null
+	for i in 40:
+		await wait(0.25)
+		var found: Array = main.cine_layer.get_children().filter(func(c): return c is StarMap)
+		if not found.is_empty():
+			sm = found[0]
+			break
+	await wait(1.5)
+	await shot("demo_starmap")
+	sm.sel = sm.visible_planets.find("glacien_ix")
+	sm._update_info()
+	await wait(0.2)
+	await shot("demo_starmap_glacien")
+	pcheck("starmap: Glacien IX shows FULL GAME", sm.info_tag.text == "FULL GAME")
+	sm.sel = sm.visible_planets.find("terra_virex")
+	sm._update_info()
+	await wait(0.2)
+	await tap("accept", 0.6)
+	for k in 3:
+		await tap("down", 0.15)
+	await shot("demo_levels")
+	await tap("accept", 0.5)
+	# the boss, by the bot, quickly and safely
+	OS.set_environment("PK_GOD", "1")
+	bot = true
+	Engine.time_scale = 4.0
+	var ended := false
+	var beat_shots := 0
+	for i in 400:
+		await wait(0.5)
+		if main.dialog.visible and is_instance_valid(main.world) and main.world.def.id == "commons" and beat_shots < 4:
+			Engine.time_scale = 1.0
+			await wait(1.2)
+			await shot("demo_beat_%d" % beat_shots)
+			beat_shots += 1
+		if main.cine_layer.get_children().any(func(c): return c is DemoEnd):
+			ended = true
+			break
+	Engine.time_scale = 1.0
+	bot = false
+	pcheck("the boss victory leads to the demo end", ended)
+	await shot("demo_end_montage")
+	var de: DemoEnd = main.cine_layer.get_children().filter(func(c): return c is DemoEnd)[0] if ended else null
+	if de:
+		await wait(3.0)
+		await shot("demo_end_montage2")
+		await tap("accept", 1.5)       # skip the montage
+		await shot("demo_end_card")
+		pcheck("no store buttons while the links are empty", DemoEnd.buttons().is_empty())
+		await tap("accept", 2.5)       # Back to title
+	var back := false
+	for i in 20:
+		await wait(0.5)
+		if main.cine_layer.get_children().any(func(c): return c is TitleScreen):
+			back = true
+			break
+	pcheck("back on the title", back)
+	var d = JSON.parse_string(FileAccess.get_file_as_string(Game.slot_path(1)))
+	pcheck("save left at the interval after the boss (chapter %s, interval %s, used %s, edition %s)" % [d.chapter, d.story.interval_count, d.story.interval_used, d.edition],
+		d.chapter == "hub" and int(d.story.interval_count) == 3 and not d.story.interval_used and d.edition == "demo")
+	# Continue on the title goes back to the end screen, not past the cut-off
+	Game.load_slot(1)
+	main.story.begin("hub")
+	await wait(2.0)
+	pcheck("continuing a finished demo save shows the end again", main.cine_layer.get_children().any(func(c): return c is DemoEnd))
+	print("[padplay] done: %d failed %s" % [pad_fails.size(), pad_fails])
+	get_tree().quit()
+
+
 func _boom() -> void:
 	## A deliberate script error for the hardening scenario's crash panel.
 	var d := {}
@@ -1422,6 +1554,8 @@ func _run(scenario: String) -> void:
 			print("[edition] slot reloads=%s name=%s" % [Game.load_slot(3), Game.player_name])
 			print("[edition] user dir=%s" % OS.get_user_data_dir())
 			get_tree().quit()
+		"demo":
+			await _demo_test()
 		"access":
 			await _access_test()
 		"rebind":
