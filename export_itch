@@ -1,0 +1,50 @@
+#!/bin/bash
+# Build the itch.io versions.
+#   ./export_itch                 the browser version (html5), full game
+#   ./export_itch --demo          the demo edition instead
+#   ./export_itch debug           debug templates
+# Output: exports/itch/html5/ (or html5_demo/) holding index.html and its
+# files, plus a zip of that folder next to it (exports/itch/html5.zip) for a
+# manual upload. Nothing is uploaded.
+#
+# Presets (export_presets.cfg is gitignored; this script creates them if missing):
+#   "itch Web"        Web, tags "itch"
+#   "itch Web Demo"   Web, tags "itch,demo" (also leaves out tools/demo_exclude.txt)
+# Both are single-threaded, so itch's "SharedArrayBuffer support" option is
+# NOT needed, and have no PWA service worker. The full preset matrix is in
+# scripts/build.gd.
+#
+# itch.io page settings for the html5 upload ("Embed options"):
+#   Kind of project: HTML; tick "This file will be played in the browser"
+#   Viewport: 1280 x 720; tick "Mobile friendly" (orientation: landscape) and
+#   "Fullscreen button" (the game also has its own, top right of the title)
+#   Leave "SharedArrayBuffer support" off.
+cd "$(dirname "$0")"
+# keep the editor from importing anything that lands in exports/
+mkdir -p exports && touch exports/.gdignore
+mode=release
+demo=0
+for a in "$@"; do
+	case "$a" in
+		--demo) demo=1 ;;
+		release|debug) mode=$a ;;
+		*) sed -n '2,21p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
+	esac
+done
+version=$(sed -n 's/^config\/version="\(.*\)"/\1/p' project.godot)
+preset="itch Web"; tags="itch"; channel="html5"
+if [ $demo = 1 ]; then preset="itch Web Demo"; tags="itch,demo"; channel="html5_demo"; fi
+python3 tools/ensure_preset.py "$preset" web || exit 1
+tools/preset_features.sh "$preset" "$tags" || exit 1
+dir="exports/itch/$channel"
+rm -rf "$dir" "exports/itch/$channel.zip"
+mkdir -p "$dir"
+godot --headless --export-$mode "$preset" "$dir/index.html" > "exports/itch/$channel.log" 2>&1
+if [ ! -f "$dir/index.html" ]; then
+	echo "Export failed for $preset (see exports/itch/$channel.log; check the web export templates)." >&2
+	exit 1
+fi
+(cd "$dir" && zip -qr "../$channel.zip" .)
+files=$(ls "$dir" | wc -l)
+size=$(du -sh "$dir" | cut -f1)
+echo "Built $dir ($preset, v$version, $mode): $files files, $size; zip: exports/itch/$channel.zip"

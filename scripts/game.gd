@@ -659,7 +659,7 @@ func buzz(ms: int) -> void:
 ## Kept in their own file, shared by every slot.
 const SETTINGS_PATH := "user://protektor_settings.json"
 const TEXT_SPEEDS := [["Slow", 28.0], ["Normal", 48.0], ["Fast", 96.0], ["Instant", 0.0]]
-var settings := {"music": 8, "sfx": 8, "text": 1, "vibration": true, "touch_arrows": 0, "fullscreen": -1, "bindings": {}}
+var settings := {"music": 8, "sfx": 8, "text": 1, "vibration": true, "touch_arrows": 0, "fullscreen": -1, "bindings": {}, "web_note_seen": false}
 const TOUCH_ARROWS := ["Swipe", "Buttons", "Both"]
 
 
