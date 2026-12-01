@@ -9,6 +9,10 @@
 cd "$(dirname "$0")/.."
 preset="$1"; tags="$2"
 EXCLUDE="tools/* exports/*"      # always left out of every pack
+# itch builds never carry Steam-only files
+if [[ ",$tags," == *",itch,"* ]]; then
+	EXCLUDE="$EXCLUDE addons/godotsteam/* steam_appid.txt"
+fi
 # demo presets also leave out the content the demo can't reach
 if [[ ",$tags," == *",demo,"* ]]; then
 	EXCLUDE="$EXCLUDE $(grep -v '^#' tools/demo_exclude.txt | grep -v '^$' | tr '\n' ' ')"

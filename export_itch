@@ -1,50 +1,113 @@
 #!/bin/bash
-# Build the itch.io versions.
-#   ./export_itch                 the browser version (html5), full game
-#   ./export_itch --demo          the demo edition instead
-#   ./export_itch debug           debug templates
-# Output: exports/itch/html5/ (or html5_demo/) holding index.html and its
-# files, plus a zip of that folder next to it (exports/itch/html5.zip) for a
-# manual upload. Nothing is uploaded.
+# Build the itch.io versions, and (only when asked) upload them with butler.
+#   ./export_itch                     every channel: full game and demo, html5 + windows + linux
+#   ./export_itch web|windows|linux   one platform (both editions)
+#   ./export_itch --full | --demo     one edition (all platforms)
+#   ./export_itch debug               debug templates
+#   ./export_itch push                build, then push each channel with butler
+#                                     (needs ITCH_TARGET=user/game, butler installed
+#                                     and logged in: run `butler login` once)
+# Output, one folder per itch channel (the channel name is the folder name):
+#   exports/itch/html5/      exports/itch/html5-demo/      browser version (+ a .zip beside it)
+#   exports/itch/windows/    exports/itch/windows-demo/    Protektor.exe / "Protektor Demo.exe"
+#   exports/itch/linux/      exports/itch/linux-demo/      protektor.x86_64 / protektor_demo.x86_64
+# butler pushes each folder to ITCH_TARGET:<channel> with --userversion set to
+# the game's version, and only uploads what changed since the last push.
 #
 # Presets (export_presets.cfg is gitignored; this script creates them if missing):
-#   "itch Web"        Web, tags "itch"
-#   "itch Web Demo"   Web, tags "itch,demo" (also leaves out tools/demo_exclude.txt)
-# Both are single-threaded, so itch's "SharedArrayBuffer support" option is
-# NOT needed, and have no PWA service worker. The full preset matrix is in
-# scripts/build.gd.
+#   "itch Web" / "itch Windows" / "itch Linux"                  tags "itch"
+#   "itch Web Demo" / "itch Windows Demo" / "itch Linux Demo"   tags "itch,demo"
+# Demo presets also leave out tools/demo_exclude.txt; every itch preset leaves
+# out Steam-only files (GodotSteam, steam_appid.txt). The web presets are
+# single-threaded with no PWA service worker. Full matrix: scripts/build.gd.
 #
-# itch.io page settings for the html5 upload ("Embed options"):
-#   Kind of project: HTML; tick "This file will be played in the browser"
-#   Viewport: 1280 x 720; tick "Mobile friendly" (orientation: landscape) and
-#   "Fullscreen button" (the game also has its own, top right of the title)
-#   Leave "SharedArrayBuffer support" off.
+# itch.io page settings:
+#   - html5 / html5-demo: Kind of project HTML; tick "This file will be played
+#     in the browser" on ONE of them (the demo, while the full game is paid);
+#     viewport 1280 x 720; "Mobile friendly" (landscape); "Fullscreen button".
+#     Leave "SharedArrayBuffer support" off.
+#   - windows*, linux*: tick Windows / Linux on each upload. Mark the -demo
+#     channels as "Demo" and the others as the paid download (or "name your
+#     price" if you decide so; see docs in the itch_store_page card).
 cd "$(dirname "$0")"
 # keep the editor from importing anything that lands in exports/
 mkdir -p exports && touch exports/.gdignore
 mode=release
-demo=0
+editions=(full demo)
+platforms=(web windows linux)
+push=0
 for a in "$@"; do
 	case "$a" in
-		--demo) demo=1 ;;
+		--demo) editions=(demo) ;;
+		--full) editions=(full) ;;
 		release|debug) mode=$a ;;
-		*) sed -n '2,21p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
+		web|windows|linux) platforms=("$a") ;;
+		push) push=1 ;;
+		*) sed -n '2,34p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
 	esac
 done
-version=$(sed -n 's/^config\/version="\(.*\)"/\1/p' project.godot)
-preset="itch Web"; tags="itch"; channel="html5"
-if [ $demo = 1 ]; then preset="itch Web Demo"; tags="itch,demo"; channel="html5_demo"; fi
-python3 tools/ensure_preset.py "$preset" web || exit 1
-tools/preset_features.sh "$preset" "$tags" || exit 1
-dir="exports/itch/$channel"
-rm -rf "$dir" "exports/itch/$channel.zip"
-mkdir -p "$dir"
-godot --headless --export-$mode "$preset" "$dir/index.html" > "exports/itch/$channel.log" 2>&1
-if [ ! -f "$dir/index.html" ]; then
-	echo "Export failed for $preset (see exports/itch/$channel.log; check the web export templates)." >&2
-	exit 1
+if [ $push = 1 ]; then
+	# check everything before spending minutes on exports
+	if ! command -v butler > /dev/null; then
+		echo "butler isn't installed: get it from https://itch.io/docs/butler/ and run 'butler login'." >&2
+		exit 1
+	fi
+	if [ ! -f "$HOME/.config/itch/butler_creds" ] && [ ! -f "$HOME/Library/Application Support/itch/butler_creds" ]; then
+		echo "butler isn't logged in: run 'butler login' once." >&2
+		exit 1
+	fi
+	if [ -z "$ITCH_TARGET" ]; then
+		echo "Set ITCH_TARGET to your itch.io user/game, e.g. ITCH_TARGET=yourname/protektor ./export_itch push" >&2
+		exit 1
+	fi
 fi
-(cd "$dir" && zip -qr "../$channel.zip" .)
-files=$(ls "$dir" | wc -l)
-size=$(du -sh "$dir" | cut -f1)
-echo "Built $dir ($preset, v$version, $mode): $files files, $size; zip: exports/itch/$channel.zip"
+version=$(sed -n 's/^config\/version="\(.*\)"/\1/p' project.godot)
+IFS=. read -r vmaj vmin vpat <<< "$version"
+v4="${vmaj:-0}.${vmin:-0}.${vpat:-0}.0"
+[ -f icon.ico ] || python3 tools/make_ico.py || exit 1
+built=()
+for ed in "${editions[@]}"; do
+	for p in "${platforms[@]}"; do
+		suffix=""; tags="itch"; chan_suffix=""
+		if [ "$ed" = demo ]; then suffix=" Demo"; tags="itch,demo"; chan_suffix="-demo"; fi
+		case "$p" in
+			web) preset="itch Web$suffix"; channel="html5$chan_suffix"; file="index.html" ;;
+			windows) preset="itch Windows$suffix"; channel="windows$chan_suffix"; file="Protektor$suffix.exe" ;;
+			linux) preset="itch Linux$suffix"; channel="linux$chan_suffix"; file="protektor$([ "$ed" = demo ] && echo _demo).x86_64" ;;
+		esac
+		python3 tools/ensure_preset.py "$preset" "$p" || exit 1
+		tools/preset_features.sh "$preset" "$tags" || exit 1
+		if [ "$p" = windows ]; then
+			# keep the .exe's file/product version in step with the game's
+			python3 - "$preset" "$v4" <<'PY'
+import re, sys
+name, v4 = sys.argv[1], sys.argv[2]
+text = open("export_presets.cfg").read()
+blocks = re.split(r"(?m)^(?=\[preset\.\d+\]$)", text)
+out = []
+for b in blocks:
+    if re.search(r'^name="%s"$' % re.escape(name), b, re.M):
+        b = re.sub(r'(?m)^application/(file|product)_version=".*"$', lambda m: 'application/%s_version="%s"' % (m.group(1), v4), b)
+    out.append(b)
+open("export_presets.cfg", "w").write("".join(out))
+PY
+		fi
+		dir="exports/itch/$channel"
+		rm -rf "$dir" "exports/itch/$channel.zip"
+		mkdir -p "$dir"
+		godot --headless --export-$mode "$preset" "$dir/$file" > "exports/itch/$channel.log" 2>&1
+		if [ ! -f "$dir/$file" ]; then
+			echo "Export failed for $preset (see exports/itch/$channel.log; check the export templates)." >&2
+			exit 1
+		fi
+		[ "$p" = web ] && (cd "$dir" && zip -qr "../$channel.zip" .)
+		echo "Built $dir ($preset, v$version, $mode): $(ls "$dir" | wc -l) files, $(du -sh "$dir" | cut -f1)"
+		built+=("$channel")
+	done
+done
+if [ $push = 1 ]; then
+	for channel in "${built[@]}"; do
+		butler push "exports/itch/$channel" "$ITCH_TARGET:$channel" --userversion "$version" || exit 1
+	done
+	echo "Pushed ${#built[@]} channels to $ITCH_TARGET (v$version)."
+fi
