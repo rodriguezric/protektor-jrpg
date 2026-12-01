@@ -1,5 +1,15 @@
 # Patch Notes
 
+## 2026-12-01 16:38 EST — `feature_steam_desktop_exports` (v0.75.0)
+
+Steam-ready Windows and Linux builds, full game and demo, from one command.
+
+- `./export_steam` builds the Steam Windows (.exe) and Linux (x86_64) versions into exports/steam/<platform>/, one self-contained file per depot folder, ready for SteamPipe. `--demo` builds the demo edition into exports/steam_demo/<platform>/; `windows` / `linux` build one platform; `debug` uses debug templates. Nothing is uploaded.
+- The Windows .exe carries the game's icon at every size (16 to 256 px) and its version (0.75.0.0), company and product name in the file properties.
+- The builds report themselves as Steam builds (full/steam or demo/steam), start in a 1280x720 resizable window with sharp whole-number scaling, and leave the dev tools out of the pack.
+- Checked: the Linux full and demo builds launch from a clean folder; the exported game plays the prologue into the academy and a hub-to-mission-to-hub loop with no errors; the .exe's icon and version resources are present. Not checked: launching the .exe on Windows (wine on this machine fails while setting up its prefix).
+- Code: new `export_steam` script; new tools/ensure_preset.py creates the four Steam presets ("Steam Windows" / "Steam Linux" with tag steam, "... Demo" with steam,demo) in the gitignored export_presets.cfg; new tools/make_ico.py writes icon.ico from icon.png. macOS is left for later (signing and notarization).
+
 ## 2026-12-01 14:52 EST — `bugfix_starmap_help_overflows_with_keycaps` (v0.74.3)
 
 The starmap's control hint no longer runs off the screen with a keyboard.

@@ -1,0 +1,70 @@
+#!/bin/bash
+# Build the Steam desktop versions, ready to hand to SteamPipe as depots.
+#   ./export_steam                    full game, Windows and Linux, release
+#   ./export_steam --demo             the demo edition instead
+#   ./export_steam windows|linux      one platform only
+#   ./export_steam debug              debug templates (dev hooks such as PK_TEST work)
+# Output (one folder per depot; each holds the whole game in one file):
+#   exports/steam/windows/Protektor.exe        exports/steam_demo/windows/Protektor Demo.exe
+#   exports/steam/linux/protektor.x86_64       exports/steam_demo/linux/protektor_demo.x86_64
+# Nothing is uploaded: point SteamPipe's depot build scripts at those folders.
+#
+# Presets (export_presets.cfg is gitignored; this script creates them if missing):
+#   "Steam Windows"       Windows x86_64   custom_features "steam"
+#   "Steam Linux"         Linux x86_64     custom_features "steam"
+#   "Steam Windows Demo"  Windows x86_64   custom_features "steam,demo"
+#   "Steam Linux Demo"    Linux x86_64     custom_features "steam,demo"
+# All embed the pack, leave tools/ and exports/ out, and carry the app icon
+# (icon.ico, made by tools/make_ico.py) and the game's version. The full
+# preset matrix is in scripts/build.gd. macOS is not built yet (it needs
+# signing and notarization).
+# Needs the Windows and Linux export templates for this Godot version.
+cd "$(dirname "$0")"
+mode=release
+demo=0
+platforms=(windows linux)
+for a in "$@"; do
+	case "$a" in
+		--demo) demo=1 ;;
+		release|debug) mode=$a ;;
+		windows|linux) platforms=("$a") ;;
+		*) sed -n '2,22p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
+	esac
+done
+version=$(sed -n 's/^config\/version="\(.*\)"/\1/p' project.godot)
+IFS=. read -r vmaj vmin vpat <<< "$version"
+v4="${vmaj:-0}.${vmin:-0}.${vpat:-0}.0"
+[ -f icon.ico ] || python3 tools/make_ico.py || exit 1
+suffix=""; tags="steam"; dir="exports/steam"
+if [ $demo = 1 ]; then suffix=" Demo"; tags="steam,demo"; dir="exports/steam_demo"; fi
+for p in "${platforms[@]}"; do
+	case "$p" in
+		windows) preset="Steam Windows$suffix"; file="Protektor$suffix.exe" ;;
+		linux) preset="Steam Linux$suffix"; file="protektor$([ $demo = 1 ] && echo _demo).x86_64" ;;
+	esac
+	python3 tools/ensure_preset.py "$preset" "$p" || exit 1
+	tools/preset_features.sh "$preset" "$tags" || exit 1
+	# keep the .exe's file/product version in step with the game's
+	python3 - "$preset" "$v4" <<'PY'
+import re, sys
+name, v4 = sys.argv[1], sys.argv[2]
+text = open("export_presets.cfg").read()
+blocks = re.split(r"(?m)^(?=\[preset\.\d+\]$)", text)
+out = []
+for b in blocks:
+    # each block is one preset: its header and its [preset.N.options]
+    if re.search(r'^name="%s"$' % re.escape(name), b, re.M):
+        b = re.sub(r'(?m)^application/(file|product)_version=".*"$', lambda m: 'application/%s_version="%s"' % (m.group(1), v4), b)
+    out.append(b)
+open("export_presets.cfg", "w").write("".join(out))
+PY
+	mkdir -p "$dir/$p"
+	out="$dir/$p/$file"
+	rm -f "$out"
+	godot --headless --export-$mode "$preset" "$out" > "$dir/$p/export.log" 2>&1
+	if [ ! -f "$out" ]; then
+		echo "Export failed for $preset (see $dir/$p/export.log; check the export templates)." >&2
+		exit 1
+	fi
+	echo "Built $out ($preset, v$version, $mode)"
+done
