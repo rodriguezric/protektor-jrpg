@@ -75,6 +75,12 @@ var red_cells: Array = []
 var credits_earned := 0
 var facing := Vector2.UP
 var speed_scale := 1.0
+
+
+func pace() -> float:
+	## How fast threats, shots and bosses move: hit-stop (speed_scale) times
+	## the assist setting's slow-down.
+	return speed_scale * Access.pace_k()
 var _hitstun_until := 0.0
 var freeze := 0.0
 var threats: Array = []
@@ -444,6 +450,16 @@ func _build_right() -> void:
 		c.position = Vector2(5 + i * 12, 15)
 		ib.add_child(c)
 		red_cells.append(c)
+		if Access.colour_assist():
+			# armor cells: orange with a light edge instead of red on dark
+			c.modulate = Color(1.4, 1.15, 0.6)
+			var edge := ReferenceRect.new()
+			edge.border_color = Pal.CREAM
+			edge.editor_only = false
+			edge.border_width = 1.0
+			edge.size = c.texture.get_size() + Vector2(2, 2)
+			edge.position = Vector2(-1, -1)
+			c.add_child(edge)
 	var sb := Art.make_box("box")
 	sb.position = Vector2(0, 73)
 	sb.size = Vector2(68, 44)
@@ -645,7 +661,7 @@ func _intro() -> void:
 		flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(flash)
 		var tf := create_tween()
-		tf.tween_property(flash, "color:a", 1.0, INTRO_NAME_FLASH_IN_SEC).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		tf.tween_property(flash, "color:a", Access.flash_k(), INTRO_NAME_FLASH_IN_SEC).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 		tf.tween_property(flash, "color:a", 0.0, INTRO_NAME_FLASH_OUT_SEC).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 		await tf.finished
 		flash.queue_free()
@@ -723,7 +739,7 @@ func _sim_banner() -> void:
 func _arena_flash(c: Color, t: float, a: float = 0.9) -> void:
 	var r := ColorRect.new()
 	r.size = ARENA.size
-	r.color = Color(c, a)
+	r.color = Color(c, a * Access.flash_k())
 	overlay.add_child(r)
 	var tw := create_tween()
 	tw.tween_property(r, "color:a", 0.0, t)
@@ -1097,14 +1113,16 @@ func _boss_intro(e: Dictionary) -> void:
 		var k := float(i) / 5.0
 		warn.visible = true
 		sub.visible = i % 2 == 0
-		danger.color.a = 0.35 + 0.15 * k
+		danger.color.a = (0.35 + 0.15 * k) * Access.flash_k()
 		create_tween().tween_property(danger, "color:a", 0.0, 0.42)
 		Sfx.play("alarm", 0.9 + k * 0.15, -8.0)
 		shake(1.0 + k * 3.0, 0.45)
-		# the HUD and the planet glitch harder each pulse
-		left_panel.position = lp0 + Vector2(randi_range(-1, 1), randi_range(-1, 1)) * (1 + int(k * 2))
-		right_panel.position = rp0 + Vector2(randi_range(-1, 1), randi_range(-1, 1)) * (1 + int(k * 2))
-		core.modulate.a = 0.55 if i % 2 == 0 else 1.0
+		# the HUD and the planet glitch harder each pulse (not with reduced
+		# flashes)
+		if Access.glitches():
+			left_panel.position = lp0 + Vector2(randi_range(-1, 1), randi_range(-1, 1)) * (1 + int(k * 2))
+			right_panel.position = rp0 + Vector2(randi_range(-1, 1), randi_range(-1, 1)) * (1 + int(k * 2))
+			core.modulate.a = 0.55 if i % 2 == 0 else 1.0
 		if i >= 3:
 			Sfx.play("static", 1.0, -14.0)
 		if not await _staged_wait(0.25):
@@ -1351,7 +1369,7 @@ func spawn_enemy_shot(p: Vector2, dirv: Vector2, speed: float, dmg: float, r: fl
 
 
 func _update_shots(delta: float) -> void:
-	var sd := delta * speed_scale
+	var sd := delta * pace()
 	var area := Rect2(Vector2.ZERO, Vector2(L, L))
 	for s in shots.duplicate():
 		s.trail.push_front(s.lp)
@@ -1665,6 +1683,7 @@ func _check_all_destroyed() -> void:
 func damage_player(amount: float, _src) -> bool:
 	if not alive or finished or amount <= 0.0 or hp <= 0.0:
 		return false
+	amount *= Access.damage_k()
 	hits_taken += 1
 	Achievements.took_damage()
 	streak = 0
@@ -1701,6 +1720,9 @@ func damage_player(amount: float, _src) -> bool:
 
 
 func shake(a: float, t: float) -> void:
+	a *= Access.shake_k()
+	if a <= 0.0:
+		return
 	_shake_amt = maxf(a, _shake_amt if _shake_t > 0.0 else 0.0)
 	_shake_t = maxf(t, _shake_t)
 
@@ -2607,10 +2629,15 @@ class ShotLayer extends Node2D:
 		for s in m.shots:
 			var p: Vector2 = (s.lp * K).round()
 			var col: Color = Pal.EMBER if s.kind == "tank" else (Pal.BLOOD.lerp(Pal.PINK, 0.3) if s.kind == "boss" else Pal.VOID)
+			if Access.colour_assist():
+				# bright yellow on a dark rim: stands out from space and from
+				# your own cyan shots whatever colours you see
+				col = Pal.LEMON
+				draw_circle(p, maxf(1.5, s.r * K) + 2.0, Pal.INK)
 			for i in s.trail.size():
 				var q: Vector2 = (s.trail[i] * K).round()
 				draw_circle(q, maxf(0.5, s.r * K - i * 0.6), Color(col, 0.35 - i * 0.08))
-			var r: float = maxf(1.5, s.r * K)
+			var r: float = maxf(1.5, s.r * K) + (1.0 if Access.colour_assist() else 0.0)
 			var fl := 1.0 if int(Time.get_ticks_msec() / 60) % 2 == 0 else 0.0
 			draw_circle(p, r + 1.0, Color(col, 0.5))
 			draw_circle(p, r, col.lerp(Pal.WHITE, 0.3 * fl))

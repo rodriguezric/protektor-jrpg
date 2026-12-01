@@ -139,6 +139,9 @@ func _process(delta: float) -> void:
 
 
 func shake(amount: float, t: float) -> void:
+    amount *= Access.shake_k()
+    if amount <= 0.0:
+        return
     shake_amt = maxf(amount, shake_amt if shake_t > 0 else 0.0)
     shake_t = maxf(t, shake_t)
 
@@ -505,7 +508,7 @@ func _show_toasts() -> void:
 
 
 func flash(c: Color, t: float, a: float = 0.85) -> void:
-    fade_rect.color = Color(c, a)
+    fade_rect.color = Color(c, a * Access.flash_k())
     var tw := create_tween()
     tw.tween_property(fade_rect, "color:a", 0.0, t)
     await tw.finished

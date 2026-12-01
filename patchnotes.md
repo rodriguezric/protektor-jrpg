@@ -1,5 +1,19 @@
 # Patch Notes
 
+## 2026-12-01 14:30 EST — `feature_accessibility_options` (v0.74.0)
+
+New Options > Accessibility page: screen shake, flashes, toggle run, auto-advancing text, colour assist and an assist mode for deployments.
+
+- Screen shake: Off, Low or Full. Every screen shake follows it (deployments, story beats, the escape run), and picking Low or Full gives a small sample shake.
+- Flashes: Full or Reduced. Reduced dims full-screen and arena flashes to about a third (white flashes, boss warning pulses, the planet-name flash) and stops the HUD glitch jitter, blinking and the Pilot Status readout glitch.
+- Run: Hold (as before) or Toggle, where one press of Run starts running and another stops. Touch keeps push-far-to-run.
+- Auto-advance text: dialog pages move on by themselves after a reading pause that grows with the page's length. Choices still wait for you. Instant text was already a text speed.
+- Colour assist: enemy shots are drawn bright yellow on a dark rim (instead of dark violet on space), and armor integrity cells turn orange with a light edge.
+- Assist mode: deployments deal half damage and threats move at 80% speed. Story, world and ending achievements still unlock; the combat ones (aim, block and flawless streaks) don't while it's on, since they measure unassisted play. The page says so on that row.
+- Each row has a one-line explanation under the list. Everything takes effect at once, is saved, and works by pad.
+- Not added: a larger dialog font. At twice the size the 10 px pixel font leaves room for one and a half lines in the 320x180 dialog box.
+- Code: new `Access` (scripts/access.gd) with the settings defaults and `shake_k()`, `flash_k()`, `glitches()`, `run_toggle()`, `auto_advance()` / `reading_pause()`, `colour_assist()`, `damage_k()`, `pace_k()`, `blocks_achievement()`. `Mission.pace()` (hit-stop times assist) now drives threats, enemy shots and bosses. Hooks in main.gd (shake, flash), mission.gd (shake, arena and intro flashes, boss warning glitch, damage, shot drawing, armor cells), pilot_status.gd, world.gd (`_running()`), dialog.gd (`_wait_page()`), game.gd (achievement gate). New "access" page in OptionsScreen. New `access` autotest scenario (PK_ACCESS_PHASE=check for relaunch).
+
 ## 2026-12-01 14:22 EST — `feature_input_rebinding` (v0.73.0)
 
 Rebind your keys and pad buttons: Options > Controls.
