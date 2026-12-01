@@ -89,7 +89,7 @@ func _init() -> void:
 
 func _process(delta: float) -> void:
 	t += delta
-	help.text = Prompts.text("{accept} type   {cancel} erase   {leftright} on Look/Brows to change", "Tap letters to type   B erase")
+	help.text = Prompts.text("{accept} type  {cancel} erase  {pause} end  {leftright} Look/Brows", "Tap letters to type   B erase")
 	var spec := Game.player_spec("home")
 	pic.texture = Art.portrait(spec, "", false, false, 2)
 	sprite.texture = Art.person(spec, 0, [0, 1, 0, 3][int(t * 6.0) % 4])
@@ -147,24 +147,31 @@ func run() -> void:
 	while true:
 		await get_tree().process_frame
 		var moved := false
-		if Input.is_action_just_pressed("down"):
+		if Nav.pressed("down"):
 			cy = (cy + 1) % grid.size()
 			moved = true
-		elif Input.is_action_just_pressed("up"):
+		elif Nav.pressed("up"):
 			cy = (cy - 1 + grid.size()) % grid.size()
 			moved = true
-		elif Input.is_action_just_pressed("right"):
+		elif Nav.pressed("right"):
 			if cy == grid.size() - 1 and cx <= 1:
 				_change_look(1) if cx == 0 else _change_brows(1)
 			else:
 				cx += 1
 				moved = true
-		elif Input.is_action_just_pressed("left"):
+		elif Nav.pressed("left"):
 			if cy == grid.size() - 1 and cx <= 1:
 				_change_look(-1) if cx == 0 else _change_brows(-1)
 			else:
 				cx -= 1
 				moved = true
+		elif Input.is_action_just_pressed("pause"):
+			# Start (Esc / P on keys): jump to End, like a console name
+			# screen. Checked before cancel, which Start and Esc are also on;
+			# B, X and Backspace still erase.
+			cy = grid.size() - 1
+			cx = (grid[cy] as Array).size() - 1
+			moved = true
 		elif Input.is_action_just_pressed("cancel"):
 			if name_text.length() > 0:
 				name_text = name_text.substr(0, name_text.length() - 1)

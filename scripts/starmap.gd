@@ -193,9 +193,9 @@ func run() -> String:
 	while true:
 		await get_tree().process_frame
 		var old := sel
-		if Input.is_action_just_pressed("right") or Input.is_action_just_pressed("down"):
+		if Nav.pressed("right") or Nav.pressed("down"):
 			sel = (sel + 1) % visible_planets.size()
-		elif Input.is_action_just_pressed("left") or Input.is_action_just_pressed("up"):
+		elif Nav.pressed("left") or Nav.pressed("up"):
 			sel = (sel - 1 + visible_planets.size()) % visible_planets.size()
 		elif Input.is_action_just_pressed("cancel"):
 			Sfx.play("cancel")

@@ -180,9 +180,11 @@ func _process(_d: float) -> void:
 	if (rows.has("fullscreen") or rows.has("mode")) and Engine.get_process_frames() % 15 == 0:
 		_refresh_fullscreen()
 	var id: String = rows[menu.index]
-	if Input.is_action_just_pressed("right"):
+	# ranges repeat while held; on/off switches take one press each
+	var once := id in ["vibration", "fullscreen", "vsync", "mode"]
+	if Nav.pressed("right") if not once else Input.is_action_just_pressed("right"):
 		_change(id, 1, false)
-	elif Input.is_action_just_pressed("left"):
+	elif Nav.pressed("left") if not once else Input.is_action_just_pressed("left"):
 		_change(id, -1, false)
 
 

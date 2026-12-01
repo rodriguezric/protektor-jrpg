@@ -255,9 +255,9 @@ func _shelf_pick() -> int:
 		if not is_inside_tree():
 			return -1
 		var moved := 0
-		if Input.is_action_just_pressed("down"):
+		if Nav.pressed("down"):
 			moved = 1
-		elif Input.is_action_just_pressed("up"):
+		elif Nav.pressed("up"):
 			moved = -1
 		if moved != 0:
 			sel = (sel + moved + GAMES.size()) % GAMES.size()
