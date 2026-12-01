@@ -1,5 +1,19 @@
 # Patch Notes
 
+## 2026-11-30 21:25 EST — `feature_juicy_title` (v0.66.0)
+
+The title screen got a visual overhaul.
+
+- New chrome PROTEKTOR logo: chunky letters with a white-to-cyan top, a dark horizon line, a teal lower half, a lit edge, a 3D extrude and an outline. The whole word fades in, in place, over a low hum. After that, a shine sweeps across it every few seconds. The letters never move.
+- "CHILDREN OF THE VOID" is now gold, between gold rules that end in diamonds.
+- The backdrop has a violet nebula drifting behind the logo, a teal glow around the planet and a dark vignette, all dithered. Two layers of stars drift at different speeds, some twinkle, and a shooting star crosses every few seconds.
+- Terra Virex is bigger and more colourful, with a pulsing atmosphere glow and a bright rim on its lit side. The shield ring is tilted, and its near half now passes in front of the planet (before, the whole ring was hidden behind it). Its plates are thicker and glow.
+- Terra Virex has a cloud layer of its own: white swirls and streaks that turn faster than the ground, lit by the same sun, fading on the night side and casting soft shadows on the land below.
+- The title menu sits in its own panel: dark glass with a cyan rim and bright corners. A glowing cyan bar slides smoothly to the chosen option and pulses.
+- The controls hint at the bottom of the title ("Arrows move  Z ok ...") is gone.
+- The planet and cloud frames are built on a background thread, so the title stays at a steady 60 fps.
+- Code: scripts/title_screen.gd (`backdrop`, `prebuild`, `planet_image`, `cloud_image`, `panel`, `_style_menu`, `logo_letter`, `_draw_ring`, `_draw_back`, `_draw_front`).
+
 ## 2026-11-30 16:33 EST — `feature_juicy_icon` (v0.65.0)
 
 A new app icon: a Protektor standing guard in front of its planet.
