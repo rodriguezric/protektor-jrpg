@@ -1,5 +1,16 @@
 # Patch Notes
 
+## 2026-12-01 12:32 EST — `feature_fullscreen_mode` (v0.69.0)
+
+Fullscreen on desktop and in the browser: from Options, F11, Alt+Enter, or a small button on the title screen, and remembered for next time.
+
+- Options has a Fullscreen On/Off row (desktop and web; native phone apps are always full screen). F11 and Alt+Enter toggle it anywhere, and Alt+Enter no longer also confirms the menu you're on.
+- Mouse players get a small fullscreen button in the title screen's top-right corner (corner brackets; hover shows "Fullscreen (F11)" or "Window (F11)"). It hides when you play by touch.
+- The choice is remembered per machine: desktop builds start in fullscreen if you left them that way. In a browser, fullscreen can only start from a key press, click or tap, so it comes back on your first input of the visit. Phones in a browser still go fullscreen on the first touch by default; desktop browsers start in a window and offer it.
+- Leaving fullscreen another way (Esc in the browser, the OS, an itch.io embed's button) turns the setting off too, and Options shows the real state.
+- Pixels stay sharp: in fullscreen the 320x180 picture is scaled by a whole number and centred with flat letterbox bars (checked at 1920x1200: exactly 6x, every pixel a clean 6x6 block).
+- Code: new `Fullscreen` helper (scripts/fullscreen.gd) with `available()`, `is_on()`, `set_on()`, `toggle()`, `apply_startup()`, `on_user_input()`, `sync()` and the title's `Fullscreen.CornerButton`. `fullscreen` joins Game.settings (-1 until first decided, then a bool). shell.gd handles F11 / Alt+Enter, passes every press to `on_user_input()` and calls `sync()` on resize; `Fullscreen.guard_alt_enter()` parks the Enter bindings of "accept" while Alt is held, because Godot matches a modifier-less Enter binding for Alt+Enter too. touch_controls.gd's first-touch fullscreen now goes through `Fullscreen`. Options row in scripts/options_screen.gd. New `fullscreen` autotest scenario (PK_FS_PHASE=check / altenter). Not verified in real browsers (Chrome, Firefox, Safari, itch embed); the web export builds cleanly.
+
 ## 2026-12-01 12:25 EST — `feature_release_build_hardening` (v0.68.0)
 
 Shipping builds are locked down: no developer switches, errors no longer leave a frozen screen, crashes leave a report, and you can quit from the menus.

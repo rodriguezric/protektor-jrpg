@@ -886,6 +886,129 @@ func _run(scenario: String) -> void:
 			print("[edition] slot reloads=%s name=%s" % [Game.load_slot(3), Game.player_name])
 			print("[edition] user dir=%s" % OS.get_user_data_dir())
 			get_tree().quit()
+		"fullscreen":
+			# fullscreen_mode: F11, Alt+Enter, the title's corner button, the
+			# Options row, leaving fullscreen outside the game, and (with a
+			# fixed PK_SAVE_DIR, PK_FS_PHASE=check on a second run) the
+			# setting coming back at startup.
+			auto_talk = false
+			var fs_state := func(tag: String) -> void:
+				print("[fullscreen] %s: is_on=%s setting=%s mode=%d win=%s scale=%s" % [tag, Fullscreen.is_on(), Game.settings.fullscreen, DisplayServer.window_get_mode(), DisplayServer.window_get_size(), Game.shell.game_scale])
+			if OS.get_environment("PK_FS_PHASE") == "check":
+				await wait(1.5)
+				fs_state.call("after restart")
+				await window_shot("fs_after_restart")
+				get_tree().quit()
+				return
+			if OS.get_environment("PK_FS_PHASE") == "altenter":
+				# a real Alt+Enter on the title menu must not also confirm it
+				main.title()
+				await wait(7.0)
+				var alt_down := InputEventKey.new()
+				alt_down.keycode = KEY_ALT
+				alt_down.physical_keycode = KEY_ALT
+				alt_down.alt_pressed = true
+				alt_down.pressed = true
+				Input.parse_input_event(alt_down)
+				await get_tree().process_frame
+				await get_tree().process_frame
+				var ae := InputEventKey.new()
+				ae.keycode = KEY_ENTER
+				ae.physical_keycode = KEY_ENTER
+				ae.alt_pressed = true
+				ae.pressed = true
+				Input.parse_input_event(ae)
+				await get_tree().process_frame
+				await get_tree().process_frame
+				var au := ae.duplicate()
+				au.pressed = false
+				Input.parse_input_event(au)
+				var alt_up := alt_down.duplicate()
+				alt_up.pressed = false
+				alt_up.alt_pressed = false
+				Input.parse_input_event(alt_up)
+				await wait(1.5)
+				print("[fullscreen] accept has Enter again=%s" % InputMap.action_get_events("accept").any(func(e): return e is InputEventKey and e.physical_keycode == KEY_ENTER))
+				var t_s: Array = main.cine_layer.get_children().filter(func(c): return c is TitleScreen)
+				print("[fullscreen] after Alt+Enter on title: still on title menu=%s is_on=%s" % [not t_s.is_empty() and t_s[0].menu != null and t_s[0].menu.active, Fullscreen.is_on()])
+				await shot("fs_altenter_title")
+				get_tree().quit()
+				return
+			fs_state.call("start")
+			main.title()
+			await wait(7.0)
+			var key := func(code: Key, alt: bool) -> void:
+				# like a person: Alt goes down first and comes up last
+				var a := InputEventKey.new()
+				a.keycode = KEY_ALT
+				a.physical_keycode = KEY_ALT
+				a.alt_pressed = true
+				a.pressed = true
+				if alt:
+					Input.parse_input_event(a)
+					await get_tree().process_frame
+					await get_tree().process_frame
+				var e := InputEventKey.new()
+				e.keycode = code
+				e.physical_keycode = code
+				e.alt_pressed = alt
+				e.pressed = true
+				Input.parse_input_event(e)
+				await get_tree().process_frame
+				var r := e.duplicate()
+				r.pressed = false
+				Input.parse_input_event(r)
+				if alt:
+					var au := a.duplicate()
+					au.pressed = false
+					au.alt_pressed = false
+					Input.parse_input_event(au)
+			await key.call(KEY_F11, false)
+			await wait(1.5)
+			fs_state.call("F11")
+			await window_shot("fs_f11_on")
+			await key.call(KEY_ENTER, true)
+			await wait(1.5)
+			fs_state.call("Alt+Enter")
+			var ts: Array = main.cine_layer.get_children().filter(func(c): return c is TitleScreen)
+			print("[fullscreen] title menu untouched by Alt+Enter=%s" % (not ts.is_empty() and ts[0].menu.active))
+			# the corner button: hover, then click (window coordinates)
+			var btn_pos: Vector2 = Game.shell.to_window(Vector2(310, 9))
+			var mv := InputEventMouseMotion.new()
+			mv.position = btn_pos
+			mv.global_position = btn_pos
+			Input.parse_input_event(mv)
+			await wait(0.4)
+			await shot("fs_button_hover")
+			var mb := InputEventMouseButton.new()
+			mb.button_index = MOUSE_BUTTON_LEFT
+			mb.position = btn_pos
+			mb.global_position = btn_pos
+			mb.pressed = true
+			Input.parse_input_event(mb)
+			var mu := mb.duplicate()
+			mu.pressed = false
+			Input.parse_input_event(mu)
+			await wait(1.5)
+			fs_state.call("button click")
+			await shot("fs_button_on")
+			# leaving fullscreen another way (the browser's Esc / the OS)
+			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+			await wait(1.5)
+			fs_state.call("left outside the game")
+			# Options row
+			var o := OptionsScreen.new()
+			main.ui.add_child(o)
+			o.run()
+			await wait(0.5)
+			o.menu.index = o.rows.find("fullscreen")
+			o.menu._place_cursor()
+			await shot("fs_options_off")
+			await tap("accept", 1.5)
+			fs_state.call("Options on")
+			await shot("fs_options_on")
+			print("[fullscreen] settings file: ", FileAccess.get_file_as_string(Game._p(Game.SETTINGS_PATH)))
+			get_tree().quit()
 		"hardening":
 			# release_build_hardening: the quit entries in the field menu and
 			# the mission pause, and the crash panel (PK_CRASH_UI=1 to see it).

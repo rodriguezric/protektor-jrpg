@@ -1,7 +1,8 @@
 class_name OptionsScreen
 extends Control
-## Options: music and sound volume, text speed and (on touch devices)
-## vibration and how arrow minigames are played (swipe, buttons or both).
+## Options: music and sound volume, text speed, (on touch devices)
+## vibration and how arrow minigames are played (swipe, buttons or both), and
+## fullscreen (desktop and web).
 ## Left/Right change the selected row, Z cycles it (a second tap does the
 ## same by touch; tapping along a volume bar sets it), X or Back leaves.
 ## Changes apply at once and are saved to the settings file when the screen
@@ -31,6 +32,8 @@ func _init() -> void:
 	if Game.touch_active or OS.has_feature("mobile"):
 		rows.append("vibration")
 		rows.append("touch_arrows")
+	if Fullscreen.available():
+		rows.append("fullscreen")
 	rows.append("back")
 	menu = Menu.make(self, _entries(), Vector2(80, 50), Vector2(160, rows.size() * 10 + 7))
 	for i in rows.size():
@@ -55,7 +58,7 @@ func _init() -> void:
 
 
 func _label(id: String) -> String:
-	return {"music": "Music", "sfx": "Sound", "text": "Text speed", "vibration": "Vibration", "touch_arrows": "Arrow games", "back": "Back"}[id]
+	return {"music": "Music", "sfx": "Sound", "text": "Text speed", "vibration": "Vibration", "touch_arrows": "Arrow games", "fullscreen": "Fullscreen", "back": "Back"}[id]
 
 
 func _value(id: String) -> String:
@@ -68,6 +71,9 @@ func _value(id: String) -> String:
 			return "On" if bool(Game.settings.vibration) else "Off"
 		"touch_arrows":
 			return Game.TOUCH_ARROWS[int(Game.settings.touch_arrows)]
+		"fullscreen":
+			# the real window mode, so it is right after Esc in a browser too
+			return "On" if Fullscreen.is_on() else "Off"
 	return ""
 
 
@@ -114,6 +120,11 @@ func _change(id: String, step: int, wrap: bool) -> void:
 			if v == int(Game.settings.touch_arrows):
 				return
 			Game.settings.touch_arrows = v
+		"fullscreen":
+			Fullscreen.toggle()
+			Sfx.play("blip", 1.0, -8.0)
+			_refresh.call_deferred()
+			return
 		_:
 			return
 	dirty = true
@@ -126,11 +137,20 @@ func _change(id: String, step: int, wrap: bool) -> void:
 func _process(_d: float) -> void:
 	if not menu.active:
 		return
+	if rows.has("fullscreen") and Engine.get_process_frames() % 15 == 0:
+		_refresh_fullscreen()
 	var id: String = rows[menu.index]
 	if Input.is_action_just_pressed("right"):
 		_change(id, 1, false)
 	elif Input.is_action_just_pressed("left"):
 		_change(id, -1, false)
+
+
+func _refresh_fullscreen() -> void:
+	## F11 or the browser can change fullscreen while Options is open.
+	var i := rows.find("fullscreen")
+	if menu.entries[i].get("right", "") != _value("fullscreen"):
+		_refresh()
 
 
 func tap(p: Vector2) -> bool:

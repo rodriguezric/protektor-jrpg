@@ -48,6 +48,7 @@ func _ready() -> void:
 	touch = TouchControls.new()
 	add_child(touch)
 	get_viewport().size_changed.connect(_layout)
+	get_viewport().size_changed.connect(Fullscreen.sync)
 	_layout()
 
 
@@ -66,6 +67,10 @@ func _layout() -> void:
 		touch.relayout()
 
 
+func _process(_d: float) -> void:
+	Fullscreen.guard_alt_enter()
+
+
 func to_game(window_pos: Vector2) -> Vector2:
 	## Window coordinates -> game (320x180) coordinates.
 	return (window_pos - game_rect.position) / game_scale
@@ -78,6 +83,18 @@ func to_window(game_pos: Vector2) -> Vector2:
 func _input(event: InputEvent) -> void:
 	## Hand everything but touches to the game. Mouse events are mapped into
 	## the game picture, so aiming with the mouse still points where you point.
+	if event is InputEventKey and event.pressed and not event.echo:
+		Fullscreen.on_user_input()
+		# F11 / Alt+Enter: fullscreen, everywhere, and not passed to the game
+		# (Enter would otherwise also confirm).
+		if event.keycode == KEY_F11 or (event.alt_pressed and event.keycode in [KEY_ENTER, KEY_KP_ENTER]):
+			Fullscreen.toggle()
+			get_viewport().set_input_as_handled()
+			return
+	elif event is InputEventMouseButton and event.pressed:
+		Fullscreen.on_user_input()
+	elif event is InputEventJoypadButton and event.pressed:
+		Fullscreen.on_user_input()
 	if event is InputEventScreenTouch or event is InputEventScreenDrag:
 		return
 	if event is InputEventMouse:

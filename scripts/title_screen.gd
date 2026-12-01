@@ -81,6 +81,10 @@ func _init() -> void:
 	var v := Art.label("v" + str(ProjectSettings.get_setting("application/config/version", "0.0.0")), Pal.TEXT_DIM)
 	v.position = Vector2(22, 168)
 	add_child(v)
+	if Fullscreen.available():
+		var fs := Fullscreen.CornerButton.new()
+		fs.position = Vector2(305, 4)
+		add_child(fs)
 
 
 static func backdrop() -> Texture2D:

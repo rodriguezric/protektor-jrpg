@@ -108,7 +108,6 @@ var hidden_ids: Array = []
 ## What the shared top-right slot shows: "menu", "b" or "" (nothing).
 var slot_mode := ""
 var slot_alpha := {"menu": 0.0, "b": 0.0}
-var web_unlocked := false
 ## The "touch_arrows" setting the controls were laid out for: 0 swipe,
 ## 1 buttons, 2 both.
 var arrow_mode := 0
@@ -814,12 +813,9 @@ func _pause() -> void:
 
 
 func _web_unlock() -> void:
-	## Web builds: go fullscreen on the first touch, which counts as the user
-	## gesture browsers require.
-	if web_unlocked or not OS.has_feature("web"):
-		return
-	web_unlocked = true
-	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
+	## Web builds: a touch is the user gesture browsers require, so the
+	## remembered fullscreen (on by default on phones) comes back here.
+	Fullscreen.on_user_input()
 
 
 # -------------------------------------------------------------- actions ----

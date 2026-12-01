@@ -55,6 +55,7 @@ func _ready() -> void:
 	print("Protektor v%s, %s build" % [ProjectSettings.get_setting("application/config/version", "?"), Build.describe()])
 	_init_save_dir()
 	load_settings()
+	Fullscreen.apply_startup()
 	_migrate_legacy_save()
 	load_profile()
 	new_game()
@@ -644,11 +645,12 @@ func buzz(ms: int) -> void:
 # --------------------------------------------------------------- settings ---
 
 ## Options: volumes 0-10, text speed index into TEXT_SPEEDS, vibration, and
-## how arrow minigames are played by touch (0 swipe, 1 buttons, 2 both).
+## how arrow minigames are played by touch (0 swipe, 1 buttons, 2 both), and
+## fullscreen (see Fullscreen; -1 until first decided for this machine).
 ## Kept in their own file, shared by every slot.
 const SETTINGS_PATH := "user://protektor_settings.json"
 const TEXT_SPEEDS := [["Slow", 28.0], ["Normal", 48.0], ["Fast", 96.0], ["Instant", 0.0]]
-var settings := {"music": 8, "sfx": 8, "text": 1, "vibration": true, "touch_arrows": 0}
+var settings := {"music": 8, "sfx": 8, "text": 1, "vibration": true, "touch_arrows": 0, "fullscreen": -1}
 const TOUCH_ARROWS := ["Swipe", "Buttons", "Both"]
 
 
@@ -663,6 +665,7 @@ func load_settings() -> void:
 	settings.text = clampi(int(settings.text), 0, TEXT_SPEEDS.size() - 1)
 	settings.vibration = bool(settings.vibration)
 	settings.touch_arrows = clampi(int(settings.touch_arrows), 0, TOUCH_ARROWS.size() - 1)
+	settings.fullscreen = bool(settings.fullscreen) if settings.fullscreen is bool else Fullscreen.default_on()
 	Sfx.apply_volumes(settings.music, settings.sfx)
 
 
