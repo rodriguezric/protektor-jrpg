@@ -1,5 +1,16 @@
 # Patch Notes
 
+## 2026-12-01 14:22 EST — `feature_input_rebinding` (v0.73.0)
+
+Rebind your keys and pad buttons: Options > Controls.
+
+- A Controls page lists Confirm / fire, Back / menu, Run, Pause and the four directions, each with its key and pad button. Pick a row, then press the key or button you want; it waits 5 seconds and then gives up, so you can even bind Esc or Start. Reset to defaults puts everything back.
+- No double bindings: if the key or button already belonged to another action, that action takes your old one instead (bind Back to K while K is Confirm, and Confirm gets X).
+- The usual extras stay unless you take them over (WASD beside the arrows, Space and Enter beside Z). The stick always moves. F11 and Alt+Enter stay reserved for fullscreen.
+- Rebinding works everywhere: field, menus, deployments. Every hint shows your new keys straight away. Bindings are saved per machine and come back on the next launch.
+- The page works fully by pad. Phones without a pad don't show it.
+- Code: new `Controls` (scripts/controls.gd) owns the default tables (moved from main.gd), `table()`, `apply()`, `rebind(action, "keys"|"pads", code)` with swapping, and `reset()`; saved as `Game.settings.bindings`. OptionsScreen gets a "controls" page with key / button capture; sub-pages now hide the page beneath them. New `rebind` autotest scenario (PK_REBIND_PHASE=check for the relaunch).
+
 ## 2026-12-01 14:17 EST — `feature_full_controller_navigation` (v0.72.0)
 
 The whole game plays on a gamepad alone, and holding the d-pad or stick now scrolls through lists.
