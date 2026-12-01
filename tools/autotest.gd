@@ -570,6 +570,17 @@ func _access_test() -> void:
 	Game.unlock_achievement("clear_terra_virex")
 	pcheck("assist blocks combat achievements", not Game.achieved.has("aim_10"))
 	pcheck("assist keeps world achievements", Game.achieved.has("clear_terra_virex"))
+	# progress under assist doesn't bank: a long streak, then assist off
+	Game.achv_stats.best_shot_streak = 0
+	Game.achv_stats.shot_streak = 0
+	for i in 12:
+		Achievements.shot_hit()
+	Achievements.mission_cleared(3, 0)
+	Game.settings.assist = false
+	Achievements.shot_hit()
+	pcheck("assisted streak doesn't unlock later (best %d)" % int(Game.achv_stats.best_shot_streak), not Game.achieved.has("aim_10") and int(Game.achv_stats.best_shot_streak) <= 1)
+	pcheck("assisted flawless clear doesn't count", int(Game.achv_stats.get("flawless_count", 0)) == 0)
+	Game.settings.assist = true
 	Game.save_settings()
 	print("[padplay] done: %d failed %s" % [pad_fails.size(), pad_fails])
 	get_tree().quit()

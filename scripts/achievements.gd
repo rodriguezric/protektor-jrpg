@@ -225,6 +225,11 @@ static func _met(a: Dictionary) -> bool:
 # ------------------------------------------------------- mission tracking ---
 
 static func shot_hit() -> void:
+	if Access.assist():
+		# combat medals measure unassisted play: nothing banks while assist is
+		# on, and a streak doesn't carry over when it's switched off
+		Game.achv_stats.shot_streak = 0
+		return
 	var s := int(Game.achv_stats.get("shot_streak", 0)) + 1
 	Game.achv_stats.shot_streak = s
 	if s > int(Game.achv_stats.get("best_shot_streak", 0)):
@@ -266,6 +271,9 @@ static func shot_missed() -> void:
 
 
 static func blocked() -> void:
+	if Access.assist():
+		Game.achv_stats.block_chain = 0
+		return
 	var c := int(Game.achv_stats.get("block_chain", 0)) + 1
 	Game.achv_stats.block_chain = c
 	if c > int(Game.achv_stats.get("best_block_chain", 0)):
@@ -292,7 +300,7 @@ static func boss_defeated(boss_id: String, is_mini: bool) -> void:
 
 
 static func mission_cleared(level: int, hits_taken: int) -> void:
-	if hits_taken == 0:
+	if hits_taken == 0 and not Access.assist():
 		Game.achv_stats.flawless_count = int(Game.achv_stats.get("flawless_count", 0)) + 1
 		if level >= 3:
 			Game.achv_stats.flawless_l3 = int(Game.achv_stats.get("flawless_l3", 0)) + 1
