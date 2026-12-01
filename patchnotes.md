@@ -1,5 +1,12 @@
 # Patch Notes
 
+## 2026-12-01 14:52 EST — `bugfix_starmap_help_overflows_with_keycaps` (v0.74.3)
+
+The starmap's control hint no longer runs off the screen with a keyboard.
+
+- With keyboard keycaps, the four arrow keys made the starmap / Free Missions hint too wide, cutting "back" off at the right edge. The hint now sits right-aligned on the top bar and, when the full line doesn't fit, drops "choose" and keeps "select" and "back". Pad and touch hints show in full as before.
+- Code: `StarMap._set_help()` with `HELP_LEFT` / `HELP_RIGHT` (scripts/starmap.gd). The `prompts` autotest checks the starmap hint fits in every scheme.
+
 ## 2026-12-01 14:51 EST — `bugfix_assist_mode_banks_combat_achievements` (v0.74.2)
 
 Combat medals can't be collected later from progress made in Assist mode.
