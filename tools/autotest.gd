@@ -3518,7 +3518,10 @@ func _run(scenario: String) -> void:
 			var talked := false
 			for i in 120:
 				await wait(0.5)
-				if Game.story.get("story_ending_requested", false) or main.dialog.visible and main.dialog.name_label.text.to_lower() == "pala":
+				# the talk has really happened once the story moved: an ending was
+				# asked for or a Pala conversation was recorded (her lines in the
+				# arrival scene don't count)
+				if Game.story.get("story_ending_requested", false) or (Game.story.get("conversations", []) as Array).any(func(c): return c.get("choice", "") == "pala"):
 					talked = true
 					break
 				var w0 = main.world

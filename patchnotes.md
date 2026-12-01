@@ -1,5 +1,12 @@
 # Patch Notes
 
+## 2026-12-01 17:55 EST — `bugfix_endflow_autotest_flaky_pala_detection` (v0.78.2)
+
+The automated Pala-ending test no longer gives up early.
+
+- No change for players. The `endflow` autotest counted any dialog box with Pala's name as her conversation starting, so when she spoke during the Commons arrival scene it stopped trying and never reached the ending (it passed or failed depending on timing). It now waits until the story has really moved (an ending requested, or a Pala conversation recorded) and keeps walking up to her until then. Three runs in a row all reached the title.
+- Code: the `endflow` scenario in tools/autotest.gd.
+
 ## 2026-12-01 17:52 EST — `bugfix_demo_autotest_presses_store_buttons` (v0.78.1)
 
 The demo test works whether or not the store links are filled in, and automated runs never open a browser.
