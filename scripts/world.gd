@@ -442,8 +442,8 @@ func _process(delta: float) -> void:
 		if not player.scripted:
 			player.moving = false
 		return
-	if Input.is_action_just_pressed("run"):
-		_run_on = not _run_on
+	if Input.is_action_just_pressed("run") and Access.run_toggle():
+		Access.running_on = not Access.running_on
 	var v := Input.get_vector("left", "right", "up", "down")
 	if v.length() > 0.2:
 		var d: int
@@ -478,13 +478,9 @@ func _process(delta: float) -> void:
 
 
 var _stuck_t := 0.0
-## Run toggled on (Access: toggle run, keyboard and pad).
-var _run_on := false
-
-
 func _running() -> bool:
 	if Access.run_toggle() and not Prompts.is_touch():
-		return _run_on
+		return Access.running_on
 	return Input.is_action_pressed("run")
 
 

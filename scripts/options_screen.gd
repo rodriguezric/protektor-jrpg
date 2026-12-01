@@ -239,6 +239,8 @@ func _change(id: String, step: int, wrap: bool) -> void:
 				Game.main.shake(2.0, 0.25)   # a sample of the new strength
 		"run_toggle", "auto_advance", "colour_assist", "assist":
 			Game.settings[id] = not bool(Game.settings[id])
+			if id == "run_toggle":
+				Access.running_on = false   # start out walking
 		_:
 			return
 	dirty = true
