@@ -2,7 +2,8 @@ class_name OptionsScreen
 extends Control
 ## Options: music and sound volume, text speed, (on touch devices)
 ## vibration and how arrow minigames are played (swipe, buttons or both), and
-## fullscreen (web) or a Display page (desktop: see Display).
+## fullscreen (web) or a Display page (desktop: see Display), and a Controls
+## page to rebind keys and pad buttons (see Controls).
 ## Left/Right change the selected row, Z cycles it (a second tap does the
 ## same by touch; tapping along a volume bar sets it), X or Back leaves.
 ## Changes apply at once and are saved to the settings file when the screen
@@ -12,9 +13,15 @@ var menu: Menu
 var rows: Array = []
 var bars: Dictionary = {}
 var help: Label
+var title_box: Control
 var dirty := false
-## "main", or "display" for the desktop display page.
+## "main", "display" (desktop display page) or "controls" (rebinding).
 var page := "main"
+## Controls page: the action waiting for a key or button, and the seconds
+## left before it gives up.
+var capturing := ""
+var capture_left := 0.0
+const CAPTURE_SECS := 5.0
 
 
 func _init(p_page: String = "main") -> void:
@@ -24,26 +31,33 @@ func _init(p_page: String = "main") -> void:
 	dim.color = Color(Pal.INK, 0.82)
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(dim)
+	var top := 30.0 if page != "controls" else 22.0
 	var tb := Art.make_box("sys_box")
-	tb.position = Vector2(80, 30)
+	tb.position = Vector2(80, top)
 	tb.size = Vector2(160, 16)
 	add_child(tb)
-	var title := Art.label("OPTIONS" if page == "main" else "OPTIONS: DISPLAY", Pal.SYNC)
+	title_box = tb
+	var title := Art.label({"main": "OPTIONS", "display": "OPTIONS: DISPLAY", "controls": "OPTIONS: CONTROLS"}[page], Pal.SYNC)
 	title.position = Vector2(5, 3)
 	tb.add_child(title)
 	if page == "display":
 		rows = ["mode", "window", "scaling", "borders", "vsync", "fps", "unfocused", "back"]
+	elif page == "controls":
+		rows = Controls.ACTIONS + ["reset", "back"]
 	else:
 		rows = ["music", "sfx", "text"]
 		if Game.touch_active or OS.has_feature("mobile"):
 			rows.append("vibration")
 			rows.append("touch_arrows")
+		# a phone without a pad has nothing to rebind
+		if not OS.has_feature("mobile") or not Input.get_connected_joypads().is_empty():
+			rows.append("controls")
 		if Display.available():
 			rows.append("display")
 		elif Fullscreen.available():
 			rows.append("fullscreen")
 		rows.append("back")
-	menu = Menu.make(self, _entries(), Vector2(80, 50), Vector2(160, rows.size() * 10 + 7))
+	menu = Menu.make(self, _entries(), Vector2(80, top + 20), Vector2(160, rows.size() * 10 + 7))
 	for i in rows.size():
 		if rows[i] == "music" or rows[i] == "sfx":
 			var bb := ColorRect.new()
@@ -60,7 +74,7 @@ func _init(p_page: String = "main") -> void:
 	set_meta("tap_priority", 11)
 	add_to_group("tap_targets")
 	help = Art.label("", Pal.TEXT_DIM)
-	help.position = Vector2(80, 50 + rows.size() * 10 + 12)
+	help.position = Vector2(80, top + 20 + rows.size() * 10 + 12)
 	add_child(help)
 	_refresh()
 
@@ -68,7 +82,8 @@ func _init(p_page: String = "main") -> void:
 func _label(id: String) -> String:
 	return {"music": "Music", "sfx": "Sound", "text": "Text speed", "vibration": "Vibration", "touch_arrows": "Arrow games", "fullscreen": "Fullscreen", "back": "Back",
 		"display": "Display...", "mode": "Display mode", "window": "Window size", "scaling": "Scaling", "borders": "Borders",
-		"vsync": "VSync", "fps": "Frame cap", "unfocused": "Unfocused"}[id]
+		"vsync": "VSync", "fps": "Frame cap", "unfocused": "Unfocused",
+		"controls": "Controls...", "reset": "Reset to defaults"}.get(id, Controls.NAMES.get(id, id))
 
 
 func _value(id: String) -> String:
@@ -100,13 +115,27 @@ func _value(id: String) -> String:
 			return "Off" if cap == 0 else str(cap)
 		"unfocused":
 			return Display.UNFOCUSED[int(Game.settings.unfocused)]
+	if id in Controls.ACTIONS:
+		return _binding_text(id)
 	return ""
+
+
+func _binding_text(action: String) -> String:
+	## The action's first key and first pad button, as glyphs.
+	var t := Controls.table()
+	var key := "-"
+	if not (t[action].keys as Array).is_empty():
+		var e := InputEventKey.new()
+		e.physical_keycode = t[action].keys[0]
+		key = Prompts.key_glyph(e)
+	var pad := "-" if (t[action].pads as Array).is_empty() else Prompts.pad_glyph(t[action].pads[0])
+	return "%s   %s" % [key, pad]
 
 
 func _entries() -> Array:
 	var out := []
 	for id in rows:
-		out.append({"text": _label(id), "right": _value(id)} if id not in ["back", "display"] else {"text": _label(id)})
+		out.append({"text": _label(id), "right": _value(id)} if id not in ["back", "display", "controls", "reset"] else {"text": _label(id)})
 	return out
 
 
@@ -117,7 +146,12 @@ func _refresh() -> void:
 	menu._place_cursor()
 	for id in bars:
 		bars[id].size = Vector2(50.0 * int(Game.settings[id]) / 10.0, 4)
-	help.text = Prompts.text("{leftright} change   {cancel} back", "Tap a row, tap again to change")
+	if capturing != "":
+		help.text = "Press a key or button for %s  (%d)" % [Controls.NAMES[capturing], ceili(capture_left)]
+	elif page == "controls":
+		help.text = Prompts.text("{accept} rebind   {cancel} back", "Tap a row, tap again to rebind")
+	else:
+		help.text = Prompts.text("{leftright} change   {cancel} back", "Tap a row, tap again to change")
 
 
 func _change(id: String, step: int, wrap: bool) -> void:
@@ -174,9 +208,18 @@ func _change(id: String, step: int, wrap: bool) -> void:
 	_refresh()
 
 
-func _process(_d: float) -> void:
+func _process(d: float) -> void:
+	if capturing != "":
+		capture_left -= d
+		if capture_left <= 0.0:
+			capturing = ""
+			Sfx.play("cancel")
+		_refresh()
+		return
 	if not menu.active:
 		return
+	if page == "controls" and Engine.get_process_frames() % 30 == 0:
+		_refresh()   # the glyphs follow the pad in use
 	if (rows.has("fullscreen") or rows.has("mode")) and Engine.get_process_frames() % 15 == 0:
 		_refresh_fullscreen()
 	var id: String = rows[menu.index]
@@ -241,19 +284,71 @@ func tap(p: Vector2) -> bool:
 	return false
 
 
+func _input(e: InputEvent) -> void:
+	## Controls page: the next key or pad button pressed becomes the binding.
+	if capturing == "":
+		return
+	if e is InputEventKey and e.pressed and not e.echo:
+		var code: int = e.physical_keycode
+		# F11 and Alt+Enter are fullscreen; keys with no physical code can't be
+		# saved reliably
+		if code == KEY_NONE or code == KEY_F11 or e.alt_pressed:
+			Sfx.play("miss")
+		else:
+			Controls.rebind(capturing, "keys", code)
+			_captured()
+		get_viewport().set_input_as_handled()
+	elif e is InputEventJoypadButton and e.pressed:
+		Controls.rebind(capturing, "pads", e.button_index)
+		_captured()
+		get_viewport().set_input_as_handled()
+
+
+func _captured() -> void:
+	capturing = ""
+	Sfx.play("chime", 1.2, -6.0)
+	_refresh()
+
+
+func _capture(action: String) -> void:
+	## Wait for a key or button (or give up after CAPTURE_SECS), then for it to
+	## be released, so the press doesn't also act on the menu.
+	capturing = action
+	capture_left = CAPTURE_SECS
+	_refresh()
+	while capturing != "":
+		await get_tree().process_frame
+	for i in 60:
+		if not Input.is_anything_pressed():
+			break
+		await get_tree().process_frame
+	await get_tree().process_frame
+
+
 func run() -> void:
 	await get_tree().process_frame
 	while true:
 		var r := await menu.ask()
 		if r < 0 or rows[r] == "back":
 			break
-		if rows[r] == "display":
-			var d := OptionsScreen.new("display")
+		if page == "controls" and rows[r] in Controls.ACTIONS:
+			await _capture(rows[r])
+			continue
+		if rows[r] == "reset":
+			Controls.reset()
+			Sfx.play("chime", 1.0, -6.0)
+			_refresh()
+			continue
+		if rows[r] == "display" or rows[r] == "controls":
+			var d := OptionsScreen.new(rows[r])
 			add_child(d)
-			menu.visible = false
+			# the sub-page covers this one: hide its title, list and help
+			for n in [menu, title_box, help]:
+				n.visible = false
 			await d.run()
 			d.queue_free()
-			menu.visible = true
+			for n in [menu, title_box, help]:
+				n.visible = true
 			continue
 		_change(rows[r], 1, true)
 	remove_from_group("tap_targets")

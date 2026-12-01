@@ -314,6 +314,140 @@ func _padplay() -> void:
 	get_tree().quit()
 
 
+
+func ktap(code: Key, t: float = 0.25) -> void:
+	## A real-looking key press (physical code), for rebinding tests.
+	var e := InputEventKey.new()
+	e.physical_keycode = code
+	e.keycode = code
+	e.pressed = true
+	Input.parse_input_event(e)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var r := e.duplicate()
+	r.pressed = false
+	Input.parse_input_event(r)
+	await wait(t)
+
+
+func _first_key(action: String) -> int:
+	for e in InputMap.action_get_events(action):
+		if e is InputEventKey:
+			return e.physical_keycode
+	return -1
+
+
+func _first_pad(action: String) -> int:
+	for e in InputMap.action_get_events(action):
+		if e is InputEventJoypadButton:
+			return e.button_index
+	return -1
+
+
+func _rebind_test() -> void:
+	auto_talk = false
+	Game.testing = true
+	if OS.get_environment("PK_REBIND_PHASE") == "check":
+		await wait(0.5)
+		pcheck("relaunch: Confirm still on K (%s)" % OS.get_keycode_string(_first_key("accept")), _first_key("accept") == KEY_K)
+		pcheck("relaunch: Run still on pad Y", _first_pad("run") == JOY_BUTTON_Y)
+		Controls.reset()
+		pcheck("reset: Confirm back on Z", _first_key("accept") == KEY_Z and _first_key("cancel") == KEY_X and _first_pad("run") == JOY_BUTTON_X)
+		print("[padplay] done: %d failed %s" % [pad_fails.size(), pad_fails])
+		get_tree().quit()
+		return
+	main.fade_rect.color.a = 0.0
+	main.load_map(Maps.commons(), Vector2i(6, 12), 1)
+	main.world.busy = true
+	var o := OptionsScreen.new()
+	main.ui.add_child(o)
+	var od := {"done": false}
+	var runner := func() -> void:
+		await o.run()
+		od.done = true
+	runner.call()
+	await wait(0.4)
+	# Options > Controls... by pad
+	o.menu.index = o.rows.find("controls")
+	o.menu._place_cursor()
+	await ptap(JOY_BUTTON_A, 0.6)
+	var c: Array = o.get_children().filter(func(x): return x is OptionsScreen)
+	pcheck("Controls page opens", not c.is_empty() and c[0].page == "controls")
+	var cp: OptionsScreen = c[0]
+	await shot("rebind_page")
+	# Confirm -> K (row 0)
+	await ptap(JOY_BUTTON_A, 0.4)
+	pcheck("waiting for a key", cp.capturing == "accept")
+	await shot("rebind_waiting")
+	await ktap(KEY_K, 0.6)
+	pcheck("Confirm rebound to K", _first_key("accept") == KEY_K and cp.capturing == "")
+	pcheck("prompts show K", Prompts.text("{accept}") == Prompts.key_glyph(_key(KEY_K)))
+	# Back/menu -> K: swaps, Confirm gets X
+	cp.menu.index = 1
+	cp.menu._place_cursor()
+	await ptap(JOY_BUTTON_A, 0.4)
+	await ktap(KEY_K, 0.6)
+	pcheck("Back -> K swaps: Back=K, Confirm=X (%s / %s)" % [OS.get_keycode_string(_first_key("cancel")), OS.get_keycode_string(_first_key("accept"))],
+		_first_key("cancel") == KEY_K and _first_key("accept") == KEY_X)
+	pcheck("no key on two first slots", _first_key("accept") != _first_key("cancel"))
+	# back to the wanted layout: Confirm K, Back X
+	cp.menu.index = 0
+	cp.menu._place_cursor()
+	await ptap(JOY_BUTTON_A, 0.4)
+	await ktap(KEY_K, 0.6)
+	pcheck("Confirm K, Back X again", _first_key("accept") == KEY_K and _first_key("cancel") == KEY_X)
+	# Run -> pad Y
+	cp.menu.index = 2
+	cp.menu._place_cursor()
+	await ptap(JOY_BUTTON_A, 0.4)
+	await ptap(JOY_BUTTON_Y, 0.6)
+	pcheck("Run rebound to pad Y", _first_pad("run") == JOY_BUTTON_Y)
+	# waiting out the timer changes nothing
+	cp.menu.index = 3
+	cp.menu._place_cursor()
+	var p0 := _first_key("pause")
+	await ptap(JOY_BUTTON_A, 0.4)
+	await wait(OptionsScreen.CAPTURE_SECS + 0.6)
+	pcheck("timeout leaves Pause alone", cp.capturing == "" and _first_key("pause") == p0)
+	await shot("rebind_done")
+	# the new key works: K confirms this menu's Back row
+	cp.menu.index = cp.rows.find("back")
+	cp.menu._place_cursor()
+	await ktap(KEY_K, 0.6)
+	pcheck("K confirms in menus (Controls page closed)", not is_instance_valid(cp) or not cp.is_inside_tree() or cp.menu.active == false)
+	await ktap(KEY_X, 0.6)
+	pcheck("X still backs out of Options", od.done)
+	o.queue_free()
+	# and fires in a deployment
+	main.start_mission("terra_virex_level_01", false, false)
+	var ms: Array = []
+	for i in 40:
+		await wait(0.25)
+		ms = main.mission_layer.get_children().filter(func(x): return x is Mission)
+		if not ms.is_empty() and ms[0].running:
+			break
+	var e := InputEventKey.new()
+	e.physical_keycode = KEY_K
+	e.keycode = KEY_K
+	e.pressed = true
+	Input.parse_input_event(e)
+	await wait(0.3)
+	pcheck("K held = firing in a mission", Input.is_action_pressed("accept"))
+	await shot("rebind_mission")
+	var r := e.duplicate()
+	r.pressed = false
+	Input.parse_input_event(r)
+	print("[padplay] saved bindings: ", JSON.stringify(Game.settings.bindings).substr(0, 120))
+	print("[padplay] done: %d failed %s" % [pad_fails.size(), pad_fails])
+	get_tree().quit()
+
+
+func _key(code: Key) -> InputEventKey:
+	var e := InputEventKey.new()
+	e.physical_keycode = code
+	return e
+
+
 func _boom() -> void:
 	## A deliberate script error for the hardening scenario's crash panel.
 	var d := {}
@@ -1150,6 +1284,8 @@ func _run(scenario: String) -> void:
 			print("[edition] slot reloads=%s name=%s" % [Game.load_slot(3), Game.player_name])
 			print("[edition] user dir=%s" % OS.get_user_data_dir())
 			get_tree().quit()
+		"rebind":
+			await _rebind_test()
 		"padplay":
 			await _padplay()
 		"prompts":

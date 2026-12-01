@@ -121,34 +121,9 @@ func test_level(level_id: String) -> void:
 
 
 func _setup_input() -> void:
-    var binds := {
-        "accept": [KEY_Z, KEY_ENTER, KEY_SPACE, KEY_KP_ENTER, KEY_J],
-        "cancel": [KEY_X, KEY_ESCAPE, KEY_BACKSPACE],
-        "up": [KEY_UP, KEY_W],
-        "down": [KEY_DOWN, KEY_S],
-        "left": [KEY_LEFT, KEY_A],
-        "right": [KEY_RIGHT, KEY_D],
-        "run": [KEY_SHIFT],
-        "pause": [KEY_ESCAPE, KEY_P],
-    }
-    var pads := {"accept": [JOY_BUTTON_A, JOY_BUTTON_RIGHT_SHOULDER], "cancel": [JOY_BUTTON_B, JOY_BUTTON_START], "up": [JOY_BUTTON_DPAD_UP],
-        "down": [JOY_BUTTON_DPAD_DOWN], "left": [JOY_BUTTON_DPAD_LEFT], "right": [JOY_BUTTON_DPAD_RIGHT], "run": [JOY_BUTTON_X], "pause": [JOY_BUTTON_START]}
-    for action in binds:
-        if not InputMap.has_action(action):
-            InputMap.add_action(action, 0.3)
-        for k in binds[action]:
-            var e := InputEventKey.new()
-            e.physical_keycode = k
-            InputMap.action_add_event(action, e)
-        for b in pads.get(action, []):
-            var j := InputEventJoypadButton.new()
-            j.button_index = b
-            InputMap.action_add_event(action, j)
-    for pair in [["left", JOY_AXIS_LEFT_X, -1.0], ["right", JOY_AXIS_LEFT_X, 1.0], ["up", JOY_AXIS_LEFT_Y, -1.0], ["down", JOY_AXIS_LEFT_Y, 1.0]]:
-        var m := InputEventJoypadMotion.new()
-        m.axis = pair[1]
-        m.axis_value = pair[2]
-        InputMap.action_add_event(pair[0], m)
+    ## Default bindings plus any the player changed (Controls, Options >
+    ## Controls).
+    Controls.apply()
 
 
 func _process(delta: float) -> void:
