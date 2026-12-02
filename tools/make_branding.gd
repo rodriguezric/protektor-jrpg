@@ -1,6 +1,10 @@
 extends SceneTree
-## Renders the app icon and the boot splash with the game's own art code.
+## Renders the app icon, the boot splash and the Discord server icon with the
+## game's own art code.
 ## godot --headless --path . -s tools/make_branding.gd
+## branding/discord_icon.png is 512x512 and full-bleed (no gold frame): Discord
+## shows server icons as a circle, and as a rounded square on hover, so the
+## picture runs to the edges and the helm and visor sit well inside the circle.
 
 
 func _init() -> void:
@@ -10,7 +14,13 @@ func _init() -> void:
 	var icon := _icon()
 	icon.resize(256, 256, Image.INTERPOLATE_NEAREST)
 	icon.save_png("res://icon.png")
-	print("wrote icon.png and boot_splash.png")
+	var discord := _icon_scene().img
+	discord.resize(512, 512, Image.INTERPOLATE_NEAREST)
+	DirAccess.make_dir_recursive_absolute("res://branding")
+	if not FileAccess.file_exists("res://branding/.gdignore"):
+		FileAccess.open("res://branding/.gdignore", FileAccess.WRITE).store_string("")
+	discord.save_png("res://branding/discord_icon.png")
+	print("wrote icon.png, boot_splash.png and branding/discord_icon.png")
 	quit()
 
 
@@ -150,6 +160,26 @@ static func _bust() -> PixBuf:
 
 
 static func _icon() -> Image:
+	var b := _icon_scene()
+	# rounded tile: gold bevelled rim around everything
+	for y in 64:
+		for x in 64:
+			var cx := clampf(x + 0.5, 7.0, 57.0)
+			var cy := clampf(y + 0.5, 7.0, 57.0)
+			var d := Vector2(x + 0.5 - cx, y + 0.5 - cy).length()
+			var e := mini(mini(x, y), mini(63 - x, 63 - y))
+			if d > 7.0:
+				b.pset(x, y, PixBuf.CLEAR)
+			elif d > 5.6 or e < 2:
+				b.pset(x, y, Pal.hi(Pal.HONEY) if x + y < 63 else Pal.shade(Pal.HONEY))
+			elif d > 4.4 or e < 3:
+				b.pset(x, y, Pal.INK)
+	return b.img
+
+
+static func _icon_scene() -> PixBuf:
+	## The icon's picture without its frame: the Protektor, its planet and
+	## the shield taking a hit.
 	var b := PixBuf.new(64, 64)
 	var mid := Vector2(36, 28)
 	# backdrop: violet night with a teal sunburst behind the planet
@@ -223,17 +253,4 @@ static func _icon() -> Image:
 	_twinkle(b, 55, 9, 2, Pal.WHITE)
 	_twinkle(b, 8, 54, 1, Pal.WHITE)
 	_twinkle(b, 58, 38, 1, Pal.LEMON)
-	# rounded tile: gold bevelled rim around everything
-	for y in 64:
-		for x in 64:
-			var cx := clampf(x + 0.5, 7.0, 57.0)
-			var cy := clampf(y + 0.5, 7.0, 57.0)
-			var d := Vector2(x + 0.5 - cx, y + 0.5 - cy).length()
-			var e := mini(mini(x, y), mini(63 - x, 63 - y))
-			if d > 7.0:
-				b.pset(x, y, PixBuf.CLEAR)
-			elif d > 5.6 or e < 2:
-				b.pset(x, y, Pal.hi(Pal.HONEY) if x + y < 63 else Pal.shade(Pal.HONEY))
-			elif d > 4.4 or e < 3:
-				b.pset(x, y, Pal.INK)
-	return b.img
+	return b

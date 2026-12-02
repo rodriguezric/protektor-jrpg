@@ -1,5 +1,12 @@
 # Patch Notes
 
+## 2026-12-02 11:27 EST — `feature_discord_server_icon` (v0.78.3)
+
+A Discord server icon, drawn with the game's own art code.
+
+- No change for players. `branding/discord_icon.png` (512×512) is the app icon's picture without its square gold frame, running to the edges, so it looks right as Discord's circle and as the rounded square it turns into on hover. The helm, visor and core sit well inside the circle.
+- Code: tools/make_branding.gd splits the icon picture (`_icon_scene`) from its frame and writes the Discord icon too (icon.png is unchanged). The branding/ folder has a .gdignore so Godot doesn't import it.
+
 ## 2026-12-01 17:55 EST — `bugfix_endflow_autotest_flaky_pala_detection` (v0.78.2)
 
 The automated Pala-ending test no longer gives up early.
