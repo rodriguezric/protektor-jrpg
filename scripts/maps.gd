@@ -135,7 +135,8 @@ static func home_up() -> Dictionary:
 		p("bag", 3, 5, {"event": {"id": "bag"}}),
 		p("lamp", 6, 5, {"light": Pal.LEMON, "lr": 20, "light_off": Vector2(0, -24), "id": "kidlamp"}),
 		# your parents' room
-		p("bigbed", 10, 3, {"offset": Vector2(8, 0), "area": Rect2i(10, 2, 2, 2), "event": {"id": "parentsbed"}}),
+		# the bed against the left wall, so the window stays clear to step up to
+		p("bigbed", 8, 3, {"offset": Vector2(8, 0), "area": Rect2i(8, 2, 2, 2), "event": {"id": "parentsbed"}}),
 		p("dresser", 13, 2, {"event": {"id": "dresser"}}),
 		p("plant", 8, 5, {}),
 		# bathroom
