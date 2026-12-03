@@ -341,7 +341,7 @@ const BLOCK7_TALK := {
 		["juno", "Go home. Before I say something embarrassing.", "sad"]],
 	"pip": [["pip", "When I'm big they'll pick me too. I've been practising my robot voice. BEEP. BOOP.", "smile"],
 		["pip", "Robots don't get scared. That's why they're robots.", ""]],
-	"wren": [["wren", "I'm always the slime. Pip says slimes don't get letters.", ""],
+	"wren": [["wren", "I'm always the slime. Mike says slimes don't get letters.", ""],
 		["wren", "My mama says the robots are lucky. I don't think robots can be lucky.", "sad"]],
 }
 
@@ -399,7 +399,7 @@ func _friends_gift() -> void:
 
 
 func _kids_game() -> void:
-	## Pip and Wren, in the park: Robo-Protektor versus the Slime Lord.
+	## Mike and Wren, in the park: Robo-Protektor versus the Slime Lord.
 	if bool(Game.story.get("kids_seen", false)):
 		return
 	Game.story.kids_seen = true
@@ -421,7 +421,7 @@ func _kids_game() -> void:
 	await s.wait(0.4)
 	s.a("wren").set_pose("walk")
 	s.a("wren").set_mood("smile")
-	# then Pip spots you
+	# then Mike spots you
 	s.a("pip").face_toward(s.w.player.position)
 	s.emote("pip", "!", 1.0)
 	await s.wait(0.4)
@@ -431,13 +431,13 @@ func _kids_game() -> void:
 	s.face_to("pip", "player")
 	s.w.player.face_toward(s.a("pip").position)
 	await s.say("pip", "You got the letter! Are you gonna be a ROBOT now?!", "smile")
-	var r := await s.ask("What do you tell Pip?", ["Something like that.", "I don't know."])
+	var r := await s.ask("What do you tell Mike?", ["Something like that.", "I don't know."])
 	if r == 0:
 		await s.say("pip", "WHOA. Can I have your Starbox if you don't come back?", "smile")
-		await s.say("wren", "PIP!", "angry")
+		await s.say("wren", "MIKE!", "angry")
 	else:
 		await s.say("pip", "You don't KNOW? It's the best thing that can happen to a person! It says so on the poster!", "")
-	await s.say("", "Pip's costume is a ration box with two eyeholes and a pipe-cleaner antenna, made from the pattern Helion printed on the kids' page.")
+	await s.say("", "Mike's costume is a ration box with two eyeholes and a pipe-cleaner antenna, made from the pattern Helion printed on the kids' page.")
 	Propaganda.find("costume")
 	s.w.busy = false
 

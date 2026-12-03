@@ -15,7 +15,7 @@ const PIECES := {
 		"'Full nutrition. Permanent housing. A hero in the family.' The small print runs out before it says what the hero does."],
 	"toy": ["PLASTIC PROTEKTOR", "Your room",
 		"Helion Toys, ages 5 and up. The robot's arm was glued back on years ago. It has pointed the wrong way ever since."],
-	"costume": ["CARDBOARD ROBO-PROTEKTOR", "Pip, in Block 7",
+	"costume": ["CARDBOARD ROBO-PROTEKTOR", "Mike, in Block 7",
 		"Helion's kids' page printed the pattern: one box, two holes, an antenna. Every child on the block has made one."],
 	"cartridge": ["STARBOX: PROTEKTOR", "Your Starbox",
 		"The cartridge's hero is a tin robot with an antenna. In the game, the planet never has anyone on it."],

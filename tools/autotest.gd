@@ -2966,7 +2966,7 @@ func _run(scenario: String) -> void:
 			pip.position = w.player.position + Vector2(3, 0)
 			var b2: Vector2 = w.player.position
 			await hold("left", 0.35)
-			print("[stuck] overlapped by Pip: stepped away %.0f px (want > 0)" % w.player.position.distance_to(b2))
+			print("[stuck] overlapped by Mike: stepped away %.0f px (want > 0)" % w.player.position.distance_to(b2))
 			# a map-changing interaction: entering a Pilot Wing room
 			Game.chapter = "hub"
 			main.load_map(Building.rec_deck(), Vector2i(7, 2), 1)

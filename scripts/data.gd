@@ -36,7 +36,7 @@ static var CAST := {
 		"bottom": Pal.SLATE, "shoes": Pal.BARK, "voice": "boy"},
 	"juno": {"id": "juno", "name": "Juno", "skin": Pal.SKIN, "hair": Pal.INK2.lerp(Pal.PLUM, 0.3), "style": "twin", "top": Pal.MINT.lerp(Pal.TEAL, 0.3),
 		"bottom": Pal.NAVY, "shoes": Pal.RED, "voice": "girl"},
-	"pip": {"id": "pip", "name": "Pip", "skin": Pal.SKIN3, "hair": Pal.INK2, "style": "short", "top": Pal.SKY, "bottom": Pal.SLATE, "shoes": Pal.RED,
+	"pip": {"id": "pip", "name": "Mike", "skin": Pal.SKIN3, "hair": Pal.INK2, "style": "short", "top": Pal.SKY, "bottom": Pal.SLATE, "shoes": Pal.RED,
 		"boxbot": true, "voice": "child"},
 	"wren": {"id": "wren", "name": "Wren", "skin": Pal.SKIN, "hair": Pal.HONEY, "style": "ponytail", "top": Pal.LILAC, "bottom": Pal.PLUM,
 		"shoes": Pal.BARK, "voice": "girl"},
