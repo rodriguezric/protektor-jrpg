@@ -1481,19 +1481,34 @@ func _mapcheck() -> void:
 				if (e2.rect as Rect2i).has_point(ex.tile):
 					bad.append("%s -> %s: arrival %s is on an exit" % [pair[0], pair[1], ex.tile])
 	pr.evening = false
+	# the windows at home, used for real: walk up, press OK, read the line
+	auto_talk = false
+	for use in [["home", Maps.home(), Vector2i(18, 5), Vector2i(18, 1)], ["home_up", pr._house("home_up"), Vector2i(10, 9), Vector2i(10, 1)]]:
+		main.load_map(use[1], use[2], 1)
+		await wait(0.3)
+		var used: bool = await auto_use("window", use[3])
+		await wait(1.2)
+		var shown: bool = main.dialog.visible
+		await shot("mapcheck_window_" + use[0])
+		if not used or not shown:
+			bad.append("%s: the window can't be used (pressed=%s, line shown=%s)" % [use[0], used, shown])
+		main.dialog.close()
+		await _field_free(10.0)
+	auto_talk = true
 	print("[mapcheck] %d maps, %d problems" % [maps.size(), bad.size()])
 	for b in bad:
 		print("[mapcheck] BAD ", b)
 
 
-func auto_use(id: String) -> bool:
+func auto_use(id: String, near: Vector2i = Vector2i(-1, -1)) -> bool:
 	## Uses an event the way a player does: walks up to it over open floor,
 	## faces it and sends a real accept press. push_errors if no floor tile
 	## faces it, or the press doesn't start it (the field never locks).
+	## near: only that event's tiles within a tile of it (one of two windows).
 	var w = main.world
 	var targets := {}
 	for t in w.events:
-		if str(w.events[t].get("id", "")) == id:
+		if str(w.events[t].get("id", "")) == id and (near.x < 0 or maxi(absi(t.x - near.x), absi(t.y - near.y)) <= 1):
 			targets[t] = true
 	if targets.is_empty():
 		push_error("auto_use: no event %s on %s" % [id, w.def.id])

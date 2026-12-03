@@ -1,5 +1,12 @@
 # Patch Notes
 
+## 2026-12-03 10:31 EST — `bugfix_home_window_unreachable_behind_heater` (v0.79.2)
+
+You can now look out of the living-room window at home. The heater used to block it.
+
+- The heater sat right under the living-room window, covering both tiles in front of it, so pressing OK there always examined the heater. It now sits one tile to the right, so you can step up to the window and read its line (both on the first night and in the evening). The heater can still be examined.
+- Code: Maps.home() heater moved from (18, 2) to (19, 2). Test: PK_TEST=mapcheck now also walks up to each window at home and presses OK for real (auto_use takes an optional tile to pick one of two windows). The living-room window passes. The parents' window upstairs still fails, which is card parents_window_unreachable_behind_bed.
+
 ## 2026-12-03 10:18 EST — `bugfix_reachability_check_all_field_maps` (v0.79.1)
 
 The automated tests now check that every examinable thing, exit and person on every field map can actually be reached, and the building tour uses doors by walking up and pressing OK.
