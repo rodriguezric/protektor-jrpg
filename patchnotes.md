@@ -1,5 +1,12 @@
 # Patch Notes
 
+## 2026-12-03 00:36 EST — `bugfix_house_upstairs_doors_stay_shut` (v0.78.8)
+
+The doors upstairs at home open again as you walk through them.
+
+- The fix in v0.78.5 kept doors that go nowhere shut, but it also caught the three room doors off the upstairs hallway (your room, your parents' room, the bathroom): you walk through those inside the same map, with no exit on them. Any door whose doorway you can actually walk across now opens for you; the shut ones stay shut.
+- Code: World._mark_player_doors. Test: the homecheck scenario walks up through each upstairs door and checks it opened and you reached the room.
+
 ## 2026-12-03 00:27 EST — `bugfix_tv_stage_freed_on_fast_screens` (v0.78.7)
 
 Flipping channels quickly on a phone no longer throws an error, and errors no longer stop the game.
