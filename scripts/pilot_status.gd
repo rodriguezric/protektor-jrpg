@@ -129,7 +129,9 @@ func run() -> String:
 		if r == 1:
 			Game.save()
 			Sfx.play("chime", 1.2, -6.0)
-			await Game.main.dialog.say(["Saved to Slot %d." % Game.slot, "Loading resumes from your last checkpoint: the start of this chapter, or the Commons between missions."], "", {"sys": true, "voice": "system"})
+			var where := "Loading puts you back right here." if not Game.location.is_empty() \
+				else "Loading resumes from the start of this chapter."
+			await Game.main.dialog.say(["Saved to Slot %d." % Game.slot, where], "", {"sys": true, "voice": "system"})
 			continue
 		if r == 2:
 			var o := OptionsScreen.new()

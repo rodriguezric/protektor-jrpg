@@ -12,6 +12,7 @@ func _init(p_s: Story) -> void:
 
 
 func play(type: String) -> void:
+	s.set_phase("")
 	kind = type
 	Game.complete_story(type)
 	match type:

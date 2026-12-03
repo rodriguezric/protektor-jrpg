@@ -84,7 +84,10 @@ func _card(n: int, info: Dictionary) -> Control:
 	var nm := Art.label(info.name, Pal.TEXT)
 	nm.position = Vector2(80, 4)
 	c.add_child(nm)
-	var ch := Art.label(CHAPTERS.get(info.chapter, info.chapter), Pal.SYNC)
+	var chap: String = CHAPTERS.get(info.chapter, info.chapter)
+	if str(info.get("where", "")) != "" and info.chapter != "done":
+		chap = "%s - %s" % [chap.get_slice(":", 0), info.where]
+	var ch := Art.label(chap, Pal.SYNC)
 	ch.position = Vector2(80, 16)
 	c.add_child(ch)
 	var stats := "Missions %d   Credits %d" % [info.missions, info.credits]

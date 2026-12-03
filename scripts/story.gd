@@ -43,7 +43,83 @@ var w: World:
 		return Game.main.world
 
 
+## The stretch of the chapter the player is walking around in, free to
+## save and come back to (evening, parade, pods, hub), or "" during scenes
+## nobody can resume halfway through. Chapters set it as they hand control
+## over (set_phase) and clear it when a scene takes over for good.
+var phase := ""
+
+
+func set_phase(p: String) -> void:
+	## A new stretch of the chapter: any spot saved in the last one no
+	## longer leads anywhere.
+	if p != phase:
+		Game.location = {}
+	phase = p
+
+
+func snapshot() -> Dictionary:
+	## Where the player is right now, for the save, or {} if they aren't free
+	## to walk (a scene, a talk, a menu over a mission, a fade).
+	if phase == "" or active > 0 or m == null:
+		return {}
+	var ww := w
+	if ww == null or not is_instance_valid(ww) or not ww.is_inside_tree() or ww.player == null:
+		return {}
+	if ww.busy and not bool(m.get("field_menu_open")):
+		return {}
+	if not ww.visible or m.fade_rect.color.a > 0.5:
+		return {}
+	var npcs := {}
+	for n: Actor in ww.npcs:
+		if not is_instance_valid(n) or not n.visible or n.has_meta("leaving"):
+			continue
+		npcs[str(n.info.get("id", n.info.get("who", "")))] = [n.position.x, n.position.y, n.dir]
+	var p := ww.player.position
+	return {"phase": phase, "map": str(ww.def.id), "name": str(ww.def.get("name", "")),
+		"x": p.x, "y": p.y, "dir": ww.player.dir, "npcs": npcs}
+
+
+func _phase_owner(p: String) -> Object:
+	match p:
+		"evening", "parade":
+			return prologue
+		"pods":
+			return academy
+		"hub":
+			return hub
+	return null
+
+
+func resume(loc: Dictionary) -> bool:
+	## Puts the player back where the save was made: that map, built the way
+	## the chapter builds it now, with them on the same spot facing the same
+	## way and everyone where they were. False if the save can't be resumed
+	## (the chapter then starts from its beginning).
+	var o := _phase_owner(str(loc.get("phase", "")))
+	if o == null:
+		return false
+	var mp: Dictionary = o.resume_map(str(loc.phase), str(loc.get("map", "")))
+	if mp.is_empty():
+		return false
+	phase = str(loc.phase)
+	var pos := Vector2(float(loc.get("x", 0.0)), float(loc.get("y", 0.0)))
+	var tile := Vector2i(floori(pos.x / World.TILE), floori(pos.y / World.TILE))
+	m.load_map(mp, tile, int(loc.get("dir", 0)))
+	w.restore_spot(pos, loc.get("npcs", {}))
+	w.busy = true
+	o.resumed(str(loc.phase))
+	await m.fade_in(0.6)
+	w.show_area_name()
+	w.busy = false
+	return true
+
+
 func begin(chapter: String) -> void:
+	phase = ""
+	if not Game.location.is_empty() and await resume(Game.location):
+		return
+	Game.location = {}
 	match chapter:
 		"prologue":
 			await prologue.start()
@@ -542,5 +618,9 @@ func confetti(center: Vector2, n: int = 40) -> void:
 
 
 func save_at(chapter: String) -> void:
+	## A chapter checkpoint: loading starts the chapter from here, until the
+	## player is free to walk again and saves somewhere in it.
+	phase = ""
+	Game.location = {}
 	Game.chapter = chapter
 	Game.save()

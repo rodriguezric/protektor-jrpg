@@ -121,6 +121,7 @@ func _letter_close() -> void:
 func _evening() -> void:
 	var m = s.m
 	evening = true
+	s.set_phase("evening")
 	Sfx.music("mellow_loop", 1.5)
 	m.load_map(_house("home"), Vector2i(7, 8), 0)
 	s.w.busy = true
@@ -129,6 +130,37 @@ func _evening() -> void:
 	await s.say("~", "I should go to bed. Tomorrow comes either way.")
 	s.w.show_marker(Vector2i(21, 2))
 	s.w.busy = false
+
+
+func resume_map(phase: String, id: String) -> Dictionary:
+	## The map a save made in this chapter was on (Story.resume), or {}.
+	match phase:
+		"evening":
+			evening = true
+			if id == "home" or id == "home_up":
+				return _house(id)
+			if id == "block7":
+				return Maps.block7("evening")
+		"parade":
+			if id == "parade":
+				return Maps.parade()
+	return {}
+
+
+func resumed(phase: String) -> void:
+	## The map is back: its music, light and the way on.
+	match phase:
+		"evening":
+			Sfx.music("mellow_loop", 1.0)
+			match str(s.w.def.id):
+				"home":
+					s.w.show_marker(Vector2i(21, 2))
+				"home_up":
+					s.w.show_marker(Vector2i(2, 2))
+		"parade":
+			Sfx.music("parade", 1.0)
+			s.w.tint.color = Color(1.05, 1.02, 0.95)
+			s.w.show_marker(Vector2i(17, 9))
 
 
 func _house(id: String) -> Dictionary:
@@ -498,6 +530,7 @@ func _starbox() -> void:
 
 func _night() -> void:
 	var m = s.m
+	s.set_phase("")
 	await m.fade_out(0.8)
 	evening = false
 	var pl := s.w.player
@@ -571,6 +604,7 @@ func parade() -> void:
 	await s.say("", ["They line you up with the others.", "New uniforms. Too clean. Too big. The fabric smells sealed, like it came from a machine and not a person."])
 	await s.scenes.barrier()
 	await s.say("~", "Take your place in the line.")
+	s.set_phase("parade")
 	s.w.show_marker(Vector2i(17, 9))
 	s.w.busy = false
 
@@ -581,6 +615,7 @@ func trigger(id: String) -> void:
 		return
 	if id != "lineup":
 		return
+	s.set_phase("")
 	var m = s.m
 	s.w.hide_marker()
 	await s.w.player.walk_to([s.w.tile_center(Vector2i(17, 9))], 50.0)
