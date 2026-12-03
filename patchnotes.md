@@ -1,5 +1,16 @@
 # Patch Notes
 
+## 2026-12-03 10:02 EST — `feature_save_resume_exact_location` (v0.79.0)
+
+Loading a save now puts you back exactly where you saved, instead of restarting the chapter's opening scene.
+
+- Save from the pilot menu while walking around (the Commons and the rest of the building between missions, the evening at home and Block 7, the parade lineup, the Pairing Wing) and loading puts you back on the same map, on the same spot, facing the same way, with everyone where they were standing. No intro scene replays. The map fades in with its area name, music and route marker.
+- A save made in the middle of a scene, talk, minigame or mission keeps the last spot where you were free to walk, so you never load into half a cutscene. Reaching a new chapter, or a part of the story that can't be resumed (bedtime, the lineup, deploying), starts from that point instead.
+- The Save message now says "Loading puts you back right here.", and the Load screen shows where each save is (e.g. "Prologue - Home, Upstairs").
+- Saves from earlier versions still load at the chapter start.
+- Code: Game.location (saved in the slot file, slot_info.where); Story.phase / set_phase / snapshot / resume, and begin() tries resume first; resume_map / resumed in StoryPrologue, StoryAcademy and StoryHub; set_phase clears at bedtime, the lineup, the pod, deploying, endings and the demo end; World.restore_spot; Main.field_menu_open so a Save from the pilot menu counts as idle; PilotStatus save message; SlotScreen place name. Test: PK_TEST=resume.
+- House standard: godot-jrpg-style skills v1.12.0 adds the save-resume rule, hard rule and verify step.
+
 ## 2026-12-03 00:36 EST — `bugfix_house_upstairs_doors_stay_shut` (v0.78.8)
 
 The doors upstairs at home open again as you walk through them.

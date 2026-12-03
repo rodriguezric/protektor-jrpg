@@ -257,6 +257,7 @@ func pods() -> void:
 		await s.wait(0.25)
 	await s.say("", "Every footstep echoes. Every badge pulses in the same slow rhythm.")
 	await s.say("instructor", ["You will enter the pairing pods in groups of four.", "Follow the badge prompt. Do not remove it. Do not delay."])
+	s.set_phase("pods")
 	s.w.show_marker(Vector2i(26, 3))
 	s.w.busy = false
 
@@ -266,8 +267,22 @@ func trigger(id: String) -> void:
 		await _pod()
 
 
+func resume_map(p: String, id: String) -> Dictionary:
+	## The map a save made in this chapter was on (Story.resume), or {}.
+	if p == "pods" and id == "corridor":
+		phase = "pods"
+		return Maps.corridor()
+	return {}
+
+
+func resumed(_phase: String) -> void:
+	Sfx.music("low_sync_hum", 1.0)
+	s.w.show_marker(Vector2i(26, 3))
+
+
 func _pod() -> void:
 	var m = s.m
+	s.set_phase("")
 	s.w.hide_marker()
 	await s.w.player.walk_to([s.w.tile_center(Vector2i(26, 3)) + Vector2(0, 4)], 40.0)
 	s.w.player.face(0)

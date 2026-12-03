@@ -60,12 +60,33 @@ func enter(res: Dictionary) -> void:
 		await _midas_announcement()
 	await s.scenes.commons_scene()
 	s.w.busy = true
+	s.set_phase("hub")
 	if used:
 		await s.say("system", "Report to the deployment terminal in Operations.")
 		s.wing.mark_route()
 	else:
 		await s.say("system", "Post-mission interval available. One interaction recommended.")
 	s.w.busy = false
+
+
+func resume_map(phase: String, id: String) -> Dictionary:
+	## The building map a save between missions was made on (Story.resume),
+	## or {} when the chapter has to run its own way in (the demo's end, an
+	## ending that's due).
+	if phase != "hub" or id == "":
+		return {}
+	if Demo.cut_reached() or Game.has_failure_ending() or Game.all_levels_done():
+		return {}
+	if id != "commons" and not Building.is_building(id):
+		return {}
+	used = bool(Game.story.get("interval_used", false))
+	last_res = {}
+	return s.wing.build(id)
+
+
+func resumed(_phase: String) -> void:
+	Sfx.music("low_mechanical_ambient", 1.0)
+	s.wing.mark_route()
 
 
 func _map() -> Dictionary:
@@ -788,6 +809,9 @@ func _terminal() -> void:
 	if pick == "":
 		Sfx.music("low_mechanical_ambient", 1.0)
 		return
+	# the field is left behind: a save from here on resumes the Commons
+	# after the deployment, never this spot before it
+	s.set_phase("")
 	var res: Dictionary = await deploy(pick)
 	if Demo.cut_reached():
 		await demo_end()
@@ -801,6 +825,7 @@ func demo_end(fresh: bool = true) -> void:
 	## The save is left where the full game picks it up: the interval after
 	## the boss, not yet used.
 	var m = s.m
+	s.set_phase("")
 	if fresh:
 		Game.story.interval_used = false
 		Game.story.interval_count = int(Game.story.get("interval_count", 0)) + 1

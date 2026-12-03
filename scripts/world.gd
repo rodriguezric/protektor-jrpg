@@ -588,6 +588,25 @@ func blocked_by_map(p: Vector2) -> bool:
 	return false
 
 
+func restore_spot(pos: Vector2, people) -> void:
+	## A loaded save (Story.resume): the player on the exact spot they saved
+	## on, and everyone saved standing where they stood. People the save
+	## didn't see (gone off somewhere) stay out of sight.
+	player.position = pos
+	_unstick_player()
+	cam.position = _clamp_cam(player.position)
+	if not (people is Dictionary):
+		return
+	for n: Actor in npcs:
+		var id := str(n.info.get("id", n.info.get("who", "")))
+		var at = people.get(id, null)
+		if at is Array and at.size() >= 3:
+			n.position = Vector2(float(at[0]), float(at[1]))
+			n.face(int(at[2]))
+		else:
+			n.visible = false
+
+
 func _unstick_player() -> void:
 	## If the player stands inside a wall or a prop (a bad arrival tile, a
 	## scripted walk that ended in furniture), move them to the nearest tile

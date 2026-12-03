@@ -1355,6 +1355,137 @@ func _process(_d: float) -> void:
 		_bot()
 
 
+func _field_free(limit: float = 40.0) -> bool:
+	## Waits until the player can walk (no scene, talk or fade running).
+	var t := 0.0
+	while t < limit:
+		var w = main.world
+		if w != null and is_instance_valid(w) and not w.busy and main.story.active == 0 and main.fade_rect.color.a < 0.05:
+			return true
+		await wait(0.25)
+		t += 0.25
+	return false
+
+
+func _quit_and_load(n: int) -> void:
+	## As if the game were closed and the slot loaded from the title.
+	main.dialog.close()
+	for c in main.cine_layer.get_children():
+		c.queue_free()
+	if main.world:
+		main.world.queue_free()
+		main.world = null
+	Game.location = {}
+	Game.load_slot(n)
+	main.fade_rect.color.a = 1.0
+	main.story.begin(Game.chapter)
+	await wait(0.2)
+
+
+func _resume_check(tag: String, want: Dictionary) -> void:
+	var ok := await _field_free(20.0)
+	var w = main.world
+	var got_pos: Vector2 = w.player.position if w else Vector2.ZERO
+	var same := w != null and str(w.def.id) == str(want.map) and got_pos.distance_to(Vector2(want.x, want.y)) < 0.5 and int(w.player.dir) == int(want.dir)
+	print("[resume] %s: %s free=%s map=%s pos=%s dir=%s (want %s %s %s)" % [tag, "PASS" if same and ok else "FAIL", ok,
+		w.def.id if w else "-", got_pos, w.player.dir if w else -1, want.map, Vector2(want.x, want.y), want.dir])
+	await shot("resume_" + tag)
+
+
+func _resume_test() -> void:
+	## PK_TEST=resume: saves in the field come back on the same spot.
+	auto_talk = true
+	# 1. the Commons between missions: walk somewhere, face left, save
+	Game.player_name = "Ari"
+	Game.start_new_game(1, false)
+	Game.chapter = "hub"
+	Game.mark_completed("terra_virex", 1)
+	main.story.begin("hub")
+	print("[resume] hub free=", await _field_free())
+	var count := int(Game.story.interval_count)
+	await hold("left", 0.7)
+	await hold("down", 0.3)
+	await tap("left", 0.05)
+	await wait(0.3)
+	# Save from the pilot menu, as a player would
+	auto_talk = false
+	await tap("cancel", 0.6)
+	await tap("down", 0.2)
+	await tap("accept", 1.2)
+	await shot("resume_saved_msg")
+	auto_talk = true
+	await wait(1.0)
+	await tap("cancel", 0.6)
+	await _field_free()
+	var want: Dictionary = Game.location.duplicate()
+	print("[resume] saved location=", want, " slot info where=", Game.slot_info(1).get("where", ""))
+	# a save in the middle of a scene keeps that spot
+	main.world.busy = true
+	main.world.player.position += Vector2(32, 0)
+	Game.save()
+	print("[resume] busy save kept spot: ", "PASS" if Game.location.x == want.x else "FAIL")
+	main.world.busy = false
+	await _quit_and_load(1)
+	await _resume_check("hub", want)
+	print("[resume] no intro replay (interval_count %d -> %d): %s" % [count, int(Game.story.interval_count), "PASS" if count == int(Game.story.interval_count) else "FAIL"])
+	# 2. through a door to another part of the building, then save there
+	await main.story.exit({"to": "concourse"})
+	print("[resume] concourse free=", await _field_free(), " map=", main.world.def.id)
+	await hold("up", 0.5)
+	await tap("right", 0.05)
+	await wait(0.2)
+	Game.save()
+	want = Game.location.duplicate()
+	await _quit_and_load(1)
+	await _resume_check("concourse", want)
+	# 3. a save from before this feature (no location): the chapter start
+	var f := FileAccess.open(Game.slot_path(1), FileAccess.READ)
+	var d: Dictionary = JSON.parse_string(f.get_as_text())
+	f.close()
+	d.erase("location")
+	f = FileAccess.open(Game.slot_path(1), FileAccess.WRITE)
+	f.store_string(JSON.stringify(d))
+	f.close()
+	await _quit_and_load(1)
+	await _field_free()
+	print("[resume] legacy save -> %s at %s: %s" % [main.world.def.id, main.world.player.position,
+		"PASS" if str(main.world.def.id) == "commons" else "FAIL"])
+	# 4. the prologue evening, upstairs
+	Game.start_new_game(2, false)
+	main.story.prologue.evening = false
+	main.story.prologue._evening()
+	await _field_free()
+	await main.story.prologue.exit({"to": "home_up", "tile": Vector2i(20, 3), "dir": 0})
+	await _field_free()
+	await hold("down", 0.3)
+	await tap("left", 0.05)
+	Game.save()
+	want = Game.location.duplicate()
+	await _quit_and_load(2)
+	await _resume_check("evening", want)
+	# 5. the academy's pairing wing
+	Game.start_new_game(3, false)
+	Game.chapter = "academy"
+	main.story.academy.pods()
+	await _field_free()
+	await hold("right", 0.8)
+	await tap("up", 0.05)
+	Game.save()
+	want = Game.location.duplicate()
+	await _quit_and_load(3)
+	await _resume_check("pods", want)
+	# 6. the slot picker says where each save is
+	if main.world:
+		main.world.queue_free()
+		main.world = null
+	var ss := SlotScreen.new()
+	ss.setup("load")
+	main.cine_layer.add_child(ss)
+	main.fade_rect.color.a = 0.0
+	await wait(1.0)
+	await shot("resume_slots")
+
+
 func _bot() -> void:
 	for c in main.mission_layer.get_children():
 		if not (c is Mission):
@@ -3943,6 +4074,9 @@ func _run(scenario: String) -> void:
 			print("C slot1 chapter=", Game.chapter, " name=", Game.player_name, " credits=", Game.credits(), " loadout=", Game.loadout())
 			Game.load_profile()
 			print("D profile specials=", Game.profile.specials, " unlocked=", Game.profile.unlocked, " most recent=", Game.most_recent_slot())
+			get_tree().quit()
+		"resume":
+			await _resume_test()
 			get_tree().quit()
 		"menutext":
 			Game.testing = true

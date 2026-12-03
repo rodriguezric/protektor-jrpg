@@ -24,6 +24,11 @@ var arcade := {}
 var games_completed := 0
 var history: Array = []
 var chapter := "prologue"
+## Where the player was standing at the last save made while they were free
+## to walk (Story.snapshot): {phase, map, name, x, y, dir, npcs}. Loading
+## rebuilds that map and puts them back there (Story.begin). Empty means the
+## chapter starts from its beginning.
+var location := {}
 var slot := 1
 ## Whether a story playthrough is live. Free Missions and the title run on
 ## the profile alone, and must never write their blank story into a slot.
@@ -94,6 +99,7 @@ func new_game() -> void:
 		"stripped": false, "bought": false,
 	}
 	chapter = "prologue"
+	location = {}
 	in_story = true
 	_link_profile()
 
@@ -497,7 +503,13 @@ func save() -> void:
 		save_profile()
 		return
 	profile.weapon = story.get("weapon", "basic")
-	var data := {"player_name": player_name, "look": look, "brows": brows, "vars": vars, "story": story, "chapter": chapter,
+	# where the player stands, if they're free to walk right now; a save in
+	# the middle of a scene keeps the last spot they were free
+	if main and main.get("story") != null:
+		var here: Dictionary = main.story.snapshot()
+		if not here.is_empty():
+			location = here
+	var data := {"player_name": player_name, "look": look, "brows": brows, "vars": vars, "story": story, "chapter": chapter, "location": location,
 		"saved_at": int(Time.get_unix_time_from_system()),
 		"edition": Build.edition(), "store": Build.store()}
 	var f := FileAccess.open(slot_path(slot), FileAccess.WRITE)
@@ -547,7 +559,8 @@ func slot_info(n: int) -> Dictionary:
 	for v in st.get("completed_levels", {}).values():
 		done += int(v)
 	return {"name": str(d.get("player_name", "?")), "look": int(d.get("look", 0)), "brows": str(d.get("brows", "straight")), "chapter": str(d.get("chapter", "prologue")),
-		"missions": done, "credits": int(st.get("credits", 0)), "saved_at": int(d.get("saved_at", 0)), "stripped": bool(st.get("stripped", false))}
+		"missions": done, "credits": int(st.get("credits", 0)), "saved_at": int(d.get("saved_at", 0)), "stripped": bool(st.get("stripped", false)),
+		"where": str((d.get("location", {}) as Dictionary).get("name", "")) if d.get("location", {}) is Dictionary else ""}
 
 
 func most_recent_slot() -> int:
@@ -594,6 +607,8 @@ func load_slot(n: int) -> bool:
 	for k in ["hiro", "pala", "midas"]:
 		story.relationships[k] = int(story.relationships.get(k, 0))
 	chapter = str(d.get("chapter", "prologue"))
+	var loc = d.get("location", {})
+	location = loc if loc is Dictionary else {}
 	_link_profile()
 	story.weapon = str(st.get("weapon", profile.weapon))
 	return true

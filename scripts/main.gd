@@ -523,6 +523,11 @@ func wait(t: float) -> void:
 
 # ------------------------------------------------------------- field menu --
 
+## The pilot menu is open over the field: the field is locked only for the
+## menu, so a Save from it records where the player stands (Story.snapshot).
+var field_menu_open := false
+
+
 func field_menu() -> void:
     world.paused = true
     Sfx.play("confirm")
@@ -530,7 +535,9 @@ func field_menu() -> void:
     ui.add_child(panel)
     # beneath the dialog box, so text it brings up (Controls, Save) reads on top
     ui.move_child(panel, dialog.get_index())
+    field_menu_open = true
     var r: String = await panel.run()
+    field_menu_open = false
     panel.queue_free()
     if r == "title":
         await fade_out(0.4)
