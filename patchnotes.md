@@ -1,5 +1,12 @@
 # Patch Notes
 
+## 2026-12-02 21:25 EST — `bugfix_name_entry_tip_spoils_badge_reveal` (v0.78.4)
+
+Name entry no longer gives away the badge.
+
+- The pilot registry screen said "Your name will be etched into your badge." under the controls, which spoiled the academy moment when the badge arrives with your name already etched into it. The line is gone; the controls help stays.
+- Code: scripts/name_entry.gd.
+
 ## 2026-12-02 11:27 EST — `feature_discord_server_icon` (v0.78.3)
 
 A Discord server icon, drawn with the game's own art code.
