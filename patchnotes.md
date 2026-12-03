@@ -1,5 +1,15 @@
 # Patch Notes
 
+## 2026-12-03 10:18 EST — `bugfix_reachability_check_all_field_maps` (v0.79.1)
+
+The automated tests now check that every examinable thing, exit and person on every field map can actually be reached, and the building tour uses doors by walking up and pressing OK.
+
+- No change to play. These are test changes for the house rule that every door and examinable thing can be reached (godot-jrpg-style v1.7.0).
+- New PK_TEST=mapcheck: builds every field map outside the hub building (home before and during the evening, upstairs, Block 7 evening and dawn, parade, Pairing Wing, waiting room, recovery, Midas' home, launch wing) and checks that each event, exit and visible person has open floor in front of it, reachable from where the story puts you, and that the stairs and front door land on open floor. The hall and briefing room are left out: you stay seated in those scenes. The building maps stay with buildcheck.
+- New auto_use(id) test helper: walks the player over open floor to the event, faces it and sends a real OK press, and push_errors if no floor tile faces it or the press doesn't start it. The wing/building tour now goes through every door this way instead of calling examine() directly (36 doors, all pass).
+- Found: the downstairs window behind the heater (filed as home_window_unreachable_behind_heater) and the parents' window behind the bed (parents_window_unreachable_behind_bed). mapcheck reports exactly these 3 problems until those two cards are fixed.
+- Code: tools/autotest.gd (_flood, _reach_problems, _mapcheck, auto_use, wing tour).
+
 ## 2026-12-03 10:02 EST — `feature_save_resume_exact_location` (v0.79.0)
 
 Loading a save now puts you back exactly where you saved, instead of restarting the chapter's opening scene.
