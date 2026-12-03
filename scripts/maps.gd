@@ -54,7 +54,8 @@ static func home() -> Dictionary:
 		p("clock", 13, 1, {"wall": true, "lift": 16, "area": Rect2i()}),
 		p("coatrack", 14, 2, {"event": {"id": "coats"}}),
 		p("shelf", 17, 2, {"event": {"id": "photo"}}),
-		p("heater", 18, 2, {"offset": Vector2(8, 0), "area": Rect2i(18, 2, 2, 1), "anim": 2, "fps": 0.7, "event": {"id": "heater"}}),
+		# one tile right of the window, so you can still step up to it
+		p("heater", 19, 2, {"offset": Vector2(8, 0), "area": Rect2i(19, 2, 2, 1), "anim": 2, "fps": 0.7, "event": {"id": "heater"}}),
 		p("radio", 15, 7, {"offset": Vector2(8, 0), "area": Rect2i(15, 7, 2, 1), "event": {"id": "radio"}}),
 		p("sofa", 15, 9, {"offset": Vector2(8, 0), "area": Rect2i(15, 9, 2, 1), "event": {"id": "couch"}}),
 		p("lamp", 12, 9, {"light": Pal.LEMON, "lr": 26, "light_off": Vector2(0, -24), "pulse": 1.5}),
