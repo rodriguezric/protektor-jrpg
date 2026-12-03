@@ -1,5 +1,14 @@
 # Patch Notes
 
+## 2026-12-03 00:27 EST — `bugfix_tv_stage_freed_on_fast_screens` (v0.78.7)
+
+Flipping channels quickly on a phone no longer throws an error, and errors no longer stop the game.
+
+- On 120 Hz phones, flipping past a TV channel before its static cleared could throw "Something went wrong" (it showed up switching to the weather channel). The TV cleaned up a channel you'd flipped away from after 30 frames, which at 120 fps is shorter than the static at the start of each channel. It now waits by the clock, and the channel checks it still exists after every wait.
+- The "Something went wrong" panel is now a small notice at the top of the screen that fades after a few seconds. It doesn't pause the game or take your taps; the old panel did, and its buttons didn't respond to touch. It also shows which script and line went wrong, so the report can be passed on. The pause menu still returns to the title if anything is ever stuck.
+- Android no longer fills its log with "Not supported by this display server" errors from the button prompts: only desktop builds look up the keyboard layout.
+- Code: scripts/tv_screen.gd (_drop_stage, _run_channel, _gone), crash_guard.gd (_show_notice replaces the panel), input_prompts.gd (key_glyph). Tests: the tv scenario's PK_FLIP_GAP and PK_TV_SLOW (game time at a fifth reproduces the phone's timing: 47 errors before, 0 after); the hardening scenario checks the notice.
+
 ## 2026-12-03 00:20 EST — `bugfix_rename_pip_to_mike` (v0.78.6)
 
 The Block 7 kid in the cardboard robot costume is now called Mike.
