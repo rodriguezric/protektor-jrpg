@@ -90,6 +90,14 @@ func talk(n: Actor) -> void:
 	_release_if_moved(start)
 
 
+func door_passable(to: String) -> bool:
+	## World: may this door open as the player walks up? Sealed rooms stay
+	## shut (StoryWing.go says why when you try them).
+	if to.begins_with("room_"):
+		return StoryWing.unlocked(to.trim_prefix("room_"))
+	return true
+
+
 func examine(ev: Dictionary) -> void:
 	var start := w.get_instance_id() if w else 0
 	active += 1

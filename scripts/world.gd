@@ -35,7 +35,10 @@ var fired := {}
 var step_t := 0.0
 var cam_bias := 0.0
 ## Doors that swing open while someone stands in or beside them:
-## {sprite, kind, pos (bottom centre), open}.
+## {sprite, kind, pos (bottom centre), open, player}. player: whether the
+## player can really go through it (an exit, or a "go:" door the story
+## allows). Other doors open for people in scenes and for scripted walks,
+## never just because the player walked up to them.
 var doors: Array = []
 
 
@@ -62,6 +65,7 @@ func setup(map_def: Dictionary, tile: Vector2i, facing: int, p_handler: Object) 
 	_build_tiles()
 	_build_props()
 	_build_wall_doors()
+	_mark_player_doors()
 	_build_signs()
 	_build_npcs()
 	player = Actor.new(Game.player_spec(def.get("outfit", "")))
@@ -208,6 +212,36 @@ func _build_wall_doors() -> void:
 			decals.add_child(s)
 			var half := w / 2.0 - (ArtTiles.DOOR_INSET if w > TILE else 0)
 			doors.append({"sprite": s, "kind": "", "pos": sill, "open": false, "half": half, "wall": true})
+
+
+func _mark_player_doors() -> void:
+	## A door opens for the player only if walking through it goes somewhere:
+	## an exit covers its doorway, or one of its event tiles is "go:<map>"
+	## (or "room:<id>") and the story says that way is open. A sealed room,
+	## a neighbour's door or a painted-on hallway door stays shut.
+	for d in doors:
+		var p: Vector2 = d.pos
+		var half: float = d.half
+		var y0 := floori((p.y - 40.0) / TILE)
+		var y1 := floori((p.y + 20.0) / TILE)
+		var x0 := floori((p.x - half) / TILE)
+		var x1 := floori((p.x + half - 0.5) / TILE)
+		var ok := false
+		for yy in range(y0, y1 + 1):
+			for xx in range(x0, x1 + 1):
+				var q := Vector2i(xx, yy)
+				for e in def.get("exits", []):
+					if (e.rect as Rect2i).has_point(q):
+						ok = true
+				var id := str((events[q] as Dictionary).get("id", "")) if events.has(q) else ""
+				var to := ""
+				if id.begins_with("go:"):
+					to = id.trim_prefix("go:")
+				elif id.begins_with("room:"):
+					to = "room_" + id.trim_prefix("room:")
+				if to != "":
+					ok = ok or not (handler != null and handler.has_method("door_passable")) or bool(handler.door_passable(to))
+		d.player = ok
 
 
 func _build_signs() -> void:
@@ -674,6 +708,8 @@ func _update_doors() -> void:
 		var near := false
 		for a: Actor in [player] + npcs:
 			if not a.visible or a.info.get("ghost", false):
+				continue
+			if a == player and not d.get("player", true) and not player.scripted:
 				continue
 			var v: Vector2 = a.position - d.pos
 			# prop doors: standing in the doorway; wall doors: on the sill or

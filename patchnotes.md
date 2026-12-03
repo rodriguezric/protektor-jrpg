@@ -1,5 +1,12 @@
 # Patch Notes
 
+## 2026-12-03 00:19 EST — `bugfix_doors_open_when_not_passable` (v0.78.5)
+
+Doors only open for you when you can actually go through them.
+
+- Walking up to a door that leads nowhere used to swing it open anyway. These now stay shut: the front door at home, Mrs. Okafor's door, the hallway doors upstairs at home, the academy corridor and waiting-room doors, Midas's home door, Engineering's bay door, and the upper-deck rooms that are still sealed (or sealed in the demo). Doors you can use still open as you reach them, and any door still opens for people walking through it in a scene.
+- Code: World._mark_player_doors works out which doors the player can use (an exit on the doorway, or a door to a room the story allows, via Story.door_passable). World._update_doors only lets the player open those, unless a cutscene is walking you through.
+
 ## 2026-12-02 21:25 EST — `bugfix_name_entry_tip_spoils_badge_reveal` (v0.78.4)
 
 Name entry no longer gives away the badge.
