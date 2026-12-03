@@ -2,12 +2,16 @@ class_name CrashGuard
 extends Logger
 ## Catches script errors so the player never sits in front of a frozen screen.
 ##
-## Godot keeps running after a GDScript error, but whatever was running stops,
-## which usually leaves the game stuck. On the first script error this writes a
-## crash report to user://logs/crash_<time>.txt (version, build, platform,
-## error, backtrace) and shows a "Something went wrong" panel offering to keep
-## playing, return to the title or quit. Later errors in the same session are
-## appended to the same report without showing the panel again.
+## Godot keeps running after a GDScript error: only the function that hit it
+## stops, and most of the time the game carries on fine. On the first script
+## error this writes a crash report to user://logs/crash_<time>.txt (version,
+## build, platform, error, backtrace) and shows a small notice at the top of
+## the screen for a few seconds: that something went wrong, where the report
+## is, and the script and line, so a player can pass it on. The notice never
+## pauses the game or takes input (a blocking panel stopped a phone player
+## who was playing fine, and its menu missed their taps). If something really
+## is stuck, the pause menu still returns to the title. Later errors in the
+## same session are appended to the same report without another notice.
 ##
 ## Everything else (warnings, engine errors) already goes to Godot's own
 ## rotating log, user://logs/godot.log (debug/file_logging in project.godot).
@@ -21,7 +25,7 @@ extends Logger
 ## No marker on web (closing the tab is never a clean exit) or in editor runs
 ## (the stop button kills the game); Android removes it while in background.
 ##
-## Autotest runs (PK_TEST) don't show the panel or use the marker, unless
+## Autotest runs (PK_TEST) don't show the notice or use the marker, unless
 ## PK_CRASH_UI=1.
 
 const LOG_DIR := "user://logs/"
@@ -102,10 +106,10 @@ func _log_error(function: String, file: String, line: int, code: String, rationa
 		bt += b.format() + "\n"
 	var text := "%s%s\n  at %s (%s:%d)\n%s" % [code, (" - " + rationale) if rationale != "" else "", function, file, line, bt]
 	# May be called from any thread: do the file and UI work on the main thread.
-	_handle.call_deferred(text)
+	_handle.call_deferred(text, "%s:%d" % [file.get_file(), line])
 
 
-func _handle(text: String) -> void:
+func _handle(text: String, where: String = "") -> void:
 	_lock.lock()
 	_errors += 1
 	var first := report_path == ""
@@ -117,7 +121,7 @@ func _handle(text: String) -> void:
 	_write(text, first)
 	if not _shown and _ui_enabled():
 		_shown = true
-		_show_panel()
+		_show_notice(where)
 
 
 static func _ui_enabled() -> bool:
@@ -182,7 +186,15 @@ static func can_quit() -> bool:
 	return not OS.has_feature("web") and not OS.has_feature("ios")
 
 
-func _show_panel() -> void:
+## The notice under test, while it is up.
+static var notice: Control
+
+const NOTICE_SECS := 6.0
+
+
+func _show_notice(where: String) -> void:
+	## A strip at the top of the game picture; it fades by itself and lets
+	## every click, tap and key through.
 	var tree := Engine.get_main_loop() as SceneTree
 	if tree == null or tree.root == null:
 		return
@@ -193,34 +205,34 @@ func _show_panel() -> void:
 	# the window root, so it is drawn at the game's scale.
 	var host: Node = Game.main if is_instance_valid(Game.main) and Game.main.is_inside_tree() else tree.root
 	host.add_child(layer)
-	var was_paused := tree.paused
-	tree.paused = true
-	var dim := ColorRect.new()
-	dim.color = Color(Pal.INK, 0.88)
-	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
-	layer.add_child(dim)
-	var head := Art.shadow_label("SOMETHING WENT WRONG", Pal.EMBER, 2)
-	head.position = Vector2(160 - Art.text_width("SOMETHING WENT WRONG", 2) / 2.0, 34)
-	layer.add_child(head)
-	var where := "Details are in the browser console." if OS.has_feature("web") else "A report was saved in the game's logs folder."
-	var lines := ["The game hit an error it didn't expect.", where,
-		"v%s  %s" % [ProjectSettings.get_setting("application/config/version", "?"), Build.describe()]]
+	var box := Control.new()
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.position = Vector2(40, 3)
+	box.size = Vector2(240, 30)
+	layer.add_child(box)
+	notice = box
+	var bg := ColorRect.new()
+	bg.color = Color(Pal.INK, 0.9)
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bg.size = box.size
+	box.add_child(bg)
+	var rim := ColorRect.new()
+	rim.color = Pal.EMBER
+	rim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rim.size = Vector2(box.size.x, 1)
+	rim.position.y = box.size.y - 1
+	box.add_child(rim)
+	var report := "Details are in the browser console." if OS.has_feature("web") else "A report was saved in the logs folder."
+	var lines := [["Something went wrong (the game carries on).", Pal.EMBER.lerp(Pal.WHITE, 0.3)], [report, Pal.TEXT],
+		["v%s  %s  %s" % [ProjectSettings.get_setting("application/config/version", "?"), Build.describe(), where], Pal.TEXT_DIM]]
 	for i in lines.size():
-		var l := Art.label(lines[i], Pal.TEXT if i < 2 else Pal.TEXT_DIM)
-		l.position = Vector2(160 - Art.text_width(lines[i]) / 2.0, 62 + i * 11)
-		layer.add_child(l)
-	var opts := ["Keep playing", "Return to title"]
-	if can_quit():
-		opts.append("Quit game")
-	var m := Menu.make(layer, opts, Vector2(110, 106), Vector2(100, opts.size() * 10 + 7))
-	m.cancellable = false
-	var r := await m.ask()
-	layer.queue_free()
-	match r:
-		1:
-			tree.paused = false
-			tree.reload_current_scene()
-		2:
-			tree.quit()
-		_:
-			tree.paused = was_paused
+		var l := Art.label(lines[i][0], lines[i][1])
+		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		l.position = Vector2(120 - Art.text_width(lines[i][0]) / 2.0, 1 + i * 9)
+		box.add_child(l)
+	box.modulate.a = 0.0
+	var tw := box.create_tween()
+	tw.tween_property(box, "modulate:a", 1.0, 0.2)
+	tw.tween_interval(NOTICE_SECS)
+	tw.tween_property(box, "modulate:a", 0.0, 0.6)
+	tw.tween_callback(layer.queue_free)

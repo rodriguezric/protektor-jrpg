@@ -161,8 +161,10 @@ func action_glyph(action: String) -> String:
 
 func key_glyph(e: InputEventKey) -> String:
 	var code: Key = e.physical_keycode if e.physical_keycode != KEY_NONE else e.keycode
-	# show the key as printed on this keyboard layout (AZERTY's A for a QWERTY Q)
-	var shown: Key = DisplayServer.keyboard_get_keycode_from_physical(code) if e.physical_keycode != KEY_NONE else code
+	# show the key as printed on this keyboard layout (AZERTY's A for a QWERTY Q).
+	# Only desktop display servers can say; Android (and the web) log an
+	# engine error on every call, so there the key is shown as bound.
+	var shown: Key = DisplayServer.keyboard_get_keycode_from_physical(code) if e.physical_keycode != KEY_NONE and OS.has_feature("pc") else code
 	var named := {KEY_ESCAPE: "ESC", KEY_TAB: "TAB", KEY_ENTER: "ENTER", KEY_KP_ENTER: "ENTER", KEY_SPACE: "SPACE",
 		KEY_SHIFT: "SHIFT", KEY_CTRL: "CTRL", KEY_ALT: "ALT", KEY_BACKSPACE: "BKSP", KEY_DELETE: "DEL",
 		KEY_HOME: "HOME", KEY_END: "END", KEY_PAGEUP: "PGUP", KEY_PAGEDOWN: "PGDN", KEY_INSERT: "INS",

@@ -735,7 +735,7 @@ func _demo_test() -> void:
 
 
 func _boom() -> void:
-	## A deliberate script error for the hardening scenario's crash panel.
+	## A deliberate script error for the hardening scenario's error notice.
 	var d := {}
 	var _x = d.nope
 
@@ -1924,7 +1924,7 @@ func _run(scenario: String) -> void:
 			get_tree().quit()
 		"hardening":
 			# release_build_hardening: the quit entries in the field menu and
-			# the mission pause, and the crash panel (PK_CRASH_UI=1 to see it).
+			# the mission pause, and the error notice (PK_CRASH_UI=1 to see it).
 			Game.testing = true
 			auto_talk = false
 			# the next-launch notice after a hard crash
@@ -1972,20 +1972,24 @@ func _run(scenario: String) -> void:
 			print("[hardening] triggering a script error")
 			_boom.call_deferred()
 			await wait(1.0)
-			await shot("hard_crash_panel")
-			# Return to title reloads the scene; keep this driver alive on the
-			# root and stop main from starting another autotest.
-			OS.set_environment("PK_TEST", "")
-			reparent(get_tree().root)
-			await tap("down", 0.2)
-			await tap("accept", 0.2)
-			for i in 40:
-				await wait(0.25)
-				if is_instance_valid(Game.main) and Game.main.cine_layer.get_children().any(func(c): return c is TitleScreen):
-					break
-			await wait(4.0)
-			await shot("hard_after_return")
-			print("[hardening] back on title=%s paused=%s" % [Game.main.cine_layer.get_children().any(func(c): return c is TitleScreen), get_tree().paused])
+			await shot("hard_crash_notice")
+			var up := is_instance_valid(CrashGuard.notice)
+			var text := ""
+			if up:
+				for c in CrashGuard.notice.get_children():
+					if c is Label:
+						text += c.text + " | "
+			print("[hardening] error notice up=%s paused=%s text=%s" % [up, get_tree().paused, text])
+			# the game keeps taking input: the pause menu opens and closes
+			await tap("cancel", 0.6)
+			var mis: Array = main.mission_layer.get_children().filter(func(c): return c is Mission)
+			var paused_menu: bool = not mis.is_empty() and mis[0].paused
+			await shot("hard_notice_pause")
+			await tap("cancel", 0.6)
+			print("[hardening] input after the error: pause opened=%s, resumed=%s, location shown=%s" % [paused_menu, mis.is_empty() or not mis[0].paused, text.contains("autotest.gd:")])
+			await wait(7.0)
+			await shot("hard_notice_gone")
+			print("[hardening] notice gone after its time=%s" % (not is_instance_valid(CrashGuard.notice) or CrashGuard.notice.modulate.a < 0.05))
 			var logs := DirAccess.get_files_at("user://logs/")
 			print("[hardening] logs: ", Array(logs).filter(func(f): return f.begins_with("crash_") or f == "godot.log"))
 			get_tree().quit()
@@ -2276,9 +2280,20 @@ func _run(scenario: String) -> void:
 				await wait(every)
 				await shot("tv_%d_%03d" % [ch, i])
 			if OS.get_environment("PK_FLIP") != "":
-				for k in TvShows.CHANNELS.size():
-					await tap("up", 1.5)
-					await shot("tv_flip_%d" % k)
+				# PK_FLIP_GAP: seconds between flips (0.15 flips past channels
+				# before their 0.3 s static ends, as a quick thumb does)
+				var gap := float(OS.get_environment("PK_FLIP_GAP")) if OS.get_environment("PK_FLIP_GAP") != "" else 1.5
+				# PK_TV_SLOW: game time at a fifth, so timers last five times as
+				# many frames, the way a 120 Hz phone sees them (the 0.3 s
+				# static outlived a 30-frame free there)
+				if OS.get_environment("PK_TV_SLOW") != "":
+					Engine.time_scale = 0.2
+				for rep in (8 if gap < 1.0 else 1):
+					for k in TvShows.CHANNELS.size():
+						await tap("up", gap)
+						if gap >= 1.0:
+							await shot("tv_flip_%d" % k)
+			Engine.time_scale = 1.0
 			await tap("cancel", 0.8)
 			print("[tv] seen=%s left on=%s serial_ep=%s ach=%s" % [t.seen.keys(), t.channel_id(), Game.profile.get("tv_serial_ep", 0), Game.achieved.keys()])
 			get_tree().quit()

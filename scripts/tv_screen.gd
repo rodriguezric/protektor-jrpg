@@ -178,9 +178,13 @@ func _drop_stage() -> void:
 	stage = null
 	old.cancelled = true
 	old.visible = false
-	# free it once its show has run out (a cancelled show returns at once)
+	# free it once its show has run out (a cancelled show returns within a
+	# frame, or after the 0.3 s static at the start of _run_channel). Timed in
+	# seconds, not frames: 30 frames is only 0.25 s on a 120 Hz phone, which
+	# freed a stage while its channel was still waiting to start.
 	var free_later := func() -> void:
-		for i in 30:
+		var until := Time.get_ticks_msec() + 3000
+		while Time.get_ticks_msec() < until:
 			if not is_instance_valid(old) or bool(old.get_meta("done", false)):
 				break
 			await get_tree().process_frame
@@ -191,14 +195,14 @@ func _drop_stage() -> void:
 
 func _run_channel(st: TvStage, id: String) -> void:
 	await get_tree().create_timer(0.3).timeout
-	if st.cancelled:
-		st.set_meta("done", true)
+	if _gone(st):
+		_done(st)
 		return
 	if id == "static":
 		# nothing on but snow; once in a long while, not quite nothing
-		while not st.cancelled:
+		while not _gone(st):
 			await st.wait(randf_range(4.0, 7.0))
-			if st.cancelled or randf() > 0.35:
+			if _gone(st) or randf() > 0.35:
 				continue
 			noise.visible = false
 			st.visible = true
@@ -208,12 +212,14 @@ func _run_channel(st: TvStage, id: String) -> void:
 			st.add_child(l)
 			Sfx.play("heartbeat", 0.8, -8.0)
 			await st.wait(0.12)
+			if not is_instance_valid(st):
+				return
 			if is_instance_valid(l):
 				l.queue_free()
-			if not st.cancelled:
+			if not _gone(st):
 				st.visible = false
 				noise.visible = true
-		st.set_meta("done", true)
+		_done(st)
 		return
 	noise.visible = false
 	st.visible = true
@@ -224,14 +230,27 @@ func _run_channel(st: TvStage, id: String) -> void:
 			if is_instance_valid(st) and not st.cancelled:
 				Propaganda.find(id)
 		file_it.call()
-	while not st.cancelled:
+	while not _gone(st):
 		await TvShows.play(id, st)
-		if st.cancelled:
+		if _gone(st):
 			break
 		# station ident, then the show again
 		st.clear_set()
 		st.caption_off()
 		st.backdrop("testcard")
 		await st.say("", "%s - back after this." % TvShows.CHANNELS[idx].name if TvShows.CHANNELS[idx].id == id else "", 1.4)
+		if _gone(st):
+			break
 		st.caption_off()
-	st.set_meta("done", true)
+	_done(st)
+
+
+func _gone(st) -> bool:
+	## The channel was flipped away (or the stage already freed). Untyped:
+	## a typed parameter would itself error on a freed stage.
+	return not is_instance_valid(st) or st.cancelled
+
+
+func _done(st) -> void:
+	if is_instance_valid(st):
+		st.set_meta("done", true)
