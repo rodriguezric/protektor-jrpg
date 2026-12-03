@@ -81,9 +81,6 @@ func _init() -> void:
 	help = Art.label("", Pal.TEXT_DIM)
 	help.position = Vector2(12, 148)
 	add_child(help)
-	var tip := Art.label("Your name will be etched into your badge.", Pal.CREAM)
-	tip.position = Vector2(12, 162)
-	add_child(tip)
 	name_text = Game.player_name
 
 
