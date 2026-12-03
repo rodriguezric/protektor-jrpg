@@ -1355,6 +1355,196 @@ func _process(_d: float) -> void:
 		_bot()
 
 
+# ------------------------------------------------- reachability (v1.7.0) --
+
+func _flood(w, starts: Array) -> Dictionary:
+	## Every open floor tile reachable from the start tiles.
+	var seen := {}
+	var q := []
+	for st in starts:
+		if not w.solid.has(st):
+			seen[st] = true
+			q.append(st)
+	while not q.is_empty():
+		var c: Vector2i = q.pop_back()
+		for dv in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var nt: Vector2i = c + dv
+			if nt.x >= 0 and nt.y >= 0 and nt.x < w.tw and nt.y < w.th and not w.solid.has(nt) and not seen.has(nt):
+				seen[nt] = true
+				q.append(nt)
+	return seen
+
+
+func _reach_problems(name: String, w, starts: Array) -> Array:
+	## Events (grouped: a bed's two-tile area counts once), exits and people
+	## that no reachable floor tile stands next to.
+	var seen := _flood(w, starts)
+	var bad := []
+	var near := func(t: Vector2i) -> bool:
+		for dv in [Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 0), Vector2i(-1, 0)]:
+			if seen.has(t + dv):
+				return true
+		return false
+	var done := {}
+	for t in w.events:
+		if done.has(t):
+			continue
+		var id := str(w.events[t].get("id", ""))
+		# the connected tiles carrying this same event
+		var group := [t]
+		var gq := [t]
+		done[t] = true
+		while not gq.is_empty():
+			var c: Vector2i = gq.pop_back()
+			for dv in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+				var nt: Vector2i = c + dv
+				if w.events.has(nt) and not done.has(nt) and str(w.events[nt].get("id", "")) == id:
+					done[nt] = true
+					group.append(nt)
+					gq.append(nt)
+		var ok := false
+		for g in group:
+			if seen.has(g) or near.call(g):
+				ok = true
+		if not ok:
+			bad.append("%s: event %s at %s unreachable" % [name, id, group])
+	for ex in w.def.get("exits", []):
+		var ok := false
+		var r: Rect2i = ex.rect
+		for yy in range(r.position.y, r.end.y):
+			for xx in range(r.position.x, r.end.x):
+				if seen.has(Vector2i(xx, yy)):
+					ok = true
+		if not ok:
+			bad.append("%s: exit to %s unreachable" % [name, ex.get("to", "?")])
+	for n: Actor in w.npcs:
+		var nt := Vector2i(floori(n.position.x / 16.0), floori(n.position.y / 16.0))
+		# up on the stage on purpose: nobody walks up to the announcer
+		if str(w.def.id) == "parade" and n.info.get("id", "") == "announcer":
+			continue
+		if n.visible and not seen.has(nt) and not near.call(nt):
+			bad.append("%s: npc %s at %s unreachable" % [name, n.info.get("id", n.info.get("who", "?")), nt])
+	print("[mapcheck] %s %dx%d reachable=%d events=%d exits=%d npcs=%d" % [name, w.tw, w.th, seen.size(), w.events.size(),
+		w.def.get("exits", []).size(), w.npcs.size()])
+	return bad
+
+
+func _mapcheck() -> void:
+	## PK_TEST=mapcheck: every field map outside the hub building (that is
+	## buildcheck), in each of its variants, from where the story puts you.
+	## Not here: hall and briefing, where you stay seated in your row for
+	## the whole scene and never walk.
+	Game.new_game()
+	Game.player_name = "Ari"
+	main.fade_rect.color.a = 0.0
+	var pr = main.story.prologue
+	var maps := [
+		["home", func(): return Maps.home(), Vector2i(5, 9)],
+		["home_evening", func(): pr.evening = true; return pr._house("home"), Vector2i(7, 8)],
+		["home_up_evening", func(): pr.evening = true; return pr._house("home_up"), Vector2i(4, 9)],
+		["block7_evening", func(): return Maps.block7("evening"), Vector2i(9, 3)],
+		["block7_dawn", func(): return Maps.block7("dawn"), Vector2i(9, 3)],
+		["parade", func(): return Maps.parade(), Vector2i(23, 10)],
+		["corridor", func(): return Maps.corridor(), Vector2i(2, 4)],
+		["waiting", func(): return Maps.waiting(), Vector2i(5, 5)],
+		["recovery", func(): return Maps.recovery(), Vector2i(7, 5)],
+		["midas_home", func(): return Maps.midas_home(), Vector2i(10, 7)],
+		["launch_wing", func(): return Maps.launch_wing(), Vector2i(2, 3)],
+	]
+	var bad := []
+	for m in maps:
+		pr.evening = false
+		var mp: Dictionary = m[1].call()
+		var w = main.load_map(mp, m[2], 1)
+		await wait(0.05)
+		var starts := [m[2] as Vector2i]
+		if w.solid.has(m[2]):
+			bad.append("%s: start tile %s is solid" % [m[0], m[2]])
+		# arrivals from this map's exits must land on open floor of their map
+		for ex in mp.get("exits", []):
+			if ex.has("tile") and ex.get("to", "") == mp.id:
+				starts.append(ex.tile)
+		bad.append_array(_reach_problems(m[0], w, starts))
+	# the stairs and front door land on open floor on the other side
+	pr.evening = true
+	for pair in [["home", "home_up"], ["home_up", "home"], ["home", "block7"]]:
+		var mp: Dictionary = pr._house(pair[0])
+		for ex in mp.get("exits", []):
+			if ex.get("to", "") != pair[1]:
+				continue
+			var dest: Dictionary = Maps.block7("evening") if pair[1] == "block7" else pr._house(pair[1])
+			var w = main.load_map(dest, ex.tile, ex.get("dir", 0))
+			await wait(0.05)
+			if w.solid.has(ex.tile):
+				bad.append("%s -> %s: arrival %s is solid" % [pair[0], pair[1], ex.tile])
+			for e2 in dest.get("exits", []):
+				if (e2.rect as Rect2i).has_point(ex.tile):
+					bad.append("%s -> %s: arrival %s is on an exit" % [pair[0], pair[1], ex.tile])
+	pr.evening = false
+	print("[mapcheck] %d maps, %d problems" % [maps.size(), bad.size()])
+	for b in bad:
+		print("[mapcheck] BAD ", b)
+
+
+func auto_use(id: String) -> bool:
+	## Uses an event the way a player does: walks up to it over open floor,
+	## faces it and sends a real accept press. push_errors if no floor tile
+	## faces it, or the press doesn't start it (the field never locks).
+	var w = main.world
+	var targets := {}
+	for t in w.events:
+		if str(w.events[t].get("id", "")) == id:
+			targets[t] = true
+	if targets.is_empty():
+		push_error("auto_use: no event %s on %s" % [id, w.def.id])
+		return false
+	var p: Vector2 = w.player.position
+	var start := Vector2i(floori(p.x / 16.0), floori((p.y - 3) / 16.0))
+	# breadth-first to the nearest floor tile with the event in front of it
+	var from := {start: start}
+	var q := [start]
+	var goal := Vector2i(-1, -1)
+	var face := 0
+	var dirs := [Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 0), Vector2i(-1, 0)]
+	while not q.is_empty() and goal.x < 0:
+		var c: Vector2i = q.pop_front()
+		for k in 4:
+			if targets.has(c + dirs[k]):
+				goal = c
+				face = k
+				break
+		if goal.x >= 0:
+			break
+		for dv in dirs:
+			var nt: Vector2i = c + dv
+			if nt.x >= 0 and nt.y >= 0 and nt.x < w.tw and nt.y < w.th and not w.solid.has(nt) and not from.has(nt):
+				from[nt] = c
+				q.append(nt)
+	if goal.x < 0:
+		push_error("auto_use: event %s on %s can't be reached from %s" % [id, w.def.id, start])
+		return false
+	var path := []
+	var c2 := goal
+	while c2 != start:
+		path.push_front(w.tile_center(c2))
+		c2 = from[c2]
+	w.busy = true
+	await w.player.walk_to(path, 70.0)
+	w.player.scripted = false
+	w.player.moving = false
+	w.player.face(face)
+	w.busy = false
+	await wait(0.1)
+	_send("accept", true)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_send("accept", false)
+	var started: bool = not is_instance_valid(w) or w.busy or main.world != w
+	if not started:
+		push_error("auto_use: OK at %s facing %d didn't start %s on %s" % [goal, face, id, w.def.id])
+	return started
+
+
 func _field_free(limit: float = 40.0) -> bool:
 	## Waits until the player can walk (no scene, talk or fade running).
 	var t := 0.0
@@ -2507,7 +2697,10 @@ func _run(scenario: String) -> void:
 						await main.story.exit(ex)
 						break
 				if not e.is_empty():
-					await main.story.examine(e)
+					# walk up to the door and press OK, as a player does
+					if not await auto_use("go:" + to):
+						print("[wing] BAD door to %s could not be used from %s" % [to, from])
+					await _field_free(60.0)
 				await wait(0.8)
 				var w = main.world
 				var pt := Vector2i(floori(w.player.position.x / 16.0), floori((w.player.position.y - 3) / 16.0))
@@ -4077,6 +4270,9 @@ func _run(scenario: String) -> void:
 			get_tree().quit()
 		"resume":
 			await _resume_test()
+			get_tree().quit()
+		"mapcheck":
+			await _mapcheck()
 			get_tree().quit()
 		"menutext":
 			Game.testing = true
