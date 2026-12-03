@@ -1,5 +1,12 @@
 # Patch Notes
 
+## 2026-12-03 10:38 EST — `bugfix_parents_window_unreachable_behind_bed` (v0.79.3)
+
+You can now look out of the window in your parents' room. The bed used to block it.
+
+- The big bed sat right under the window, covering both tiles in front of it, so the window could never be examined. The bed now stands against the room's left wall, so you can step up to the window and read its line. The bed and the dresser can still be examined.
+- Code: Maps.home_up() bigbed moved from (10, 3) to (8, 3). PK_TEST=mapcheck now reports 0 problems across all 11 field maps, including walking up to both windows at home and pressing OK. homecheck reports no problems, and every room door can still be walked through.
+
 ## 2026-12-03 10:31 EST — `bugfix_home_window_unreachable_behind_heater` (v0.79.2)
 
 You can now look out of the living-room window at home. The heater used to block it.
