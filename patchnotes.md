@@ -1,5 +1,12 @@
 # Patch Notes
 
+## 2026-12-03 00:20 EST — `bugfix_rename_pip_to_mike` (v0.78.6)
+
+The Block 7 kid in the cardboard robot costume is now called Mike.
+
+- Pip is renamed Mike everywhere you see it: his name over his lines, the park game with Wren ("What do you tell Mike?", Wren's "MIKE!", the costume line), Wren's talk, and the "Cardboard Robo-Protektor" file ("Mike, in Block 7"). Saves are unaffected.
+- Code: scripts/data.gd, story_prologue.gd, propaganda.gd (the internal id stays "pip").
+
 ## 2026-12-03 00:19 EST — `bugfix_doors_open_when_not_passable` (v0.78.5)
 
 Doors only open for you when you can actually go through them.
