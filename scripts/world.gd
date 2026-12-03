@@ -215,10 +215,12 @@ func _build_wall_doors() -> void:
 
 
 func _mark_player_doors() -> void:
-	## A door opens for the player only if walking through it goes somewhere:
-	## an exit covers its doorway, or one of its event tiles is "go:<map>"
-	## (or "room:<id>") and the story says that way is open. A sealed room,
-	## a neighbour's door or a painted-on hallway door stays shut.
+	## A door opens for the player only if they can really go through it:
+	## its doorway is open floor they can walk across (the room doors off a
+	## hallway, on "d" tiles), an exit covers its doorway, or one of its
+	## event tiles is "go:<map>" (or "room:<id>") and the story says that way
+	## is open. A sealed room, a neighbour's door or a painted-on wall door
+	## stays shut.
 	for d in doors:
 		var p: Vector2 = d.pos
 		var half: float = d.half
@@ -227,6 +229,13 @@ func _mark_player_doors() -> void:
 		var x0 := floori((p.x - half) / TILE)
 		var x1 := floori((p.x + half - 0.5) / TILE)
 		var ok := false
+		if not d.get("wall", false):
+			# a prop door stands on its doorway's bottom row
+			var row := floori((p.y - 1.0) / TILE)
+			for xx in range(x0, x1 + 1):
+				var q := Vector2i(xx, row)
+				if q.x >= 0 and q.y >= 0 and q.x < tw and q.y < th and not solid.has(q):
+					ok = true
 		for yy in range(y0, y1 + 1):
 			for xx in range(x0, x1 + 1):
 				var q := Vector2i(xx, yy)

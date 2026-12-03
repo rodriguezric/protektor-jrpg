@@ -2633,6 +2633,25 @@ func _run(scenario: String) -> void:
 					if r.size.x > 2 and r.size.y > 2:
 						bad.append("sprites overlap at %s (%s / %s)" % [r, rects[i], rects[j]])
 			print("[homecheck] %d events, %d sprites, problems: %s" % [w.events.size(), rects.size(), bad])
+			# walk up through each room door off the hallway: it swings open as
+			# you reach it and you end up in the room (bugfix_house_upstairs_doors_stay_shut)
+			var walked := []
+			for d in w.doors:
+				w.player.position = Vector2((d.pos as Vector2).x, w.tile_center(Vector2i(0, 9)).y)
+				w.player.face(0)
+				await wait(0.2)
+				var opened := {"v": false}
+				_send("up", true)
+				for i in 70:
+					await get_tree().process_frame
+					opened.v = opened.v or d.open
+				_send("up", false)
+				var row := floori((w.player.position.y - 3) / 16.0)
+				var ok: bool = opened.v and row <= 5
+				walked.append("%d:%s" % [int((d.pos as Vector2).x / 16), "ok" if ok else "FAIL(opened=%s row=%d)" % [opened.v, row]])
+				w.player.position = w.tile_center(Vector2i(10, 9))
+				await wait(0.3)
+			print("[homecheck] walk through each room door: %s" % ", ".join(walked))
 			w.player.position = w.tile_center(Vector2i(4, 4))
 			await wait(0.3)
 			await shot("home_up_room")
