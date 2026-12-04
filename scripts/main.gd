@@ -70,8 +70,8 @@ func _ready() -> void:
     if test_mission != "":
         test_level(test_mission)
         return
-    if WebStart.needed():
-        await WebStart.present(self)
+    # itch's page has its own Run game button, so web builds start straight
+    # into the studio card (no click-to-play screen of our own)
     await company_splash()
     await CrashGuard.notice_previous(self)
     title()

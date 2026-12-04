@@ -1,5 +1,14 @@
 # Patch Notes
 
+## 2026-12-04 07:39 EST — `bugfix_itch_web_tap_to_play_mobile` (v0.81.3)
+
+The itch.io browser version starts on phones: the "Click or tap to play" screen is gone.
+
+- On a phone, tapping "Click or tap to play" did nothing, so the game never started. itch's page already has its own Run game button, so the game now goes straight to the studio card and the title screen. Sound still starts on its own, because the Run game click counts as the player's go-ahead.
+- The "your saves stay in this browser" note went with that screen.
+- Cause: touches stay with the touch controls (Shell doesn't pass them into the game viewport), which turn a tap into an `accept` action press with no InputEvent, and WebStart only listened for raw events.
+- Removed `scripts/web_start.gd` (WebStart) and its call in `Main._ready`, and the `web_note_seen` setting in `Game.settings`. Checked with an itch-style launch on an emulated phone (a Run game button that adds the cross-origin iframe, nothing tapped in the game): studio card, then title, AudioContext running with sound, and a tap moves the title menu.
+
 ## 2026-12-04 02:29 EST — `bugfix_itch_web_no_audio` (v0.81.2)
 
 The itch.io browser version plays music and sound again.
