@@ -8,6 +8,8 @@ var main: Node
 var auto_talk := true
 var bot := false
 var shots_taken := 0
+## Trailer captions off (itchshot: clean store screenshots).
+var quiet := false
 
 
 func _ready() -> void:
@@ -752,8 +754,25 @@ func _apply_loadout() -> void:
 
 # ------------------------------------------------------------- trailer ---
 
+func _itchshot() -> void:
+	## PK_TEST=itchshot PK_SEG=<trailer segment> PK_AT=<seconds> PK_NAME=<file>:
+	## one trailer moment with the captions off, saved 6x nearest (1920x1080)
+	## as PK_OUT/<PK_NAME>.png. tools/make_itch_assets.sh picks the moments.
+	quiet = true
+	_trailer(OS.get_environment("PK_SEG"))  # not awaited: we cut in mid-scene
+	await wait(float(OS.get_environment("PK_AT")))
+	await RenderingServer.frame_post_draw
+	var img := get_viewport().get_texture().get_image()
+	img.resize(img.get_width() * 6, img.get_height() * 6, Image.INTERPOLATE_NEAREST)
+	img.save_png("%s/%s.png" % [out, OS.get_environment("PK_NAME")])
+	print("itchshot ", OS.get_environment("PK_NAME"), " ", img.get_size())
+	get_tree().quit()
+
+
 func caption(text: String, at: float, hold: float, y: float = 132.0) -> void:
 	## Trailer caption in the game's pixel font, faded in and out.
+	if quiet:
+		return
 	await wait(at)
 	var layer := CanvasLayer.new()
 	layer.layer = 30
@@ -1851,6 +1870,9 @@ func _run(scenario: String) -> void:
 	print("autotest ", scenario, " -> ", out)
 	if scenario == "trailer":
 		await _trailer(OS.get_environment("PK_SEG"))
+		return
+	if scenario == "itchshot":
+		await _itchshot()
 		return
 	if scenario == "splash":
 		# the studio card at 0.5 s steps, then the title fading in after it

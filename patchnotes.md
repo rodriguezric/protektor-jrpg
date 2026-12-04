@@ -1,5 +1,14 @@
 # Patch Notes
 
+## 2026-12-04 01:21 EST — `feature_itch_store_page` (v0.80.0)
+
+Everything the itch.io demo page needs is ready: the cover, banner, background, five screenshots and the page text.
+
+- New `docs/itch/page.md`: the page fields in the order of itch's Edit game form, ready to paste. It covers the title, tagline, classification, upload and browser-embed settings, a description of the game and of what the demo includes, controls, a content note, genre and tags, the AI disclosure (the music was made with Suno), the theme colours from the game's palette, and the first devlog post. Decided: the page is for the free demo, and the full game will be paid, coming later, with no price announced. There's no Steam wishlist link yet, because the Steam page doesn't exist.
+- New page art in `tools/itch_assets/`, drawn by the game's own art code and scaled up by whole numbers so the pixels stay square: `cover.png` 630x500 (the PROTEKTOR chrome logo, Terra Virex in its shield ring and a Protektor), `banner.png` 960x240 and `background.png` 1920x1080 (the title screen's sky).
+- Five 1920x1080 screenshots of demo-only content: a Terra Virex 3 deployment (twice), the prologue parade, the Pilot Commons with Hiro, and home. Run `tools/make_itch_assets.sh` to rebuild all of it. It needs a display, and the mission shots are bot play, so they vary a little between runs.
+- Code: `tools/make_branding.gd` also writes the itch art (`_cover`, `_banner`, `_space_art`, `_logo`, `_planet`). The title's logo letters, planet and clouds moved from `TitleScreen` into a new `ArtTitle` class with no autoloads, so the -s tool script can draw them. `TitleScreen` uses `ArtTitle`, and the title screen looks the same as before. The autotest has a new `PK_TEST=itchshot` scenario: one trailer moment (`PK_SEG`, `PK_AT`) with the captions off, saved at 6x as `PK_NAME`.png.
+
 ## 2026-12-04 00:29 EST — `bugfix_commons_entrance_runner_misaligned` (v0.79.4)
 
 The carpet runner in the Pilot Commons now leads straight to the entrance doors.

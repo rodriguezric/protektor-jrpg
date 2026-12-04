@@ -1,7 +1,14 @@
 extends SceneTree
-## Renders the app icon, the boot splash and the Discord server icon with the
-## game's own art code.
+## Renders the app icon, the boot splash, the Discord server icon and the
+## itch.io page art with the game's own art code.
 ## godot --headless --path . -s tools/make_branding.gd
+## tools/itch_assets/ (feature itch_store_page; tools/make_itch_assets.sh also
+## captures the screenshots): cover.png 630x500 (browse grids: the logo has
+## to read small), banner.png 960x240 (the page header, itch's column is
+## 960 wide) and background.png 1920x1080 (behind the page). Each is drawn at
+## a small pixel size and scaled up by a whole number, so the pixels stay
+## square: cover 210x167 at 3x (one row cropped), banner 320x80 at 3x,
+## background 320x180 at 6x.
 ## branding/discord_icon.png is 512x512 and full-bleed (no gold frame): Discord
 ## shows server icons as a circle, and as a rounded square on hover, so the
 ## picture runs to the edges and the helm and visor sit well inside the circle.
@@ -21,6 +28,18 @@ func _init() -> void:
 		FileAccess.open("res://branding/.gdignore", FileAccess.WRITE).store_string("")
 	discord.save_png("res://branding/discord_icon.png")
 	print("wrote icon.png, boot_splash.png and branding/discord_icon.png")
+	DirAccess.make_dir_recursive_absolute("res://tools/itch_assets")
+	var cover := _cover()
+	cover.resize(210 * 3, 167 * 3, Image.INTERPOLATE_NEAREST)
+	cover.crop(630, 500)
+	cover.save_png("res://tools/itch_assets/cover.png")
+	var banner := _banner()
+	banner.resize(320 * 3, 80 * 3, Image.INTERPOLATE_NEAREST)
+	banner.save_png("res://tools/itch_assets/banner.png")
+	var bg := _space_art(320, 180, Vector2(-100, -100), 1.0, 0.35)
+	bg.resize(320 * 6, 180 * 6, Image.INTERPOLATE_NEAREST)
+	bg.save_png("res://tools/itch_assets/background.png")
+	print("wrote tools/itch_assets/cover.png, banner.png and background.png")
 	quit()
 
 
@@ -254,3 +273,107 @@ static func _icon_scene() -> PixBuf:
 	_twinkle(b, 8, 54, 1, Pal.WHITE)
 	_twinkle(b, 58, 38, 1, Pal.LEMON)
 	return b
+
+
+# ---------------------------------------------------------------- itch.io ---
+
+static func _space_art(w: int, h: int, glow: Vector2, glow_r: float, dark: float = 0.0) -> Image:
+	## The title screen's sky at any size: star dust, a violet nebula and a
+	## teal glow round `glow` (radius glow_r), dithered, with a vignette.
+	## `dark` sinks it toward ink (the page background sits behind text).
+	var b := ArtMission.space(w, h, "green_planet")
+	var bayer := ArtMission.BAYER
+	for y in h:
+		for x in w:
+			var c := b.img.get_pixel(x, y)
+			var th: float = (bayer[y % 4][x % 4] + 0.5) / 16.0
+			var v := Pal.noise(x * 0.6, y * 1.1, 3.0) * 0.5 + 0.5 - Vector2(x - w * 0.28, (y - h * 0.28) * 1.8).length() / (w * 0.6)
+			if v > th * 0.6 + 0.05:
+				c = c.lerp(Pal.PURPLE.lerp(Pal.VOID, 0.25), 0.5 if v > th * 0.6 + 0.28 else 0.28)
+			var g := 1.0 - Vector2(x, y).distance_to(glow) / glow_r + Pal.noise(x * 1.3, y * 1.3, 8.0) * 0.12
+			if g > th:
+				c = c.lerp(Pal.TEAL.lerp(Pal.SYNC, 0.15), 0.42 if g > th + 0.3 else 0.24)
+			var e := Vector2((x - w / 2.0) / (w / 2.0), (y - h / 2.0) / (h / 2.0)).length()
+			if e - 0.85 > th * 0.5:
+				c = c.lerp(Pal.INK, 0.45 if e > 1.15 else 0.25)
+			if dark > 0.0:
+				c = c.lerp(Pal.INK, dark)
+			b.img.set_pixel(x, y, c)
+	return b.img
+
+
+static func _blit(dst: Image, src: Image, at: Vector2i) -> void:
+	dst.blend_rect(src, Rect2i(Vector2i.ZERO, src.get_size()), at)
+
+
+static func _logo(img: Image, cx: int, y: int) -> void:
+	## PROTEKTOR in the title screen's chrome letters, centred on cx, with
+	## CHILDREN OF THE VOID under it in the title's ember-gold.
+	var word := "PROTEKTOR"
+	var lw := (word.length() - 1) * 19 + 20
+	var x := cx - lw / 2
+	for i in word.length():
+		_blit(img, ArtTitle.logo_letter(word[i]), Vector2i(x + i * 19, y))
+	var sub := "CHILDREN OF THE VOID"
+	text(img, sub, cx - text_w(sub, 1) / 2, y + 32, 1, Pal.LEMON.lerp(Pal.EMBER, 0.25))
+
+
+static func _planet(img: Image, c: Vector2i) -> void:
+	## Terra Virex as on the title: richer ground, its cloud layer, and a
+	## segmented shield ring sweeping round it.
+	var p := ArtTitle.planet_image(0)
+	var cl := ArtTitle.cloud_image(0)
+	_halo(img, c.x, c.y, 62.0, Pal.SYNC, 0.12)
+	_blit(img, p, c - p.get_size() / 2)
+	_blit(img, cl, c - cl.get_size() / 2)
+	_shield(img, Vector2(c), 56.0, PI * 0.95, PI * 1.75, Pal.SYNC.lerp(Color.WHITE, 0.25))
+	_shield(img, Vector2(c), 56.0, PI * -0.05, PI * 0.55, Pal.SYNC)
+
+
+static func _cover() -> Image:
+	## itch's browse-grid cover: the logo across the top, Terra Virex behind,
+	## a Protektor rising in front of it with the shield up.
+	var w := 210
+	var h := 167
+	var pc := Vector2i(150, 104)
+	var img := _space_art(w, h, Vector2(pc), 120.0)
+	var b := PixBuf.new(w, h)
+	b.img = img
+	for i in 30:
+		b.pset(int(Pal.hash2(i, 31) * w), int(Pal.hash2(i, 32) * h), Pal.WHITE.lerp(Pal.LILAC, Pal.hash2(i, 33) * 0.6))
+	_planet(img, pc)
+	# the Protektor, bottom left, its shield sweeping round its left side
+	var at := Vector2i(30, h - 64)
+	_halo(img, at.x + 36, at.y + 30, 26.0, Pal.SYNC, 0.18)
+	_blit(img, _bust().img, at)
+	_halo(img, at.x + 36, at.y + 30, 8.0, Pal.SYNC, 0.3)
+	_halo(img, at.x + 36, at.y + 58, 6.0, Pal.SYNC, 0.35)
+	_shield(img, Vector2(at.x + 36, at.y + 40), 34.0, PI * 0.62, PI * 1.38, Color.WHITE)
+	_shield(img, Vector2(at.x + 36, at.y + 40), 35.0, PI * 0.62, PI * 1.38, Pal.SYNC)
+	_twinkle(b, 186, 30, 2, Pal.WHITE)
+	_twinkle(b, 14, 70, 1, Pal.LEMON)
+	_twinkle(b, 118, 150, 1, Pal.WHITE)
+	_logo(img, w / 2, 8)
+	return img
+
+
+static func _banner() -> Image:
+	## The page header: the logo centred on a strip of the title's sky, Terra
+	## Virex rising at the right edge and a Protektor at the left.
+	var w := 320
+	var h := 80
+	var pc := Vector2i(282, 74)
+	var img := _space_art(w, h, Vector2(pc), 140.0)
+	var b := PixBuf.new(w, h)
+	b.img = img
+	for i in 40:
+		b.pset(int(Pal.hash2(i, 41) * w), int(Pal.hash2(i, 42) * h), Pal.WHITE.lerp(Pal.LILAC, Pal.hash2(i, 43) * 0.6))
+	_planet(img, pc)
+	var at := Vector2i(4, h - 56)
+	_halo(img, at.x + 36, at.y + 30, 22.0, Pal.SYNC, 0.16)
+	_blit(img, _bust().img, at)
+	_halo(img, at.x + 36, at.y + 30, 8.0, Pal.SYNC, 0.3)
+	_twinkle(b, 96, 12, 2, Pal.WHITE)
+	_twinkle(b, 232, 62, 1, Pal.LEMON)
+	_logo(img, w / 2, 14)
+	return img
