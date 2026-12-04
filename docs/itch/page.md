@@ -17,11 +17,12 @@ channels to this page, never the full-game ones.
 
 ## Project URL
 
-    protektor
+    protektor-children-of-void
 
-(Gives `https://<your-itch-name>.itch.io/protektor`. Once the page exists,
-put that URL in `itch_url` in `data/store.json` so the demo's end screen
-shows the itch button.)
+The page is `https://mizzcc.itch.io/protektor-children-of-void` (butler
+target `mizzcc/protektor-children-of-void`). That URL is `itch_url` in
+`data/store.json`, so the itch builds' demo end screen shows Follow on
+itch.io.
 
 ## Short description or tagline
 
@@ -149,9 +150,10 @@ Tag notes: `jrpg`, `pixel-art` and `story-rich` do most of the work in
 search. `demo` helps people browsing for demos; drop it once the full game
 replaces the demo on this page.
 
-Before going public, check that the Suno tracks were made on a paid plan that
-allows commercial use. A free demo for a paid game counts as promotion (card
-`credits_and_licenses`).
+Music rights: confirmed by the developer on 2026-12-04 that every Suno track
+was made on a paid Suno plan, which allows commercial use, so the demo can
+ship the soundtrack. Card `credits_and_licenses` still records the plan
+details and adds the in-game credit.
 
 ## Images
 
