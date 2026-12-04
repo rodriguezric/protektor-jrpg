@@ -1,5 +1,12 @@
 # Patch Notes
 
+## 2026-12-04 02:06 EST — `bugfix_remove_starbox_from_main_menu` (v0.81.1)
+
+The Starbox is no longer on the title menu. You play it in the game, on the consoles by the TVs.
+
+- The title menu is now Continue, New Game, Load Game, Free Missions, Achievements, Options and Quit. The Starbox consoles in your room at home and in the rec room are unchanged.
+- Code: `TitleScreen.run()` drops the Starbox entry, and Options and Quit move up to entries 5 and 6. `TitleScreen._starbox()` is removed. Checked with PK_TEST=title: the title menu screenshot shows the new list, with no script errors. No autotest picks a title entry past Load Game, so none needed changing.
+
 ## 2026-12-04 01:35 EST — `feature_itch_first_push` (v0.81.0)
 
 The free demo is on itch.io (https://mizzcc.itch.io/protektor-children-of-void), and its end screen now offers Follow on itch.io.

@@ -340,7 +340,8 @@ func run() -> String:
 	opts.append({"text": "Load Game", "enabled": Game.has_any_save()})
 	opts.append("Free Missions")
 	opts.append("Achievements")
-	opts.append("Starbox")
+	# no Starbox here: it's only played in the game, on the consoles by the
+	# TVs (your room at home, the rec room)
 	opts.append("Options")
 	if CrashGuard.can_quit():
 		opts.append("Quit")
@@ -366,20 +367,10 @@ func run() -> String:
 			4:
 				return "achievements"
 			5:
-				await _starbox()
-			6:
 				await _options()
-			7:
+			6:
 				get_tree().quit()
 	return "new"
-
-
-func _starbox() -> void:
-	## The Starbox from the title: the console games outside the story.
-	var c := ConsoleScreen.new()
-	add_child(c)
-	await c.run()
-	c.queue_free()
 
 
 func _options() -> void:
