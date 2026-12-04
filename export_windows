@@ -46,3 +46,4 @@ echo "Built $out"
 ssh "${DEST%%:*}" "mkdir -p ${DEST#*:}" || exit 1
 scp "$out" "$DEST" || exit 1
 echo "$URL/$(basename "$out")"
+cp $out /mnt/c/Users/rodri/Downloads/
