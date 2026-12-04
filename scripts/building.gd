@@ -210,12 +210,13 @@ static func commons() -> Dictionary:
 		"#.,,,,,,,..................#",
 		"#.,,,,,,,..................#",
 		"#..........................#",
-		"#..........::::::..........#",
-		"#..........::::::..........#",
-		"#..........::==::..........#",
-		"#............==............#",
+		"#........::::::............#",
+		"#........::::::............#",
+		"#........::==::............#",
+		"#..........==..............#",
 		# the double doors back to the briefing halls: a real doorway people
-		# walk through in scenes, locked to you (solid_tiles below)
+		# walk through in scenes, locked to you (solid_tiles below). The rug
+		# and its runner are centred on them (x 11-12), pillars either side.
 		"###########dd###############",
 		"############################",
 	]
@@ -235,7 +236,7 @@ static func commons() -> Dictionary:
 		p("chair", 20, 7, {"v": 1, "offset": Vector2(2, 0), "area": Rect2i()}),
 		p("table", 6, 11, {"offset": Vector2(8, 0), "area": Rect2i(6, 11, 2, 1), "event": {"id": "commons_table"}}),
 		p("chair", 5, 11, {"offset": Vector2(2, 0), "area": Rect2i()}),
-		p("pillar", 9, 9, {}), p("pillar", 18, 9, {}),
+		p("pillar", 7, 9, {}), p("pillar", 16, 9, {}),
 	]
 	var events := [{"tile": Vector2i(9, 1), "id": "board"}, {"tile": Vector2i(10, 1), "id": "board"},
 		{"tile": Vector2i(11, 13), "id": "exitdoor"}, {"tile": Vector2i(12, 13), "id": "exitdoor"}]

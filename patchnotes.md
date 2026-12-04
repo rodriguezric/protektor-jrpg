@@ -1,5 +1,12 @@
 # Patch Notes
 
+## 2026-12-04 00:29 EST — `bugfix_commons_entrance_runner_misaligned` (v0.79.4)
+
+The carpet runner in the Pilot Commons now leads straight to the entrance doors.
+
+- The rug and its teal runner sat two tiles to the right of the double doors at the bottom of the Commons, so the runner ran into bare wall and the doors opened onto plain floor. The rug and runner have moved two tiles left so the runner meets the doorway, and the two pillars beside the rug moved with it.
+- Code: Building.commons() rows 9-12 shift the rug (now x 9-14) and runner (now x 11-12, the door's tiles), and the pillars move from (9, 9) and (18, 9) to (7, 9) and (16, 9). The doors, their solid tiles and exitdoor events, and the scene walk paths through them are unchanged. PK_TEST=buildcheck reports 19 maps with 0 problems. The PK_TEST=hub screenshot shows the runner lined up with the door.
+
 ## 2026-12-03 10:38 EST — `bugfix_parents_window_unreachable_behind_bed` (v0.79.3)
 
 You can now look out of the window in your parents' room. The bed used to block it.
