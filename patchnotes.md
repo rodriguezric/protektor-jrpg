@@ -1,5 +1,13 @@
 # Patch Notes
 
+## 2026-12-04 01:35 EST — `feature_itch_first_push` (v0.81.0)
+
+The free demo is on itch.io (https://mizzcc.itch.io/protektor-children-of-void), and its end screen now offers Follow on itch.io.
+
+- Uploaded with butler to `mizzcc/protektor-children-of-void`: the browser, Windows and Linux demos (`html5-demo`, `windows-demo`, `linux-demo`), version 0.81.0. Only the demo channels went up; the full game was never pushed to this page.
+- A repeat push uploads only what changed: the second Linux push reused 99.95% of the old build and sent a 40 KB patch, even though butler warns about single-file builds.
+- Code: `data/store.json` `itch_url` is the page's URL, so itch builds show the button on the demo's end screen (`DemoEnd.buttons`). `docs/itch/page.md` has the real URL and butler target, and records that the Suno soundtrack was made on a paid plan.
+
 ## 2026-12-04 01:21 EST — `feature_itch_store_page` (v0.80.0)
 
 Everything the itch.io demo page needs is ready: the cover, banner, background, five screenshots and the page text.
