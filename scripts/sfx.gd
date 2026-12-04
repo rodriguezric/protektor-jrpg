@@ -30,6 +30,7 @@ func _ready() -> void:
 		var p := AudioStreamPlayer.new()
 		p.volume_db = -6.0
 		p.bus = SFX_BUS
+		itch_web_stream(p)
 		add_child(p)
 		players.append(p)
 	music_a = AudioStreamPlayer.new()
@@ -37,8 +38,20 @@ func _ready() -> void:
 	for m in [music_a, music_b]:
 		m.volume_db = -60.0
 		m.bus = MUSIC_BUS
+		itch_web_stream(m)
 		add_child(m)
 	muted_music = Build.dev_env("PK_MUTE") != ""
+
+
+static func itch_web_stream(p: AudioStreamPlayer) -> void:
+	## itch.io browser builds play through the engine's own mixer ("stream"),
+	## not Godot's default web "sample" playback, which stays silent there:
+	## the sample nodes start with their data and volumes set, yet nothing
+	## reaches the speakers (bugfix itch_web_no_audio). The site's web build
+	## keeps the default. Every AudioStreamPlayer the game makes goes through
+	## here.
+	if OS.has_feature("web") and Build.is_store("itch"):
+		p.playback_type = AudioServer.PLAYBACK_TYPE_STREAM
 
 
 ## Every sound goes through one of these two buses, so the Options volumes

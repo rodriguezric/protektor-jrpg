@@ -1,5 +1,13 @@
 # Patch Notes
 
+## 2026-12-04 02:29 EST — `bugfix_itch_web_no_audio` (v0.81.2)
+
+The itch.io browser version plays music and sound again.
+
+- In the itch web build every sound now goes through the engine's own mixer. Before, Godot's default web 'sample' playback left it completely silent: sounds started, with their data and volume set, but nothing reached the output. The site's web build and the desktop and Android builds are unchanged.
+- Code: new `Sfx.itch_web_stream(player)` sets `playback_type` to `AudioServer.PLAYBACK_TYPE_STREAM` when the build is web and its store is itch. It's applied to every AudioStreamPlayer the game makes: Sfx's 14 effect players and 2 music players, plus the mission's zoom loop and shield-up sound in `mission.gd`.
+- Checked in headless Chromium with the itch demo embedded in a cross-origin frame, as itch embeds it, and an output level meter: before the fix the output stayed at 0; after it, music and sounds peak at about 0.35 from the first click. The desktop game runs a mission with no script errors. Not checked yet: the live itch page in real browsers and on a phone.
+
 ## 2026-12-04 02:06 EST — `bugfix_remove_starbox_from_main_menu` (v0.81.1)
 
 The Starbox is no longer on the title menu. You play it in the game, on the consoles by the TVs.
