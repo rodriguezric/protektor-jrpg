@@ -599,6 +599,7 @@ func _intro_prep() -> void:
 		return
 	# The zoom loop starts the moment the mission loads, like the original.
 	_zoom_loop = AudioStreamPlayer.new()
+	Sfx.itch_web_stream(_zoom_loop)
 	var stream = load("res://music/zooming_loop2.mp3")
 	if stream:
 		stream = stream.duplicate()
@@ -695,6 +696,7 @@ func _intro() -> void:
 	var shield_up := AudioStreamPlayer.new()
 	shield_up.stream = load("res://sfx/shield_up.wav")
 	shield_up.bus = Sfx.SFX_BUS
+	Sfx.itch_web_stream(shield_up)
 	add_child(shield_up)
 	shield_up.play()
 	var t6 := create_tween()
