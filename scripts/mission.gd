@@ -1796,6 +1796,35 @@ func pilot_call(pilot: String, text: String, mood: String = "", cps: float = 30.
 	_comms(str(Data.CAST[pilot].name).to_upper(), text, cps, hold, pilot, mood)
 
 
+## An achievement announced on the comms: its badge stands in for a face in
+## the portrait panel while the message is up (see announce_achievement).
+const BADGE := "@badge"
+
+
+func announce_achievement(a: Dictionary) -> bool:
+	## During play an unlock goes on the comms instead of a card over the
+	## field: "Achievement unlocked: <name>" in the comm box, the badge in the
+	## picture panel. Returns false once play is over (the results screen
+	## covers nothing, so the usual card shows then).
+	if finished or not is_inside_tree() or comms_name == null:
+		return false
+	var text := "Achievement unlocked: %s" % a.name
+	if a.has("header"):
+		text = "%s: %s" % [str(a.header).capitalize(), a.name]
+	_comms_queue.append({"who": "HELION", "text": text, "cps": 40.0, "hold": 2.6, "pilot": BADGE, "mood": "", "badge": a})
+	if not _comms_busy:
+		_comms_pump()
+	return true
+
+
+func _badge_face(a: Dictionary) -> void:
+	## The badge, doubled to fill the portrait slot like a face.
+	var img: Image = Art.achievement(a, true).get_image()
+	img.resize(img.get_width() * 2, img.get_height() * 2, Image.INTERPOLATE_NEAREST)
+	portrait.texture = ImageTexture.create_from_image(img)
+
+
+var _badge_on: Dictionary = {}
 var _pilot_scripted := false
 ## Midas' breakdown call (once per story, while relationship >= 1 and he is
 ## alive): the level clock time it fires at, or -1. While it plays the
@@ -1994,7 +2023,7 @@ func _pilot_tick() -> void:
 func _codec_show(pilot: String) -> void:
 	## The transmission filter and channel tag sit over a caller's face only;
 	## the protagonist's own face stays clean.
-	var on := pilot != ""
+	var on := pilot != "" and pilot != BADGE
 	codec_fx.visible = on
 	codec_label.visible = on
 	codec_dot.visible = on
@@ -2048,6 +2077,10 @@ func _portrait_swap(to: String, mood: String) -> void:
 		portrait_name.text = _player_label()
 		portrait_name.add_theme_color_override("font_color", Pal.SYNC)
 		_set_mood(_mood, _mood_t)
+	elif to == BADGE:
+		portrait_name.text = "UNLOCKED"
+		portrait_name.add_theme_color_override("font_color", Pal.LEMON)
+		_badge_face(_badge_on)
 	else:
 		portrait_name.text = str(Data.CAST[to].name)
 		portrait_name.add_theme_color_override("font_color", PILOT_COLOR.get(to, Pal.LEMON))
@@ -2095,6 +2128,10 @@ func _comms_pump() -> void:
 			await _portrait_swap("", "")
 			if not is_inside_tree():
 				return
+		if pilot == BADGE:
+			_badge_on = msg.badge
+			if _pilot_on == BADGE:
+				_badge_face(_badge_on)     # a second unlock in a row: just change the badge
 		if pilot != "" and (pilot != _pilot_on or msg.mood != _pilot_mood):
 			if pilot == _pilot_on:
 				_pilot_mood = msg.mood
@@ -2105,7 +2142,7 @@ func _comms_pump() -> void:
 					return
 		comms_name.text = msg.who
 		comms_name.add_theme_color_override("font_color", Pal.SYNC if msg.who == "SYSTEM" else PILOT_COLOR.get(pilot, Pal.LEMON))
-		var voice := "system" if msg.who == "SYSTEM" else str(Data.CAST.get(pilot, {}).get("voice", "boy"))
+		var voice := "system" if msg.who == "SYSTEM" or pilot == BADGE else str(Data.CAST.get(pilot, {}).get("voice", "boy"))
 		# a message longer than the box is shown a page (box-full) at a time,
 		# so every page is read whole: type it, hold it with a ">" for "more",
 		# then clear and type the next. The last page holds as long as asked.
@@ -2132,7 +2169,7 @@ func _comms_pump() -> void:
 					n = nn
 					if n % 3 == 0:
 						Sfx.voice(voice, n)
-					if pilot != "" and pilot == _pilot_on:
+					if pilot != "" and pilot != BADGE and pilot == _pilot_on:
 						_pilot_face(n < total and (n / 2) % 2 == 0)
 					_comms_show(lines, n, true)
 			if last:

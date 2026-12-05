@@ -471,8 +471,14 @@ var _toasting := false
 
 func toast_achievement(a: Dictionary) -> void:
     ## A card slides in at the top right whenever an achievement unlocks.
+    ## During a mission's play it goes on the comms instead (badge in the
+    ## portrait panel), so nothing covers the field.
     if a.is_empty():
         return
+    for m in mission_layer.get_children():
+        if m is Mission and m.announce_achievement(a):
+            Sfx.play("paper" if a.has("header") else "levelup", 1.0, -6.0)
+            return
     _toasts.append(a)
     if not _toasting:
         _show_toasts()

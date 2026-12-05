@@ -1,5 +1,13 @@
 # Patch Notes
 
+## 2026-12-05 03:18 EST — `bugfix_mission_achievement_toast_blocks_play` (v0.81.7)
+
+Achievements no longer cover the action during a mission.
+
+- An achievement unlocked mid-mission is now announced on the comms panel on the left: "Achievement unlocked: <name>" from HELION in the comm box, with the achievement's badge in the picture panel (labelled UNLOCKED) instead of a face. It queues with pilot calls like any other message, and the pilot's face comes back after. Before, a gold card slid across the top of the play area for about three seconds.
+- On the field, in menus and on the mission results screen, the card slides in as before.
+- Code: `Mission.announce_achievement` queues a comms entry with a badge (pilot `Mission.BADGE`); `_portrait_swap`, `_comms_pump` and `_codec_show` show the badge (`_badge_face`, doubled) without the codec filter or mouth animation. `Main.toast_achievement` hands the achievement to a running mission first. New autotest hook `PK_TEST=mission PK_TOAST=1` sends two unlocks mid-play: checked that both badges show in turn, nothing covers the field, and there are no script errors.
+
 ## 2026-12-05 02:55 EST — `bugfix_starbox_unique_music` (v0.81.6)
 
 The Starbox has its own music: a power-on sting, a shelf theme, and a unique track for each cartridge.
