@@ -2385,7 +2385,14 @@ func _run(scenario: String) -> void:
 			var n := int(OS.get_environment("PK_N")) if OS.get_environment("PK_N") != "" else 14
 			for i in n:
 				await wait(1.6 if i < 4 else 3.0)
+				if i == 3 and OS.get_environment("PK_TOAST") != "":
+					# PK_TOAST=1: two unlocks mid-play go on the comms, not over the field
+					main.toast_achievement(Achievements.find("block_10"))
+					main.toast_achievement(Achievements.find("aim_10"))
 				await shot("mission_%02d" % i)
+				if i >= 3 and i <= 6 and OS.get_environment("PK_TOAST") != "":
+					await wait(0.8)
+					await shot("mission_%02d_toast" % i)
 			get_tree().quit()
 		"bosscheck":
 			# one boss (PK_BOSS, default aegis_relay) alone in an arena with the
