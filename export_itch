@@ -5,8 +5,9 @@
 #   ./export_itch --full | --demo     one edition (all platforms)
 #   ./export_itch debug               debug templates
 #   ./export_itch push                build, then push each channel with butler
-#                                     (needs ITCH_TARGET=user/game, butler installed
-#                                     and logged in: run `butler login` once)
+#                                     (needs ITCH_TARGET=user/game, set in .env or the
+#                                     shell, butler installed and logged in: run
+#                                     `butler login` once)
 # Output, one folder per itch channel (the channel name is the folder name):
 #   exports/itch/html5/      exports/itch/html5-demo/      browser version (+ a .zip beside it)
 #   exports/itch/windows/    exports/itch/windows-demo/    Protektor.exe / "Protektor Demo.exe"
@@ -30,6 +31,14 @@
 #     channels as "Demo" and the others as the paid download (or "name your
 #     price" if you decide so; see docs in the itch_store_page card).
 cd "$(dirname "$0")"
+# project settings from .env (KEY=value lines; see .env.example); a variable
+# already set in the shell wins
+if [ -f .env ]; then
+	while IFS='=' read -r key val; do
+		[[ "$key" =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]] || continue
+		[ -n "${!key+x}" ] || export "$key=$val"
+	done < .env
+fi
 # keep the editor from importing anything that lands in exports/
 mkdir -p exports && touch exports/.gdignore
 mode=release
@@ -43,7 +52,7 @@ for a in "$@"; do
 		release|debug) mode=$a ;;
 		web|windows|linux) platforms=("$a") ;;
 		push) push=1 ;;
-		*) sed -n '2,34p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
+		*) sed -n '2,32p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
 	esac
 done
 if [ $push = 1 ]; then
@@ -57,7 +66,7 @@ if [ $push = 1 ]; then
 		exit 1
 	fi
 	if [ -z "$ITCH_TARGET" ]; then
-		echo "Set ITCH_TARGET to your itch.io user/game, e.g. ITCH_TARGET=yourname/protektor ./export_itch push" >&2
+		echo "Set ITCH_TARGET to your itch.io user/game in .env (copy .env.example), or run ITCH_TARGET=yourname/protektor ./export_itch push" >&2
 		exit 1
 	fi
 fi

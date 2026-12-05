@@ -9,3 +9,6 @@ exports/
 export.cfg
 export_presets.cfg
 __pycache__/
+
+# per-machine settings for the export scripts (see .env.example)
+.env
