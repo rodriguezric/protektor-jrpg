@@ -6,6 +6,11 @@ extends Control
 ## cheaper machine than the one you're holding.
 ##
 ## Flow: power-on line, boot logo and jingle, then the cartridge shelf.
+## Music: the room's song fades out at power-on, the boot sting
+## (music/starbox_boot) plays once and hands over to the shelf loop
+## (starbox_menu), each cartridge plays its own loop (starbox_<game id>),
+## pausing ducks it, the game-over table goes back to the shelf loop, and
+## power-off brings the room's song back. Songs: music/recipes/retro_console_cartridge.md.
 ## Pick a game, play it, game over shows the high scores (top 5 per game,
 ## kept in the profile so they outlive playthroughs). P / Esc / MENU pauses
 ## a game; X on the shelf powers off.
@@ -58,6 +63,8 @@ var _t := 0.0
 var _labels: Array = []
 var _tap_sel := -1
 var _was_layout := ""
+var _room_song := ""
+var _boot_t := -1.0
 
 
 func _init() -> void:
@@ -118,6 +125,7 @@ func _tv_set() -> PixBuf:
 
 func run() -> void:
 	_was_layout = Game.touch_layout
+	_room_song = Sfx.current_song
 	Game.touch_layout = "console"
 	add_to_group("tap_targets")
 	await _boot()
@@ -137,6 +145,7 @@ func run() -> void:
 			if not again:
 				break
 	await _power_off()
+	Sfx.music(_room_song, 1.2)
 	remove_from_group("tap_targets")
 	Game.touch_layout = _was_layout
 	Game.touch_running = false
@@ -165,13 +174,16 @@ func _centered(s: String, y: float, col: Color = Pal.WHITE) -> Label:
 
 
 func _boot() -> void:
-	## The tube warms up from a bright line, the logo drops in to a jingle.
+	## The tube warms up from a bright line, the logo drops in to the boot
+	## sting (music/starbox_boot).
 	state = "boot"
 	_clear()
 	picture.pivot_offset = SCREEN.size / 2.0
 	picture.scale = Vector2(1.0, 0.02)
 	picture.modulate = Color(3, 3, 3)
 	Sfx.play("static", 1.6, -18.0)
+	Sfx.music("starbox_boot", 0.25)
+	_boot_t = _t
 	var tw := create_tween()
 	tw.tween_property(picture, "scale", Vector2(1, 1), 0.28).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
 	tw.parallel().tween_property(picture, "modulate", Color.WHITE, 0.5)
@@ -182,9 +194,6 @@ func _boot() -> void:
 	var lt := create_tween()
 	lt.tween_property(logo, "position:y", 20.0, 0.45).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
 	await lt.finished
-	for i in 4:
-		Sfx.play("blip", [1.0, 1.26, 1.5, 2.0][i], -8.0)
-		await get_tree().create_timer(0.09).timeout
 	_centered("Helion Toys (c)", 44, Pal.TEXT_DIM)
 	_centered("Licensed Protektor product", 54, Pal.TEXT_DIM)
 	await _wait_or_skip(1.4)
@@ -201,6 +210,7 @@ func _wait_or_skip(sec: float) -> void:
 
 func _power_off() -> void:
 	_clear()
+	Sfx.stop_music(0.2)
 	Sfx.play("shutdown", 1.8, -14.0)
 	var tw := create_tween()
 	tw.tween_property(picture, "scale", Vector2(1, 0.02), 0.16).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN)
@@ -212,7 +222,24 @@ func _power_off() -> void:
 
 # --------------------------------------------------------------- shelf ---
 
+## Seconds the boot sting runs before the shelf loop takes over.
+const BOOT_STING := 4.3
+
+
+func _shelf_music() -> void:
+	## The shelf loop: straight away, or as the boot sting finishes.
+	var left := BOOT_STING - (_t - _boot_t) if _boot_t >= 0.0 else 0.0
+	_boot_t = -1.0
+	if left <= 0.05:
+		Sfx.music("starbox_menu", 0.4)
+		return
+	get_tree().create_timer(left).timeout.connect(func() -> void:
+		if is_inside_tree() and state in ["shelf", "over"]:
+			Sfx.music("starbox_menu", 0.05))
+
+
 func _show_shelf() -> void:
+	_shelf_music()
 	_clear()
 	_centered("- SELECT GAME -", 1, Color("ffd36b"))
 	for i in GAMES.size():
@@ -315,6 +342,7 @@ func _play(def: Dictionary) -> int:
 		Propaganda.find("cartridge")
 	game = load(def.script).new()
 	screen_root.add_child(game)
+	Sfx.music("starbox_" + str(def.id), 0.3)
 	# while a game runs the console takes no taps: the stick and A/B do it all
 	remove_from_group("tap_targets")
 	Game.touch_running = true
@@ -343,6 +371,7 @@ func _pause() -> void:
 	game.paused = true
 	Game.touch_running = false
 	Sfx.play("confirm")
+	Sfx.music_volume(Sfx.MUSIC_DB - 12.0, 0.2)
 	var dim := ColorRect.new()
 	dim.color = Color(0, 0, 0, 0.6)
 	dim.size = Vector2(SW, SH)
@@ -364,6 +393,8 @@ func _pause() -> void:
 			game.end()
 			break
 	dim.queue_free()
+	if not game.done:
+		Sfx.music_volume(Sfx.MUSIC_DB, 0.2)
 	game.paused = false
 	Game.touch_running = not game.done
 
@@ -373,6 +404,7 @@ func _game_over(def: Dictionary, sc: int) -> bool:
 	## for another go.
 	var rank := record_score(def.id, sc)
 	state = "over"
+	Sfx.music("starbox_menu", 0.6)
 	_clear()
 	_centered("GAME OVER", 1, Color("ff7a6b"))
 	_centered("SCORE %06d" % sc, 10, Pal.WHITE)

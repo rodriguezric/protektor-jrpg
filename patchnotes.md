@@ -1,5 +1,15 @@
 # Patch Notes
 
+## 2026-12-05 02:55 EST — `bugfix_starbox_unique_music` (v0.81.6)
+
+The Starbox has its own music: a power-on sting, a shelf theme, and a unique track for each cartridge.
+
+- Turning the Starbox on fades out the room's music and plays a short power-on sting. That replaces the old four-blip jingle and hands over to the shelf theme, "Shelf of Stars".
+- Each cartridge plays its own loop. PROTEKTOR has "Steel That Never Sleeps", a driven bass riff that the lead joins in stages. DUEL STRIDERS has "Grid Duel", where two voices trade calls like you and the CPU. SWORD STORY has "A Hero's Blade", a galloping western with a twang lead and its echo.
+- Pausing a game ducks its music. The high-score table goes back to the shelf theme, and powering off brings the room's music back.
+- All of it is chiptune made to sound like a cheaper machine than the game around it: two square waves, a triangle and noise, mixed a little softer than the main score (-18 dB).
+- Code: new songs in `music/` (`starbox_boot`, `starbox_menu`, `starbox_protektor`, `starbox_duel`, `starbox_sword`), each a `.py` build script, a `.chipwave` and the shipped `.ogg`. They're built from the new recipe `music/recipes/retro_console_cartridge.md` with the kit `music/console_kit.py`; levels are checked with `music/console_measure.py`. `ConsoleScreen` now handles the music changes (`_boot`, `_shelf_music`, `_play`, `_pause`, `_game_over`, `_power_off`, `run`). `Sfx.ONE_SHOTS` lists the cues that don't loop. Checked with the console autotest for all three games: the music switches at boot, game start, game over and power-off (back to the room's `mellow_loop`), with no script errors.
+
 ## 2026-12-05 00:58 EST — `bugfix_side_view_spiky_hair_misaligned` (v0.81.5)
 
 Spiky hair sits properly on the head when a character is seen from the side.
