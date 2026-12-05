@@ -1,10 +1,17 @@
 extends ConsoleGame
 ## PROTEKTOR (Starbox cartridge): the toy version of the real thing. A cartoon
-## robot guards a little planet: turn with the arrows / stick, Z fires where
-## you face at drones, and the shield arc on your back (opposite the gun)
-## blocks rocks and bolts,
-## X sets off an Overdrive that clears the screen (three charges, one more
-## every 2000 points). Three hearts; endless waves that speed up.
+## robot guards a little planet from four lanes: up, down, left and right.
+## The arrows / stick snap it to face a lane at once; Z fires down the lane
+## you face at drones, and the shield arc on your back (the opposite lane)
+## blocks rocks and bolts. X sets off an Overdrive that clears the screen
+## (three charges, one more every 2000 points). Three hearts.
+##
+## Threats only ever come straight in along the four lanes, so they come in
+## fast. They arrive in patterns (singles, streams, swaps between opposite
+## lanes, spins round the planet, shoot-one-block-the-other pairs, mixes)
+## that start calm and ramp steadily to hectic: faster threats, tighter
+## spacing, longer patterns, less rest between them. A blinking chevron at
+## the screen edge warns of each threat just before it flies in.
 ##
 ## Score: drone 100, block 50 x chain multiplier (every 5 blocks in a row adds
 ## x1, up to x5), bolt block 25, Overdrive kills 50. Stats for achievements:
@@ -14,7 +21,18 @@ const C := Vector2(72, 44)
 const PLANET_R := 6.0
 const SHIELD_R := 12.0
 const SHIELD_HALF := 0.9
-const TURN := 7.0
+## The four lanes, as facing angles: right, down, left, up (clockwise).
+const LANES := [0.0, PI / 2, PI, -PI / 2]
+## Where each lane's threats enter (just off screen) and where the warning
+## chevron blinks (just inside the edge).
+const LANE_START := [Vector2(148, 44), Vector2(72, 84), Vector2(-4, 44), Vector2(72, -4)]
+const LANE_WARN := [Vector2(140, 44), Vector2(72, 76), Vector2(3, 44), Vector2(72, 12)]
+## How close a firing drone parks before it starts shooting bolts.
+const DRONE_HOLD := 26.0
+## Seconds before a threat enters that its warning chevron shows.
+const WARN := 0.45
+## Seconds of play until the ramp tops out.
+const RAMP := 200.0
 
 ## Test hook: the bot plays it (aims the shield at rocks, shoots drones).
 var auto := false
@@ -28,7 +46,11 @@ var threats: Array = []
 var shots: Array = []
 var sparks: Array = []
 var stars: Array = []
-var spawn_t := 1.2
+## Scheduled threats not yet on screen: {kind, lane, at (spawn time), spd}.
+var queue: Array = []
+## Arrival time of the last threat of the current pattern.
+var beat := 0.0
+var patterns := 0
 var cool := 0.0
 var hurt_t := 0.0
 var flash_t := 0.0
@@ -74,6 +96,7 @@ func step(delta: float) -> void:
 			for l in title_l:
 				l.queue_free()
 			title_l.clear()
+			beat = t + 0.6
 		return
 	if dying >= 0.0:
 		dying += delta
@@ -82,7 +105,7 @@ func step(delta: float) -> void:
 			stats["survive"] = int(t)
 			end()
 		return
-	_turn(delta)
+	_turn()
 	cool -= delta
 	hurt_t -= delta
 	flash_t -= delta
@@ -93,12 +116,12 @@ func step(delta: float) -> void:
 	if auto:
 		fire = _auto_fire()
 	if fire and cool <= 0.0:
-		cool = 0.16
-		shots.append({"p": C + Vector2.from_angle(facing) * (PLANET_R + 2), "v": Vector2.from_angle(facing) * 120.0})
+		cool = 0.14
+		shots.append({"p": C + Vector2.from_angle(facing) * (PLANET_R + 2), "v": Vector2.from_angle(facing) * 160.0})
 		blip(1.6, -16.0)
 	if (pressed("cancel") or (auto and _auto_overdrive())) and od > 0:
 		_overdrive()
-	_spawn(delta)
+	_spawn()
 	_tick_threats(delta)
 	_tick_shots(delta)
 	_tick_sparks(delta)
@@ -110,44 +133,159 @@ func step(delta: float) -> void:
 			Sfx.play("chime", 1.6, -12.0)
 
 
-func _turn(delta: float) -> void:
-	var v := stick()
+# --------------------------------------------------------------- facing ---
+
+## Four-way and instant: a newly pressed direction wins at once; otherwise a
+## held stick snaps to its clear dominant axis (a dead-even diagonal keeps
+## the current lane, so rolling the stick doesn't flicker).
+func _turn() -> void:
 	if auto:
-		v = _auto_aim()
-	if v.length() > 0.35:
-		var want := v.angle()
-		var d := wrapf(want - facing, -PI, PI)
-		facing += clampf(d, -TURN * delta, TURN * delta)
-		facing = wrapf(facing, -PI, PI)
-
-
-func _spawn(delta: float) -> void:
-	spawn_t -= delta
-	if spawn_t > 0.0:
+		var l := _auto_lane()
+		if l >= 0:
+			facing = LANES[l]
 		return
-	var k := minf(1.0, t / 150.0)
-	spawn_t = lerpf(1.3, 0.42, k) * randf_range(0.8, 1.2)
-	var ang := randf() * TAU
-	var p := C + Vector2.from_angle(ang) * 92.0
-	p.y = C.y + (p.y - C.y) * 0.62
-	var kind := "rock" if randf() < 0.55 else "drone"
-	var spd := lerpf(13.0, 30.0, k) * randf_range(0.85, 1.15)
-	threats.append({"kind": kind, "p": p, "spd": spd, "hp": 1, "fire": randf_range(1.5, 3.0) if t > 30.0 and kind == "drone" else 99.0, "a": randf() * TAU})
+	for pair in [["right", 0], ["down", 1], ["left", 2], ["up", 3]]:
+		if pressed(pair[0]):
+			facing = LANES[pair[1]]
+			return
+	var v := stick()
+	if v.length() < 0.4 or absf(absf(v.x) - absf(v.y)) < 0.25:
+		return
+	if absf(v.x) > absf(v.y):
+		facing = LANES[0] if v.x > 0 else LANES[2]
+	else:
+		facing = LANES[1] if v.y > 0 else LANES[3]
 
+
+func _lane_of(p: Vector2) -> int:
+	var d := p - C
+	if absf(d.x) >= absf(d.y):
+		return 0 if d.x > 0 else 2
+	return 1 if d.y > 0 else 3
+
+
+# ------------------------------------------------------------- patterns ---
+
+## 0..1: how far up the difficulty ramp we are.
+func _k() -> float:
+	return clampf((t - 1.6) / RAMP, 0.0, 1.0)
+
+
+## Seconds a threat takes from its lane start to where it must be dealt with.
+func _travel(lane: int, kind: String, spd: float) -> float:
+	var stop := SHIELD_R if kind == "rock" else PLANET_R + 4.0
+	return ((LANE_START[lane] as Vector2).distance_to(C) - stop) / spd
+
+
+## Keeps the schedule topped up: once the current pattern is close to done,
+## the next one is laid out after a rest that shrinks as the ramp climbs.
+func _spawn() -> void:
+	if queue.is_empty() and t >= beat - 1.0:
+		_next_pattern()
+	for q in queue.duplicate():
+		if t >= q.at:
+			queue.erase(q)
+			var lane: int = q.lane
+			var fires: bool = q.kind == "drone" and _k() > 0.18 and _firing_drones() < (1 if _k() < 0.6 else 2)
+			threats.append({"kind": q.kind, "lane": lane, "p": LANE_START[lane], "spd": q.spd, "hp": 1,
+				"fire": randf_range(0.6, 1.0) if fires else 99.0, "a": randf() * TAU})
+
+
+func _firing_drones() -> int:
+	var n := 0
+	for th in threats:
+		if th.kind == "drone" and th.fire < 90.0:
+			n += 1
+	return n
+
+
+## Lays out one pattern as a list of [kind, lane, arrival offset], then
+## schedules each so it arrives on its beat (lanes differ in length, so
+## spawn times differ). Two threats that need the shield on different lanes
+## are always at least one gap apart, so every pattern can be cleared.
+func _next_pattern() -> void:
+	var k := _k()
+	patterns += 1
+	var gap := lerpf(0.75, 0.24, k) # seconds between beats inside a pattern
+	var spd := lerpf(44.0, 80.0, k) # px/s for rocks; drones a little slower
+	var rest := lerpf(1.1, 0.2, k)
+	var lane := randi() % 4
+	var turn := 1 if randf() < 0.5 else 3
+	var n := int(lerpf(3.0, 7.0, k)) + randi() % 2
+	var pool := ["one", "stream", "drones"]
+	if k >= 0.08 or patterns > 4:
+		pool += ["pair", "swap"]
+	if k >= 0.25:
+		pool += ["spin", "mix", "crossfire"]
+	if k >= 0.5:
+		pool += ["spin", "mix", "barrage"]
+	var steps: Array = []
+	match pool.pick_random():
+		"one":
+			steps.append(["rock" if randf() < 0.6 else "drone", lane, 0.0])
+			if k > 0.1:
+				steps.append(["rock", (lane + 2) % 4, gap * 1.5])
+		"stream": # a line of rocks down one lane: hold the block
+			for i in n:
+				steps.append(["rock", lane, i * gap * 0.7])
+		"drones": # shoot them down one after another, lanes moving round
+			for i in clampi(n / 2, 2, 4):
+				steps.append(["drone", (lane + i * turn) % 4, i * gap * 1.6])
+		"pair": # shoot one way, the shield takes the other
+			for i in clampi(n / 2, 1, 3):
+				var l := (lane + i * turn) % 4
+				steps.append(["drone", l, i * gap * 2.2])
+				steps.append(["rock", (l + 2) % 4, i * gap * 2.2])
+		"swap": # rocks flipping between opposite lanes
+			for i in n:
+				steps.append(["rock", (lane + 2 * (i % 2)) % 4, i * gap])
+		"spin": # rocks walking round the planet
+			for i in n + 1:
+				steps.append(["rock", (lane + i * turn) % 4, i * gap])
+		"crossfire": # a drone, then rocks from the sides while you aim
+			steps.append(["drone", lane, 0.0])
+			steps.append(["rock", (lane + 1) % 4, gap])
+			steps.append(["rock", (lane + 3) % 4, gap * 2.0])
+			steps.append(["drone", (lane + 2) % 4, gap * 3.2])
+			steps.append(["rock", lane, gap * 3.2])
+		"barrage": # quick rocks from anywhere with drones mixed in
+			var last := lane
+			for i in n + 2:
+				var l := (last + 1 + randi() % 3) % 4
+				steps.append(["drone" if randf() < 0.25 else "rock", l, i * gap * 0.85])
+				last = l
+		_: # mix
+			var last := lane
+			for i in n:
+				var l := last if randf() < 0.3 else (last + 1 + randi() % 3) % 4
+				steps.append(["drone" if randf() < 0.35 else "rock", l, i * gap * 1.1])
+				last = l
+	var base := maxf(beat + rest, t + 0.2)
+	# the longest trip must still start in the future
+	for st in steps:
+		var s: float = spd if st[0] == "rock" else spd * 0.75
+		base = maxf(base, t + WARN + _travel(st[1], st[0], s) - st[2])
+	for st in steps:
+		var s: float = spd if st[0] == "rock" else spd * 0.75
+		queue.append({"kind": st[0], "lane": st[1], "at": base + st[2] - _travel(st[1], st[0], s), "spd": s})
+		beat = maxf(beat, base + st[2])
+
+
+# -------------------------------------------------------------- threats ---
 
 func _tick_threats(delta: float) -> void:
 	for th in threats.duplicate():
 		var to: Vector2 = C - th.p
 		var dist := to.length()
-		var hold: bool = th.kind == "drone" and th.fire < 90.0 and dist < 34.0
+		var hold: bool = th.kind == "drone" and th.fire < 90.0 and dist <= DRONE_HOLD
 		if not hold:
-			th.p += to.normalized() * th.spd * delta
+			th.p += to.normalized() * minf(th.spd * delta, dist)
 		th.a += delta * 3.0
-		if th.kind == "drone" and th.fire < 90.0:
+		if th.kind == "drone" and th.fire < 90.0 and hold:
 			th.fire -= delta
-			if th.fire <= 0.0 and dist < 60.0:
-				th.fire = randf_range(1.8, 3.0)
-				threats.append({"kind": "bolt", "p": th.p, "spd": 34.0, "hp": 1, "fire": 99.0, "a": 0.0})
+			if th.fire <= 0.0:
+				th.fire = lerpf(2.2, 1.1, _k()) * randf_range(0.85, 1.15)
+				threats.append({"kind": "bolt", "lane": th.lane, "p": th.p, "spd": lerpf(45.0, 70.0, _k()), "hp": 1, "fire": 99.0, "a": 0.0})
 				blip(0.7, -18.0)
 		dist = (C - th.p).length()
 		if dist <= SHIELD_R + 1.5 and th.kind != "drone" and _in_shield(th.p):
@@ -184,7 +322,7 @@ func _tick_shots(delta: float) -> void:
 			shots.erase(s)
 			continue
 		for th in threats:
-			if th.kind == "drone" and (th.p as Vector2).distance_to(s.p) < 4.5:
+			if th.kind == "drone" and (th.p as Vector2).distance_to(s.p) < 5.0:
 				threats.erase(th)
 				shots.erase(s)
 				score += 100
@@ -217,6 +355,7 @@ func _hurt() -> void:
 	if lives <= 0:
 		dying = 0.0
 		threats.clear()
+		queue.clear()
 		shots.clear()
 		_burst(C, Color("ffd36b"), 30)
 		Sfx.play("explode", 0.6, -2.0)
@@ -237,31 +376,40 @@ func _tick_sparks(delta: float) -> void:
 
 # ------------------------------------------------------------------ bot ---
 
-func _nearest(kinds: Array) -> Dictionary:
-	var best := {}
-	var bd := 1e9
+## Seconds until a threat needs dealing with (shield for rocks/bolts, a shot
+## for drones).
+func _eta(th: Dictionary) -> float:
+	var d := (th.p as Vector2).distance_to(C)
+	if th.kind == "drone":
+		return 0.15 if th.fire < 90.0 and d <= DRONE_HOLD + 1.0 else (d - PLANET_R - 4.0) / th.spd
+	return (d - SHIELD_R) / th.spd
+
+
+## The lane the bot wants to face: shield the most urgent rock or bolt if it's
+## close, otherwise point the gun at the most urgent drone.
+func _auto_lane() -> int:
+	var block := {}
+	var shoot := {}
 	for th in threats:
-		if kinds.has(th.kind):
-			var d := (th.p as Vector2).distance_to(C)
-			if d < bd:
-				bd = d
-				best = th
-	return best
-
-
-func _auto_aim() -> Vector2:
-	var r := _nearest(["rock", "bolt"])
-	if not r.is_empty() and (r.p as Vector2).distance_to(C) < 30.0:
-		return C - (r.p as Vector2) # turn your back (the shield) to it
-	var d := _nearest(["drone"])
-	if not d.is_empty():
-		return (d.p as Vector2) - C
-	return Vector2.ZERO
+		if th.kind == "drone":
+			if shoot.is_empty() or _eta(th) < _eta(shoot):
+				shoot = th
+		elif block.is_empty() or _eta(th) < _eta(block):
+			block = th
+	if not block.is_empty() and _eta(block) < 0.35:
+		return (int(block.lane) + 2) % 4
+	if not shoot.is_empty():
+		return shoot.lane
+	if not block.is_empty():
+		return (int(block.lane) + 2) % 4
+	return -1
 
 
 func _auto_fire() -> bool:
-	var d := _nearest(["drone"])
-	return not d.is_empty() and absf(wrapf(((d.p as Vector2) - C).angle() - facing, -PI, PI)) < 0.2
+	for th in threats:
+		if th.kind == "drone" and absf(wrapf(LANES[th.lane] - facing, -PI, PI)) < 0.1:
+			return true
+	return false
 
 
 func _auto_overdrive() -> bool:
@@ -278,6 +426,7 @@ func _draw() -> void:
 	if intro > 0.0:
 		_draw_title()
 		return
+	_draw_lanes()
 	# the planet with its little robot
 	var shake := Vector2(randi_range(-1, 1), randi_range(-1, 1)) if hurt_t > 0.3 else Vector2.ZERO
 	if dying < 0.0:
@@ -311,6 +460,32 @@ func _draw() -> void:
 	for i in od:
 		draw_rect(Rect2(124 + i * 6, 3, 4, 4), Color("ffd36b"))
 	_draw_robot(Vector2(89, 6), 1)
+
+
+## Faint dotted guides down the four lanes, and a blinking chevron at the
+## edge where a threat is about to fly in (red for drones, grey for rocks).
+func _draw_lanes() -> void:
+	var dim := Color(0.55, 0.6, 0.85, 0.16)
+	for x in range(0, int(C.x - SHIELD_R - 2), 4):
+		draw_rect(Rect2(x, C.y, 1, 1), dim)
+		draw_rect(Rect2(W - 1 - x, C.y, 1, 1), dim)
+	for y in range(10, int(C.y - SHIELD_R - 2), 4):
+		draw_rect(Rect2(C.x, y, 1, 1), dim)
+	for y in range(int(C.y + SHIELD_R + 3), H, 4):
+		draw_rect(Rect2(C.x, y, 1, 1), dim)
+	if fmod(t, 0.16) > 0.1:
+		return
+	for q in queue:
+		if q.at - t > WARN:
+			continue
+		var lane: int = q.lane
+		var at: Vector2 = LANE_WARN[lane]
+		var col := Color("ff7a6b") if q.kind == "drone" else Color("c9c3d4")
+		var inward := Vector2.from_angle(LANES[lane] + PI)
+		var side := inward.orthogonal()
+		for i in 3:
+			draw_rect(Rect2((at + inward * i + side * (2 - i)).floor(), Vector2(1, 1)), col)
+			draw_rect(Rect2((at + inward * i - side * (2 - i)).floor(), Vector2(1, 1)), col)
 
 
 func _heart(p: Vector2, full: bool) -> void:
