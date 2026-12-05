@@ -1,5 +1,12 @@
 # Patch Notes
 
+## 2026-12-05 00:58 EST — `bugfix_side_view_spiky_hair_misaligned` (v0.81.5)
+
+Spiky hair sits properly on the head when a character is seen from the side.
+
+- In the side view the three spikes had been the front view's pattern slid left, so the crown looked lopsided and the back spike stuck out behind the head. In profile the spikes now ride the crown from the forehead to the back of the head, swept backward away from the face. Front and back views are unchanged, and the left-facing view (mirrored) matches.
+- Code: `ArtPeople._hair` in `scripts/art_people.gd` has a side-only spike layout for the 'spiky' style. Checked on a contact sheet of every spiky look in all four directions.
+
 ## 2026-12-05 00:57 EST — `bugfix_starbox_protektor_four_way` (v0.81.4)
 
 Starbox PROTEKTOR is now a four-lane game: the robot snaps to up/down/left/right and everything comes straight in along those lanes, fast.
