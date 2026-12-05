@@ -222,9 +222,17 @@ static func _hair(b: PixBuf, s: Dictionary, style: String, hair: Color, dir: int
 		"bun":
 			b.ball(hx - (2.0 if side else 0.0), hy - 6.5, 2.8, 2.4, hair)
 		"spiky":
-			for i in 3:
-				var sx := hx - 4.0 + i * 4.0 - (1.5 if side else 0.0)
-				b.tri(sx - 2.5, hy - 4, sx + 2.5, hy - 4, sx - 1.0, hy - 8.5, hair)
+			if side:
+				# in profile the spikes ride the crown from the forehead to the
+				# back of the head, each base on the skull's curve and each tip
+				# swept back (away from the face, which looks +x)
+				for sp in [[2.6, -4.6, 1.0, -8.6], [-1.2, -5.0, -3.4, -9.0], [-4.4, -3.2, -7.2, -6.4]]:
+					var sx: float = hx + sp[0]
+					b.tri(sx - 2.4, hy + sp[1] + 0.8, sx + 2.4, hy + sp[1] + 0.8, hx + sp[2], hy + sp[3], hair)
+			else:
+				for i in 3:
+					var sx := hx - 4.0 + i * 4.0
+					b.tri(sx - 2.5, hy - 4, sx + 2.5, hy - 4, sx - 1.0, hy - 8.5, hair)
 		"hiro":
 			# Shock of white hair that never sits flat.
 			var pts := [[-6.5, -1.0, -9.5, -3.5], [-4.5, -4.0, -6.5, -8.5], [-0.5, -5.0, -1.0, -9.5], [3.5, -4.5, 5.0, -8.5], [6.0, -1.5, 9.0, -3.0]]
