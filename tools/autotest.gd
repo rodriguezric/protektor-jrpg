@@ -2566,7 +2566,29 @@ func _run(scenario: String) -> void:
 			await wait(1.0)
 			await shot("fieldsave_after")
 			print("[fieldsave] cam %s -> %s -> %s (want unchanged), dialog=%s" % [cam0, cam1, cam2, main.dialog.visible])
+			# Controls (row 4), Title (5), Quit game (6): each opens the dialog
+			# box over the menu; the map must not move (cam_bias stays 0). The
+			# menu is reopened fresh for each, and every answer is Stay.
 			await tap("cancel", 0.6)
+			for item in [["controls", 4], ["title", 5], ["quit", 6]]:
+				if item[0] == "quit" and not CrashGuard.can_quit():
+					continue
+				main.field_menu()
+				await wait(0.5)
+				for k in int(item[1]):
+					await tap("down", 0.12)
+				await tap("accept", 1.0)
+				await shot("fieldsave_" + item[0])
+				print("[fieldsave] %s: dialog=%s cam %s bias %.1f (want %s, 0)" % [item[0], main.dialog.visible, main.world.cam.position, main.world.cam_bias, cam0])
+				var guard := 0
+				while main.dialog.visible and guard < 8:
+					await tap("accept", 0.4)   # page on / Stay (the first choice)
+					guard += 1
+				await tap("cancel", 0.6)
+			# a field conversation still lifts the view
+			main.dialog.say(["Lift check."], "", {})
+			await wait(1.0)
+			print("[fieldsave] conversation: bias %.1f (want 34)" % main.world.cam_bias)
 			get_tree().quit()
 		"console":
 			# the Starbox: the bedroom prop, boot, shelf, a game (PK_GAME, or the
