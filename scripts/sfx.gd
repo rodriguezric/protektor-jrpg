@@ -4,6 +4,8 @@ extends Node
 
 const RATE := 22050
 const MUSIC_DB := -9.0
+## Music cues that play once instead of looping.
+const ONE_SHOTS := ["mission_complete", "starbox_boot"]
 
 ## Per-speaker typewriter voices: [wave, base pitch, volume db].
 const VOICES := {
@@ -143,7 +145,7 @@ func music(name: String, fade: float = 1.0, vol: float = MUSIC_DB) -> void:
 		return
 	var stream = load(path)
 	if stream is AudioStreamMP3 or stream is AudioStreamOggVorbis:
-		stream.loop = name != "mission_complete"
+		stream.loop = not ONE_SHOTS.has(name)
 	elif stream is AudioStreamWAV:
 		stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
 		stream.loop_end = int(stream.get_length() * stream.mix_rate)
