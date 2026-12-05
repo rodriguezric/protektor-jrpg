@@ -119,28 +119,6 @@ static func controls_lines() -> Array:
 		Prompts.text("{pause} pauses a deployment.")]
 
 
-var _notice: NinePatchRect
-
-
-func _saved_notice(y: float) -> void:
-	## "Game saved." in a small box under the menu, fading on its own. Not the
-	## dialog box: that would slide the field behind the menu (World lifts the
-	## camera while a dialog is open), and the menu stays usable meanwhile.
-	if is_instance_valid(_notice):
-		_notice.queue_free()
-	_notice = Art.make_box("sys_box")
-	_notice.position = Vector2(6, y)
-	_notice.size = Vector2(70, 15)
-	add_child(_notice)
-	var l := Art.label("Game saved.", Pal.SYNC)
-	l.position = Vector2(floorf(35 - Art.text_width(l.text) / 2.0), 2)
-	_notice.add_child(l)
-	var tw := _notice.create_tween()
-	tw.tween_interval(1.6)
-	tw.tween_property(_notice, "modulate:a", 0.0, 0.4)
-	tw.tween_callback(_notice.queue_free)
-
-
 func run() -> String:
 	var opts := ["Close", "Save", "Options", "Files", "Controls", "Title"]
 	if CrashGuard.can_quit():
@@ -151,7 +129,9 @@ func run() -> String:
 		if r == 1:
 			Game.save()
 			Sfx.play("chime", 1.2, -6.0)
-			_saved_notice(m.position.y + m.size.y + 3)
+			# the system box confirms it; the map stays put (World skips its
+			# dialog camera lift while the pilot menu is open)
+			await Game.main.dialog.say(["Game saved."], "", {"sys": true, "voice": "system"})
 			continue
 		if r == 2:
 			var o := OptionsScreen.new()
