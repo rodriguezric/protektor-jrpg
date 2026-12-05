@@ -2544,6 +2544,30 @@ func _run(scenario: String) -> void:
 			m._finish("retreat")
 			print("[breakdown] retreat before the call: midas_dead=%s (want true)" % Game.midas_dead())
 			get_tree().quit()
+		"fieldsave":
+			# Save from the field menu: the map behind it must not move, and the
+			# confirmation is a small "Game saved." notice (no dialog box)
+			auto_talk = false
+			Game.new_game()
+			Game.player_name = "Ari"
+			main.fade_rect.color.a = 0.0
+			main.load_map(Maps.hall(), Vector2i(5, 9), 0)
+			await wait(1.0)
+			main.field_menu()
+			await wait(0.6)
+			var cam0: Vector2 = main.world.cam.position
+			await shot("fieldsave_menu")
+			await tap("down", 0.15)
+			await tap("accept", 0.4)
+			await shot("fieldsave_notice")
+			var cam1: Vector2 = main.world.cam.position
+			await wait(1.0)
+			var cam2: Vector2 = main.world.cam.position
+			await wait(1.0)
+			await shot("fieldsave_after")
+			print("[fieldsave] cam %s -> %s -> %s (want unchanged), dialog=%s" % [cam0, cam1, cam2, main.dialog.visible])
+			await tap("cancel", 0.6)
+			get_tree().quit()
 		"console":
 			# the Starbox: the bedroom prop, boot, shelf, a game (PK_GAME, or the
 			# empty-slot path), pause, game over and the high-score table

@@ -1,5 +1,12 @@
 # Patch Notes
 
+## 2026-12-05 03:19 EST — `bugfix_save_message_moves_field` (v0.81.8)
+
+Saving from the pilot menu no longer moves the map behind it, and just says the game is saved.
+
+- Choosing Save now shows a small "Game saved." box under the menu that fades out on its own, and you can keep using the menu meanwhile. Before, the confirmation opened the dialog box, which slid the field up behind the menu, and it added a line about where loading would put you.
+- Code: `PilotStatus.run` calls the new `_saved_notice` instead of `Game.main.dialog.say`, so the dialog box never opens and World's dialog camera lift (`cam_bias`) isn't triggered. New autotest scenario `PK_TEST=fieldsave`: the camera position is the same before, during and after the save (160, 134), no dialog opens, and the notice is gone after 2 s.
+
 ## 2026-12-05 03:18 EST — `bugfix_mission_achievement_toast_blocks_play` (v0.81.7)
 
 Achievements no longer cover the action during a mission.
