@@ -1,5 +1,15 @@
 # Patch Notes
 
+## 2026-12-05 00:57 EST — `bugfix_starbox_protektor_four_way` (v0.81.4)
+
+Starbox PROTEKTOR is now a four-lane game: the robot snaps to up/down/left/right and everything comes straight in along those lanes, fast.
+
+- The robot faces the direction you press at once. There's no turning time, and a held stick snaps to its main axis. The gun points down that lane and the shield covers the opposite one.
+- Rocks, drones and bolts only come in along the four lanes, and much faster than before. Faint dotted guides mark the lanes, and a blinking chevron at the screen edge warns just before each threat flies in (red for drones, grey for rocks).
+- Threats arrive in patterns that ramp steadily over about 3 minutes, from single rocks and short streams to swaps between opposite lanes, spins round the planet, shoot-one-block-the-other pairs, crossfires, mixes and barrages. Speed, spacing and the rest between patterns all tighten as it goes. Firing drones park on their lane and shoot bolts down it (at most one at a time early on, two later).
+- Scores, the chain multiplier, Overdrive and the achievement stats (survive, chain, kills) are unchanged.
+- Code: `scripts/cg_protektor.gd` has a new `_turn` (instant four-way), `LANES`/`LANE_START`/`LANE_WARN`, a pattern scheduler (`_next_pattern`, `queue`, `beat`) that times each threat to arrive on its beat, `_draw_lanes`, and a lane-based auto bot (`_auto_lane`, `_eta`). Checked with the console autotest: the bot survived 236 s (score 105,600, chain 382), with no input the game ends in about 7 s, and there are no script errors.
+
 ## 2026-12-04 07:39 EST — `bugfix_itch_web_tap_to_play_mobile` (v0.81.3)
 
 The itch.io browser version starts on phones: the "Click or tap to play" screen is gone.
