@@ -472,7 +472,9 @@ func show_area_name(text: String = "") -> void:
 func _process(delta: float) -> void:
 	_animate(delta)
 	_update_npcs(delta)
-	var want := 34.0 if Game.main.dialog.visible else 0.0
+	# a dialog box lifts the view so it doesn't cover the player, except over
+	# the pilot menu (Save / Title / Quit / Controls): there the map stays put
+	var want := 34.0 if Game.main.dialog.visible and not Game.main.field_menu_open else 0.0
 	cam_bias = move_toward(cam_bias, want, delta * 120.0)
 	var target := _clamp_cam((player.position if cam_follow else cam_focus) + Vector2(0, cam_bias))
 	cam.position = cam.position.lerp(target, minf(1.0, delta * 8.0)) if not cam_follow else target

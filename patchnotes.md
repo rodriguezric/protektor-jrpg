@@ -1,5 +1,12 @@
 # Patch Notes
 
+## 2026-12-05 03:24 EST — `bugfix_field_menu_dialogs_move_field` (v0.81.9)
+
+The map behind the pilot menu stays still when Title, Quit game or Controls opens its box.
+
+- Title and Quit game still ask "Stay / Return to title" and "Stay / Quit game" in the dialog box, and Controls still shows its help there, but the field behind the menu no longer slides up while the box is open. Conversations on the field still lift the view so the box doesn't cover you.
+- Code: `World._process` skips the dialog camera lift (`cam_bias` 34) while `Main.field_menu_open` is set. The `PK_TEST=fieldsave` scenario now also opens Controls, Title and Quit game from a fresh menu: dialog shown, camera and `cam_bias` unchanged (0) for each, while a field conversation still lifts it to 34.
+
 ## 2026-12-05 03:19 EST — `bugfix_save_message_moves_field` (v0.81.8)
 
 Saving from the pilot menu no longer moves the map behind it, and just says the game is saved.
