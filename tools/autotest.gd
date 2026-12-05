@@ -2545,8 +2545,8 @@ func _run(scenario: String) -> void:
 			print("[breakdown] retreat before the call: midas_dead=%s (want true)" % Game.midas_dead())
 			get_tree().quit()
 		"fieldsave":
-			# Save from the field menu: the map behind it must not move, and the
-			# confirmation is a small "Game saved." notice (no dialog box)
+			# Save from the field menu: "Game saved." in the system dialog box,
+			# and the map behind the menu must not move
 			auto_talk = false
 			Game.new_game()
 			Game.player_name = "Ari"
@@ -2563,9 +2563,9 @@ func _run(scenario: String) -> void:
 			var cam1: Vector2 = main.world.cam.position
 			await wait(1.0)
 			var cam2: Vector2 = main.world.cam.position
-			await wait(1.0)
+			print("[fieldsave] save: dialog=%s bias %.1f cam %s -> %s -> %s (want true, 0, unchanged)" % [main.dialog.visible, main.world.cam_bias, cam0, cam1, cam2])
+			await tap("accept", 0.6)
 			await shot("fieldsave_after")
-			print("[fieldsave] cam %s -> %s -> %s (want unchanged), dialog=%s" % [cam0, cam1, cam2, main.dialog.visible])
 			# Controls (row 4), Title (5), Quit game (6): each opens the dialog
 			# box over the menu; the map must not move (cam_bias stays 0). The
 			# menu is reopened fresh for each, and every answer is Stay.

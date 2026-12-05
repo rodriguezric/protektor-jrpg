@@ -1,5 +1,12 @@
 # Patch Notes
 
+## 2026-12-05 03:33 EST — `bugfix_save_confirmation_dialog` (v0.81.10)
+
+Save confirms in the dialog box again, and the map behind the menu still stays put.
+
+- Choosing Save opens the system box with "Game saved." for you to confirm, as before v0.81.8, without the old second line about where loading resumes. Since v0.81.9 the box no longer slides the field behind the pilot menu, so the small fading notice is gone.
+- Code: `PilotStatus.run` uses `Game.main.dialog.say(["Game saved."], ...)` again; `_saved_notice` is removed. `PK_TEST=fieldsave`: after Save the dialog is visible with `cam_bias` 0 and the camera unchanged, and the Controls, Title and Quit checks still pass.
+
 ## 2026-12-05 03:24 EST — `bugfix_field_menu_dialogs_move_field` (v0.81.9)
 
 The map behind the pilot menu stays still when Title, Quit game or Controls opens its box.
