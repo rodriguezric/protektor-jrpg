@@ -52,6 +52,8 @@ var touch_aim := Vector2.ZERO
 ## and set touch_running only while one is live (see TouchControls).
 var touch_layout := ""
 var touch_running := false
+## A Starbox game's pause screen is up (touch shows B to quit it).
+var touch_paused := false
 
 
 func _ready() -> void:

@@ -1,5 +1,12 @@
 # Patch Notes
 
+## 2026-12-05 20:17 EST — `bugfix_starbox_pause_no_b` (v0.81.11)
+
+Pausing a Starbox game on a phone now shows a B button, so "B: quit" works.
+
+- On touch, the pause screen said "Tap: resume   B: quit", but there was no B to press: the game's A/B buttons are hidden while paused and the top-right slot stayed empty. B now appears in the top-right slot while a Starbox game is paused, and tapping it quits the game. Tapping the picture still resumes.
+- Code: new `Game.touch_paused`, set by `ConsoleScreen._pause` (and cleared on power-off); `TouchControls._slot_mode` returns "b" for the console layout while it is set. `PK_TEST=console PK_GAME=duel PK_TOUCH=1` now pauses, checks the slot is B and quits by tapping it.
+
 ## 2026-12-05 03:33 EST — `bugfix_save_confirmation_dialog` (v0.81.10)
 
 Save confirms in the dialog box again, and the map behind the menu still stays put.

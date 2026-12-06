@@ -23,7 +23,8 @@ extends Control
 ##   The top-right button pauses.
 ## - Starbox games (Game.touch_layout "console"): while one is live
 ##   (Game.touch_running) the stick steers, A and B sit bottom right, MENU
-##   pauses, and stray taps on the picture do nothing.
+##   pauses, and stray taps on the picture do nothing. Paused, a tap resumes
+##   and B (top right) quits.
 ## - Pilot Wing minigames pick a layout through Game.touch_layout (see
 ##   HubGame.TOUCH): "tap"/"hold"/"mash" are played by touching anywhere
 ##   (side bars included), "lr" by touching the left or right half, "ud" with
@@ -693,6 +694,8 @@ func _slot_mode() -> String:
 		return "menu" if _mission_steerable() else ""
 	if layout == "console" and Game.touch_running:
 		return "menu"
+	if layout == "console" and Game.touch_paused:
+		return "b"   # the pause screen: B quits the game
 	if MINIGAME_LAYOUTS.has(layout):
 		return "b"   # a Pilot Wing game: B quits it
 	if _field_control():
