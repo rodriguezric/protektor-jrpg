@@ -1,9 +1,9 @@
 {
   "_about": "House standards this project was built to. Update with the standards-update skill.",
-  "stamped": "2026-12-03 10:23",
+  "stamped": "2026-12-06 07:55",
   "skills": {
-    "version": "1.12.0",
-    "commit": "a612027",
+    "version": "1.14.0",
+    "commit": "f560038",
     "used": [
       "godot-jrpg-style"
     ]
