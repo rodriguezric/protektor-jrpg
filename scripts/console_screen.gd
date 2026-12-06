@@ -149,6 +149,7 @@ func run() -> void:
 	remove_from_group("tap_targets")
 	Game.touch_layout = _was_layout
 	Game.touch_running = false
+	Game.touch_paused = false
 
 
 func _process(delta: float) -> void:
@@ -370,6 +371,7 @@ func _play(def: Dictionary) -> int:
 func _pause() -> void:
 	game.paused = true
 	Game.touch_running = false
+	Game.touch_paused = true
 	Sfx.play("confirm")
 	Sfx.music_volume(Sfx.MUSIC_DB - 12.0, 0.2)
 	var dim := ColorRect.new()
@@ -396,6 +398,7 @@ func _pause() -> void:
 	if not game.done:
 		Sfx.music_volume(Sfx.MUSIC_DB, 0.2)
 	game.paused = false
+	Game.touch_paused = false
 	Game.touch_running = not game.done
 
 

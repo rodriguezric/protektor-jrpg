@@ -2658,7 +2658,15 @@ func _run(scenario: String) -> void:
 				if c.state == "playing":
 					await tap("pause", 0.4)
 					await shot("console_paused")
-					await tap("cancel", 0.8)
+					if OS.get_environment("PK_TOUCH") != "":
+						var tc: TouchControls = Game.shell.touch
+						await wait(0.4)
+						await window_shot("console_paused_touch")
+						print("[console] paused touch slot=%s (want b)" % tc.slot_mode)
+						await _touch_tap(_control("b"), 0.8)
+						print("[console] B tap quit=%s slot after=%s" % [c.state != "playing", tc.slot_mode])
+					else:
+						await tap("cancel", 0.8)
 				await wait(0.8)
 				await shot("console_over")
 				print("[console] %s score=%d table=%s stats=%s" % [gid, c.game.score if c.game else -1, ConsoleScreen.scores(gid), Game.achv_stats])
