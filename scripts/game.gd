@@ -38,6 +38,8 @@ var profile := {}
 var rng := RandomNumberGenerator.new()
 ## Set by ./run_mission: nothing is written to the save file.
 var testing := false
+## ./run_mission god mode (its backtick debug panel, or --god): the player takes no damage.
+var dev_god := false
 ## Achievements and their running stats outlive any one playthrough.
 const ACH_PATH := "user://protektor_achievements.json"
 var achieved := {}

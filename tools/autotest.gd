@@ -2366,6 +2366,9 @@ func _run(scenario: String) -> void:
 			await tap("accept", 0.3)
 			await shot("name_entry")
 			get_tree().quit()
+		"devpanel":
+			await _devpanel()
+			get_tree().quit()
 		"mission":
 			var lv := OS.get_environment("PK_LEVEL")
 			if lv == "":
@@ -4539,3 +4542,83 @@ func _run(scenario: String) -> void:
 				await wait(2.0)
 				await shot("escape_%d" % i)
 			get_tree().quit()
+
+
+# ----------------------------------------------------- run_mission devtools ---
+# PK_TEST=devpanel: ./run_mission's backtick debug panel and god mode.
+
+func _backtick() -> void:
+	for down in [true, false]:
+		var e := InputEventKey.new()
+		e.physical_keycode = KEY_QUOTELEFT
+		e.keycode = KEY_QUOTELEFT
+		e.pressed = down
+		Input.parse_input_event(e)
+		await get_tree().process_frame
+		await get_tree().process_frame
+
+
+func _click(p: Vector2) -> void:
+	for down in [true, false]:
+		var e := InputEventMouseButton.new()
+		e.button_index = MOUSE_BUTTON_LEFT
+		e.pressed = down
+		e.position = p
+		e.global_position = p
+		get_viewport().push_input(e)
+		await get_tree().process_frame
+
+
+func _devpanel() -> void:
+	var lv := OS.get_environment("PK_LEVEL")
+	if lv == "":
+		lv = "terra_virex_level_02"
+	Game.player_name = "Tester"
+	Game.chapter = "hub"
+	Game.testing = true
+	Game.dev_god = false
+	main.start_mission(lv, true, false)
+	await wait(3.0)
+	var m: Mission = main.mission_layer.get_children().filter(func(c): return c is Mission)[0]
+	await _backtick()
+	await wait(0.3)
+	pcheck("devpanel: backtick opens the panel and pauses", m.paused and m.get_children().any(func(c): return c is DevPanel))
+	var t0 := m.level_t
+	await wait(1.0)
+	pcheck("devpanel: mission clock stops while open", is_equal_approx(m.level_t, t0))
+	await shot("devpanel_open")
+	await tap("accept", 0.3)
+	pcheck("devpanel: accept ticks God mode", Game.dev_god)
+	await shot("devpanel_god_on")
+	await _backtick()
+	await wait(0.3)
+	pcheck("devpanel: backtick closes it and resumes", not m.paused and not m.get_children().any(func(c): return c is DevPanel))
+	var hp0 := m.hp
+	await wait(30.0)
+	await shot("devpanel_god_play")
+	pcheck("devpanel: god mode takes hits (%d) without losing HP or dying" % m.dev_god_hits, m.dev_god_hits > 0 and m.hp == hp0 and m.alive)
+	pcheck("devpanel: GOD tag shown", m._dev_tag != null and m._dev_tag.visible)
+	# mouse: click God mode off, then Close
+	await _backtick()
+	await wait(0.3)
+	await _click(Vector2(115, 84 + 3 + 4))
+	await wait(0.3)
+	pcheck("devpanel: clicking God mode unticks it", not Game.dev_god)
+	await _click(Vector2(115, 84 + 13 + 4))
+	await wait(0.3)
+	pcheck("devpanel: clicking Close resumes", not m.paused)
+	pcheck("devpanel: GOD tag hidden", not m._dev_tag.visible)
+	# Esc closes it too
+	await _backtick()
+	await wait(0.3)
+	await tap("cancel", 0.4)
+	pcheck("devpanel: Esc closes it", not m.paused)
+	# outside run_mission the key does nothing
+	Game.testing = false
+	await _backtick()
+	await wait(0.3)
+	pcheck("devpanel: key ignored outside run_mission", not m.paused)
+	Game.testing = true
+	var hits0 := m.hits_taken
+	await wait(30.0)
+	pcheck("devpanel: with god mode off hits count again (%d)" % (m.hits_taken - hits0), m.hits_taken > hits0 or not m.alive)

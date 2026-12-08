@@ -7,9 +7,13 @@
 #   ./run_mission tempestris_level_03 --weapon=beam --cooldown=3 --armor=2 --missile --shield
 #   ./run_mission tempestris_level_03 --upgrades=max --weapon=auto
 #   ./run_mission glacien_ix_level_02 --no-nebula  # plain dark space behind the arena
+#   ./run_mission tempestris_level_03 --god        # start with god mode on
 #   ./run_mission                                  # list the missions
 #
 # Weapons: basic, wave, beam, auto.
+#
+# In a mission, the backtick key (`) opens the debug panel (pauses the mission):
+#   God mode   take no damage, can't die (a GOD tag shows in the arena corner)
 #
 # Win or lose, the mission restarts. Esc > "Abort mission" quits.
 # Nothing is written to your save file.
@@ -18,7 +22,8 @@ DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 GODOT="${GODOT:-godot}"
 
 if [[ $# -lt 1 ]]; then
-	echo "usage: ./run_mission <mission_name> [--no-intro] [--weapon=basic|wave|beam|auto] [--cooldown=0-3] [--armor=0-3] [--missile] [--shield] [--upgrades=max] [--no-nebula]"
+	echo "usage: ./run_mission <mission_name> [--no-intro] [--weapon=basic|wave|beam|auto] [--cooldown=0-3] [--armor=0-3] [--missile] [--shield] [--upgrades=max] [--no-nebula] [--god]"
+	echo "in a mission: \` opens the debug panel (god mode)"
 	echo
 	echo "missions:"
 	for f in "$DIR"/data/missions/*.json; do

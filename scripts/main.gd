@@ -94,6 +94,7 @@ func test_level(level_id: String) -> void:
     var user_args := Build.dev_args()
     var maxed := _arg("--upgrades=") == "max"
     Game.dev_loadout = true
+    Game.dev_god = user_args.has("--god")
     Game.story.weapons = ["basic", "wave", "beam", "auto"]
     Game.story.weapon = _arg("--weapon=") if _arg("--weapon=") != "" else ("basic")
     Game.story.upgrades.cooldown = 3 if maxed else int(_arg("--cooldown=")) if _arg("--cooldown=") != "" else 0
@@ -113,7 +114,7 @@ func test_level(level_id: String) -> void:
         get_tree().quit(1)
         return
     var intro := _arg("--intro=") != "off"
-    print("[run_mission] playing %s (intro %s). Esc > Abort mission to quit." % [level_id, "on" if intro else "off"])
+    print("[run_mission] playing %s (intro %s). Esc > Abort mission to quit, ` for the debug panel." % [level_id, "on" if intro else "off"])
     while true:
         var res: Dictionary = await start_mission(level_id, true, intro and tdata.is_empty(), null, tdata, not tdata.is_empty())
         print("[run_mission] %s: %s  score=%s" % [level_id, res.get("result", "?"), res.get("score", 0)])
