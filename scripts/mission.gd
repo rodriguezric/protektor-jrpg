@@ -75,6 +75,8 @@ var red_cells: Array = []
 var credits_earned := 0
 var facing := Vector2.UP
 var speed_scale := 1.0
+var _dev_tag: Label
+var dev_god_hits := 0
 
 
 func pace() -> float:
@@ -528,6 +530,7 @@ func run() -> Dictionary:
 	if music_path != "":
 		Sfx.music(music_path.get_file().get_basename(), 0.6)
 	running = true
+	update_dev_tag()
 	_set_mood("")
 	_build_pilot_script()
 	if not _done_sig:
@@ -803,6 +806,11 @@ func _process(delta: float) -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if DevPanel.is_toggle(event) and DevPanel.enabled():
+		get_viewport().set_input_as_handled()
+		if running and alive and not finished and not paused and not _cutin:
+			_dev_panel()
+		return
 	if event is InputEventMouseMotion and (event as InputEventMouseMotion).relative.length() > 0.5:
 		_aim_mode = "mouse"
 	elif event is InputEventKey or event is InputEventJoypadButton:
@@ -1685,6 +1693,13 @@ func _check_all_destroyed() -> void:
 func damage_player(amount: float, _src) -> bool:
 	if not alive or finished or amount <= 0.0 or hp <= 0.0:
 		return false
+	if Game.dev_god and DevPanel.enabled():
+		# ./run_mission god mode: show the hit, take nothing
+		dev_god_hits += 1
+		Sfx.play("hurt", 1.0, -3.0)
+		core.hurt_t = 0.3
+		shake(4.0, 0.25)
+		return true
 	amount *= Access.damage_k()
 	hits_taken += 1
 	Achievements.took_damage()
@@ -2292,6 +2307,27 @@ func _chatter(delta: float) -> void:
 
 
 # ----------------------------------------------------------------- pause ---
+
+func _dev_panel() -> void:
+	## ./run_mission's backtick debug panel (DevPanel). Pauses like the pause menu.
+	paused = true
+	Sfx.play("confirm")
+	await DevPanel.open(self)
+	paused = false
+
+
+func update_dev_tag() -> void:
+	## A 'GOD' tag in the arena corner while ./run_mission's god mode is on, so
+	## a screenshot never hides it.
+	var on := Game.dev_god and DevPanel.enabled()
+	if on and _dev_tag == null:
+		_dev_tag = Art.shadow_label("GOD", Pal.EMBER)
+		_dev_tag.position = ARENA.position + Vector2(3, 2)
+		_dev_tag.z_index = 50
+		add_child(_dev_tag)
+	if _dev_tag:
+		_dev_tag.visible = on
+
 
 func _pause_menu() -> void:
 	paused = true
