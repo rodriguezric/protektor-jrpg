@@ -18,6 +18,19 @@ extends Threat
 ##        only when no other threats are in the arena)   (when shut, hits only
 ##        spark off it; with punish_shut: true in the def it fires back)
 ##
+## Fairness rules (every boss follows them; PK_TEST=bossfair checks a fight):
+##   - every attack has a tell of at least FAIR_TELL s (0.5);
+##   - enemy shots fly no faster than SHOT_MAX_SPEED (190);
+##   - shots that reach the planet from directions more than 90 degrees
+##     apart arrive at least FAIR_GAP_BASE s + FAIR_GAP_PER_90 s per 90
+##     degrees of separation apart (0.35 + 0.45 per 90: a full turn-around
+##     gets 1.25 s), so the player can turn between them;
+##   - no more than FAIR_MAX_DIRS distinct arrival directions (clusters more
+##     than 45 degrees apart) inside any FAIR_WINDOW s (1.5);
+##   - adds never spawn on the side opposite a shot already in flight
+##     (more than 120 degrees from it).
+## fair_violations() measures a log of arrivals against them.
+##
 ## Damage windows: bosses are meant to be shut most of the time and open
 ## in short, readable windows. Each window opens with a green ring and a
 ## chime and takes at most window_cap of max HP (def; default 0.12 for a
@@ -131,6 +144,7 @@ func setup_boss(id: String, deg: float) -> void:
 	var c: Array = def.get("color", [0.8, 0.4, 0.5])
 	color = Color(c[0], c[1], c[2])
 	ship = str(def.get("art", {}).get("shape", "")) == "warship"
+	fair_planned = bool(def.get("fair", false))
 	phases = def.get("phases", [{}])
 	hit_stun_sec = 0.0
 	contact_damage = float(def.get("contact_damage", 1.0))
@@ -194,6 +208,8 @@ func tick(delta: float) -> void:
 		_enter_t = maxf(0.0, _enter_t - sd)
 		var k := 1.0 - _enter_t / ENTER_SEC
 		dist = lerpf(home_dist + 220.0, home_dist, 1.0 - pow(1.0 - k, 3.0))
+		if str(def.get("entrance", "glide")) == "warp":
+			_warp_entrance(k)
 		lp = m.CENTER + Vector2.from_angle(angle) * dist
 		if ship:
 			heading = (m.CENTER - lp).angle()
@@ -320,13 +336,30 @@ func _attacks(list: Array, sd: float) -> void:
 		_timers[i] = float(_timers[i]) - sd
 		if float(_timers[i]) > 0.0:
 			continue
-		_timers[i] = float(a.get("every", 3.0))
 		var tell := float(a.get("tell", 0.0))
+		# the fairness planner: hold the attack a beat while it would break
+		# the rules against shots already in flight or committed (or while
+		# the ship is mid-run, when its shots couldn't be predicted)
+		var plan := _plan(a, tell)
+		if fair_planned and (bool(_ms.get("busy", false)) or (not plan.is_empty() and not _fits(plan))):
+			_held[i] = float(_held.get(i, 0.0)) + 0.25
+			if float(_held[i]) < FAIR_HOLD_MAX:
+				_timers[i] = 0.25
+				continue
+			# held too long: skip this one, try again next cycle
+			_held[i] = 0.0
+			_timers[i] = float(a.get("every", 3.0))
+			continue
+		_held[i] = 0.0
+		_commit(plan)
+		_timers[i] = float(a.get("every", 3.0))
+		# the aim is locked when it commits, so what fires is what was planned
+		var aim := angle
 		if tell > 0.0:
 			_tell(tell)
-			get_tree().create_timer(tell / maxf(0.05, m.pace()), false).timeout.connect(_fire_attack.bind(a))
+			get_tree().create_timer(tell / maxf(0.05, m.pace()), false).timeout.connect(_fire_attack.bind(a, aim))
 		else:
-			_fire_attack(a)
+			_fire_attack(a, aim)
 
 
 func _check_rotate(list: Array, sd: float) -> void:
@@ -356,7 +389,8 @@ func _check_rotate(list: Array, sd: float) -> void:
 		_fire_attack(a)
 
 
-func _fire_attack(a: Dictionary) -> void:
+func _fire_attack(a: Dictionary, aim: float = NAN) -> void:
+	var base := angle if is_nan(aim) else aim
 	if dying or not is_inside_tree() or not m.alive or m.finished:
 		return
 	var spd := float(a.get("speed", 220.0))
@@ -396,13 +430,13 @@ func _fire_attack(a: Dictionary) -> void:
 		"arc_burst":
 			var count := int(a.get("count", 5))
 			var width := deg_to_rad(float(a.get("width_deg", 120.0)))
-			var mid := angle + deg_to_rad(float(a.get("offset_deg", 180.0)))
+			var mid := base + deg_to_rad(float(a.get("offset_deg", 180.0)))
 			for k in count:
 				var t := 0.5 if count == 1 else float(k) / float(count - 1)
 				var ang := mid - width / 2.0 + width * t
 				_shoot_from(m._edge_point(Vector2.from_angle(ang), -10.0), spd, r, dmg, sty)
 		"spin_stream":
-			_streams.append({"a": angle + deg_to_rad(float(a.get("offset_deg", 180.0))), "turn": deg_to_rad(float(a.get("deg_per_sec", 90.0))),
+			_streams.append({"a": base + deg_to_rad(float(a.get("offset_deg", 180.0))), "turn": deg_to_rad(float(a.get("deg_per_sec", 90.0))),
 				"left": float(a.get("duration", 3.0)), "gap": float(a.get("gap", 0.3)), "t": 0.0, "spd": spd, "r": r, "dmg": dmg, "sty": sty})
 		"adds":
 			for dg in a.get("degrees", [0]):
@@ -462,6 +496,121 @@ func _update_streams(sd: float) -> void:
 			_shoot_from(m._edge_point(Vector2.from_angle(s.a), -10.0), s.spd, s.r, s.dmg, str(s.get("sty", "")))
 		if s.left <= 0.0:
 			_streams.erase(s)
+
+
+const FAIR_TELL := 0.5
+const FAIR_GAP_BASE := 0.35
+const FAIR_GAP_PER_90 := 0.45
+const FAIR_MAX_DIRS := 2
+const FAIR_WINDOW := 1.5
+const FAIR_DIR_CLUSTER := 45.0
+
+
+static func fair_gap(sep_deg: float) -> float:
+	## The least time between two arrivals sep_deg apart (0 if 90 or less).
+	if sep_deg <= 90.0:
+		return 0.0
+	return FAIR_GAP_BASE + FAIR_GAP_PER_90 * sep_deg / 90.0
+
+
+static func fair_violations(arrivals: Array, slack: float = 0.0) -> Array:
+	## arrivals: [[time, angle_deg], ...] of shots reaching the planet.
+	## Returns a description of each broken rule (empty = fair). slack adds
+	## a margin to every gap and window (the planner plans with one).
+	var out := []
+	var a := arrivals.duplicate()
+	a.sort_custom(func(x, y): return float(x[0]) < float(y[0]))
+	for i in a.size():
+		for j in range(i + 1, a.size()):
+			var dt := float(a[j][0]) - float(a[i][0])
+			if dt > FAIR_GAP_BASE + FAIR_GAP_PER_90 * 2.0 + slack:
+				break
+			var sep := absf(wrapf(float(a[j][1]) - float(a[i][1]), -180.0, 180.0))
+			if sep > 90.0 and dt < fair_gap(sep) + slack - 0.01:
+				out.append("t=%.2f: %.0f deg apart only %.2fs apart (needs %.2f)" % [a[i][0], sep, dt, fair_gap(sep)])
+		# distinct directions within the window that starts here
+		var dirs := []
+		for j in range(i, a.size()):
+			if float(a[j][0]) - float(a[i][0]) > FAIR_WINDOW + slack:
+				break
+			var ang := float(a[j][1])
+			var near := false
+			for dd in dirs:
+				if absf(wrapf(ang - float(dd), -180.0, 180.0)) <= FAIR_DIR_CLUSTER:
+					near = true
+			if not near:
+				dirs.append(ang)
+		if dirs.size() > FAIR_MAX_DIRS:
+			out.append("t=%.2f: %d directions within %.1fs %s" % [a[i][0], dirs.size(), FAIR_WINDOW, dirs.map(func(x): return roundi(x))])
+	return out
+
+
+## The planner (fair_planned, on for every boss with fair: true in its def):
+## each attack and strafe predicts where and when its shots reach the
+## planet (_plan) and only commits if they fit the rules alongside what is
+## already in the mission's fair_ledger (with FAIR_SLACK to spare).
+const FAIR_SLACK := 0.12
+const FAIR_HOLD_MAX := 4.0
+var fair_planned := false
+var _held := {}
+
+
+func _edge_eta(ang: float, spd: float) -> float:
+	var e: Vector2 = m._edge_point(Vector2.from_angle(ang), -10.0)
+	return maxf(0.0, e.distance_to(m.CENTER) - m.PLAYER_RADIUS) / maxf(1.0, minf(spd, SHOT_MAX_SPEED))
+
+
+func _plan(a: Dictionary, tell: float) -> Array:
+	## Predicted arrivals [[seconds from now, angle_deg], ...] of an attack.
+	var out := []
+	var spd := minf(float(a.get("speed", 220.0)), SHOT_MAX_SPEED) if str(a.get("shot", "")) != "" else float(a.get("speed", 220.0))
+	match str(a.get("type", "")):
+		"arc_burst":
+			var count := int(a.get("count", 5))
+			var width := deg_to_rad(float(a.get("width_deg", 120.0)))
+			var mid := angle + deg_to_rad(float(a.get("offset_deg", 180.0)))
+			for k in count:
+				var t := 0.5 if count == 1 else float(k) / float(count - 1)
+				var ang := mid - width / 2.0 + width * t
+				out.append([tell + _edge_eta(ang, spd), rad_to_deg(wrapf(ang, -PI, PI))])
+		"volley":
+			var n := int(a.get("n", 1))
+			var gap := float(a.get("gap", 0.18))
+			for k in n:
+				if str(a.get("shot", "")) == "seed_mine":
+					var t0: float = tell + k * gap + maxf(0.0, dist - m.MINE_HANG_D) / maxf(1.0, spd) + m.MINE_HANG_SEC + (m.MINE_HANG_D - m.PLAYER_RADIUS) / 115.0
+					for j in m.MINE_SHARDS:
+						var off: float = m.MINE_SPREAD_DEG * (j - (m.MINE_SHARDS - 1) / 2.0)
+						out.append([t0, rad_to_deg(wrapf(angle, -PI, PI)) - off * 0.3])
+				else:
+					out.append([tell + k * gap + maxf(0.0, dist - m.PLAYER_RADIUS) / maxf(1.0, spd), rad_to_deg(wrapf(angle, -PI, PI))])
+		"spin_stream":
+			var a0 := angle + deg_to_rad(float(a.get("offset_deg", 180.0)))
+			var turn := deg_to_rad(float(a.get("deg_per_sec", 90.0)))
+			var gap := float(a.get("gap", 0.3))
+			var dur := float(a.get("duration", 3.0))
+			var t := gap
+			while t <= dur + 0.001:
+				var ang := a0 + turn * t
+				out.append([tell + t + _edge_eta(ang, spd), rad_to_deg(wrapf(ang, -PI, PI))])
+				t += gap
+	return out
+
+
+func _fits(plan: Array) -> bool:
+	var now: float = m.fight_clock
+	var ledger: Array = m.fair_ledger.filter(func(e): return float(e[0]) > now - 2.0)
+	m.fair_ledger = ledger
+	var trial := ledger.duplicate()
+	for e in plan:
+		trial.append([now + float(e[0]), float(e[1])])
+	return fair_violations(trial, FAIR_SLACK).size() <= fair_violations(ledger, FAIR_SLACK).size()
+
+
+func _commit(plan: Array) -> void:
+	var now: float = m.fight_clock
+	for e in plan:
+		m.fair_ledger.append([now + float(e[0]), float(e[1])])
 
 
 ## Boss shot styles (an attack's or strafe's "shot"; see Mission.SHOT_STYLES).
@@ -536,6 +685,9 @@ func _set_phase(i: int) -> void:
 		_invuln_t = 1.2
 		_flash_t = 0.4
 		_intro_t = 0.0   # intro armour is for the opening only
+		# the theme picks up a step with each phase (music_step in the def)
+		if def.has("music_step"):
+			Sfx.music_pitch(1.0 + float(def.music_step) * i, 1.5)
 	var ph: Dictionary = phases[phase]
 	if i > 0 and ph.has("transform") and m != null:
 		m.begin_boss_transform(self, ph.transform)
@@ -734,7 +886,7 @@ func _visual_tick(delta: float) -> void:
 		flash = maxf(flash, 1.0 if _flash_t > 0.06 else 0.5)
 		fcol = Pal.WHITE
 		_jitter += Vector2(randf_range(-1, 1), randf_range(-1, 1))
-	if _enter_t > 0.0:
+	if _enter_t > 0.0 and str(def.get("entrance", "glide")) != "warp":
 		spr.modulate.a = 1.0 - _enter_t / ENTER_SEC * 0.6
 	# reeling from a blocked lunge: a dizzy rock that settles
 	var reel := _stagger_t / STAGGER_SEC
@@ -918,7 +1070,25 @@ func _sequence_step(seq: Dictionary, sd: float) -> Dictionary:
 	return tagged
 
 
+func _warp_entrance(k: float) -> void:
+	## Drops out of warp over the planet: light pulls in from all round the
+	## point where it will be, a ring tightens on it, and it snaps into being
+	## at the end (Mission._boss_intro's flash and shockwave).
+	dist = home_dist
+	var at: Vector2 = (m.CENTER + Vector2.from_angle(angle) * dist) * m.K
+	if k < 0.85:
+		for n in 3:
+			var dir := Vector2.from_angle(randf() * TAU)
+			var r := d * randf_range(0.45, 1.0) * (1.0 - k * 0.5)
+			m.fx.particle(at + dir * r, -dir * r / 0.2, 0.2, Pal.WHITE if randf() < 0.5 else Pal.GLOW, {"size": 1.5, "size_end": 1.0})
+		if int(k * 12.0) != int((k - 0.02) * 12.0):
+			m.fx.ring(at, d * 0.15, d * (0.9 - k * 0.6), 0.25, Pal.GLOW, 1.0, 1.0)
+
+
 func _warp_alpha() -> float:
+	if _enter_t > 0.0 and str(def.get("entrance", "glide")) == "warp":
+		var k := 1.0 - _enter_t / ENTER_SEC
+		return clampf((k - 0.82) / 0.12, 0.0, 1.0)
 	match str(_ms.get("stage", "")):
 		"fade":
 			return 1.0 - clampf(float(_ms.t) / maxf(0.05, float(_ms.get("out", 0.35))), 0.0, 1.0)
@@ -986,6 +1156,19 @@ func _strafe(mv: Dictionary, sd: float) -> void:
 				var sgn := 1.0 if randf() < 0.5 else -1.0
 				_ms.a = lp
 				_ms.b = m.CENTER + Vector2.from_angle(angle + span * sgn) * home_dist
+				# its broadside, planned like any attack: wait a beat if it
+				# wouldn't be fair alongside what's already coming
+				var plan := []
+				var n := int(mv.get("shots", 3))
+				var sspd := minf(float(mv.get("speed", 160.0)), SHOT_MAX_SPEED)
+				for j in n:
+					var f := (j + 1.0) / (n + 1.0)
+					var pos: Vector2 = Vector2(_ms.a).lerp(_ms.b, smoothstep(0.0, 1.0, f))
+					plan.append([tell + run * f + maxf(0.0, pos.distance_to(m.CENTER) - m.PLAYER_RADIUS) / sspd, rad_to_deg((pos - m.CENTER).angle())])
+				if fair_planned and not _fits(plan):
+					_ms.wait = 0.3
+					return
+				_commit(plan)
 				_ms.stage = "tell"
 				_ms.t = 0.0
 				_ms.busy = true
