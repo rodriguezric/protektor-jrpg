@@ -1456,7 +1456,7 @@ func _update_bolts(delta: float) -> void:
 		for th in threats:
 			if not th.can_be_hit():
 				continue
-			if th.lp.distance_to(b.lp) <= th.hit_radius() + r:
+			if th.hit_point(b.lp).distance_to(b.lp) <= th.hit_radius() + r:
 				bolts.erase(b)
 				_bolt_hit(th, b)
 				break
@@ -1481,10 +1481,13 @@ func _update_beam(delta: float) -> void:
 		if not area.has_point(th.lp):
 			continue
 		var along: float = (th.lp - origin).dot(beam.dir)
+		var near: Vector2 = origin + beam.dir * maxf(0.0, along)
+		var body: Vector2 = th.hit_point(near)
+		along = (body - origin).dot(beam.dir)
 		if along < -th.hit_radius():
 			continue
-		var near: Vector2 = origin + beam.dir * maxf(0.0, along)
-		if near.distance_to(th.lp) <= th.hit_radius() + float(wstat.r):
+		near = origin + beam.dir * maxf(0.0, along)
+		if near.distance_to(body) <= th.hit_radius() + float(wstat.r):
 			beam.hit[th.get_instance_id()] = true
 			beam.hits = int(beam.hits) + 1
 			_bolt_hit(th, {"lp": near, "dir": beam.dir})
@@ -1526,7 +1529,7 @@ func _update_missiles(delta: float) -> void:
 			fx.particle((ms.lp * K).round(), Vector2.ZERO, 0.35, Pal.STONE.lerp(Pal.WHITE, 0.3), {"size": 2.0, "size_end": 0.5})
 		var hit = null
 		for th in threats:
-			if th.can_be_hit() and th.lp.distance_to(ms.lp) <= th.hit_radius() + 4.0:
+			if th.can_be_hit() and th.hit_point(ms.lp).distance_to(ms.lp) <= th.hit_radius() + 4.0:
 				hit = th
 				break
 		if hit != null or ms.t > MISSILE_LIFE or not Rect2(Vector2.ZERO, Vector2(L, L)).grow(40).has_point(ms.lp):

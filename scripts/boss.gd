@@ -96,6 +96,18 @@ var _win_dmg := 0.0
 var _capped_t := 0.0
 var _was_open := false
 const ENTER_SEC := 1.6
+## A warship (art shape warship, the Aegis Relay): a long hull drawn per
+## heading. heading turns smoothly: the bow toward the planet, banked toward
+## where it's flying. pose (wings, bays, dish; 0..1) is the hull's current
+## configuration, for phase transforms and the drone bays.
+var ship := false
+var heading := 0.0
+var pose := {"wings": 1.0, "bays": 0.0, "dish": 1.0}
+var _prev_lp := Vector2.ZERO
+var _vel := Vector2.ZERO
+var _smoke_t := 0.0
+## How far the warship banks toward its travel direction, at most.
+const SHIP_BANK := 0.6
 
 
 static func defs() -> Dictionary:
@@ -118,6 +130,7 @@ func setup_boss(id: String, deg: float) -> void:
 	dist = home_dist + 220.0
 	var c: Array = def.get("color", [0.8, 0.4, 0.5])
 	color = Color(c[0], c[1], c[2])
+	ship = str(def.get("art", {}).get("shape", "")) == "warship"
 	phases = def.get("phases", [{}])
 	hit_stun_sec = 0.0
 	contact_damage = float(def.get("contact_damage", 1.0))
@@ -182,6 +195,9 @@ func tick(delta: float) -> void:
 		var k := 1.0 - _enter_t / ENTER_SEC
 		dist = lerpf(home_dist + 220.0, home_dist, 1.0 - pow(1.0 - k, 3.0))
 		lp = m.CENTER + Vector2.from_angle(angle) * dist
+		if ship:
+			heading = (m.CENTER - lp).angle()
+			_prev_lp = lp
 		_visual_tick(sd)
 		return
 	_invuln_t = maxf(0.0, _invuln_t - sd)
@@ -207,6 +223,8 @@ func tick(delta: float) -> void:
 	_update_streams(sd)
 	_check_rotate(ph.get("attacks", []), sd)
 	lp = m.CENTER + Vector2.from_angle(angle) * dist
+	if ship:
+		_steer(sd)
 	if _lunging > 0.0 and m.alive:
 		_handle_target_contact()
 	_visual_tick(sd)
@@ -506,7 +524,36 @@ func can_take_damage() -> bool:
 
 
 func hit_radius() -> float:
-	return size * 0.42
+	return size * 0.13 if ship else size * 0.42
+
+
+func hit_point(p: Vector2) -> Vector2:
+	## A warship is hit along its hull: the nearest point on its keel.
+	if not ship:
+		return lp
+	var fwd := Vector2.from_angle(heading)
+	var half := size * 0.34
+	return lp + fwd * clampf((p - lp).dot(fwd), -half, half)
+
+
+func _steer(sd: float) -> void:
+	## The warship's bow: toward the planet, banked toward where it's going.
+	if sd <= 0.0:
+		return
+	var v := (lp - _prev_lp) / sd
+	_prev_lp = lp
+	_vel = _vel.lerp(v, clampf(sd * 4.0, 0.0, 1.0))
+	var to_planet: float = (m.CENTER - lp).angle()
+	var want := to_planet
+	if _vel.length() > 8.0:
+		var off := wrapf(_vel.angle() - to_planet, -PI, PI)
+		want = to_planet + clampf(off * 0.5, -SHIP_BANK, SHIP_BANK) * clampf(_vel.length() / 60.0, 0.0, 1.0)
+	heading = lerp_angle(heading, want, clampf(sd * 3.0, 0.0, 1.0))
+
+
+func damage_stage() -> int:
+	var f := hp / maxf(1.0, max_hp)
+	return 0 if f > 0.66 else (1 if f > 0.33 else 2)
 
 
 func can_be_blocked() -> bool:
@@ -514,7 +561,7 @@ func can_be_blocked() -> bool:
 
 
 func _handle_target_contact() -> void:
-	var dist_c: float = lp.distance_to(m.CENTER)
+	var dist_c: float = hit_point(m.CENTER).distance_to(m.CENTER)
 	# the shield (with the Extended Shield's reach) meets the lunge first
 	if dist_c <= maxf(m.PLAYER_RADIUS, m.block_reach) + hit_radius() and _shield_faces_me():
 		_stagger()
@@ -602,6 +649,12 @@ func die(was_blocked: bool) -> void:
 
 func _refresh_sprite() -> void:
 	var frame := int(_anim * 6.0) % 4
+	if ship:
+		var hi := posmod(int(round(heading / (TAU / ArtMission.SHIP_HEADINGS))), ArtMission.SHIP_HEADINGS)
+		spr.texture = Art.warship(boss_id, def.get("art", {}), color, d, hi, frame, open, damage_stage(), pose)
+		spr.scale = Vector2.ONE
+		spr.modulate.a = 1.0
+		return
 	var look := posmod(int(round((m.CENTER - lp).angle() / (TAU / 8.0))), 8)
 	spr.texture = Art.boss(boss_id, def.get("art", {}), color, d, look, frame, open)
 	spr.scale = Vector2.ONE
@@ -635,8 +688,33 @@ func _visual_tick(delta: float) -> void:
 	mat.set_shader_parameter("flash", flash)
 	mat.set_shader_parameter("flash_color", fcol)
 	sync_pos()
+	if ship:
+		_ship_fx(delta)
+		return
 	_trail_t -= delta
 	if _trail_t <= 0.0:
 		_trail_t = 0.08
 		var a := randf() * TAU
 		m.fx.particle(position + Vector2.from_angle(a) * d * 0.45, Vector2.from_angle(a) * 6.0, 0.4, color.lerp(Pal.WHITE, 0.3), {"size": 2.0, "size_end": 0.5})
+
+
+func _ship_fx(delta: float) -> void:
+	## Engine exhaust off the stern, and smoke and sparks as the hull is hurt.
+	var fwd := Vector2.from_angle(heading)
+	var side := fwd.orthogonal()
+	var stern := position - fwd * d * 0.5
+	_trail_t -= delta
+	if _trail_t <= 0.0:
+		_trail_t = 0.05
+		var off := side * d * 0.13 * float(randi_range(-1, 1))
+		m.fx.particle(stern + off, -fwd * randf_range(18.0, 30.0) + side * randf_range(-3.0, 3.0), 0.35, Pal.GLOW.lerp(Pal.WHITE, 0.2), {"size": 2.0, "size_end": 0.5})
+	var dmg := damage_stage()
+	if dmg <= 0:
+		return
+	_smoke_t -= delta
+	if _smoke_t <= 0.0:
+		_smoke_t = 0.22 if dmg == 1 else 0.1
+		var p := position + fwd * d * randf_range(-0.3, 0.3) + side * d * randf_range(-0.1, 0.1)
+		m.fx.particle(p, Vector2(randf_range(-4, 4), randf_range(-10, -4)), 0.8, Pal.SLATE.lerp(Pal.INK, 0.3), {"size": 3.0, "size_end": 1.0})
+		if dmg >= 2 and randf() < 0.5:
+			m.fx.particle(p, Vector2(randf_range(-20, 20), randf_range(-20, 20)), 0.25, Pal.EMBER, {"size": 1.5, "size_end": 0.5})

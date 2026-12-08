@@ -1,5 +1,15 @@
 # Patch Notes
 
+## 2026-12-08 09:42 EST — `feature_aegis_relay_warship_art` (v0.82.0)
+
+The Aegis Relay, Terra Virex's guardian, is now a huge warship instead of an orb with an eye.
+
+- A long green-and-steel gunship: a colony defence relay refitted for war, with a relay dish and twin glowing emitter prongs at the bow, a lit bridge, swept solar wings with blinking running lights, hangar bays down both flanks and three green engines trailing exhaust.
+- You can read when to shoot at a glance: when it's shut, armour shutters cover the reactor core; when it opens, the shutters slide apart and the core blazes green.
+- It turns as it moves, bow toward you and banking toward where it's flying, and shows the fight on its hull: scorch marks, then smoke, sparks, torn plating and a wing shot to a stump as its HP runs low.
+- Your shots hit where the hull actually is, along its whole length, not inside a circle.
+- Code: new `ArtMission.warship` (drawn fresh at 16 headings, lit in the four house bands; poses for wings, bays and dish for later phases) and cached `Art.warship`; `scripts/boss.gd` warship mode (`heading`, `_steer`, `damage_stage`, `pose`, hull-length `hit_point`, `_ship_fx`); `Threat.hit_point`, used by bolts, beam and missiles in `scripts/mission.gd`; `data/bosses.json` aegis_relay art `warship`, size 140, dist 150, green colour. Autotest: `PK_TEST=shipsheet` renders the ship's contact sheet; `runboss` also shoots each boss at low HP.
+
 ## 2026-12-07 23:45 EST — `bugfix_void_sentinel_unwinnable_turn_lunge` (v0.81.12)
 
 The Void Sentinel (Umbra Vacua 02) can be beaten now: turn your back to its lunge and the shield stops it cold.

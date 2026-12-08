@@ -540,6 +540,13 @@ func hit_radius() -> float:
 	return size * 0.55
 
 
+func hit_point(_p: Vector2) -> Vector2:
+	## The point of this threat's body nearest p; hits are measured from it
+	## (within hit_radius). A round threat is its centre; a long one (the
+	## warship boss) a point along its hull.
+	return lp
+
+
 func can_be_blocked() -> bool:
 	return blockable_by_shield or is_asteroid
 

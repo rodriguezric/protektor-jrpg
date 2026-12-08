@@ -74,6 +74,11 @@ func boss(id: String, art: Dictionary, col: Color, d: int, look: int, frame: int
 	return _cached("boss:%s:%d:%d:%d:%d" % [id, d, look, frame, int(open)], func(): return ArtMission.boss(art, col, d, look, frame, open))
 
 
+func warship(id: String, art: Dictionary, col: Color, d: int, heading: int, frame: int, open: bool, dmg: int, pose: Dictionary) -> Texture2D:
+	var pk := "%d%d%d" % [roundi(float(pose.get("wings", 1.0)) * 4.0), roundi(float(pose.get("bays", 0.0)) * 4.0), roundi(float(pose.get("dish", 1.0)) * 4.0)]
+	return _cached("ship:%s:%d:%d:%d:%d:%d:%s" % [id, d, heading, frame, int(open), dmg, pk], func(): return ArtMission.warship(art, col, d, heading, frame, open, dmg, pose))
+
+
 func portal(d: int, frame: int) -> Texture2D:
 	return _cached("portal:%d:%d" % [d, frame], func(): return ArtMission.spawn_portal(d, frame))
 
