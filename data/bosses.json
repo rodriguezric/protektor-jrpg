@@ -205,8 +205,30 @@
 			{
 				"until": 0.6,
 				"move": {
-					"type": "orbit",
-					"speed_deg": 14
+					"type": "sequence",
+					"steps": [
+						{
+							"type": "orbit",
+							"speed_deg": 14,
+							"sec": 5.0
+						},
+						{
+							"type": "strafe",
+							"sec": 2.6,
+							"span_deg": 90,
+							"tell": 1.0,
+							"shots": 3,
+							"speed": 150,
+							"first": 0.2
+						},
+						{
+							"type": "weave",
+							"sec": 6.0,
+							"cycle": 6.0,
+							"amp_deg": 28,
+							"depth": 20
+						}
+					]
 				},
 				"open": {
 					"type": "cycle",
@@ -247,8 +269,37 @@
 					}
 				},
 				"move": {
-					"type": "orbit",
-					"speed_deg": -24
+					"type": "sequence",
+					"steps": [
+						{
+							"type": "dive",
+							"sec": 1.8,
+							"depth": 115,
+							"drift_deg": 35,
+							"tell": 0.8,
+							"first": 0.4
+						},
+						{
+							"type": "weave",
+							"sec": 4.0,
+							"cycle": 5.0,
+							"amp_deg": 35,
+							"depth": 25
+						},
+						{
+							"type": "broadside",
+							"sec": 3.5
+						},
+						{
+							"type": "strafe",
+							"sec": 2.4,
+							"span_deg": 110,
+							"tell": 0.9,
+							"shots": 4,
+							"speed": 160,
+							"first": 0.2
+						}
+					]
 				},
 				"open": {
 					"type": "after_attack",
@@ -291,9 +342,44 @@
 					}
 				},
 				"move": {
-					"type": "hop",
-					"every": 4.0,
-					"step_deg": 90
+					"type": "sequence",
+					"steps": [
+						{
+							"type": "warp",
+							"out": 0.35,
+							"mark": 0.9,
+							"first": 0.3,
+							"sec": 2.0
+						},
+						{
+							"type": "broadside",
+							"sec": 3.0
+						},
+						{
+							"type": "strafe",
+							"sec": 2.2,
+							"span_deg": 110,
+							"tell": 0.9,
+							"shots": 4,
+							"speed": 165,
+							"first": 0.2
+						},
+						{
+							"type": "warp",
+							"out": 0.35,
+							"mark": 0.9,
+							"first": 0.3,
+							"sec": 2.0
+						},
+						{
+							"type": "dive",
+							"sec": 1.7,
+							"depth": 115,
+							"drift_deg": 40,
+							"tell": 0.7,
+							"first": 0.3
+						}
+					]
 				},
 				"open": {
 					"type": "after_attack",

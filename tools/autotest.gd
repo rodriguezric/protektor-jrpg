@@ -2384,6 +2384,9 @@ func _run(scenario: String) -> void:
 		"bossxf":
 			await _bossxf()
 			get_tree().quit()
+		"bossmoves":
+			await _bossmoves()
+			get_tree().quit()
 		"mission":
 			var lv := OS.get_environment("PK_LEVEL")
 			if lv == "":
@@ -5030,3 +5033,87 @@ func _bossxf() -> void:
 		pcheck("bossxf: phase %d fight resumed" % i, b._clock > c1 + 0.5)
 	Game.settings.shake = shake0
 	print("[bossxf] done, %d failed" % pad_fails.size())
+
+
+func _bossmoves() -> void:
+	## Boss flight moves (PK_BOSS, default aegis_relay): plays each phase's
+	## movement for PK_SECS (default 24) s with god mode and checks that the
+	## boss stays inside the arena, never touches the planet, warps in only
+	## in front of the player, and telegraphs every strafe, dive and warp for
+	## at least 0.8 s (0.6 s for a dive). One screenshot per move type seen.
+	var bid := OS.get_environment("PK_BOSS") if OS.get_environment("PK_BOSS") != "" else "aegis_relay"
+	var secs := float(OS.get_environment("PK_SECS")) if OS.get_environment("PK_SECS") != "" else 24.0
+	Game.player_name = "Tester"
+	Game.chapter = "hub"
+	Game.testing = true
+	Game.dev_god = true
+	bot = true
+	auto_talk = false
+	var d: Dictionary = main.boss_fight_data(bid, false)
+	main.start_mission(str(d.level_id), true, false, null, d)
+	var m := await _wait_running(60.0)
+	var b: Boss = null
+	while b == null:
+		await rwait(0.2)
+		for x in m.bosses:
+			if is_instance_valid(x) and x.boss_id == bid and x._enter_t <= 0.0:
+				b = x
+	b.max_hp = 99999.0   # the bot mustn't end a phase early
+	var shots_taken := {}
+	for i in b.phases.size():
+		var until_prev := 1.0 if i == 0 else float(b.phases[i - 1].get("until", 0.0))
+		b.hp = b.max_hp * until_prev - 1.0
+		if i > 0:
+			b._set_phase(b._phase_for_hp())
+			while not m._xf.is_empty():
+				await get_tree().process_frame
+		var min_clear := INF
+		var max_out := 0.0
+		var bad_warps := 0
+		var warps := 0
+		var tells := {}
+		var stage_t := {}
+		var prev_stage := ""
+		var prev_key := ""
+		var t := 0.0
+		while t < secs:
+			await get_tree().process_frame
+			var dt := get_process_delta_time()
+			t += dt
+			b.hp = b.max_hp * until_prev - 1.0
+			var typ := str(b._ms_key.get_slice(":", 1)) if b._ms_key != "" else ""
+			var stage := str(b._ms.get("stage", ""))
+			var key := "%s/%s" % [typ, stage]
+			if key == prev_key:
+				stage_t[key] = float(stage_t.get(key, 0.0)) + dt
+			else:
+				# a tell or mark just ended: how long did it run?
+				if prev_stage == "tell" or prev_stage == "mark":
+					var pt: String = prev_key.get_slice("/", 0)
+					tells[pt] = minf(float(tells.get(pt, INF)), float(stage_t.get(prev_key, 0.0)))
+				if prev_stage == "mark" and stage == "in":
+					warps += 1
+					var off := absf(wrapf(b.angle - m.facing.angle(), -PI, PI))
+					if off > deg_to_rad(80.0):
+						bad_warps += 1
+				stage_t[key] = 0.0
+			prev_key = key
+			prev_stage = stage
+			if not b._warped_out():
+				min_clear = minf(min_clear, b.hit_point(m.CENTER).distance_to(m.CENTER) - m.PLAYER_RADIUS - b.hit_radius())
+				var fwd := Vector2.from_angle(b.heading)
+				for e in [-0.5, 0.5]:
+					var tip: Vector2 = b.lp + fwd * b.size * e * 0.92
+					max_out = maxf(max_out, maxf(absf(tip.x - m.CENTER.x), absf(tip.y - m.CENTER.y)))
+			if stage == "run" or stage == "hold" or stage == "mark" or typ == "weave":
+				var sk := "%d_%s_%s" % [i, typ, stage]
+				if not shots_taken.has(sk) and float(stage_t.get(key, 0.0)) > 0.5:
+					shots_taken[sk] = true
+					await shot("bossmoves_p%d_%s_%s" % [i, typ, stage])
+		print("[bossmoves] phase %d: min planet clearance %.1f, furthest %.1f of %.0f, warps %d (%d behind), shortest tells %s" % [i, min_clear, max_out, m.CENTER.x, warps, bad_warps, tells])
+		pcheck("bossmoves: phase %d never touches the planet" % i, min_clear > 0.0)
+		pcheck("bossmoves: phase %d stays inside the arena" % i, max_out <= m.CENTER.x + 4.0)
+		pcheck("bossmoves: phase %d warps only in front of the player" % i, bad_warps == 0)
+		for k in tells:
+			pcheck("bossmoves: phase %d %s telegraphed %.2fs" % [i, k, tells[k]], float(tells[k]) >= (0.58 if k == "dive" else 0.78))
+	print("[bossmoves] done, %d failed" % pad_fails.size())
