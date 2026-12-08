@@ -2375,6 +2375,9 @@ func _run(scenario: String) -> void:
 		"sentinel":
 			await _sentinel()
 			get_tree().quit()
+		"runboss":
+			await _runboss()
+			get_tree().quit()
 		"mission":
 			var lv := OS.get_environment("PK_LEVEL")
 			if lv == "":
@@ -4858,3 +4861,62 @@ func _sentinel() -> void:
 		t += get_process_delta_time()
 	print("[sentinel] fight: %.1f s, %d staggers, %d hits taken, integrity %.1f, boss dead=%s" % [t, staggers, m.hits_taken - hits0, integ.call(), not is_instance_valid(b) or b.dying])
 	pcheck("sentinel: beatable without god mode", m.alive and (not is_instance_valid(b) or b.dying))
+
+
+func _runboss() -> void:
+	## ./run_boss's fight: for each boss (PK_BOSS, or every boss in
+	## data/bosses.json) the cut-down mission is only that boss (plus any
+	## partner) on its home planet, no level waves, and the bot beats it with
+	## god mode on. PK_INTRO=off skips the staged entrances.
+	Game.player_name = "Tester"
+	Game.chapter = "hub"
+	Game.testing = true
+	Game.dev_loadout = true
+	Game.dev_god = true
+	_apply_loadout()
+	bot = true
+	auto_talk = false
+	var intro := OS.get_environment("PK_INTRO") != "off"
+	var ids: Array = [OS.get_environment("PK_BOSS")] if OS.get_environment("PK_BOSS") != "" else Boss.defs().keys()
+	var fails := 0
+	for bid in ids:
+		var d: Dictionary = main.boss_fight_data(bid, intro)
+		var kinds := {}
+		var bosses_in := []
+		for e in d.events:
+			kinds[str(e.type)] = true
+			if str(e.type).begins_with("spawn_") and str(e.type) != "spawn_enemy":
+				bosses_in.append(str(e.boss_id))
+		var ok_data: bool = bosses_in.has(bid) and not kinds.has("spawn_enemy")
+		print("[runboss] %s: %s (%s) events=%d bosses=%s waves=%s" % [bid, d.planet_type, d.level_id, d.events.size(), bosses_in, kinds.has("spawn_enemy")])
+		main.start_mission(str(d.level_id), true, false, null, d)
+		var m := await _wait_running(60.0)
+		var t := 0.0
+		var seen := false
+		var result := ""
+		while t < 240.0:
+			await wait(0.5)
+			t += 0.5
+			if m == null or not is_instance_valid(m) or m.finished:
+				result = "win" if seen and m != null and is_instance_valid(m) and m.alive else "ended"
+				break
+			if not seen and m.bosses.any(func(x): return is_instance_valid(x) and x.boss_id == bid):
+				seen = true
+				await wait(2.5)
+				await shot("runboss_%s" % bid)
+			if seen and m.bosses.all(func(x): return not is_instance_valid(x) or x.dying):
+				result = "win"
+				break
+		var ok: bool = ok_data and seen and result == "win"
+		if not ok:
+			fails += 1
+		print("[runboss] %s %s: spawned=%s result=%s in %.0fs" % ["PASS" if ok else "FAIL", bid, seen, result if result != "" else "timeout", t])
+		# let the mission finish its outro before the next one
+		var w := 0.0
+		while main.mission_layer.get_child_count() > 0 and w < 30.0:
+			await wait(0.5)
+			w += 0.5
+			_send("accept", true)
+			_send("accept", false)
+		await wait(1.0)
+	print("[runboss] done, %d failed" % fails)

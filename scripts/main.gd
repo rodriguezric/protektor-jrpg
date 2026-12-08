@@ -70,6 +70,10 @@ func _ready() -> void:
     if test_mission != "":
         test_level(test_mission)
         return
+    var test_boss_id := _arg("--boss=")
+    if test_boss_id != "":
+        test_boss(test_boss_id)
+        return
     # itch's page has its own Run game button, so web builds start straight
     # into the studio card (no click-to-play screen of our own)
     await company_splash()
@@ -84,9 +88,9 @@ func _arg(prefix: String) -> String:
     return ""
 
 
-func test_level(level_id: String) -> void:
-    ## ./run_mission <name>: play one mission straight away, again and again.
-    ## Esc > Abort mission quits. Nothing is saved.
+func _dev_setup() -> void:
+    ## Shared by the ./run_mission and ./run_boss dev tools: nothing is saved,
+    ## and the loadout comes from the command line.
     Game.testing = true
     Game.player_name = "Tester"
     Game.chapter = "hub"
@@ -104,6 +108,12 @@ func test_level(level_id: String) -> void:
         Game.story.upgrades.missile = 3 if maxed else int(_arg("--missile=")) if _arg("--missile=") != "" else 1
     if maxed or user_args.has("--shield"):
         Game.story.specials.append("ext_shield")
+
+
+func test_level(level_id: String) -> void:
+    ## ./run_mission <name>: play one mission straight away, again and again.
+    ## Esc > Abort mission quits. Nothing is saved.
+    _dev_setup()
     var tdata := {}
     if level_id.begins_with("training_"):
         var bits := level_id.split("_")
@@ -122,6 +132,81 @@ func test_level(level_id: String) -> void:
         if res.get("result", "") == "retreat":
             break
     get_tree().quit()
+
+
+func test_boss(boss_id: String) -> void:
+    ## ./run_boss <boss_id>: fight one boss straight away, again and again.
+    ## Esc > Abort mission quits. Nothing is saved.
+    _dev_setup()
+    if not Boss.defs().has(boss_id):
+        push_error("No boss named '%s' in data/bosses.json" % boss_id)
+        get_tree().quit(1)
+        return
+    var intro := _arg("--intro=") != "off"
+    var data := boss_fight_data(boss_id, intro)
+    var level_id := str(data.level_id)
+    print("[run_boss] fighting %s on %s (%s, intro %s). Esc > Abort mission to quit, ` for the debug panel." % [boss_id, data.planet_type, level_id, "on" if intro else "off"])
+    while true:
+        var jumping := Game.dev_jump >= 0.0
+        var res: Dictionary = await start_mission(level_id, true, intro and not jumping, null, boss_fight_data(boss_id, intro))
+        print("[run_boss] %s: %s  score=%s" % [boss_id, res.get("result", "?"), res.get("score", 0)])
+        if res.get("result", "") == "retreat":
+            break
+    get_tree().quit()
+
+
+static func boss_fight_data(boss_id: String, intro: bool = true) -> Dictionary:
+    ## A mission that is only this boss: its home mission (the first one that
+    ## spawns it) cut down to the timeline from the boss's spawn on, moved to
+    ## start a second in. Bosses that spawn within a few seconds of it (the
+    ## mirror twins) come too; so do the clear message and the triggers.
+    ## Bosses in no mission (the test ones) fight over Terra Virex.
+    ## intro false: the boss skips its staged WARNING entrance.
+    const KINDS := ["spawn_boss", "spawn_miniboss"]
+    for f in DirAccess.get_files_at("res://data/missions"):
+        if not f.ends_with(".json"):
+            continue
+        var src = JSON.parse_string(FileAccess.get_file_as_string("res://data/missions/" + f))
+        if typeof(src) != TYPE_DICTIONARY:
+            continue
+        var events: Array = src.get("events", [])
+        var hit := -1.0
+        for e in events:
+            if typeof(e) == TYPE_DICTIONARY and KINDS.has(str(e.get("type", ""))) and str(e.get("boss_id", "")) == boss_id:
+                hit = float(e.get("time", 0.0))
+                break
+        if hit < 0.0:
+            continue
+        # the group starts at the earliest boss spawned within 3 s before it
+        var start := hit
+        for e in events:
+            if typeof(e) == TYPE_DICTIONARY and KINDS.has(str(e.get("type", ""))):
+                var t := float(e.get("time", 0.0))
+                if t < start and t >= hit - 3.0:
+                    start = t
+        var out := []
+        for e in events:
+            if typeof(e) != TYPE_DICTIONARY:
+                continue
+            var ev: Dictionary = e.duplicate(true)
+            if ev.has("trigger"):
+                out.append(ev)
+                continue
+            var t := float(ev.get("time", 0.0))
+            if t < start:
+                continue
+            ev.time = snappedf(t - start + 1.0, 0.01)
+            if KINDS.has(str(ev.type)) and not intro:
+                ev.intro = false
+            out.append(ev)
+        var d: Dictionary = src.duplicate(true)
+        d.events = out
+        d.target_duration_sec = 0
+        return d
+    return {"format_version": 1, "level_id": "terra_virex_level_03", "planet_type": "terra_virex", "level_index": 3,
+        "title": "Boss Test", "header": {"background_color": "black", "planet_texture": "green_planet", "planet_name": "Terra Virex"},
+        "events": [{"type": "spawn_miniboss" if bool(Boss.defs().get(boss_id, {}).get("mini", false)) else "spawn_boss", "boss_id": boss_id, "degrees": 0, "time": 1.0, "intro": intro},
+            {"type": "wait_until_clear", "time": 1.5}]}
 
 
 func _setup_input() -> void:
