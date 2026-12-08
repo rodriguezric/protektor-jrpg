@@ -1,5 +1,16 @@
 # Patch Notes
 
+## 2026-12-08 10:24 EST — `feature_aegis_relay_drone_phase` (v0.86.0)
+
+The Aegis Relay has a new drone phase: it goes frantic and floods the arena with Virex drones, then overheats and vents, wide open.
+
+- Between its opening phase and its assault phase, the warship's hangar bays slam open ("DRONE BAYS OPEN") and the fight turns into a two-step loop.
+- Deploy: "DRONES!" It darts wildly around the arena edge with its engines flaring, launching Virex drones out of its bays with a flash of green, so you always see where each one comes from. No more than four are out at once, and they fly a little slower than drones from the edge, since they launch from close in. It's sealed shut and holds its own fire: the drones are the threat.
+- Vent: "CORE VENTING". It stops dead, glowing red-hot and pouring steam, and stays open for about five and a half seconds whether or not drones are left. The heat fades as it cools. Clear the drones and then unload, or weave shots at the ship while you fend them off. The vent can take a bigger bite of its HP than its normal windows.
+- When the Aegis Relay goes down, any drones it launched go down with it.
+- A phase change now also ends the fight's opening armour, so a new phase never opens still sealed.
+- Code: `scripts/boss.gd` `drone_phase` (`_drone_phase`, `_dp_enter`, `_launch_drone`, `_bay_drones`, the vent heat glow, and a per-phase `window_cap`); `scripts/mission.gd` spawn side `at`, and `on_boss_died` clears bay drones; `data/bosses.json` adds the Aegis drone phase (HP 60% to 40%). Autotest: `PK_TEST=dronephase`.
+
 ## 2026-12-08 10:14 EST — `feature_aegis_relay_virex_projectiles` (v0.85.0)
 
 The Aegis Relay fires its own Terra Virex projectiles now, each with its own shape, instead of generic enemy bolts.

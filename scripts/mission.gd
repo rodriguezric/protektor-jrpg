@@ -1093,6 +1093,12 @@ func on_boss_deflect(b: Boss) -> void:
 
 
 func on_boss_died(b: Boss) -> void:
+	# drones it launched from its bays go down with it
+	for th in threats.duplicate():
+		if is_instance_valid(th) and th.has_meta("bay_of") and th.get_meta("bay_of") == b.get_instance_id() and not th.dying:
+			fx.ring(th.position, 2, th.d + 4, 0.35, Pal.STEEL.lerp(Pal.WHITE, 0.3), 1.0, 1.0)
+			threats.erase(th)
+			th.queue_free()
 	bosses_beaten.append(b.boss_id)
 	bosses.erase(b)
 	boss_defeated.emit(b.boss_id, b.is_mini)
@@ -1364,6 +1370,9 @@ func _margin(kind: String) -> float:
 func _spawn_pos(e: Dictionary, side: String, kind: String) -> Vector2:
 	var margin := _margin(kind)
 	var s := side.to_lower()
+	if s == "at":
+		# a given point (a boss's hangar bay)
+		return Vector2(e.get("at", CENTER))
 	if s == "echo":
 		# where the player faced `delay` seconds ago, turned by `offset` degrees
 		var want := level_t - float(e.get("delay", 0.8))

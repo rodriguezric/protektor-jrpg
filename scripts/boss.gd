@@ -205,12 +205,18 @@ func tick(delta: float) -> void:
 	_shut_spark_t = maxf(0.0, _shut_spark_t - sd)
 	_punish_cd = maxf(0.0, _punish_cd - sd)
 	var ph: Dictionary = phases[phase] if phase >= 0 and phase < phases.size() else {}
+	var drones: Dictionary = ph.get("drone_phase", {})
 	if _stagger_t > 0.0:
 		_stagger_t = maxf(0.0, _stagger_t - sd)
 		_stagger_move(sd)
+	elif not drones.is_empty():
+		_drone_phase(drones, sd)
 	else:
 		_move(ph.get("move", {}), sd)
-	_update_open(ph.get("open", "always"), sd)
+	if drones.is_empty():
+		_update_open(ph.get("open", "always"), sd)
+	else:
+		open = str(_dp.get("stage", "")) == "vent"
 	if _intro_t > 0.0:
 		_intro_t = maxf(0.0, _intro_t - sd)
 		open = false
@@ -220,7 +226,9 @@ func tick(delta: float) -> void:
 	_window_edges()
 	_atk_hold = maxf(0.0, _atk_hold - sd)
 	_flare_t = maxf(0.0, _flare_t - sd)
-	if _stagger_t <= 0.0 and _atk_hold <= 0.0 and not _warped_out():
+	# a deploying drone phase leaves the fighting to its drones
+	var deploying := not drones.is_empty() and str(_dp.get("stage", "")) == "deploy"
+	if _stagger_t <= 0.0 and _atk_hold <= 0.0 and not _warped_out() and not deploying:
 		_attacks(ph.get("attacks", []), sd)
 	_update_streams(sd)
 	_check_rotate(ph.get("attacks", []), sd)
@@ -440,7 +448,8 @@ func _window_edges() -> void:
 
 
 func _window_cap() -> float:
-	return float(def.get("window_cap", 0.3 if is_mini else 0.12)) * max_hp
+	var ph: Dictionary = phases[phase] if phase >= 0 and phase < phases.size() else {}
+	return float(ph.get("window_cap", def.get("window_cap", 0.3 if is_mini else 0.12))) * max_hp
 
 
 func _update_streams(sd: float) -> void:
@@ -526,6 +535,7 @@ func _set_phase(i: int) -> void:
 	if i > 0:
 		_invuln_t = 1.2
 		_flash_t = 0.4
+		_intro_t = 0.0   # intro armour is for the opening only
 	var ph: Dictionary = phases[phase]
 	if i > 0 and ph.has("transform") and m != null:
 		m.begin_boss_transform(self, ph.transform)
@@ -715,6 +725,11 @@ func _visual_tick(delta: float) -> void:
 		_jitter = Vector2(randf_range(-1, 1), randf_range(-1, 1))
 	if _invuln_t > 0.0 and not _xf_on:
 		flash = maxf(flash, 0.6 if int(t * 16.0) % 2 == 0 else 0.0)
+	if str(_dp.get("stage", "")) == "vent" and flash <= 0.0:
+		# venting: red-hot, cooling as the window runs
+		var cool := float(phases[phase].get("drone_phase", {}).get("cool_sec", 5.5))
+		flash = 0.45 * (1.0 - clampf(float(_dp.t) / cool, 0.0, 1.0)) * (0.8 + 0.2 * sin(t * 12.0))
+		fcol = Pal.EMBER
 	if _flash_t > 0.0:
 		flash = maxf(flash, 1.0 if _flash_t > 0.06 else 0.5)
 		fcol = Pal.WHITE
@@ -797,6 +812,7 @@ func transform_begin(tr: Dictionary) -> void:
 	_ms_key = ""
 	_face = "planet"
 	_atk_hold = 0.0
+	_dp = {}
 	_xf_dist = dist
 	_lunging = 0.0
 	_tell_t = 0.0
@@ -1090,3 +1106,105 @@ func _warp(mv: Dictionary, sd: float) -> void:
 				_ms.stage = "idle"
 				_ms.wait = float(mv.get("every", 6.0))
 				_ms.busy = false
+
+
+# ------------------------------------------------------------- drone phase --
+## A phase with a drone_phase block (data/bosses.json) alternates two steps:
+##   deploy  the boss goes frantic, darting about the arena edge with its
+##           bays open, and launches Virex drones from its bays (one every
+##           launch_every s, never more than max_alive of them alive). It is
+##           sealed and its own attacks hold: the drones are the threat.
+##   vent    it overheats and stops, steam pouring off it, CORE VENTING, and
+##           is open for cool_sec whether or not drones remain, then seals
+##           and deploys again.
+## {deploy_sec, launch_every, max_alive, enemy_types: [...], cool_sec,
+##  dart_every, dart_deg}. The phase's window_cap can be larger than the
+## boss's (the vent is the reward beat). Drones it launched are cleared when
+## it dies (Mission.on_boss_died).
+
+var _dp := {}
+
+
+func _drone_phase(dp: Dictionary, sd: float) -> void:
+	if _dp.is_empty():
+		_dp = {"stage": "deploy", "t": 0.0, "launch": 0.6, "dart": 0.0, "n": 0}
+		_dp_enter("deploy")
+	_dp.t = float(_dp.t) + sd
+	_path_on = true
+	match str(_dp.stage):
+		"deploy":
+			pose.bays = move_toward(float(pose.get("bays", 0.0)), 1.0, sd * 3.0)
+			# frantic darts round the arena edge
+			_dp.dart = float(_dp.dart) - sd
+			if float(_dp.dart) <= 0.0:
+				_dp.dart = float(dp.get("dart_every", 0.7)) * randf_range(0.8, 1.2)
+				var step := deg_to_rad(float(dp.get("dart_deg", 55.0))) * randf_range(0.5, 1.0) * (1.0 if randf() < 0.5 else -1.0)
+				_dp.to_a = angle + step
+				_dp.to_d = home_dist - randf_range(0.0, 25.0)
+				_flare_t = 0.25
+			angle = lerp_angle(angle, float(_dp.get("to_a", angle)), clampf(sd * 5.0, 0.0, 1.0))
+			dist = move_toward(dist, float(_dp.get("to_d", home_dist)), sd * 90.0)
+			_dp.launch = float(_dp.launch) - sd
+			if float(_dp.launch) <= 0.0:
+				_dp.launch = float(dp.get("launch_every", 0.9))
+				if _bay_drones() < int(dp.get("max_alive", 4)):
+					_launch_drone(dp)
+			if float(_dp.t) >= float(dp.get("deploy_sec", 5.0)):
+				_dp_enter("vent")
+		"vent":
+			pose.bays = move_toward(float(pose.get("bays", 1.0)), 0.0, sd * 2.0)
+			dist = move_toward(dist, home_dist, sd * 40.0)
+			# steam off the hull, thinning as it cools
+			var k := 1.0 - clampf(float(_dp.t) / float(dp.get("cool_sec", 5.5)), 0.0, 1.0)
+			for puff in 2:
+				if randf() > 0.7 * k + 0.15:
+					continue
+				var off := Vector2(randf_range(-0.3, 0.3), randf_range(-0.15, 0.15)) * d
+				if ship:
+					var fwd := Vector2.from_angle(heading)
+					off = fwd * d * randf_range(-0.3, 0.3) + fwd.orthogonal() * d * randf_range(-0.15, 0.15)
+				m.fx.particle(position + off, Vector2(randf_range(-8, 8), randf_range(-26, -12)), 0.9, Pal.WHITE.lerp(Pal.STEEL, randf() * 0.4), {"size": 4.0, "size_end": 1.5})
+			if float(_dp.t) >= float(dp.get("cool_sec", 5.5)):
+				_dp_enter("deploy")
+
+
+func _dp_enter(stage: String) -> void:
+	_dp.stage = stage
+	_dp.t = 0.0
+	if stage == "vent":
+		# a fresh window: nothing left over from before caps it
+		_capped_t = 0.0
+		_win_dmg = 0.0
+		_flash_t = maxf(_flash_t, 0.3)
+		m.shake(3.0, 0.3)
+		Sfx.play("shutdown", 1.3, -6.0)
+		m._popup(position + Vector2(0, -d * 0.45), "CORE VENTING", Pal.GLOW)
+	else:
+		_dp.launch = 0.5
+		Sfx.play("alarm", 1.2, -12.0)
+		m._popup(position + Vector2(0, -d * 0.45), "DRONES", Pal.BLOOD.lerp(Pal.WHITE, 0.3))
+
+
+func _bay_drones() -> int:
+	return m.threats.filter(func(x): return is_instance_valid(x) and not x.dying and x.has_meta("bay_of") and x.get_meta("bay_of") == get_instance_id()).size()
+
+
+func _launch_drone(dp: Dictionary) -> void:
+	## Out of a hangar bay: from the ship's flank, with a pop of light, so the
+	## player sees where each drone comes from.
+	var types: Array = dp.get("enemy_types", ["drone_basic"])
+	var kind := str(types[int(_dp.n) % types.size()])
+	_dp.n = int(_dp.n) + 1
+	var at := lp
+	if ship:
+		var fwd := Vector2.from_angle(heading)
+		at = lp + fwd * size * (-0.24 if int(_dp.n) % 2 == 0 else 0.1) + fwd.orthogonal() * size * 0.12 * (1.0 if int(_dp.n) % 4 < 2 else -1.0)
+	var ev := {"enemy_type": kind, "spawn_side": "at", "at": at}
+	var base: float = float(m.enemy_configs().get(kind, {}).get("move_speed", 110.0))
+	# launched from close in, so they fly slower than drones from the edge
+	ev.move_speed = base * float(dp.get("speed_k", 0.8))
+	m._spawn(ev)
+	var th = m.threats[m.threats.size() - 1]
+	th.set_meta("bay_of", get_instance_id())
+	m.fx.burst((at * m.K).round(), 8, [Pal.GLOW, Pal.WHITE], Vector2(20, 60), Vector2(0.1, 0.3))
+	Sfx.play("portal", 1.4, -10.0)
