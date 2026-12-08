@@ -192,9 +192,9 @@
 		"dist": 150,
 		"fight_sec": 100,
 		"color": [
-			0.36,
-			0.5,
-			0.4
+			0.46,
+			0.49,
+			0.5
 		],
 		"art": {
 			"shape": "warship"
@@ -282,7 +282,7 @@
 					"cool_sec": 5.5,
 					"dart_every": 0.7,
 					"dart_deg": 55,
-					"speed_k": 0.8
+					"speed_k": 1.5
 				},
 				"window_cap": 0.18,
 				"move": {
@@ -351,7 +351,7 @@
 						"offset_deg": 180,
 						"speed": 170,
 						"tell": 0.6,
-						"shot": "rock_shard"
+						"shot": "wave_pulse"
 					},
 					{
 						"type": "spin_stream",
@@ -427,7 +427,7 @@
 						"offset_deg": 0,
 						"speed": 170,
 						"tell": 0.6,
-						"shot": "rock_shard"
+						"shot": "wave_pulse"
 					},
 					{
 						"type": "volley",
@@ -529,8 +529,12 @@
 			}
 		],
 		"entrance": "warp",
-		"music_step": 0.03,
-		"fair": true
+		"fair": true,
+		"seed_lines": true,
+		"face_lock": true,
+		"min_dist": 135,
+		"front_shield": true,
+		"seed_speed": 290
 	},
 	"frost_sentinel": {
 		"name": "FROST SENTINEL",

@@ -145,6 +145,15 @@ func setup_boss(id: String, deg: float) -> void:
 	color = Color(c[0], c[1], c[2])
 	ship = str(def.get("art", {}).get("shape", "")) == "warship"
 	fair_planned = bool(def.get("fair", false))
+	seed_lines = bool(def.get("seed_lines", false))
+	seed_speed = float(def.get("seed_speed", 0.0))
+	face_lock = bool(def.get("face_lock", false))
+	min_dist = float(def.get("min_dist", 0.0))
+	front_shield = bool(def.get("front_shield", false))
+	if front_shield:
+		var fs := FrontShield.new()
+		fs.b = self
+		add_child(fs)
 	phases = def.get("phases", [{}])
 	hit_stun_sec = 0.0
 	contact_damage = float(def.get("contact_damage", 1.0))
@@ -248,9 +257,19 @@ func tick(delta: float) -> void:
 		_attacks(ph.get("attacks", []), sd)
 	_update_streams(sd)
 	_check_rotate(ph.get("attacks", []), sd)
+	if min_dist > 0.0 and _enter_t <= 0.0:
+		dist = maxf(dist, min_dist)
 	lp = m.CENTER + Vector2.from_angle(angle) * dist
 	if ship:
 		_steer(sd)
+	if front_shield:
+		var warping := _warping()
+		var want_k := 0.0 if can_take_damage() or not can_be_hit() or warping else 1.0
+		if warping and str(_ms.get("stage", "")) != "drop":
+			_shield_k = 0.0   # never seen during the warp itself
+		# snaps up almost at once; fades away more slowly
+		_shield_k = move_toward(_shield_k, want_k, sd * (25.0 if want_k > _shield_k else (8.0 if warping else 4.0)))
+		_shield_hit = maxf(0.0, _shield_hit - sd)
 	if _lunging > 0.0 and m.alive:
 		_handle_target_contact()
 	_visual_tick(sd)
@@ -337,6 +356,10 @@ func _attacks(list: Array, sd: float) -> void:
 		if float(_timers[i]) > 0.0:
 			continue
 		var tell := float(a.get("tell", 0.0))
+		if front_blocked() and _forward_gun(a):
+			# its bow shield is up: these guns wait for it to drop
+			_timers[i] = 0.25
+			continue
 		# the fairness planner: hold the attack a beat while it would break
 		# the rules against shots already in flight or committed (or while
 		# the ship is mid-run, when its shots couldn't be predicted)
@@ -389,6 +412,16 @@ func _check_rotate(list: Array, sd: float) -> void:
 		_fire_attack(a)
 
 
+func front_blocked() -> bool:
+	return front_shield and _shield_k > 0.5
+
+
+func _forward_gun(a: Dictionary) -> bool:
+	## Fires out of the ship's bow (not thrown to the arena edge).
+	var ty := str(a.get("type", ""))
+	return ty == "volley" or (ty == "on_rotate" and str(a.get("from", "boss")) != "behind" and not bool(a.get("lunge", false)))
+
+
 func _fire_attack(a: Dictionary, aim: float = NAN) -> void:
 	var base := angle if is_nan(aim) else aim
 	if dying or not is_inside_tree() or not m.alive or m.finished:
@@ -422,11 +455,11 @@ func _fire_attack(a: Dictionary, aim: float = NAN) -> void:
 			var g := _gen
 			for k in n:
 				if k == 0:
-					_shoot_from(lp, spd, r, dmg, sty)
+					_bow_shot(spd, r, dmg, sty)
 				else:
 					get_tree().create_timer(gap * k / maxf(0.05, m.pace()), false).timeout.connect(func() -> void:
 						if g == _gen and not dying and is_inside_tree() and m.alive and not m.finished:
-							_shoot_from(lp, spd, r, dmg, sty))
+							_bow_shot(spd, r, dmg, sty))
 		"arc_burst":
 			var count := int(a.get("count", 5))
 			var width := deg_to_rad(float(a.get("width_deg", 120.0)))
@@ -434,7 +467,7 @@ func _fire_attack(a: Dictionary, aim: float = NAN) -> void:
 			for k in count:
 				var t := 0.5 if count == 1 else float(k) / float(count - 1)
 				var ang := mid - width / 2.0 + width * t
-				_shoot_from(m._edge_point(Vector2.from_angle(ang), -10.0), spd, r, dmg, sty)
+				_edge_shot(ang, spd, r, dmg, sty, -1.0 if t < 0.5 else 1.0)
 		"spin_stream":
 			_streams.append({"a": base + deg_to_rad(float(a.get("offset_deg", 180.0))), "turn": deg_to_rad(float(a.get("deg_per_sec", 90.0))),
 				"left": float(a.get("duration", 3.0)), "gap": float(a.get("gap", 0.3)), "t": 0.0, "spd": spd, "r": r, "dmg": dmg, "sty": sty})
@@ -493,7 +526,7 @@ func _update_streams(sd: float) -> void:
 		s.a += s.turn * sd
 		if s.t <= 0.0:
 			s.t = s.gap
-			_shoot_from(m._edge_point(Vector2.from_angle(s.a), -10.0), s.spd, s.r, s.dmg, str(s.get("sty", "")))
+			_edge_shot(s.a, s.spd, s.r, s.dmg, str(s.get("sty", "")), signf(float(s.turn)) if float(s.turn) != 0.0 else 1.0)
 		if s.left <= 0.0:
 			_streams.erase(s)
 
@@ -552,12 +585,32 @@ static func fair_violations(arrivals: Array, slack: float = 0.0) -> Array:
 const FAIR_SLACK := 0.12
 const FAIR_HOLD_MAX := 4.0
 var fair_planned := false
+var seed_lines := false
+var seed_speed := 0.0
+## face_lock: the warship always points its bow at the planet (no banking,
+## no broadside or strafe turns). min_dist: it never comes closer.
+## front_shield: while it can't be damaged, an energy shield covers its bow;
+## its forward guns (volleys, strafe shots) hold fire behind it.
+var face_lock := false
+var min_dist := 0.0
+var front_shield := false
+var _shield_k := 0.0
+## the sprite is drawn at the nearest of SHIP_HEADINGS; the rest of the
+## turn is a rotation, so the bow tracks the planet smoothly
+var _head_rest := 0.0
+var _shield_hit := 0.0
 var _held := {}
 
 
 func _edge_eta(ang: float, spd: float) -> float:
 	var e: Vector2 = m._edge_point(Vector2.from_angle(ang), -10.0)
-	return maxf(0.0, e.distance_to(m.CENTER) - m.PLAYER_RADIUS) / maxf(1.0, minf(spd, SHOT_MAX_SPEED))
+	return (m.SEED_SEC + m.SEED_HOLD if seed_lines else 0.0) + maxf(0.0, e.distance_to(m.CENTER) - m.PLAYER_RADIUS) / maxf(1.0, _edge_speed(spd))
+
+
+func _edge_speed(spd: float) -> float:
+	## Shots dropped by seed lines come in fast (seed_speed), the line and
+	## its node having been their warning.
+	return seed_speed if seed_lines and seed_speed > 0.0 else minf(spd, SHOT_MAX_SPEED)
 
 
 func _plan(a: Dictionary, tell: float) -> Array:
@@ -617,6 +670,26 @@ func _commit(plan: Array) -> void:
 ## Styled shots never go faster than SHOT_MAX_SPEED, so they can be read
 ## and reacted to.
 const SHOT_MAX_SPEED := 190.0
+
+
+func _bow_shot(spd: float, r: float, dmg: float, sty: String) -> void:
+	## A shot out of the bow; with the bow shield up it fizzles against it.
+	if front_blocked():
+		_shield_hit = 0.15
+		return
+	_shoot_from(lp, spd, r, dmg, sty)
+
+
+func _edge_shot(ang: float, spd: float, r: float, dmg: float, sty: String, sgn: float) -> void:
+	## A shot from the arena edge: thrown there as a seed line by a boss
+	## with seed_lines (Mission.launch_seeder), else it just appears.
+	var at: Vector2 = m._edge_point(Vector2.from_angle(ang), -10.0)
+	if not seed_lines:
+		_shoot_from(at, spd, r, dmg, sty)
+		return
+	if not m._xf.is_empty():
+		return
+	m.launch_seeder(self, at, sgn, _edge_speed(spd), r, dmg, sty)
 
 
 func _shoot_from(p: Vector2, spd: float, r: float, dmg: float, style: String = "") -> void:
@@ -685,9 +758,6 @@ func _set_phase(i: int) -> void:
 		_invuln_t = 1.2
 		_flash_t = 0.4
 		_intro_t = 0.0   # intro armour is for the opening only
-		# the theme picks up a step with each phase (music_step in the def)
-		if def.has("music_step"):
-			Sfx.music_pitch(1.0 + float(def.music_step) * i, 1.5)
 	var ph: Dictionary = phases[phase]
 	if i > 0 and ph.has("transform") and m != null:
 		m.begin_boss_transform(self, ph.transform)
@@ -737,6 +807,9 @@ func _steer(sd: float) -> void:
 	var to_planet: float = (m.CENTER - lp).angle()
 	var want := to_planet
 	var rate := 3.0
+	if face_lock:
+		heading = to_planet
+		return
 	match _face:
 		"travel":
 			# a strafing run: nose along the run
@@ -817,6 +890,7 @@ func apply_damage(amount: float) -> bool:
 		if _shut_spark_t <= 0.0:
 			_shut_spark_t = 0.12
 			m.on_boss_deflect(self)
+		_shield_hit = 0.18
 		return false
 	hp -= amount
 	_win_dmg += amount
@@ -855,6 +929,7 @@ func _refresh_sprite() -> void:
 	var frame := int(_anim * 6.0) % 4
 	if ship:
 		var hi := posmod(int(round(heading / (TAU / ArtMission.SHIP_HEADINGS))), ArtMission.SHIP_HEADINGS)
+		_head_rest = wrapf(heading - hi * TAU / ArtMission.SHIP_HEADINGS, -PI, PI)
 		spr.texture = Art.warship(boss_id, def.get("art", {}), color, d, hi, frame, open, damage_stage(), pose)
 		spr.scale = Vector2.ONE
 		spr.modulate.a = _warp_alpha()
@@ -878,10 +953,15 @@ func _visual_tick(delta: float) -> void:
 	if _invuln_t > 0.0 and not _xf_on:
 		flash = maxf(flash, 0.6 if int(t * 16.0) % 2 == 0 else 0.0)
 	if str(_dp.get("stage", "")) == "vent" and flash <= 0.0:
-		# venting: red-hot, cooling as the window runs
+		# venting: hot, cooling as the window runs. A warship only blushes
+		# (its gunmetal stays gunmetal); the heat shows at its core
 		var cool := float(phases[phase].get("drone_phase", {}).get("cool_sec", 5.5))
-		flash = 0.45 * (1.0 - clampf(float(_dp.t) / cool, 0.0, 1.0)) * (0.8 + 0.2 * sin(t * 12.0))
-		fcol = Pal.EMBER
+		var heat := 1.0 - clampf(float(_dp.t) / cool, 0.0, 1.0)
+		flash = (0.18 if ship else 0.45) * heat * (0.8 + 0.2 * sin(t * 12.0))
+		fcol = Pal.EMBER.lerp(Pal.WHITE, 0.35) if ship else Pal.EMBER
+		if ship and randf() < 0.5 * heat + 0.1:
+			var cp := position - Vector2.from_angle(heading) * d * 0.04
+			m.fx.particle(cp + Vector2(randf_range(-2, 2), randf_range(-2, 2)), Vector2(randf_range(-6, 6), randf_range(-14, -4)), 0.35, Pal.EMBER.lerp(Pal.LEMON, randf() * 0.6), {"size": 2.0, "size_end": 0.5})
 	if _flash_t > 0.0:
 		flash = maxf(flash, 1.0 if _flash_t > 0.06 else 0.5)
 		fcol = Pal.WHITE
@@ -890,7 +970,7 @@ func _visual_tick(delta: float) -> void:
 		spr.modulate.a = 1.0 - _enter_t / ENTER_SEC * 0.6
 	# reeling from a blocked lunge: a dizzy rock that settles
 	var reel := _stagger_t / STAGGER_SEC
-	spr.rotation = sin(t * 18.0) * 0.32 * reel
+	spr.rotation = sin(t * 18.0) * 0.32 * reel + (_head_rest if ship else 0.0)
 	if reel > 0.0 and int(t * 10.0) % 3 == 0:
 		var sa := t * 9.0
 		m.fx.particle(position + Vector2(cos(sa) * d * 0.4, -d * 0.45 + sin(sa) * 3.0), Vector2.ZERO, 0.25, Pal.LEMON, {"size": 2.0, "size_end": 0.5})
@@ -920,7 +1000,7 @@ func _ship_fx(delta: float) -> void:
 		var flare := _flare_t > 0.0
 		_trail_t = 0.02 if flare else 0.05
 		var off := side * d * 0.13 * float(randi_range(-1, 1))
-		m.fx.particle(stern + off, -fwd * randf_range(18.0, 30.0) * (2.2 if flare else 1.0) + side * randf_range(-3.0, 3.0), 0.45 if flare else 0.35, Pal.WHITE if flare else Pal.GLOW.lerp(Pal.WHITE, 0.2), {"size": 3.0 if flare else 2.0, "size_end": 0.5})
+		m.fx.particle(stern + off, -fwd * randf_range(18.0, 30.0) * (2.2 if flare else 1.0) + side * randf_range(-3.0, 3.0), 0.45 if flare else 0.35, Pal.WHITE if flare else Pal.FROST.lerp(Pal.WHITE, 0.3), {"size": 3.0 if flare else 2.0, "size_end": 0.5})
 	var dmg := damage_stage()
 	if dmg <= 0:
 		return
@@ -996,11 +1076,13 @@ func transform_tick(a: float, delta: float) -> void:
 		var p := position + (fwd * d * randf_range(-0.4, 0.4) + fwd.orthogonal() * d * randf_range(-0.25, 0.25) if ship else Vector2.from_angle(randf() * TAU) * d * 0.4)
 		m.fx.burst(p, 3, [Pal.LEMON, Pal.WHITE, Pal.GLOW], Vector2(15, 45), Vector2(0.1, 0.25))
 	_anim += delta
-	# it looms in toward the planet while it reconfigures
-	dist = _xf_dist - XF_PULL * sin(minf(a * 1.6, 1.0) * PI * 0.5)
+	# it looms in toward the planet while it reconfigures (a boss that keeps
+	# its distance, min_dist, holds still: the zoom alone brings it close)
+	var pull := 0.0 if min_dist > 0.0 else XF_PULL
+	dist = _xf_dist - pull * sin(minf(a * 1.6, 1.0) * PI * 0.5)
 	lp = m.CENTER + Vector2.from_angle(angle) * dist
 	if ship:
-		heading = lerp_angle(heading, (m.CENTER - lp).angle(), clampf(delta * 3.0, 0.0, 1.0))
+		heading = (m.CENTER - lp).angle() if face_lock else lerp_angle(heading, (m.CENTER - lp).angle(), clampf(delta * 3.0, 0.0, 1.0))
 		_prev_lp = lp
 	_visual_tick(delta)
 	if not ship:
@@ -1083,6 +1165,13 @@ func _warp_entrance(k: float) -> void:
 			m.fx.particle(at + dir * r, -dir * r / 0.2, 0.2, Pal.WHITE if randf() < 0.5 else Pal.GLOW, {"size": 1.5, "size_end": 1.0})
 		if int(k * 12.0) != int((k - 0.02) * 12.0):
 			m.fx.ring(at, d * 0.15, d * (0.9 - k * 0.6), 0.25, Pal.GLOW, 1.0, 1.0)
+
+
+func _warping() -> bool:
+	## Mid-warp (or about to: the shield dropping first), or warping in.
+	if _enter_t > 0.0 and str(def.get("entrance", "glide")) == "warp":
+		return true
+	return _path_on and ["drop", "fade", "mark", "gone", "in"].has(str(_ms.get("stage", "")))
 
 
 func _warp_alpha() -> float:
@@ -1198,7 +1287,7 @@ func _strafe(mv: Dictionary, sd: float) -> void:
 			var n := int(mv.get("shots", 3))
 			while int(_ms.fired) < n and k >= (float(_ms.fired) + 1.0) / (n + 1.0):
 				_ms.fired = int(_ms.fired) + 1
-				_shoot_from(lp, float(mv.get("speed", 160.0)), 6.0, 1.0, str(mv.get("shot", "")))
+				_bow_shot(float(mv.get("speed", 160.0)), 6.0, 1.0, str(mv.get("shot", "")))
 			if k >= 1.0:
 				_ms.stage = "idle"
 				_ms.wait = float(mv.get("every", 5.0))
@@ -1249,10 +1338,18 @@ func _warp(mv: Dictionary, sd: float) -> void:
 			dist = move_toward(dist, home_dist, sd * 120.0)
 			_ms.wait = float(_ms.wait) - sd
 			if float(_ms.wait) <= 0.0:
-				_ms.stage = "fade"
+				# the bow shield winks out first; the warp starts once it's gone
+				_ms.stage = "drop" if _shield_k > 0.0 else "fade"
 				_ms.out = out
 				_ms.t = 0.0
 				_ms.busy = true
+				if str(_ms.stage) == "fade":
+					Sfx.play("warp", 1.2, -6.0)
+		"drop":
+			_ms.t = float(_ms.t) + sd
+			if _shield_k <= 0.0:
+				_ms.stage = "fade"
+				_ms.t = 0.0
 				Sfx.play("warp", 1.2, -6.0)
 		"fade":
 			_ms.t = float(_ms.t) + sd
@@ -1383,11 +1480,55 @@ func _launch_drone(dp: Dictionary) -> void:
 		var fwd := Vector2.from_angle(heading)
 		at = lp + fwd * size * (-0.24 if int(_dp.n) % 2 == 0 else 0.1) + fwd.orthogonal() * size * 0.12 * (1.0 if int(_dp.n) % 4 < 2 else -1.0)
 	var ev := {"enemy_type": kind, "spawn_side": "at", "at": at}
+	if ship:
+		# deployed: it comes up out of the bay (behind the hull) and drifts
+		# clear of the flank before it flies
+		var side: float = signf((at - lp).dot(Vector2.from_angle(heading).orthogonal()))
+		ev.look = str(dp.get("look", "aegis_drone"))
+		ev.deploy_sec = float(dp.get("deploy_sec", 0.7))
+		ev.size = float(dp.get("drone_size", 28.0))
+		ev.deploy_vel = Vector2.from_angle(heading).orthogonal() * (side if side != 0.0 else 1.0) * size * 0.5
 	var base: float = float(m.enemy_configs().get(kind, {}).get("move_speed", 110.0))
 	# launched from close in, so they fly slower than drones from the edge
 	ev.move_speed = base * float(dp.get("speed_k", 0.8))
 	m._spawn(ev)
 	var th = m.threats[m.threats.size() - 1]
 	th.set_meta("bay_of", get_instance_id())
+	# drawn behind the warship
+	m.threat_root.move_child(th, get_index())
 	m.fx.burst((at * m.K).round(), 8, [Pal.GLOW, Pal.WHITE], Vector2(20, 60), Vector2(0.1, 0.3))
 	Sfx.play("portal", 1.4, -10.0)
+
+
+class FrontShield extends Node2D:
+	## The bow shield: a curved energy screen just ahead of the warship's
+	## nose, toward the planet, while it can't be damaged. It fades in and
+	## out with _shield_k, shimmers, and flares where shots strike it.
+	var b
+
+	func _process(_d: float) -> void:
+		queue_redraw()
+
+	func _draw() -> void:
+		var k: float = b._shield_k
+		if k <= 0.01 or b.dying:
+			return
+		var K: float = b.m.K
+		var fwd := Vector2.from_angle(b.heading)
+		# a dome over the whole front half: the ship sits behind it
+		var r: float = b.size * 0.55 * K
+		var c: Vector2 = Vector2.ZERO
+		var t := Time.get_ticks_msec() / 1000.0
+		var hit: float = clampf(b._shield_hit / 0.18, 0.0, 1.0)
+		var col := Pal.GLOW.lerp(Pal.FROST, 0.5).lerp(Pal.WHITE, 0.2 + 0.6 * hit)
+		var a0: float = b.heading - deg_to_rad(45.0)
+		var a1: float = b.heading + deg_to_rad(45.0)
+		var al := k * (0.55 + 0.15 * sin(t * 6.0) + 0.3 * hit)
+		draw_arc(c, r + 1.0, a0, a1, 24, Color(col, al * 0.35), 3.0)
+		draw_arc(c, r, a0, a1, 24, Color(col, al), 1.0)
+		# hex-cell glints drifting along the screen
+		for i in 5:
+			var u := fposmod(t * 0.35 + i / 5.0, 1.0)
+			var ang := lerpf(a0, a1, u)
+			var q := (c + Vector2.from_angle(ang) * r).round()
+			draw_rect(Rect2(q, Vector2.ONE), Color(Pal.WHITE, al * sin(u * PI)))

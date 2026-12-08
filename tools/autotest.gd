@@ -2387,6 +2387,27 @@ func _run(scenario: String) -> void:
 		"bossmoves":
 			await _bossmoves()
 			get_tree().quit()
+		"bossintro":
+			await _bossintro()
+			get_tree().quit()
+		"deploy":
+			await _deploy()
+			get_tree().quit()
+		"bowshield":
+			await _bowshield()
+			get_tree().quit()
+		"droneflight":
+			await _droneflight()
+			get_tree().quit()
+		"vent":
+			await _vent()
+			get_tree().quit()
+		"deathcine":
+			await _deathcine()
+			get_tree().quit()
+		"seedlines":
+			await _seedlines()
+			get_tree().quit()
 		"shotstyles":
 			await _shotstyles()
 			get_tree().quit()
@@ -5451,3 +5472,326 @@ func _warpin() -> void:
 			await shot("warpin_%02d" % k)
 			print("[warpin] %02d enter_t %.2f alpha %.2f" % [k, bs[0]._enter_t, bs[0].spr.modulate.a])
 
+
+
+func _seedlines() -> void:
+	## Seed lines: the Aegis Relay throws an arc burst (phase PK_PHASE's
+	## first arc, default 0) and frames are taken every 0.12 s as the lines
+	## arch round the planet, stop, and drop their shots.
+	Game.player_name = "Tester"
+	Game.chapter = "hub"
+	Game.testing = true
+	Game.dev_god = true
+	var d: Dictionary = main.boss_fight_data("aegis_relay", false)
+	main.start_mission(str(d.level_id), true, false, null, d)
+	var m := await _wait_running(60.0)
+	var t := 0.0
+	while m.bosses.filter(func(x): return is_instance_valid(x)).is_empty() and t < 20.0:
+		await rwait(0.2)
+		t += 0.2
+	await rwait(2.0)
+	var b = m.bosses[0]
+	var ph := int(OS.get_environment("PK_PHASE")) if OS.get_environment("PK_PHASE") != "" else 0
+	var arc: Dictionary = {}
+	for a in b.phases[ph].get("attacks", []):
+		if str(a.get("type", "")) == "arc_burst":
+			arc = a
+			break
+	for k in b._timers.size():
+		b._timers[k] = 99.0
+	m.shots.clear()
+	m.facing = Vector2.from_angle(b.angle)
+	b._fire_attack(arc, b.angle)
+	for k in 14:
+		await shot("seedlines_%02d" % k)
+		await rwait(0.12)
+	print("[seedlines] phase %d arc %s, seeders now %d, shots %d" % [ph, arc.get("shot", ""), m.seeders.size(), m.shots.size()])
+
+
+func _bossintro() -> void:
+	## What ./run_boss does: the full planet intro, then the boss-only
+	## mission. Logs every frame that takes over 150 ms, with the intro state.
+	main._dev_setup()
+	var bid := OS.get_environment("PK_BOSS") if OS.get_environment("PK_BOSS") != "" else "aegis_relay"
+	var d: Dictionary = main.boss_fight_data(bid, true)
+	main.start_mission(str(d.level_id), true, true, null, d)
+	var t0 := Time.get_ticks_msec()
+	var last := t0
+	# PK_BLUR=<sec>: the window loses focus at that point of the intro and
+	# gets it back 2 s later (needs PK_FOCUS=1)
+	var blur := float(OS.get_environment("PK_BLUR")) if OS.get_environment("PK_BLUR") != "" else -1.0
+	var blurred := false
+	var refocused := false
+	var t_st := 0
+	while Time.get_ticks_msec() - t0 < 30000:
+		var el := (Time.get_ticks_msec() - t0) / 1000.0
+		if blur >= 0.0 and not blurred and el >= blur:
+			blurred = true
+			Display.focus_changed(false)
+			print("[bossintro] %.1fs: focus out, tree paused=%s" % [el, get_tree().paused])
+		if blurred and not refocused and el >= blur + 2.0:
+			refocused = true
+			Display.focus_changed(true)
+			print("[bossintro] %.1fs: focus in, tree paused=%s" % [el, get_tree().paused])
+		if int(el) != t_st and _cur_mission() != null:
+			t_st = int(el)
+			var mm = _cur_mission()
+			print("[bossintro] %ds intro=%s shield_k=%.2f planet_scale=%.2f running=%s paused=%s" % [t_st, mm._intro_running, mm.shield_k, mm.core.planet_scale, mm.running, get_tree().paused])
+		await get_tree().process_frame
+		var now := Time.get_ticks_msec()
+		var m = _cur_mission()
+		if now - last > 150 and m != null:
+			print("[bossintro] %.1fs: frame took %d ms  intro=%s shield_k=%.2f running=%s bosses=%d" % [(now - t0) / 1000.0, now - last, m._intro_running, m.shield_k, m.running, m.bosses.size()])
+		last = now
+	print("[bossintro] done")
+
+
+func _deploy() -> void:
+	## The Aegis Relay's drone phase: frames every PK_EVERY s (0.12) as its
+	## bay drones deploy, plus a 3x crop round the ship.
+	Game.player_name = "Tester"
+	Game.chapter = "hub"
+	Game.testing = true
+	Game.dev_god = true
+	var d: Dictionary = main.boss_fight_data("aegis_relay", false)
+	main.start_mission(str(d.level_id), true, false, null, d)
+	var m := await _wait_running(60.0)
+	var t := 0.0
+	while m.bosses.filter(func(x): return is_instance_valid(x)).is_empty() and t < 20.0:
+		await rwait(0.2)
+		t += 0.2
+	await rwait(1.5)
+	var b = m.bosses[0]
+	b.hp = b.max_hp * 0.77
+	b._set_phase(1)
+	var every := float(OS.get_environment("PK_EVERY")) if OS.get_environment("PK_EVERY") != "" else 0.12
+	t = 0.0
+	while not m._xf.is_empty() or t < 0.3:
+		await rwait(0.1)
+		t += 0.1
+	var k := 0
+	var bays := 0
+	while k < 40:
+		await shot("deploy_%02d" % k)
+		var img := get_viewport().get_texture().get_image()
+		var c: Vector2 = m.ARENA.position + b.position
+		var r := Rect2i(Vector2i(c) - Vector2i(40, 30), Vector2i(80, 60))
+		r = r.intersection(Rect2i(Vector2i(m.ARENA.position), Vector2i(m.ARENA.size)))
+		var crop := img.get_region(r)
+		crop.resize(crop.get_width() * 3, crop.get_height() * 3, Image.INTERPOLATE_NEAREST)
+		crop.save_png("%s/deployzoom_%02d.png" % [out, k])
+		bays = maxi(bays, m.threats.filter(func(x): return is_instance_valid(x) and x.has_meta("bay_of")).size())
+		await rwait(every)
+		k += 1
+	var behind := m.threats.filter(func(x): return is_instance_valid(x) and x.has_meta("bay_of") and x.get_index() < b.get_index()).size()
+	var all := m.threats.filter(func(x): return is_instance_valid(x) and x.has_meta("bay_of")).size()
+	print("[deploy] bay drones seen %d, now %d, behind the ship %d, looks %s" % [bays, all, behind, m.threats.filter(func(x): return is_instance_valid(x) and x.has_meta("bay_of")).map(func(x): return x.vis_kind)])
+
+
+func _bowshield() -> void:
+	## Aegis Relay: its bow shield going up and down (phase PK_PHASE, default
+	## 0), the bow always on the planet, never closer than min_dist, and no
+	## bow shots while the shield is up. Frames + 3x crops every 0.4 s.
+	Game.player_name = "Tester"
+	Game.chapter = "hub"
+	Game.testing = true
+	Game.dev_god = true
+	var d: Dictionary = main.boss_fight_data("aegis_relay", false)
+	main.start_mission(str(d.level_id), true, false, null, d)
+	var m := await _wait_running(60.0)
+	var t := 0.0
+	while m.bosses.filter(func(x): return is_instance_valid(x)).is_empty() and t < 20.0:
+		await rwait(0.2)
+		t += 0.2
+	var b = m.bosses[0]
+	var ph := int(OS.get_environment("PK_PHASE")) if OS.get_environment("PK_PHASE") != "" else 0
+	if ph > 0:
+		while b._enter_t > 0.0:
+			await rwait(0.1)
+		await rwait(1.0)
+		b.hp = b.max_hp * (float(b.phases[ph - 1].get("until", 0.5)) - 0.01)
+		b._set_phase(ph)
+		var xk := 0
+		var xmin := INF
+		while not m._xf.is_empty():
+			xmin = minf(xmin, b.dist)
+			await shot("bowxf_%02d" % xk)
+			xk += 1
+			await rwait(0.15)
+		print("[bowshield] transform: closest %.0f (min_dist %.0f)" % [xmin, b.min_dist])
+	var secs := float(OS.get_environment("PK_SECS")) if OS.get_environment("PK_SECS") != "" else 12.0
+	var min_d := INF
+	var max_off := 0.0
+	var bow_shots_blocked := 0
+	var n_shot_prev := 0
+	var k := 0
+	var up := 0
+	var down := 0
+	var shield_in_warp := 0
+	var was_blocked := false
+	var warp_seen := 0.0
+	var every := float(OS.get_environment("PK_EVERY")) if OS.get_environment("PK_EVERY") != "" else 0.4
+	t = 0.0
+	var snap := 0.0
+	while t < secs:
+		await get_tree().process_frame
+		var dt := get_process_delta_time()
+		t += dt
+		snap += dt
+		if not is_instance_valid(b) or b.dying:
+			break
+		min_d = minf(min_d, b.dist)
+		max_off = maxf(max_off, absf(rad_to_deg(wrapf(b.heading - (m.CENTER - b.lp).angle(), -PI, PI))))
+		# new shots (unmarked) fired from the bow while the shield was up
+		# on the frame before (shots fire before the shield updates)
+		for sh in m.shots:
+			if sh.has("_seen"):
+				continue
+			sh["_seen"] = true
+			var from_mine: bool = str(sh.style) == "wave_pulse" and absf(Vector2(sh.lp).distance_to(m.CENTER) - m.MINE_HANG_D) < 3.0
+			if Vector2(sh.lp).distance_to(b.lp) < 30.0 and was_blocked and not from_mine:
+				bow_shots_blocked += 1
+				print("[bowshield]   bow shot while shielded: style %s, %.0f from the planet, ship stage %s" % [sh.style, Vector2(sh.lp).distance_to(m.CENTER), b._ms.get("stage", "")])
+		was_blocked = b.front_blocked()
+		if b._warp_alpha() < 1.0 and b._shield_k > 0.0:
+			shield_in_warp += 1
+		if b.front_blocked():
+			up += 1
+		else:
+			down += 1
+		var warp_near: bool = b._warping() or b._warp_alpha() < 1.0
+		if warp_near:
+			warp_seen = 0.4
+		warp_seen -= dt
+		if snap >= every and (OS.get_environment("PK_WARPONLY") == "" or warp_seen > 0.0):
+			snap = 0.0
+			await shot("bowshield_%02d" % k)
+			var img := get_viewport().get_texture().get_image()
+			var c: Vector2 = m.ARENA.position + b.position
+			var r := Rect2i(Vector2i(c) - Vector2i(45, 35), Vector2i(90, 70)).intersection(Rect2i(Vector2i(m.ARENA.position), Vector2i(m.ARENA.size)))
+			var crop := img.get_region(r)
+			crop.resize(crop.get_width() * 3, crop.get_height() * 3, Image.INTERPOLATE_NEAREST)
+			crop.save_png("%s/bowzoom_%02d.png" % [out, k])
+			k += 1
+	print("[bowshield] phase %d: min dist %.0f (min_dist %.0f), bow off planet max %.1f deg, shield up %d%% of frames, bow shots while shielded %d" % [ph, min_d, b.min_dist, max_off, int(100.0 * up / maxf(1, up + down)), bow_shots_blocked])
+	print("[bowshield] frames with the shield showing mid-warp: %d" % shield_in_warp)
+	pcheck("no shield during warps", shield_in_warp == 0)
+	pcheck("never closer than min_dist", min_d >= b.min_dist - 0.5)
+	pcheck("bow on the planet", max_off < 12.0)
+	pcheck("no bow shots through the shield", bow_shots_blocked == 0)
+
+
+func _droneflight() -> void:
+	## Aegis bay ships in flight: the drone phase, then 3x crops that follow
+	## the nearest flying bay ship every 0.1 s (its after-images).
+	Game.player_name = "Tester"
+	Game.chapter = "hub"
+	Game.testing = true
+	Game.dev_god = true
+	var d: Dictionary = main.boss_fight_data("aegis_relay", false)
+	main.start_mission(str(d.level_id), true, false, null, d)
+	var m := await _wait_running(60.0)
+	var t := 0.0
+	while m.bosses.filter(func(x): return is_instance_valid(x)).is_empty() and t < 20.0:
+		await rwait(0.2)
+		t += 0.2
+	var b = m.bosses[0]
+	while b._enter_t > 0.0:
+		await rwait(0.1)
+	b.hp = b.max_hp * 0.77
+	b._set_phase(1)
+	var k := 0
+	t = 0.0
+	while k < 16 and t < 15.0:
+		await rwait(0.1)
+		t += 0.1
+		var fl: Array = m.threats.filter(func(x): return is_instance_valid(x) and x.has_meta("bay_of") and x._deploy_t <= 0.0 and not x.dying)
+		if fl.is_empty():
+			continue
+		var th = fl[0]
+		var img := get_viewport().get_texture().get_image()
+		var c: Vector2 = m.ARENA.position + th.position
+		var r := Rect2i(Vector2i(c) - Vector2i(30, 22), Vector2i(60, 44)).intersection(Rect2i(Vector2i(m.ARENA.position), Vector2i(m.ARENA.size)))
+		var crop := img.get_region(r)
+		crop.resize(crop.get_width() * 4, crop.get_height() * 4, Image.INTERPOLATE_NEAREST)
+		crop.save_png("%s/droneflight_%02d.png" % [out, k])
+		k += 1
+	print("[droneflight] %d frames" % k)
+
+
+func _vent() -> void:
+	## The Aegis Relay venting after its drones (shield down, core hot):
+	## 3x crops round the ship every 0.3 s.
+	Game.player_name = "Tester"
+	Game.chapter = "hub"
+	Game.testing = true
+	Game.dev_god = true
+	var d: Dictionary = main.boss_fight_data("aegis_relay", false)
+	main.start_mission(str(d.level_id), true, false, null, d)
+	var m := await _wait_running(60.0)
+	var t := 0.0
+	while m.bosses.filter(func(x): return is_instance_valid(x)).is_empty() and t < 20.0:
+		await rwait(0.2)
+		t += 0.2
+	var b = m.bosses[0]
+	while b._enter_t > 0.0:
+		await rwait(0.1)
+	b.hp = b.max_hp * 0.77
+	b._set_phase(1)
+	while not m._xf.is_empty():
+		await rwait(0.1)
+	await rwait(1.0)
+	b._dp_enter("vent")
+	for k in 12:
+		await rwait(0.3)
+		var img := get_viewport().get_texture().get_image()
+		var c: Vector2 = m.ARENA.position + b.position
+		var r := Rect2i(Vector2i(c) - Vector2i(45, 35), Vector2i(90, 70)).intersection(Rect2i(Vector2i(m.ARENA.position), Vector2i(m.ARENA.size)))
+		var crop := img.get_region(r)
+		crop.resize(crop.get_width() * 3, crop.get_height() * 3, Image.INTERPOLATE_NEAREST)
+		crop.save_png("%s/vent_%02d.png" % [out, k])
+	print("[vent] done, shield %.2f" % b._shield_k)
+
+
+func _deathcine() -> void:
+	## The Aegis Relay's death: killed outright, then a frame every 0.25 s
+	## (real time) until the mission's results show; logs time scale, zoom
+	## and when it finished.
+	Game.player_name = "Tester"
+	Game.chapter = "hub"
+	Game.testing = true
+	Game.dev_god = true
+	var d: Dictionary = main.boss_fight_data("aegis_relay", false)
+	main.start_mission(str(d.level_id), true, false, null, d)
+	var m := await _wait_running(60.0)
+	var t := 0.0
+	while m.bosses.filter(func(x): return is_instance_valid(x)).is_empty() and t < 20.0:
+		await rwait(0.2)
+		t += 0.2
+	var b = m.bosses[0]
+	while b._enter_t > 0.0:
+		await rwait(0.1)
+	await rwait(1.0)
+	b._intro_t = 0.0
+	b._capped_t = 0.0
+	b._invuln_t = 0.0
+	b.open = true
+	b.hp = 0.5
+	b._shield_k = 0.0
+	b.apply_damage(5.0)
+	var t0 := Time.get_ticks_msec()
+	var k := 0
+	var fin_at := -1.0
+	while (Time.get_ticks_msec() - t0) < 16000:
+		await get_tree().create_timer(0.25, true, false, true).timeout
+		var el := (Time.get_ticks_msec() - t0) / 1000.0
+		await shot("deathcine_%02d" % k)
+		k += 1
+		if not is_instance_valid(m):
+			break
+		print("[deathcine] %.2fs ts=%.2f zoom=%.2f finished=%s" % [el, Engine.time_scale, m.view.scale.x, m.finished])
+		if m.finished and fin_at < 0.0:
+			fin_at = el
+		if fin_at > 0.0 and el > fin_at + 2.0:
+			break
+	print("[deathcine] finished at %.1fs" % fin_at)

@@ -1093,6 +1093,7 @@ func on_boss_deflect(b: Boss) -> void:
 
 
 func on_boss_died(b: Boss) -> void:
+	seeders = seeders.filter(func(e): return e.b != b)
 	# drones it launched from its bays go down with it
 	for th in threats.duplicate():
 		if is_instance_valid(th) and th.has_meta("bay_of") and th.get_meta("bay_of") == b.get_instance_id() and not th.dying:
@@ -1268,12 +1269,21 @@ func _boss_death(b: Boss) -> void:
 	var p := b.position
 	_hold += 1
 	freeze = maxf(freeze, 0.35 if not b.is_mini else 0.18)
-	Sfx.play("shutdown", 0.8, -4.0)
+	# a warship gets the cinematic: no power-down whine, the music cut
+	# fast, a flash and a jolt, the camera in close, and its end in slow motion
+	var cine := b.ship and not b.is_mini
+	if not cine:
+		Sfx.play("shutdown", 0.8, -4.0)
 	if not b.is_mini:
-		Sfx.stop_music(0.4)
+		Sfx.stop_music(0.25 if cine else 0.4)
+	if cine:
+		_arena_flash(Pal.WHITE, 0.5)
+		shake(8.0, 0.6)
+		_death_zoom(p, DEATH_ZOOM, 0.35)
+		Engine.time_scale = DEATH_SLOWMO
 	var n := 6 if not b.is_mini else 3
 	if b.ship:
-		n = 10
+		n = 8
 	var fwd := Vector2.from_angle(b.heading)
 	for i in n:
 		var o := Vector2(randf_range(-1, 1), randf_range(-1, 1)) * b.d * 0.45
@@ -1285,13 +1295,17 @@ func _boss_death(b: Boss) -> void:
 		Sfx.play("explode", randf_range(0.8, 1.2), -6.0)
 		shake(2.0 + i * 0.6, 0.25)
 		b._flash_t = 0.1
-		await get_tree().create_timer(0.16).timeout
+		await get_tree().create_timer(0.13 if b.ship else 0.16).timeout
 		if not is_inside_tree():
 			return
 	if b.ship:
 		await _ship_break(b, p)
 		if not is_inside_tree():
 			return
+	if cine:
+		# back to full speed and out to the whole arena for the last blast
+		Engine.time_scale = Game.dev_speed if DevPanel.enabled() else 1.0
+		_death_zoom(p, 1.0, 0.3)
 	if not b.is_mini:
 		_arena_flash(Pal.WHITE, 1.0)
 	if not b.ship:
@@ -1309,6 +1323,26 @@ func _boss_death(b: Boss) -> void:
 		await get_tree().create_timer(0.9).timeout
 	_hold = maxi(0, _hold - 1)
 	remove_threat(b, true)
+
+const DEATH_ZOOM := 1.8
+const DEATH_SLOWMO := 0.45
+
+
+func _death_zoom(p: Vector2, z: float, t: float) -> void:
+	## Eases the arena's camera (view) to zoom z on p over t real seconds.
+	## p is centred on screen as far as the arena's edges allow.
+	var z0 := view.scale.x
+	var pos0 := view.position
+	if Access.shake_k() <= 0.0:
+		z = minf(z, 1.0)   # calm mode: no camera moves
+	var to := (ARENA.size / 2.0 - p * z).clamp(ARENA.size * (1.0 - z), Vector2.ZERO)
+	var tw := create_tween()
+	tw.set_ignore_time_scale(true)
+	tw.tween_method(func(k: float) -> void:
+		var zz := lerpf(z0, z, k)
+		view.scale = Vector2(zz, zz)
+		view.position = pos0.lerp(to, k).round(), 0.0, 1.0, t).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+
 
 func _ship_break(b: Boss, p: Vector2) -> void:
 	## A warship's last moments: its wings tear away in a spray of solar
@@ -1421,9 +1455,12 @@ func _spawn(e: Dictionary) -> void:
 	for k in ["move_speed", "sine_lateral_strength", "sine_wave_speed", "size", "max_hp", "hold_dist", "hold_sec", "release_at", "lunge_mult"]:
 		if e.has(k):
 			th.set(k, float(e[k]))
-	for k in ["hold_style", "wake_on"]:
+	for k in ["hold_style", "wake_on", "look"]:
 		if e.has(k):
 			th.set(k, str(e[k]))
+	if e.has("deploy_sec"):
+		th.deploy_sec = float(e.deploy_sec)
+		th.deploy_vel = e.get("deploy_vel", Vector2.ZERO)
 	if e.has("retaliate"):
 		th.retaliate = bool(e.retaliate)
 	if e.has("fire_on_turn"):
@@ -1516,7 +1553,14 @@ func _edge_point(dirv: Vector2, margin: float) -> Vector2:
 ##                pops into a fan of shards (rock_shard)
 ##   rock_shard   a tumbling chunk of asteroid flung by the tractor array
 ##   drone_spark  a small fast streak (the Virex drones' volleys)
-const SHOT_STYLES := ["relay_pulse", "seed_mine", "rock_shard", "drone_spark"]
+##   wave_pulse   a relay pulse that weaves side to side on a sine as it
+##                comes, settling onto its line as it nears the planet
+## Every styled shot leaves after-images (ghost) as it flies.
+const SHOT_STYLES := ["relay_pulse", "seed_mine", "rock_shard", "drone_spark", "wave_pulse"]
+const WAVE_AMP := 11.0
+const WAVE_HZ := 1.6
+const GHOST_EVERY := 0.03
+const GHOST_N := 5
 const MINE_HANG_D := 130.0
 const MINE_HANG_SEC := 1.3
 const MINE_SHARDS := 3
@@ -1528,6 +1572,47 @@ const MINE_SPREAD_DEG := 16.0
 ## is appended, timed on fight_clock (play time, paced, not counting freezes).
 var shot_log = null
 var fight_clock := 0.0
+
+## Seed lines (bosses with seed_lines: true): instead of shots just
+## appearing at the arena edge, the boss throws a glowing line that arches
+## round the planet to the spot, stops there a beat (a pulsing node), then
+## the shot spawns from it. Times are paced play time.
+const SEED_SEC := 0.55
+const SEED_HOLD := 0.3
+const SEED_BULGE := 26.0
+var seeders := []
+
+
+func launch_seeder(b: Node, target: Vector2, sgn: float, spd: float, r: float, dmg: float, style: String) -> void:
+	var from: Vector2 = b.lp
+	var fa := (from - CENTER).angle()
+	var ta := (target - CENTER).angle()
+	var dA := wrapf(ta - fa, -PI, PI)
+	if absf(absf(dA) - PI) < 0.08:
+		dA = absf(dA) * sgn
+	seeders.append({"b": b, "fa": fa, "dA": dA, "fr": from.distance_to(CENTER), "tr": target.distance_to(CENTER),
+		"to": target, "t": 0.0, "spd": spd, "r": r, "dmg": dmg, "style": style})
+
+
+func seeder_pos(sd: Dictionary, u: float) -> Vector2:
+	var ang: float = float(sd.fa) + float(sd.dA) * u
+	var rad: float = lerpf(float(sd.fr), float(sd.tr), u) + SEED_BULGE * sin(PI * u)
+	var q: Vector2 = CENTER + Vector2.from_angle(ang) * rad
+	return q.clamp(Vector2(4, 4), Vector2(L - 4, L - 4))
+
+
+func _update_seeders(sd: float) -> void:
+	for e in seeders.duplicate():
+		e.t = float(e.t) + sd
+		if float(e.t) < SEED_SEC + SEED_HOLD:
+			continue
+		seeders.erase(e)
+		var b = e.b
+		if not is_instance_valid(b) or b.dying or not alive or finished or not _xf.is_empty():
+			continue
+		var at: Vector2 = e.to
+		fx.ring((at * K).round(), 1, 6, 0.2, Pal.WHITE, 1.0, 1.0)
+		spawn_enemy_shot(at, (CENTER - at).normalized(), float(e.spd), float(e.dmg), float(e.r), "boss", str(e.style))
 ## Boss.fair planner: arrivals [time on fight_clock, angle_deg] committed
 ## by fair bosses' attacks.
 var fair_ledger := []
@@ -1544,10 +1629,16 @@ func spawn_enemy_shot(p: Vector2, dirv: Vector2, speed: float, dmg: float, r: fl
 	var sh := {"lp": p, "dir": dirv, "speed": speed, "dmg": dmg, "r": r, "kind": kind, "trail": [], "style": style, "spin": randf() * TAU}
 	if style == "seed_mine":
 		sh.hang = MINE_HANG_SEC
+	if style != "":
+		sh.ghost = []
+		sh.ghost_t = 0.0
+	if style == "wave_pulse":
+		sh.base = p
+		sh.wt = 0.0
 	shots.append(sh)
 	var sp := (p * K).round()
 	match style:
-		"relay_pulse", "seed_mine":
+		"relay_pulse", "seed_mine", "wave_pulse":
 			fx.burst(sp, 6, [Pal.GLOW, Pal.WHITE], Vector2(15, 40), Vector2(0.1, 0.25))
 			Sfx.play("enemy_shoot", randf_range(1.2, 1.3), -10.0)
 		"rock_shard":
@@ -1573,7 +1664,7 @@ func _mine_tick(s: Dictionary, sd: float) -> bool:
 	for k in MINE_SHARDS:
 		var off := deg_to_rad(MINE_SPREAD_DEG) * (k - (MINE_SHARDS - 1) / 2.0)
 		var dirv := Vector2.from_angle(base + off)
-		spawn_enemy_shot(s.lp, dirv, 115.0, float(s.dmg), 6.0, s.kind, "rock_shard")
+		spawn_enemy_shot(s.lp, dirv, 115.0, float(s.dmg), 6.0, s.kind, "wave_pulse")
 	fx.ring((s.lp * K).round(), 1.0, 9.0, 0.3, Pal.GLOW, 1.0, 1.0)
 	Sfx.play("pop", 0.8, -6.0)
 	return true
@@ -1582,12 +1673,28 @@ func _mine_tick(s: Dictionary, sd: float) -> bool:
 func _update_shots(delta: float) -> void:
 	var sd := delta * pace()
 	fight_clock += sd
+	_update_seeders(sd)
 	var area := Rect2(Vector2.ZERO, Vector2(L, L))
 	for s in shots.duplicate():
 		s.trail.push_front(s.lp)
 		if s.trail.size() > 4:
 			s.trail.pop_back()
-		s.lp += s.dir * s.speed * sd
+		if s.has("base"):
+			# weaving: a sine across its line, fading out over the last
+			# 70 px so it lands where it was aimed
+			s.base += s.dir * s.speed * sd
+			s.wt = float(s.wt) + sd
+			var env := clampf((Vector2(s.base).distance_to(CENTER) - PLAYER_RADIUS) / 70.0, 0.0, 1.0)
+			s.lp = Vector2(s.base) + Vector2(-s.dir.y, s.dir.x) * WAVE_AMP * env * sin(float(s.wt) * WAVE_HZ * TAU)
+		else:
+			s.lp += s.dir * s.speed * sd
+		if s.has("ghost"):
+			s.ghost_t = float(s.ghost_t) + sd
+			if float(s.ghost_t) >= GHOST_EVERY:
+				s.ghost_t = 0.0
+				s.ghost.push_front(s.lp)
+				if s.ghost.size() > GHOST_N:
+					s.ghost.pop_back()
 		s.spin = float(s.get("spin", 0.0)) + sd * 6.0
 		if str(s.get("style", "")) == "seed_mine" and _mine_tick(s, sd):
 			shots.erase(s)
@@ -1805,6 +1912,7 @@ func begin_boss_transform(b: Boss, tr: Dictionary) -> void:
 	for sh in shots:
 		fx.burst((Vector2(sh.lp) * K).round(), 4, [Pal.WHITE, Pal.STEEL], Vector2(10, 30), Vector2(0.1, 0.25))
 	shots.clear()
+	seeders.clear()
 	fair_ledger.clear()
 	beam = {}
 	freeze = 0.0
@@ -3087,6 +3195,8 @@ class ShotLayer extends Node2D:
 			draw_rect(Rect2(p - Vector2(1, 1), Vector2(2, 2)), Pal.EMBER)
 			var flame: Vector2 = (p + back * (4.0 + randf() * 2.0)).round()
 			draw_rect(Rect2(flame, Vector2.ONE), Pal.LEMON)
+		for e in m.seeders:
+			_draw_seeder(e, K)
 		for s in m.shots:
 			if str(s.get("style", "")) != "":
 				_draw_styled(s, K)
@@ -3108,6 +3218,31 @@ class ShotLayer extends Node2D:
 			draw_rect(Rect2(p - Vector2(0, 1), Vector2(1, 1)), Pal.WHITE)
 
 
+	func _draw_seeder(e: Dictionary, K: float) -> void:
+		var ca := Access.colour_assist()
+		var col: Color = Pal.LEMON if ca else (Pal.GLOW if str(e.style) != "wave_pulse" else Pal.FROST.lerp(Pal.GLOW, 0.4))
+		var u := clampf(float(e.t) / m.SEED_SEC, 0.0, 1.0)
+		# the line: a tail behind the head that thins and fades
+		var steps := 10
+		var u0 := maxf(0.0, u - 0.45)
+		if float(e.t) > m.SEED_SEC:
+			# stopped: the tail draws in to the node
+			u0 = lerpf(u0, 1.0, clampf((float(e.t) - m.SEED_SEC) / m.SEED_HOLD, 0.0, 1.0))
+		var prev: Vector2 = (m.seeder_pos(e, u0) * K).round()
+		for k in range(1, steps + 1):
+			var uk := lerpf(u0, u, float(k) / steps)
+			var q: Vector2 = (m.seeder_pos(e, uk) * K).round()
+			var f := float(k) / steps
+			draw_line(prev, q, Color(col, 0.25 + 0.6 * f), 1.0 + f)
+			prev = q
+		draw_rect(Rect2(prev - Vector2(1, 1), Vector2(3, 3)), Pal.WHITE)
+		if float(e.t) > m.SEED_SEC:
+			# the node: pulses brighter as the shot is about to drop out of it
+			var h := clampf((float(e.t) - m.SEED_SEC) / m.SEED_HOLD, 0.0, 1.0)
+			var at: Vector2 = (Vector2(e.to) * K).round()
+			draw_arc(at, 2.0 + 3.0 * (1.0 - h), 0.0, TAU, 12, Color(col, 0.5 + 0.5 * h), 1.0)
+			draw_rect(Rect2(at - Vector2(1, 1), Vector2(3, 3)), col.lerp(Pal.WHITE, h))
+
 	func _draw_styled(s: Dictionary, K: float) -> void:
 		## The Terra Virex shot styles (Mission.SHOT_STYLES). Colour assist
 		## keeps each shape and draws it in yellow on a dark rim.
@@ -3116,10 +3251,18 @@ class ShotLayer extends Node2D:
 		var dirv: Vector2 = s.dir
 		var nrm := Vector2(-dirv.y, dirv.x)
 		var fl := int(Time.get_ticks_msec() / 60) % 2 == 0
+		# after-images: fading, shrinking copies of its glow along its path
+		var gcol: Color = Pal.LEMON if ca else (Pal.FROST.lerp(Pal.GLOW, 0.4) if str(s.style) == "wave_pulse" else (Pal.WOOD if str(s.style) == "rock_shard" else Pal.GLOW))
+		var gs: Array = s.get("ghost", [])
+		for i in gs.size():
+			var gq: Vector2 = (Vector2(gs[i]) * K).round()
+			var gk := 1.0 - float(i + 1) / (gs.size() + 1)
+			draw_circle(gq, 1.0 + 2.2 * gk, Color(gcol, 0.45 * gk))
 		match str(s.style):
-			"relay_pulse":
+			"relay_pulse", "wave_pulse":
 				# an arc bowed toward where it's going, with a faint echo behind
-				var col := Pal.LEMON if ca else Pal.GLOW
+				# (the weaving wave pulse in a paler, colder light)
+				var col := Pal.LEMON if ca else (Pal.GLOW if str(s.style) == "relay_pulse" else Pal.FROST.lerp(Pal.GLOW, 0.4))
 				for k in range(-4, 5):
 					var q: Vector2 = p + nrm * k - dirv * (absf(k) * absf(k) * 0.12)
 					if ca:

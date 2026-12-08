@@ -207,6 +207,65 @@ static func drone(kind: String, d: int, look: int, frame: int) -> PixBuf:
 				var rr := r * (0.15 + t * 0.75)
 				b.pset(int(c.x + cos(a) * rr), int(c.y + sin(a) * rr * 0.92), Pal.shade(body).lerp(Pal.BLUE, 0.3))
 			eye_r = maxf(1.6, r * 0.26)
+		"aegis_drone":
+			# an Aegis Relay bay ship: a stubby armoured gunmetal hull with
+			# twin engine pods down its flanks, a canopy at the bow and engine
+			# glows at the stern; it noses at the planet (dir). Lit like the
+			# warship: each part a rounded body in the four house bands.
+			var hull := Pal.STEEL.lerp(Pal.SLATE, 0.55)
+			var nrm := Vector2(-dir.y, dir.x)
+			var l3 := PixBuf.LIGHT.normalized()
+			var P := func(u: float, v: float) -> Vector2: return c + dir * (u * r) + nrm * (v * r)
+			# fills a polygon shaded as a rounded body: curved across (nrm)
+			# about centre v0, and bevelled at its fore and aft ends
+			var lit := func(pts: Array, cc: Color, v0: float, half_w: float, u0: float, u1: float) -> void:
+				var mn := Vector2(INF, INF)
+				var mx := Vector2(-INF, -INF)
+				for q in pts:
+					mn = mn.min(q)
+					mx = mx.max(q)
+				for py in range(maxi(0, floori(mn.y)), mini(b.h, ceili(mx.y) + 1)):
+					for px in range(maxi(0, floori(mn.x)), mini(b.w, ceili(mx.x) + 1)):
+						if PixBuf._inside(pts, px + 0.5, py + 0.5):
+							var o := Vector2(px + 0.5, py + 0.5) - c
+							var sv := clampf((o.dot(nrm) / r - v0) / half_w, -1.0, 1.0)
+							var su := o.dot(dir) / r
+							var bev := clampf((su - u1 + 0.3) / 0.3, 0.0, 1.0) - clampf((u0 + 0.3 - su) / 0.3, 0.0, 1.0)
+							var n3 := Vector3(nrm.x * sv * 0.8 + dir.x * bev * 0.5, nrm.y * sv * 0.8 + dir.y * bev * 0.5, 1.0).normalized()
+							b.img.set_pixel(px, py, Pal.band(cc, n3.dot(l3) * 1.25 - 0.05))
+			# sleek: a long tapered needle with slim nacelles flush to its
+			# flanks, swept fins at the stern, engine glows behind
+			for sgn in [-1.0, 1.0]:
+				var g: Vector2 = P.call(-1.02 - 0.14 * f, 0.36 * sgn)
+				b.rect(g.x - 0.5, g.y - 0.5, 1.5, 1.5, Pal.GLOW.lerp(Pal.WHITE, 0.35 if f == 0.0 else 0.0))
+			for sgn in [-1.0, 1.0]:
+				# a swept fin off the stern
+				b.poly([P.call(-0.45, 0.3 * sgn), P.call(-0.95, 0.62 * sgn), P.call(-0.8, 0.3 * sgn)], Pal.deep(hull))
+				# the nacelle, tapered to a point at the front
+				lit.call([P.call(0.2, 0.3 * sgn), P.call(-0.92, 0.24 * sgn), P.call(-0.92, 0.48 * sgn), P.call(-0.3, 0.46 * sgn)], hull.lerp(Pal.SLATE, 0.3), 0.36 * sgn, 0.3, -0.92, 0.2)
+				var nz: Vector2 = P.call(-0.9, 0.36 * sgn)
+				b.pset(int(round(nz.x)), int(round(nz.y)), Pal.STEEL.lerp(Pal.WHITE, 0.3))
+			# the hull: a needle from a sharp nose to a squared stern
+			var hp := [P.call(1.15, 0.0), P.call(0.5, 0.16), P.call(-0.3, 0.26), P.call(-0.9, 0.2), P.call(-0.9, -0.2), P.call(-0.3, -0.26), P.call(0.5, -0.16)]
+			lit.call(hp, hull, 0.0, 0.5, -0.9, 1.15)
+			# a bright spine line and a seam
+			var s0: Vector2 = P.call(-0.75, 0.0)
+			var s1: Vector2 = P.call(0.3, 0.0)
+			b.line(int(round(s0.x)), int(round(s0.y)), int(round(s1.x)), int(round(s1.y)), Pal.hi(hull))
+			var a0: Vector2 = P.call(-0.35, -0.2)
+			var a1: Vector2 = P.call(-0.35, 0.2)
+			b.line(int(round(a0.x)), int(round(a0.y)), int(round(a1.x)), int(round(a1.y)), Pal.shade(hull))
+			# the canopy, set forward on the needle
+			var ck: Vector2 = P.call(0.5, 0.0)
+			b.rect(ck.x - 0.5, ck.y - 0.5, 1.5, 1.5, Pal.NAVY.lerp(Pal.INK, 0.2))
+			b.pset(int(round(ck.x)), int(round(ck.y)), Pal.FROST)
+			# running lights on the fin tips, blinking in turn
+			for sgn in [-1.0, 1.0]:
+				var pt: Vector2 = P.call(-0.92, 0.6 * sgn)
+				var on := (int(f) + (1 if sgn > 0 else 0)) % 2 == 0
+				b.pset(int(round(pt.x)), int(round(pt.y)), Pal.GLOW if on else Pal.SLATE)
+			b.outline()
+			return b
 		_:
 			# drone_basic: a round watcher with stubby fins
 			var body := Pal.STONE.lerp(Pal.LILAC, 0.3)
@@ -346,8 +405,9 @@ static func warship(art: Dictionary, col: Color, d: int, heading: int, frame: in
 	var dish := clampf(float(pose.get("dish", 1.0)), 0.0, 1.0)
 	var hull := col
 	var trim := Pal.STEEL
-	var panel := Pal.TEAL.lerp(Pal.PINE, 0.35)
-	var light := Pal.GLOW
+	# gunmetal grays, with Virex green kept to the running lights and glows
+	var panel := Pal.SLATE.lerp(Pal.STEEL, 0.35)
+	var light := Pal.GLOW.lerp(Pal.FROST, 0.55)
 	var l3 := PixBuf.LIGHT.normalized()
 	# a filled polygon lit like a long rounded hull: the normal tilts across
 	# the ship (side axis), so one flank catches the light and the other falls
@@ -381,7 +441,8 @@ static func warship(art: Dictionary, col: Color, d: int, heading: int, frame: in
 			poly.call(stub, panel.lerp(Pal.INK, 0.3))
 			continue
 		# swept back like a gunship's, not square like a satellite's
-		var reach := lerpf(0.16, 0.38, wings)
+		# kept inside the bow shield's dome (Boss.FrontShield, radius 0.6)
+		var reach := lerpf(0.14, 0.27, wings)
 		var root_u0 := -0.26
 		var root_u1 := 0.04
 		var tip_u0 := lerpf(-0.24, -0.38, wings)
@@ -394,13 +455,13 @@ static func warship(art: Dictionary, col: Color, d: int, heading: int, frame: in
 				var t := k / 4.0
 				var a: Vector2 = P.call(lerpf(root_u0, tip_u0, t), lerpf(0.1, reach, t) * sgn)
 				var e: Vector2 = P.call(lerpf(root_u1, tip_u1, t), lerpf(0.1, reach, t) * sgn)
-				b.line(int(a.x), int(a.y), int(e.x), int(e.y), Pal.PINE.lerp(Pal.INK, 0.3))
+				b.line(int(a.x), int(a.y), int(e.x), int(e.y), Pal.SLATE.lerp(Pal.INK, 0.4))
 			var spar_a: Vector2 = P.call((root_u0 + root_u1) * 0.5, 0.1 * sgn)
 			var spar_e: Vector2 = P.call((tip_u0 + tip_u1) * 0.5, reach * sgn)
 			b.line(int(spar_a.x), int(spar_a.y), int(spar_e.x), int(spar_e.y), trim.lerp(Pal.INK, 0.2))
 		var tip: Vector2 = P.call((tip_u0 + tip_u1) * 0.5, reach * sgn)
 		var blink := (frame + (1 if sgn > 0.0 else 3)) % 4 < 2
-		b.rect(tip.x - 0.5, tip.y - 0.5, 1.5, 1.5, light if blink else Pal.SAGE)
+		b.rect(tip.x - 0.5, tip.y - 0.5, 1.5, 1.5, Pal.GLOW if blink else Pal.STEEL)
 	# the engine block at the stern
 	lit.call(quad.call(-0.46, -0.3, -0.19, 0.19), trim.lerp(hull, 0.3), 0.19 * L, P.call(-0.38, 0.0))
 	for v in [-0.13, 0.0, 0.13]:
@@ -435,8 +496,8 @@ static func warship(art: Dictionary, col: Color, d: int, heading: int, frame: in
 		b.pset(int(wp.x), int(wp.y), Pal.SYNC.lerp(Pal.WHITE, 0.3) if (frame + int(v * 100.0)) % 3 != 0 else Pal.SYNC)
 	# twin relay prongs flanking the dish: the colony array's emitters, now guns
 	for sgn in [-1.0, 1.0]:
-		lit.call([P.call(0.26, 0.06 * sgn), P.call(0.5, 0.075 * sgn), P.call(0.5, 0.105 * sgn), P.call(0.26, 0.13 * sgn)], trim, 0.035 * L, P.call(0.38, 0.09 * sgn))
-		var tipg: Vector2 = P.call(0.5, 0.09 * sgn)
+		lit.call([P.call(0.26, 0.06 * sgn), P.call(0.46, 0.075 * sgn), P.call(0.46, 0.105 * sgn), P.call(0.26, 0.13 * sgn)], trim, 0.035 * L, P.call(0.36, 0.09 * sgn))
+		var tipg: Vector2 = P.call(0.46, 0.09 * sgn)
 		b.rect(tipg.x - 1, tipg.y - 1, 2.5, 2.5, light if frame % 2 == 0 else light.lerp(Pal.WHITE, 0.5))
 	# the relay dish at the bow, on a short mast; stowed it folds flat
 	var mast_u := 0.36 + 0.06 * dish
