@@ -1,5 +1,12 @@
 # Patch Notes
 
+## 2026-12-08 11:23 EST — `feature_remove_block_popup` (v0.88.0)
+
+Blocking a shot no longer pops 'BLOCK' text up near the planet.
+
+- The floating BLOCK / BLOCK xN popup is gone. Blocks still flash the shield ring, throw sparks, play their sound, and count toward the BLOCK streak in the score panel.
+- Code: `scripts/mission.gd` drops `_block_popup` and its merge state from `_block_fx`; the `PK_TEST=blockpop` autotest is removed.
+
 ## 2026-12-08 11:14 EST — `bugfix_block_popups_stack_into_garbled_text` (v0.87.1)
 
 Blocking several shots at once now shows one readable popup that counts up, instead of a pile of overlapping 'BLOCK' text.
