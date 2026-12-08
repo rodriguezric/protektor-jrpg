@@ -1,5 +1,17 @@
 # Patch Notes
 
+## 2026-12-08 10:14 EST — `feature_aegis_relay_virex_projectiles` (v0.85.0)
+
+The Aegis Relay fires its own Terra Virex projectiles now, each with its own shape, instead of generic enemy bolts.
+
+- Relay pulse: a green-white arc of the colony array's signal, bowed toward you. Its main volleys and strafing broadsides fire these.
+- Rock shard: a tumbling brown chunk of asteroid flung by its tractor array, with a dark edge so it never looks like a star.
+- Seed mine (phase 3): a slow leafy pod that drifts in, stops, and hangs with its light blinking faster and faster, then pops into a fan of three rock shards. You get over a second to turn.
+- Drone spark: a small, fast streak, ready for the drones in a later update.
+- Your shield blocks every one of them, like every boss shot, with a matching pop. Each is told apart by shape, not just colour, and Colour assist keeps the shapes. None of them flies faster than the old boss bolts.
+- The other bosses' shots are unchanged.
+- Code: `scripts/mission.gd` `SHOT_STYLES`, `spawn_enemy_shot(..., style)`, `_mine_tick` and `ShotLayer._draw_styled`; `scripts/boss.gd` `_shoot_from(..., style)`, with styled shots capped at `SHOT_MAX_SPEED` 190, and attacks or strafes choosing a style with `shot` in `data/bosses.json`. Autotest: `PK_TEST=shotstyles` (block and hit for each style, mine hang and pop, colour-assist screenshots).
+
 ## 2026-12-08 10:10 EST — `feature_aegis_relay_movement_patterns` (v0.84.0)
 
 The Aegis Relay flies like a warship now, not just circling the planet: strafing runs, close passes, warp jumps and broadsides.

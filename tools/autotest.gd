@@ -2387,6 +2387,9 @@ func _run(scenario: String) -> void:
 		"bossmoves":
 			await _bossmoves()
 			get_tree().quit()
+		"shotstyles":
+			await _shotstyles()
+			get_tree().quit()
 		"mission":
 			var lv := OS.get_environment("PK_LEVEL")
 			if lv == "":
@@ -5117,3 +5120,80 @@ func _bossmoves() -> void:
 		for k in tells:
 			pcheck("bossmoves: phase %d %s telegraphed %.2fs" % [i, k, tells[k]], float(tells[k]) >= (0.58 if k == "dive" else 0.78))
 	print("[bossmoves] done, %d failed" % pad_fails.size())
+
+
+func _shotstyles() -> void:
+	## Terra Virex shot styles: each style in flight (screenshots at 1x, and a
+	## 4x crop, normal and colour assist), each one blocked by the shield
+	## (no damage) and each one landing when the shield faces away (damage),
+	## and a seed mine hanging, then popping into shards.
+	Game.player_name = "Tester"
+	Game.chapter = "hub"
+	Game.testing = true
+	Game.dev_god = false
+	var d: Dictionary = main.boss_fight_data("aegis_relay", false)
+	d.events = []   # an empty arena
+	main.start_mission(str(d.level_id), true, false, null, d)
+	var m := await _wait_running(60.0)
+	for ca in [false, true]:
+		Game.settings.colour_assist = ca
+		m.shots.clear()
+		var i := 0
+		for st in m.SHOT_STYLES:
+			var ang := -PI * 0.75 + i * 0.5
+			var p: Vector2 = m.CENTER + Vector2.from_angle(ang) * 90.0
+			m.spawn_enemy_shot(p, (m.CENTER - p).normalized(), 0.0 if st != "seed_mine" else 0.0, 1.0, 6.0, "boss", st)
+			i += 1
+		m.shots[1].lp = m.CENTER + Vector2.from_angle(-PI * 0.75 + 0.5) * 90.0
+		await rwait(0.3)
+		await shot("shotstyles%s" % ("_assist" if ca else ""))
+		var img := get_viewport().get_texture().get_image()
+		var crop := img.get_region(Rect2i(Vector2i(m.ARENA.position) + Vector2i(30, 30), Vector2i(116, 70)))
+		crop.resize(crop.get_width() * 4, crop.get_height() * 4, Image.INTERPOLATE_NEAREST)
+		crop.save_png("%s/shotstyles_4x%s.png" % [out, "_assist" if ca else ""])
+	Game.settings.colour_assist = false
+	m.shots.clear()
+	# blocked: the shield (the Protektor's back) toward the shot; hit: the gun toward it
+	for st in m.SHOT_STYLES:
+		if st == "seed_mine":
+			continue
+		for blocked in [true, false]:
+			var dirv := Vector2.from_angle(0.3)
+			var p: Vector2 = m.CENTER - dirv * 70.0
+			m.facing = dirv if blocked else -dirv
+			var hp0: float = m.hp + m.red_hp
+			var b0: int = m.block_count
+			m.spawn_enemy_shot(p, dirv, 120.0, 1.0, 6.0, "boss", st)
+			var t := 0.0
+			while not m.shots.is_empty() and t < 2.0:
+				m.facing = dirv if blocked else -dirv
+				await get_tree().process_frame
+				t += get_process_delta_time()
+			if blocked:
+				pcheck("shotstyles: %s blocked by the shield" % st, m.block_count > b0 and is_equal_approx(m.hp + m.red_hp, hp0))
+			else:
+				pcheck("shotstyles: %s lands when not blocked" % st, m.hp + m.red_hp < hp0)
+			m.hp = m.MAX_HP
+			await rwait(1.6)
+	# a seed mine: drifts in, hangs (no shards yet), then pops into shards
+	var mp: Vector2 = m.CENTER + Vector2(0, -200)
+	m.spawn_enemy_shot(mp, Vector2.DOWN, 80.0, 1.0, 6.0, "boss", "seed_mine")
+	var t2 := 0.0
+	var hung := false
+	var popped := false
+	var shards := 0
+	while t2 < 4.0:
+		await get_tree().process_frame
+		t2 += get_process_delta_time()
+		m.facing = Vector2.UP   # face it: the gun, no shield, so nothing is blocked early
+		var mines: Array = m.shots.filter(func(x): return str(x.get("style", "")) == "seed_mine")
+		if not mines.is_empty() and mines[0].speed == 0.0 and not hung:
+			hung = true
+			await shot("shotstyles_mine_hang")
+		if mines.is_empty() and hung and not popped:
+			popped = true
+			shards = m.shots.filter(func(x): return str(x.get("style", "")) == "rock_shard").size()
+			await rwait(0.15)
+			await shot("shotstyles_mine_pop")
+	pcheck("shotstyles: seed mine hangs, then pops into %d shards" % shards, hung and popped and shards == m.MINE_SHARDS)
+	print("[shotstyles] done, %d failed" % pad_fails.size())

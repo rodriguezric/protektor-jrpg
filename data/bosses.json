@@ -219,7 +219,8 @@
 							"tell": 1.0,
 							"shots": 3,
 							"speed": 150,
-							"first": 0.2
+							"first": 0.2,
+							"shot": "relay_pulse"
 						},
 						{
 							"type": "weave",
@@ -244,7 +245,8 @@
 						"width_deg": 60,
 						"offset_deg": 180,
 						"speed": 170,
-						"tell": 0.5
+						"tell": 0.5,
+						"shot": "relay_pulse"
 					},
 					{
 						"type": "volley",
@@ -252,8 +254,9 @@
 						"first": 4.0,
 						"n": 2,
 						"gap": 0.35,
-						"speed": 200,
-						"tell": 0.6
+						"speed": 185,
+						"tell": 0.6,
+						"shot": "relay_pulse"
 					}
 				]
 			},
@@ -297,7 +300,8 @@
 							"tell": 0.9,
 							"shots": 4,
 							"speed": 160,
-							"first": 0.2
+							"first": 0.2,
+							"shot": "relay_pulse"
 						}
 					]
 				},
@@ -315,7 +319,8 @@
 						"width_deg": 100,
 						"offset_deg": 180,
 						"speed": 170,
-						"tell": 0.5
+						"tell": 0.5,
+						"shot": "rock_shard"
 					},
 					{
 						"type": "spin_stream",
@@ -325,7 +330,8 @@
 						"gap": 0.45,
 						"deg_per_sec": 70,
 						"offset_deg": 180,
-						"speed": 180
+						"speed": 180,
+						"shot": "relay_pulse"
 					}
 				]
 			},
@@ -362,7 +368,8 @@
 							"tell": 0.9,
 							"shots": 4,
 							"speed": 165,
-							"first": 0.2
+							"first": 0.2,
+							"shot": "relay_pulse"
 						},
 						{
 							"type": "warp",
@@ -395,16 +402,18 @@
 						"width_deg": 110,
 						"offset_deg": 180,
 						"speed": 180,
-						"tell": 0.4
+						"tell": 0.4,
+						"shot": "rock_shard"
 					},
 					{
 						"type": "volley",
 						"every": 4.5,
 						"first": 3.0,
 						"n": 3,
-						"gap": 0.3,
-						"speed": 210,
-						"tell": 0.5
+						"gap": 0.5,
+						"speed": 80,
+						"tell": 0.5,
+						"shot": "seed_mine"
 					},
 					{
 						"type": "adds",
