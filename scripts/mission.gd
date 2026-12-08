@@ -77,6 +77,21 @@ var facing := Vector2.UP
 var speed_scale := 1.0
 var _dev_tag: Label
 var dev_god_hits := 0
+## Spawn positions draw from their own RNG so ./run_mission's timeline jumps
+## (DevPanel) replay a run with the same seed and get the same spawns.
+var spawn_rng := RandomNumberGenerator.new()
+## [level_t, spawn position] of each spawn in ./run_mission sessions (autotest checks replays).
+var dev_spawn_log: Array = []
+## ./run_mission timeline jump: fast-forwarding to a time (see _dev_catch_up).
+var _dev_catching := false
+var _dev_fps := 0
+var _dev_vsync := DisplayServer.VSYNC_ENABLED
+## Catch-up runs the mission this many times faster, muted, behind a cover.
+const DEV_CATCHUP_SCALE := 16.0
+## During catch-up, a threat still alive this many mission seconds after it
+## appeared is destroyed (standing in for the player shooting it), so holds
+## (wait_until_clear) don't stall the skip.
+const DEV_CATCHUP_KILL_AFTER := 4.0
 
 
 func pace() -> float:
@@ -241,6 +256,15 @@ func setup(p_level: String, p_arcade: bool, p_intro: bool, p_data: Dictionary = 
 		block_reach = PLAYER_RADIUS + EXT_SHIELD_REACH
 		shot_block_r = BLOCK_RADIUS + EXT_SHIELD_REACH
 	data = p_data
+	if DevPanel.enabled():
+		# a fresh run gets a new seed; a timeline jump replays the last one
+		if Game.dev_jump < 0.0:
+			Game.dev_seed = randi()
+		spawn_rng.seed = Game.dev_seed
+		if Game.dev_jump >= 0.0:
+			AudioServer.set_bus_mute(0, true)   # silent from the first frame of the replay
+	else:
+		spawn_rng.randomize()
 	_load()
 	_build()
 	if play_intro:
@@ -533,6 +557,12 @@ func run() -> Dictionary:
 	update_dev_tag()
 	_set_mood("")
 	_build_pilot_script()
+	if DevPanel.enabled():
+		if Game.dev_jump >= 0.0:
+			var to := Game.dev_jump
+			Game.dev_jump = -1.0
+			await _dev_catch_up(to)
+		Engine.time_scale = Game.dev_speed
 	if not _done_sig:
 		await mission_done
 	return _result
@@ -629,6 +659,8 @@ var _intro_running := false
 
 func _exit_tree() -> void:
 	Engine.time_scale = 1.0
+	if _dev_catching:
+		_dev_restore()
 
 
 func _intro() -> void:
@@ -1309,6 +1341,8 @@ func _spawn(e: Dictionary) -> void:
 			th.move_speed = th.move_speed * dist / ref
 	threat_root.add_child(th)
 	threats.append(th)
+	if DevPanel.enabled():
+		dev_spawn_log.append([snappedf(level_t, 0.01), th.lp.round(), kind])
 
 
 func _margin(kind: String) -> float:
@@ -1346,12 +1380,12 @@ func _spawn_pos(e: Dictionary, side: String, kind: String) -> Vector2:
 	}
 	var r: Array = [-1.0, 1.0]
 	if s == "random_left_right":
-		r = [0.5, 1.0] if randf() < 0.5 else [-1.0, -0.5]
+		r = [0.5, 1.0] if spawn_rng.randf() < 0.5 else [-1.0, -0.5]
 	elif s == "random_top_bottom" or s == "random_top_down":
-		r = [-0.5, 0.0] if randf() < 0.5 else [0.0, 0.5]
+		r = [-0.5, 0.0] if spawn_rng.randf() < 0.5 else [0.0, 0.5]
 	elif ranges.has(s):
 		r = ranges[s]
-	var ang := randf_range(r[0] * PI, r[1] * PI)
+	var ang := spawn_rng.randf_range(r[0] * PI, r[1] * PI)
 	return _edge_point(Vector2(cos(ang), sin(ang)), margin)
 
 
@@ -2312,8 +2346,88 @@ func _dev_panel() -> void:
 	## ./run_mission's backtick debug panel (DevPanel). Pauses like the pause menu.
 	paused = true
 	Sfx.play("confirm")
-	await DevPanel.open(self)
+	Engine.time_scale = 1.0   # the panel's own blink and key repeat at normal speed
+	var jump: float = await DevPanel.open(self)
+	if jump >= 0.0:
+		dev_jump(jump)
+		return
+	Engine.time_scale = Game.dev_speed
 	paused = false
+
+
+func dev_end_time() -> float:
+	## The timeline's length for the panel's slider: its last event, or the
+	## mission's target duration if that is later.
+	var t := float(data.get("target_duration_sec", 0.0))
+	for e in timeline:
+		t = maxf(t, float(e.get("time", 0.0)))
+	return maxf(t, 1.0)
+
+
+func dev_jump(t: float) -> void:
+	## Restarts this mission (no intro, same spawn seed) and fast-forwards to
+	## mission time t. ./run_mission's loop starts the replay.
+	print("[run_mission] jump to %s" % DevPanel.clock(t))
+	Game.dev_jump = maxf(0.0, t)
+	running = false
+	finished = true
+	_finish("dev_jump")
+
+
+func _dev_catch_up(target: float) -> void:
+	## Plays the mission at DEV_CATCHUP_SCALE, muted, behind a cover and in god
+	## mode until level_t reaches target. Threats are cleared after
+	## DEV_CATCHUP_KILL_AFTER s so holds pass. The final boss stops the skip
+	## where it would be fought; a mini-boss does unless the target is past it.
+	_dev_catching = true
+	var god := Game.dev_god
+	Game.dev_god = true
+	AudioServer.set_bus_mute(0, true)
+	var cover := ColorRect.new()
+	cover.color = Pal.INK
+	cover.set_anchors_preset(Control.PRESET_FULL_RECT)
+	cover.z_index = 100
+	add_child(cover)
+	var lab := Art.shadow_label("", Pal.SYNC)
+	cover.add_child(lab)
+	_dev_fps = Engine.max_fps
+	_dev_vsync = DisplayServer.window_get_vsync_mode()
+	Engine.max_fps = 0
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	Engine.time_scale = DEV_CATCHUP_SCALE
+	var started := Time.get_ticks_msec()
+	while is_inside_tree() and alive and not finished and level_t < target:
+		var at_boss := false
+		for th in threats.duplicate():
+			if not is_instance_valid(th) or th.dying:
+				continue
+			if not th.has_meta("dev_born"):
+				th.set_meta("dev_born", level_t)
+			var born := float(th.get_meta("dev_born"))
+			# a final boss always stops the skip (killing it would end the
+			# mission); a mini-boss does when the target is at its entrance
+			if th is Boss and (not th.is_mini or target < born + 1.0):
+				at_boss = at_boss or _hold == 0   # entrance done: fight it from here
+				continue
+			if level_t - born > DEV_CATCHUP_KILL_AFTER:
+				th.die(false)
+		if at_boss or Time.get_ticks_msec() - started > 60000:
+			break
+		lab.text = "SKIPPING TO %s   %s" % [DevPanel.clock(target), DevPanel.clock(level_t)]
+		lab.position = Vector2(160 - Art.text_width(lab.text) / 2.0, 86)
+		await get_tree().process_frame
+	print("[run_mission] caught up to %s in %.1f s" % [DevPanel.clock(level_t), (Time.get_ticks_msec() - started) / 1000.0])
+	Game.dev_god = god
+	_dev_restore()
+	cover.queue_free()
+
+
+func _dev_restore() -> void:
+	_dev_catching = false
+	Engine.time_scale = 1.0
+	Engine.max_fps = _dev_fps
+	DisplayServer.window_set_vsync_mode(_dev_vsync)
+	AudioServer.set_bus_mute(0, false)
 
 
 func update_dev_tag() -> void:
@@ -2322,7 +2436,7 @@ func update_dev_tag() -> void:
 	var on := Game.dev_god and DevPanel.enabled()
 	if on and _dev_tag == null:
 		_dev_tag = Art.shadow_label("GOD", Pal.EMBER)
-		_dev_tag.position = ARENA.position + Vector2(3, 2)
+		_dev_tag.position = Vector2(ARENA.position.x + 3, ARENA.end.y - 11)   # bottom-left: the boss bar uses the top
 		_dev_tag.z_index = 50
 		add_child(_dev_tag)
 	if _dev_tag:
