@@ -163,14 +163,6 @@ func music_volume(db: float, t: float = 0.5) -> void:
 			create_tween().tween_property(m, "volume_db", db, t)
 
 
-func music_pitch(pitch: float, t: float = 1.0) -> void:
-	## Speeds the playing music up (and its pitch with it): a boss theme
-	## stepping up in intensity as the fight goes on. 1.0 = normal.
-	for m in [music_a, music_b]:
-		if m.playing:
-			create_tween().tween_property(m, "pitch_scale", pitch, t)
-
-
 func stop_music(fade: float = 1.0) -> void:
 	music("", fade)
 

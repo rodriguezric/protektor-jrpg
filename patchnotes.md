@@ -1,5 +1,20 @@
 # Patch Notes
 
+## 2026-12-08 15:21 EST — `feature_aegis_relay_iteration` (v0.89.0)
+
+A hands-on polish pass on the Aegis Relay: it looks and fights like one warship from start to finish.
+
+- **Seed lines:** shots no longer just appear at the arena edge. The Aegis throws glowing lines that arch round the planet, stop as pulsing nodes, and drop shots that come in fast.
+- **Wave pulses** replace the asteroid-like rock shards, including the shards seed mines burst into. They're pale relay pulses that weave side to side and settle onto their line as they near the planet.
+- **After-images:** every Aegis shot leaves a short trail of fading copies.
+- **Bay drones:** sleek gunmetal needle ships with slim nacelles and fins. They come up out of the hangar bays behind the hull, small and dark, and grow and brighten as they drift clear. They're smaller and faster than before and leave mint after-images.
+- **Bow shield:** while the Aegis can't be damaged, a 90° energy shield covers its bow. It snaps up almost at once, and the guns in its nose (volleys, mines, strafe shots) hold fire until it drops. It winks out before each warp and never shows mid-warp.
+- **Facing and distance:** the Aegis turns smoothly to stay nose-on to you and never comes closer than 135 (dives are now short lunges). It no longer pulls in toward the planet during phase transforms.
+- **Look:** gunmetal gray hull and slate wings, with Virex green kept to the running lights. Narrower wings sit behind the shield. The exhaust and the drone-phase vent now match: the hull only blushes, with white steam and orange sparks off the core.
+- **Death:** no power-down whine. The music cuts fast, the screen flashes and jolts, and the camera zooms in close while the Aegis breaks apart in slow motion. Then a final flash and the victory screen.
+- **Music:** the battle theme no longer speeds up each phase (added in v0.87.0, now removed).
+- Code: `scripts/boss.gd` adds `seed_lines`/`seed_speed`, `face_lock`, `min_dist`, `front_shield` with the `FrontShield` drawer, `_bow_shot`/`_edge_shot`, smooth heading (`_head_rest`), the warp `drop` stage and `_warping`; it removes `music_step`. `scripts/mission.gd` adds the seeders (`launch_seeder`), the `wave_pulse` style, shot after-images (ghost), and the death cinematic (`_death_zoom`, `DEATH_SLOWMO`). `scripts/threat.gd` adds `look`/`deploy_sec` and the drone after-images. `scripts/art_mission.gd` draws the `aegis_drone` and recolours the warship. `Sfx.music_pitch` is removed. New autotests: `seedlines`, `deploy`, `droneflight`, `bowshield` (PK_PHASE, PK_WARPONLY), `vent`, `deathcine`, `bossintro`.
+
 ## 2026-12-08 11:23 EST — `feature_remove_block_popup` (v0.88.0)
 
 Blocking a shot no longer pops 'BLOCK' text up near the planet.

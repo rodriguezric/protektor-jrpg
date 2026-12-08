@@ -130,6 +130,19 @@ var spr: Sprite2D
 var mat: ShaderMaterial
 var d := 12
 var vis_kind := "drone_basic"
+## Set by the spawn event: look swaps the art (e.g. aegis_drone);
+## deploy_sec > 0 launches it from a boss's bay: it starts small and dark
+## (far back, inside the hull) and grows and brightens as it drifts out
+## along deploy_vel, untouchable and not yet advancing.
+var look := ""
+var deploy_sec := 0.0
+var deploy_vel := Vector2.ZERO
+var _deploy_t := 0.0
+## after-images (Aegis bay ships): a fading copy of the sprite left behind
+## every GHOST_EVERY seconds while it flies
+const GHOST_EVERY := 0.045
+const GHOST_LIFE := 0.22
+var _ghost_t := 0.0
 var _anim := 0.0
 var _rock_v := 0
 var _rock_spin := 0.0
@@ -145,6 +158,8 @@ func _ready() -> void:
 	vis_kind = "asteroid" if is_asteroid else drone_type
 	if behavior_type == "spiral":
 		vis_kind = "spiral_drone"
+	if look != "":
+		vis_kind = look
 	d = ArtMission.sprite_size("asteroid" if is_asteroid else vis_kind, size)
 	spr = Sprite2D.new()
 	mat = ShaderMaterial.new()
@@ -157,6 +172,10 @@ func _ready() -> void:
 	if not is_asteroid and drone_type == "drone_fast":
 		_spawn_intro = FAST_SPAWN_PORTAL_SEC
 		Sfx.play("portal", randf_range(0.9, 1.15), -14.0)
+	elif deploy_sec > 0.0:
+		_deploy_t = deploy_sec
+		scale = Vector2(0.25, 0.25)
+		spr.modulate = Color(0.35, 0.42, 0.4)
 	elif not is_asteroid:
 		scale = Vector2(0.2, 0.2)
 		create_tween().tween_property(self, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
@@ -186,6 +205,25 @@ func tick(delta: float) -> void:
 		_refresh_sprite()
 		sync_pos()
 		return
+	if _deploy_t > 0.0:
+		_deploy_t = maxf(0.0, _deploy_t - sd)
+		var k := 1.0 - _deploy_t / deploy_sec
+		var e := 1.0 - pow(1.0 - k, 3.0)
+		lp += deploy_vel * sd * (1.0 - k * 0.6)
+		scale = Vector2.ONE * lerpf(0.25, 1.0, e)
+		spr.modulate = Color(0.35, 0.42, 0.4).lerp(Color.WHITE, e)
+		if _deploy_t <= 0.0:
+			scale = Vector2.ONE
+			spr.modulate = Color.WHITE
+			m.fx.ring(position, 2, d * 0.7, 0.2, Pal.GLOW, 1.0, 1.0)
+		_refresh_sprite()
+		sync_pos()
+		return
+	if look == "aegis_drone":
+		_ghost_t -= sd
+		if _ghost_t <= 0.0:
+			_ghost_t = GHOST_EVERY
+			_leave_ghost()
 	if _hit_stun_left > 0.0:
 		_hit_stun_left = maxf(0.0, _hit_stun_left - sd)
 	if _flash_t > 0.0:
@@ -533,7 +571,7 @@ func _fire(speed: float, dmg: float, radius: float, kind: String) -> void:
 # --------------------------------------------------------------- contact ---
 
 func can_be_hit() -> bool:
-	return not dying
+	return not dying and _deploy_t <= 0.0
 
 
 func hit_radius() -> float:
@@ -701,3 +739,16 @@ func _visual_tick(delta: float) -> void:
 
 func pixel_image() -> Image:
 	return spr.texture.get_image() if spr.texture else null
+
+
+func _leave_ghost() -> void:
+	var g := Sprite2D.new()
+	g.texture = spr.texture
+	g.position = position
+	g.modulate = Color(Pal.GLOW.lerp(Pal.FROST, 0.5), 0.45)
+	get_parent().add_child(g)
+	get_parent().move_child(g, get_index())
+	var tw := g.create_tween()
+	tw.tween_property(g, "modulate:a", 0.0, GHOST_LIFE)
+	tw.parallel().tween_property(g, "scale", Vector2.ONE * 0.8, GHOST_LIFE)
+	tw.tween_callback(g.queue_free)
