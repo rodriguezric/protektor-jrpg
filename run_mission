@@ -14,6 +14,11 @@
 #
 # In a mission, the backtick key (`) opens the debug panel (pauses the mission):
 #   God mode   take no damage, can't die (a GOD tag shows in the arena corner)
+#   Time       pick a mission time (left/right: 1 s, held 5 s; or click/drag the
+#              timeline bar: grey = spawns, yellow = holds, red = bosses). Closing
+#              the panel jumps there: the mission restarts and replays at speed,
+#              muted, with the same spawns. The final boss stops a jump.
+#   Speed      1x / 2x / 4x
 #
 # Win or lose, the mission restarts. Esc > "Abort mission" quits.
 # Nothing is written to your save file.
@@ -23,7 +28,7 @@ GODOT="${GODOT:-godot}"
 
 if [[ $# -lt 1 ]]; then
 	echo "usage: ./run_mission <mission_name> [--no-intro] [--weapon=basic|wave|beam|auto] [--cooldown=0-3] [--armor=0-3] [--missile] [--shield] [--upgrades=max] [--no-nebula] [--god]"
-	echo "in a mission: \` opens the debug panel (god mode)"
+	echo "in a mission: \` opens the debug panel (god mode, timeline jump, speed)"
 	echo
 	echo "missions:"
 	for f in "$DIR"/data/missions/*.json; do

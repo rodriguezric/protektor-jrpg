@@ -2369,6 +2369,9 @@ func _run(scenario: String) -> void:
 		"devpanel":
 			await _devpanel()
 			get_tree().quit()
+		"devtimeline":
+			await _devtimeline()
+			get_tree().quit()
 		"mission":
 			var lv := OS.get_environment("PK_LEVEL")
 			if lv == "":
@@ -4601,10 +4604,10 @@ func _devpanel() -> void:
 	# mouse: click God mode off, then Close
 	await _backtick()
 	await wait(0.3)
-	await _click(Vector2(115, 84 + 3 + 4))
+	await _click(Vector2(115, 76 + 3 + 4))
 	await wait(0.3)
 	pcheck("devpanel: clicking God mode unticks it", not Game.dev_god)
-	await _click(Vector2(115, 84 + 13 + 4))
+	await _click(Vector2(115, 76 + 33 + 4))
 	await wait(0.3)
 	pcheck("devpanel: clicking Close resumes", not m.paused)
 	pcheck("devpanel: GOD tag hidden", not m._dev_tag.visible)
@@ -4622,3 +4625,121 @@ func _devpanel() -> void:
 	var hits0 := m.hits_taken
 	await wait(30.0)
 	pcheck("devpanel: with god mode off hits count again (%d)" % (m.hits_taken - hits0), m.hits_taken > hits0 or not m.alive)
+
+
+func rwait(t: float) -> void:
+	## Real seconds, whatever Engine.time_scale is (the dev Speed and catch-up change it).
+	await get_tree().create_timer(t, true, false, true).timeout
+
+
+func _cur_mission() -> Mission:
+	var ms: Array = main.mission_layer.get_children().filter(func(c): return c is Mission and not c.finished and c.is_inside_tree())
+	return ms[0] if not ms.is_empty() else null
+
+
+func _wait_running(timeout: float = 30.0) -> Mission:
+	## The next mission instance once it is running and any catch-up is over.
+	var t := 0.0
+	while t < timeout:
+		var m := _cur_mission()
+		if m and m.running and not m._dev_catching:
+			return m
+		await rwait(0.1)
+		t += 0.1
+	return null
+
+
+func _same_spawns(a: Array, b: Array) -> bool:
+	## The replay's spawns match the first run's, apart from 'echo' spawns,
+	## which follow where the player was facing.
+	var n := 0
+	for i in mini(a.size(), b.size()):
+		if a[i][1] != b[i][1] or a[i][2] != b[i][2]:
+			print("[devpanel] spawn %d differs: %s vs %s" % [i, a[i], b[i]])
+			return false
+		n += 1
+	return n >= 5
+
+
+func _devtimeline() -> void:
+	## PK_TEST=devtimeline: the panel's Time slider (jumps forward and back,
+	## seeded replays), Speed and a jump to a boss.
+	var lv := OS.get_environment("PK_LEVEL")
+	if lv == "":
+		lv = "terra_virex_level_02"
+	Game.player_name = "Tester"
+	Game.chapter = "hub"
+	Game.testing = true
+	Game.dev_god = true
+	# the ./run_mission loop: restart after every result, intro off
+	var loop := func():
+		while true:
+			var jumping := Game.dev_jump >= 0.0
+			var res: Dictionary = await main.start_mission(lv, true, false)
+			print("[devpanel] result ", res.get("result"))
+	loop.call()
+	var m := await _wait_running()
+	await rwait(14.0)
+	var first: Array = m.dev_spawn_log.duplicate()
+	# forward: Time row, +20 s, accept jumps now
+	await _backtick()
+	await rwait(0.3)
+	await tap("down", 0.15)
+	var t_open := m.level_t
+	for i in 20:
+		await tap("right", 0.05)
+	var p: DevPanel = m.get_children().filter(func(c): return c is DevPanel)[0]
+	pcheck("devtimeline: right steps the target 1 s each (%.1f -> %.1f)" % [t_open, p.target], absf(p.target - (roundf(t_open) + 20.0)) < 0.01)
+	await shot("devtimeline_panel")
+	var want := p.target
+	var t0 := Time.get_ticks_msec()
+	await tap("accept", 0.1)
+	m = await _wait_running()
+	var took := (Time.get_ticks_msec() - t0) / 1000.0
+	pcheck("devtimeline: forward jump lands at %.1f (wanted %.1f, %.1f s real)" % [m.level_t, want, took], m != null and m.level_t >= want - 0.1 and m.level_t < want + 1.5)
+	pcheck("devtimeline: replay spawns match the first run", _same_spawns(first, m.dev_spawn_log))
+	pcheck("devtimeline: sound back on after catch-up", not AudioServer.is_bus_mute(0))
+	pcheck("devtimeline: god mode restored", Game.dev_god)
+	await shot("devtimeline_after_jump")
+	# rewind by mouse: click the bar near its start, close with backtick
+	await _backtick()
+	await rwait(0.3)
+	p = m.get_children().filter(func(c): return c is DevPanel)[0]
+	await _click(Vector2(DevPanel.BAR.position.x + 1.0 + (DevPanel.BAR.size.x - 3.0) * 3.0 / p.end_t, DevPanel.BAR.get_center().y))
+	want = p.target
+	await _backtick()
+	m = await _wait_running()
+	pcheck("devtimeline: rewind by clicking the bar lands at %.1f (wanted %.1f)" % [m.level_t, want], m != null and want <= 4.0 and m.level_t >= want - 0.1 and m.level_t < want + 1.5)
+	# speed: 2x
+	await _backtick()
+	await rwait(0.3)
+	await tap("down", 0.15)
+	await tap("down", 0.15)
+	await tap("right", 0.15)
+	await tap("cancel", 0.3)
+	var a := m.level_t
+	await rwait(3.0)
+	var rate := (m.level_t - a) / 3.0
+	pcheck("devtimeline: Speed 2x runs the clock about twice as fast (%.2f)" % rate, Game.dev_speed == 2.0 and rate > 1.6 and rate < 2.3)
+	await _backtick()
+	await rwait(0.3)
+	await tap("down", 0.15)
+	await tap("down", 0.15)
+	await tap("left", 0.15)
+	await tap("cancel", 0.3)
+	pcheck("devtimeline: back to 1x", Game.dev_speed == 1.0 and Engine.time_scale == 1.0)
+	# to the end: drag the target to the far right of the bar
+	await _backtick()
+	await rwait(0.3)
+	p = m.get_children().filter(func(c): return c is DevPanel)[0]
+	await _click(DevPanel.BAR.end - Vector2(1, 7))
+	await shot("devtimeline_to_end")
+	t0 = Time.get_ticks_msec()
+	await _backtick()
+	m = await _wait_running(90.0)
+	took = (Time.get_ticks_msec() - t0) / 1000.0
+	var boss_live: bool = m != null and m.bosses.any(func(b): return is_instance_valid(b) and not b.dying)
+	print("[devtimeline] end jump: level_t=%.1f boss=%s finished=%s (%.1f s real)" % [m.level_t if m else -1.0, boss_live, m.finished if m else true, took])
+	pcheck("devtimeline: a jump to the end reaches the boss or the end", m == null or boss_live or m.level_t >= p.end_t - 1.5)
+	await rwait(1.0)
+	await shot("devtimeline_end")

@@ -116,7 +116,8 @@ func test_level(level_id: String) -> void:
     var intro := _arg("--intro=") != "off"
     print("[run_mission] playing %s (intro %s). Esc > Abort mission to quit, ` for the debug panel." % [level_id, "on" if intro else "off"])
     while true:
-        var res: Dictionary = await start_mission(level_id, true, intro and tdata.is_empty(), null, tdata, not tdata.is_empty())
+        var jumping := Game.dev_jump >= 0.0   # a DevPanel timeline jump replays without the intro
+        var res: Dictionary = await start_mission(level_id, true, intro and tdata.is_empty() and not jumping, null, tdata, not tdata.is_empty())
         print("[run_mission] %s: %s  score=%s" % [level_id, res.get("result", "?"), res.get("score", 0)])
         if res.get("result", "") == "retreat":
             break

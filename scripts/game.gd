@@ -40,6 +40,11 @@ var rng := RandomNumberGenerator.new()
 var testing := false
 ## ./run_mission god mode (its backtick debug panel, or --god): the player takes no damage.
 var dev_god := false
+## ./run_mission timeline tools (DevPanel): the mission time to jump to on the
+## next start (-1 = none), the spawn seed a jump replays, and the play speed.
+var dev_jump := -1.0
+var dev_seed := 0
+var dev_speed := 1.0
 ## Achievements and their running stats outlive any one playthrough.
 const ACH_PATH := "user://protektor_achievements.json"
 var achieved := {}
