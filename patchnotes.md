@@ -1,5 +1,15 @@
 # Patch Notes
 
+## 2026-12-07 23:45 EST — `bugfix_void_sentinel_unwinnable_turn_lunge` (v0.81.12)
+
+The Void Sentinel (Umbra Vacua 02) can be beaten now: turn your back to its lunge and the shield stops it cold.
+
+- Its lunge can now be blocked. Keep the shield (your back) toward it when it lunges and it slams into the shield. You hear a big ringing clang and a woozy "wah-wah-wahh" as it reels, the screen freezes for a split second, there's a white pop and a STAGGER popup, and it's knocked back dizzy, opening up for longer than a blocked shot gives. Turn and shoot.
+- It no longer lunges while it's open, so you can turn to shoot in the window you earned.
+- A single key-press turn while you follow it no longer sets it off. Only a real swing does (about 60° within a third of a second).
+- A lunge that does hit you now costs one integrity. Before, it stayed in contact and hit every frame, emptying the whole bar in a blink.
+- Code: `scripts/boss.gd` (`_check_rotate` now measures the swing in real time, plus `_handle_target_contact`, `_shield_faces_me`, `_stagger`, `_stagger_move`, the reeling wobble in `_visual_tick`, and a one-hit-per-lunge flag); `scripts/mission.gd` `on_boss_staggered`; a new synthesized `stagger` sound in `scripts/sfx.gd`; a `PK_TEST=sentinel` autotest.
+
 ## 2026-12-05 20:17 EST — `bugfix_starbox_pause_no_b` (v0.81.11)
 
 Pausing a Starbox game on a phone now shows a B button, so "B: quit" works.

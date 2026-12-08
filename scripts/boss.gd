@@ -34,7 +34,13 @@ extends Threat
 ##               together hold_sec after the attack)
 ##   on_rotate   a shot from the boss each time the player turns (cooldown),
 ##               or with lunge: true a lunge at the planet, or with
-##               from: "behind" shots at the player's back as they now face
+##               from: "behind" shots at the player's back as they now face.
+##               A lunge counts a turn as turn_deg (default 60) of rotation
+##               within TURN_WINDOW s, so one 45-degree key step that tracks
+##               the boss doesn't set it off; it never lunges while open (the
+##               window is the player's to turn and shoot in). A lunge that
+##               meets the shield (the player's back toward it) is blocked:
+##               the boss staggers back reeling and opens (see _stagger).
 ## Every attack can carry tell (seconds of warning flash before it fires).
 ##
 ## Intro armor: a boss can't be hurt until its opening pattern has played,
@@ -68,6 +74,17 @@ var _tell_t := 0.0
 var _hop_t := 0.0
 var _lunge_t := 0.0
 var _lunging := 0.0
+## Blocked lunge: seconds left of the stagger (knocked back, reeling, no attacks).
+var _stagger_t := 0.0
+## [clock, |turn|] per frame over the last TURN_WINDOW s (on_rotate lunges).
+var _turn_log: Array = []
+var _turn_clock := 0.0
+## This lunge has already hit the planet (one hit per lunge).
+var _lunge_hit := false
+const TURN_WINDOW := 0.3
+const STAGGER_SEC := 1.2
+## A blocked lunge opens it this much longer than a blocked shot does.
+const STAGGER_OPEN_BONUS := 1.0
 var _streams: Array = []
 var _shut_spark_t := 0.0
 ## The boss's own clock: the level clock stands still behind the
@@ -172,7 +189,11 @@ func tick(delta: float) -> void:
 	_shut_spark_t = maxf(0.0, _shut_spark_t - sd)
 	_punish_cd = maxf(0.0, _punish_cd - sd)
 	var ph: Dictionary = phases[phase] if phase >= 0 and phase < phases.size() else {}
-	_move(ph.get("move", {}), sd)
+	if _stagger_t > 0.0:
+		_stagger_t = maxf(0.0, _stagger_t - sd)
+		_stagger_move(sd)
+	else:
+		_move(ph.get("move", {}), sd)
 	_update_open(ph.get("open", "always"), sd)
 	if _intro_t > 0.0:
 		_intro_t = maxf(0.0, _intro_t - sd)
@@ -181,7 +202,8 @@ func tick(delta: float) -> void:
 		_capped_t = maxf(0.0, _capped_t - sd)
 		open = false
 	_window_edges()
-	_attacks(ph.get("attacks", []), sd)
+	if _stagger_t <= 0.0:
+		_attacks(ph.get("attacks", []), sd)
 	_update_streams(sd)
 	_check_rotate(ph.get("attacks", []), sd)
 	lp = m.CENTER + Vector2.from_angle(angle) * dist
@@ -213,6 +235,7 @@ func _move(mv: Dictionary, sd: float) -> void:
 			if _lunge_t <= 0.0 and _lunging <= 0.0:
 				_lunge_t = float(mv.get("every", 5.0))
 				_lunging = 1.0
+				_lunge_hit = false
 				_tell(0.6)
 		_:
 			pass
@@ -275,14 +298,29 @@ func _attacks(list: Array, sd: float) -> void:
 
 func _check_rotate(list: Array, sd: float) -> void:
 	_rotate_cd = maxf(0.0, _rotate_cd - sd)
-	var turned: float = m.facing.angle_to(_last_facing)
+	var turned: float = absf(m.facing.angle_to(_last_facing))
 	_last_facing = m.facing
-	if absf(turned) < 0.5:
-		return
+	# the player's turning is timed in real (unpaced) seconds: hit-stun
+	# slowing the boss mustn't stretch the window
+	_turn_clock += get_process_delta_time()
+	_turn_log.push_back([_turn_clock, turned])
+	var swept := 0.0
+	while not _turn_log.is_empty() and float(_turn_log[0][0]) < _turn_clock - TURN_WINDOW:
+		_turn_log.pop_front()
+	for rec in _turn_log:
+		swept += float(rec[1])
 	for a in list:
-		if str(a.get("type", "")) == "on_rotate" and _rotate_cd <= 0.0:
-			_rotate_cd = float(a.get("cooldown", 0.8))
-			_fire_attack(a)
+		if str(a.get("type", "")) != "on_rotate" or _rotate_cd > 0.0:
+			continue
+		if bool(a.get("lunge", false)):
+			# a deliberate swing, not one key step; never while it is open or reeling
+			if swept < deg_to_rad(float(a.get("turn_deg", 60.0))) or open or _stagger_t > 0.0:
+				continue
+		elif turned < 0.5:
+			continue
+		_rotate_cd = float(a.get("cooldown", 0.8))
+		_turn_log.clear()
+		_fire_attack(a)
 
 
 func _fire_attack(a: Dictionary) -> void:
@@ -295,6 +333,7 @@ func _fire_attack(a: Dictionary) -> void:
 		# a lunge at the planet instead of a shot
 		if _lunging <= 0.0:
 			_lunging = 1.0
+			_lunge_hit = false
 			_tell(0.3)
 		return
 	if str(a.get("type", "")) == "on_rotate" and str(a.get("from", "boss")) == "behind":
@@ -475,9 +514,49 @@ func can_be_blocked() -> bool:
 
 
 func _handle_target_contact() -> void:
-	if lp.distance_to(m.CENTER) <= m.PLAYER_RADIUS + hit_radius():
+	var dist_c: float = lp.distance_to(m.CENTER)
+	# the shield (with the Extended Shield's reach) meets the lunge first
+	if dist_c <= maxf(m.PLAYER_RADIUS, m.block_reach) + hit_radius() and _shield_faces_me():
+		_stagger()
+		return
+	if dist_c <= m.PLAYER_RADIUS + hit_radius() and not _lunge_hit:
+		# one hit per lunge: it used to stay in contact at the peak and hit
+		# every frame, a whole integrity bar in a blink
+		_lunge_hit = true
 		m.damage_player(contact_damage, self)
 		_lunging = minf(_lunging, 0.5)
+
+
+func _shield_faces_me() -> bool:
+	## The shield is on the Protektor's back: blocked when it faces away from us.
+	var off: Vector2 = lp - m.CENTER
+	return off.length_squared() > 0.0001 and off.normalized().dot(-m.facing) >= SHIELD_THRESHOLD
+
+
+func _stagger() -> void:
+	## A lunge blocked by the shield: the boss is knocked back reeling, can't
+	## attack for STAGGER_SEC, and opens (after_block bosses) for longer than
+	## a blocked shot gives. The mission plays the big block.
+	_lunging = 0.0
+	_stagger_t = STAGGER_SEC
+	_flash_t = 0.3
+	_tell_t = 0.0
+	var o = (phases[phase] if phase >= 0 and phase < phases.size() else {}).get("open", "always")
+	if o is Dictionary and str(o.get("type", "")) == "after_block":
+		_open_wait = 0.0
+		_capped_t = 0.0
+		_open_t = float(o.get("sec", 3.0)) + STAGGER_OPEN_BONUS
+	m.on_boss_staggered(self)
+
+
+func _stagger_move(sd: float) -> void:
+	## Thrown back past its post, then drifting home while it reels.
+	var k := 1.0 - _stagger_t / STAGGER_SEC
+	if k < 0.25:
+		dist = move_toward(dist, home_dist + 26.0, sd * 420.0)
+	else:
+		dist = move_toward(dist, home_dist, sd * 40.0)
+	angle += sin(_clock * 23.0) * 0.6 * sd * (1.0 - k)
 
 
 func apply_damage(amount: float) -> bool:
@@ -547,6 +626,12 @@ func _visual_tick(delta: float) -> void:
 		_jitter += Vector2(randf_range(-1, 1), randf_range(-1, 1))
 	if _enter_t > 0.0:
 		spr.modulate.a = 1.0 - _enter_t / ENTER_SEC * 0.6
+	# reeling from a blocked lunge: a dizzy rock that settles
+	var reel := _stagger_t / STAGGER_SEC
+	spr.rotation = sin(t * 18.0) * 0.32 * reel
+	if reel > 0.0 and int(t * 10.0) % 3 == 0:
+		var sa := t * 9.0
+		m.fx.particle(position + Vector2(cos(sa) * d * 0.4, -d * 0.45 + sin(sa) * 3.0), Vector2.ZERO, 0.25, Pal.LEMON, {"size": 2.0, "size_end": 0.5})
 	mat.set_shader_parameter("flash", flash)
 	mat.set_shader_parameter("flash_color", fcol)
 	sync_pos()
