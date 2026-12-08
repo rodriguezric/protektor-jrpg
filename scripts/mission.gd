@@ -1890,8 +1890,6 @@ func _block_fx(p: Vector2, is_shot: bool) -> void:
 	Sfx.play("block", randf_range(0.95, 1.05), -6.0)
 	freeze = maxf(freeze, 0.05)
 	shake(1.5, 0.1)
-	if is_shot:
-		_block_popup(p + Vector2(0, -6))
 
 
 func on_threat_died(th: Threat, was_blocked: bool) -> void:
@@ -1950,42 +1948,7 @@ func _on_defeated(value: int, was_blocked: bool, p: Vector2) -> void:
 	create_tween().tween_property(score_label, "scale", Vector2.ONE, 0.2).set_trans(Tween.TRANS_BACK)
 
 
-## Blocks close together in time and place share one popup that counts
-## up ('BLOCK x2', 'BLOCK x3') instead of stacking into unreadable text.
-const BLOCK_POP_MERGE_SEC := 0.45
-const BLOCK_POP_MERGE_D := 40.0
-var _block_pop: Sprite2D = null
-var _block_pop_n := 0
-var _block_pop_at := Vector2.ZERO
-var _block_pop_ms := 0
-
-
-func _block_popup(p: Vector2) -> void:
-	var now := Time.get_ticks_msec()
-	if is_instance_valid(_block_pop) and now - _block_pop_ms < int(BLOCK_POP_MERGE_SEC * 1000.0) and p.distance_to(_block_pop_at) < BLOCK_POP_MERGE_D:
-		_block_pop_n += 1
-		_block_pop_ms = now
-		var s := _block_pop
-		var old: Variant = s.get_meta("tw", null)
-		if old is Tween and (old as Tween).is_valid():
-			(old as Tween).kill()
-		s.texture = Art.number("BLOCK x%d" % _block_pop_n, Pal.SYNC)
-		s.modulate.a = 1.0
-		s.scale = Vector2(1.25, 1.25)
-		var tw := s.create_tween()
-		s.set_meta("tw", tw)
-		tw.tween_property(s, "scale", Vector2.ONE, 0.12)
-		tw.parallel().tween_property(s, "position:y", s.position.y - 4, 0.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-		tw.parallel().tween_property(s, "modulate:a", 0.0, 0.3).set_delay(0.35)
-		tw.tween_callback(s.queue_free)
-		return
-	_block_pop_n = 1
-	_block_pop_ms = now
-	_block_pop_at = p
-	_block_pop = _popup(p, "BLOCK", Pal.SYNC)
-
-
-func _popup(p: Vector2, text: String, c: Color) -> Sprite2D:
+func _popup(p: Vector2, text: String, c: Color) -> void:
 	var s := Sprite2D.new()
 	s.texture = Art.number(text, c)
 	s.position = p
@@ -1994,8 +1957,6 @@ func _popup(p: Vector2, text: String, c: Color) -> Sprite2D:
 	tw.tween_property(s, "position:y", p.y - 10, 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tw.parallel().tween_property(s, "modulate:a", 0.0, 0.3).set_delay(0.3)
 	tw.tween_callback(s.queue_free)
-	s.set_meta("tw", tw)
-	return s
 
 
 func remove_threat(th: Threat, _died: bool) -> void:
