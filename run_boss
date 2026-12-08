@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+# Fight a single boss or mini-boss straight away, for testing boss fights.
+#
+#   ./run_boss aegis_relay                        # its staged entrance (WARNING, name card)
+#   ./run_boss aegis_relay --no-intro             # skip the warp-in and the entrance
+#   ./run_boss cyclarch --weapon=beam --cooldown=3 --armor=2 --missile --shield
+#   ./run_boss observer --upgrades=max --weapon=auto
+#   ./run_boss void_sentinel --god                # start with god mode on
+#   ./run_boss mirror_twin_a                      # pairs (the mirror twins) fight together
+#   ./run_boss                                    # list the bosses and their planets
+#
+# The fight takes place on the boss's home planet (backdrop, nebula, music) with
+# only the boss: none of the level's waves, though a boss's own 'adds' attacks
+# still spawn. Weapons: basic, wave, beam, auto. --no-nebula works as in
+# ./run_mission.
+#
+# The backtick key (`) opens the debug panel (pauses the fight): god mode,
+# timeline jump, speed. Win or lose, the fight restarts. Esc > "Abort mission"
+# quits. Nothing is written to your save file.
+set -euo pipefail
+DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+GODOT="${GODOT:-godot}"
+
+usage() {
+	echo "usage: ./run_boss <boss_id> [--no-intro] [--weapon=basic|wave|beam|auto] [--cooldown=0-3] [--armor=0-3] [--missile] [--shield] [--upgrades=max] [--no-nebula] [--god]"
+	echo "  fights one boss on its home planet with no level waves; win or lose, it restarts"
+	echo "  --no-intro skips the warp-in and the boss's WARNING entrance"
+	echo "  in the fight: \` opens the debug panel (god mode, timeline jump, speed); Esc > Abort mission quits"
+	echo "  nothing is written to the save file"
+	echo
+	echo "bosses:"
+	python3 "$DIR/tools/boss_index.py"
+}
+
+if [[ $# -lt 1 ]]; then
+	usage
+	exit 1
+fi
+
+NAME="$1"
+shift
+if ! python3 "$DIR/tools/boss_index.py" "$NAME"; then
+	echo "no boss named '$NAME' (looked in data/bosses.json)" >&2
+	echo "run ./run_boss with no arguments to list them" >&2
+	exit 1
+fi
+
+INTRO="on"
+EXTRA=()
+for a in "$@"; do
+	if [[ "$a" == "--no-intro" ]]; then
+		INTRO="off"
+	else
+		EXTRA+=("$a")
+	fi
+done
+
+exec "$GODOT" --path "$DIR" -- --boss="$NAME" --intro="$INTRO" "${EXTRA[@]}"
