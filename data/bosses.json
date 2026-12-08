@@ -261,7 +261,38 @@
 				]
 			},
 			{
-				"until": 0.25,
+				"until": 0.4,
+				"transform": {
+					"sec": 2.2,
+					"zoom": 1.3,
+					"caption": "DRONE BAYS OPEN",
+					"pose": {
+						"wings": 0.6,
+						"bays": 1.0,
+						"dish": 0.6
+					}
+				},
+				"drone_phase": {
+					"deploy_sec": 5.0,
+					"launch_every": 0.9,
+					"max_alive": 4,
+					"enemy_types": [
+						"drone_basic"
+					],
+					"cool_sec": 5.5,
+					"dart_every": 0.7,
+					"dart_deg": 55,
+					"speed_k": 0.8
+				},
+				"window_cap": 0.18,
+				"move": {
+					"type": "hold"
+				},
+				"open": "closed",
+				"attacks": []
+			},
+			{
+				"until": 0.2,
 				"transform": {
 					"sec": 2.2,
 					"zoom": 1.3,
@@ -340,7 +371,7 @@
 				"transform": {
 					"sec": 2.4,
 					"zoom": 1.35,
-					"caption": "HANGARS OPEN",
+					"caption": "ALL SYSTEMS FIRING",
 					"pose": {
 						"wings": 0.1,
 						"bays": 1.0,

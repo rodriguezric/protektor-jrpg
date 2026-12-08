@@ -2390,6 +2390,9 @@ func _run(scenario: String) -> void:
 		"shotstyles":
 			await _shotstyles()
 			get_tree().quit()
+		"dronephase":
+			await _dronephase()
+			get_tree().quit()
 		"mission":
 			var lv := OS.get_environment("PK_LEVEL")
 			if lv == "":
@@ -5197,3 +5200,122 @@ func _shotstyles() -> void:
 			await shot("shotstyles_mine_pop")
 	pcheck("shotstyles: seed mine hangs, then pops into %d shards" % shards, hung and popped and shards == m.MINE_SHARDS)
 	print("[shotstyles] done, %d failed" % pad_fails.size())
+
+
+func _dronephase() -> void:
+	## The Aegis Relay's drone phase: deploy (sealed, drones from its bays,
+	## at most max_alive) then vent (open for cool_sec, drones or not), round
+	## and round. Both ways to play it land damage: clear the drones and then
+	## shoot, or shoot while drones are still up. Its drones go when it dies.
+	Game.player_name = "Tester"
+	Game.chapter = "hub"
+	Game.testing = true
+	Game.dev_god = true
+	bot = true
+	auto_talk = false
+	var d: Dictionary = main.boss_fight_data("aegis_relay", false)
+	main.start_mission(str(d.level_id), true, false, null, d)
+	var m := await _wait_running(60.0)
+	var b: Boss = null
+	while b == null:
+		await rwait(0.2)
+		for x in m.bosses:
+			if is_instance_valid(x) and x.boss_id == "aegis_relay" and x._enter_t <= 0.0:
+				b = x
+	var di := -1
+	for i in b.phases.size():
+		if b.phases[i].has("drone_phase"):
+			di = i
+	pcheck("dronephase: the fight has a drone phase", di > 0)
+	if di <= 0:
+		return
+	var dp: Dictionary = b.phases[di].drone_phase
+	b.hp = b.max_hp * float(b.phases[di - 1].until) - 0.2
+	b._set_phase(b._phase_for_hp())
+	while not m._xf.is_empty():
+		await get_tree().process_frame
+	bot = false   # we fire by hand below
+	var hp_lock: float = b.hp
+	var max_alive := 0
+	var far_launch := 0
+	var launches := 0
+	var sealed_ok := true
+	var vents := 0
+	var deploys := 0
+	var vent_open_ok := true
+	var prev := ""
+	var seen_ids := {}
+	var t := 0.0
+	var shot_dep := false
+	var shot_vent := false
+	var strat_a := false
+	var strat_b := false
+	while t < 34.0:
+		await get_tree().process_frame
+		var dt := get_process_delta_time()
+		t += dt
+		var stage := str(b._dp.get("stage", ""))
+		if stage != prev:
+			if stage == "vent":
+				vents += 1
+			elif stage == "deploy":
+				deploys += 1
+			prev = stage
+		var bay: Array = m.threats.filter(func(x): return is_instance_valid(x) and x.has_meta("bay_of") and not x.dying)
+		max_alive = maxi(max_alive, bay.size())
+		for x in bay:
+			if not seen_ids.has(x.get_instance_id()):
+				seen_ids[x.get_instance_id()] = true
+				launches += 1
+				if x.lp.distance_to(b.lp) > b.size * 0.6:
+					far_launch += 1
+		if stage == "deploy":
+			if b.can_take_damage():
+				sealed_ok = false
+			if not shot_dep and float(b._dp.t) > 2.5:
+				shot_dep = true
+				await shot("dronephase_deploy")
+		elif stage == "vent":
+			var vt := float(b._dp.t)
+			if vt > 0.3 and vt < float(dp.cool_sec) - 0.3 and not b.open and b._capped_t <= 0.0:
+				if vent_open_ok:
+					print("[dronephase] shut in vent at %.2f: phase %d capped %.2f win %.2f cap %.2f paused %s freeze %.2f running %s" % [vt, b.phase, b._capped_t, b._win_dmg, b._window_cap(), m.paused, m.freeze, m.running])
+				vent_open_ok = false
+			if not shot_vent and vt > 1.0:
+				shot_vent = true
+				await shot("dronephase_vent")
+			# vent 1: shoot while its drones are still up; vent 2: clear them first
+			if vents == 1 and not strat_b and vt > 0.5:
+				if bay.is_empty():
+					b._launch_drone(dp)
+				var h0: float = b.hp
+				b.apply_damage(1.0)
+				strat_b = b.hp < h0
+			if vents == 2 and not strat_a and vt > 0.5:
+				for x in bay:
+					x.die(false)
+				await get_tree().process_frame
+				var h1: float = b.hp
+				b.apply_damage(1.0)
+				strat_a = b.hp < h1 and m.threats.filter(func(x): return is_instance_valid(x) and x.has_meta("bay_of") and not x.dying).is_empty()
+		# keep it in this phase whatever happens
+		b.hp = maxf(b.hp, b.max_hp * float(b.phases[di].until) + 1.0)
+	print("[dronephase] %d deploys, %d vents, %d drones launched (%d far from the ship), most alive at once %d" % [deploys, vents, launches, far_launch, max_alive])
+	pcheck("dronephase: deploy and vent repeat", deploys >= 2 and vents >= 2)
+	pcheck("dronephase: drones launch from the ship's bays", launches >= 4 and far_launch == 0)
+	pcheck("dronephase: never more than max_alive drones", max_alive <= int(dp.max_alive))
+	pcheck("dronephase: sealed while deploying", sealed_ok)
+	pcheck("dronephase: open through the vent, drones or not", vent_open_ok)
+	pcheck("dronephase: shooting while drones are up lands", strat_b)
+	pcheck("dronephase: clearing the drones then shooting lands", strat_a)
+	# its drones go down with it
+	while str(b._dp.get("stage", "")) != "deploy" or m.threats.filter(func(x): return is_instance_valid(x) and x.has_meta("bay_of") and not x.dying).is_empty():
+		await get_tree().process_frame
+	b.hp = 0.1
+	b._invuln_t = 0.0
+	b._dp.stage = "vent"
+	b.open = true
+	b.apply_damage(1.0)
+	await rwait(0.5)
+	pcheck("dronephase: its drones are cleared when it dies", m.threats.filter(func(x): return is_instance_valid(x) and x.has_meta("bay_of")).is_empty())
+	print("[dronephase] done, %d failed" % pad_fails.size())
