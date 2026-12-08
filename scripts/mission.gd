@@ -1272,8 +1272,14 @@ func _boss_death(b: Boss) -> void:
 	if not b.is_mini:
 		Sfx.stop_music(0.4)
 	var n := 6 if not b.is_mini else 3
+	if b.ship:
+		n = 10
+	var fwd := Vector2.from_angle(b.heading)
 	for i in n:
 		var o := Vector2(randf_range(-1, 1), randf_range(-1, 1)) * b.d * 0.45
+		if b.ship:
+			# the blasts walk up the hull from the engines to the bow
+			o = fwd * b.d * lerpf(-0.42, 0.4, i / float(n - 1)) + fwd.orthogonal() * b.d * randf_range(-0.12, 0.12)
 		fx.burst(p + o, 14, [Pal.WHITE, Pal.LEMON, Pal.EMBER, b.color], Vector2(20, 90), Vector2(0.2, 0.5))
 		fx.ring(p + o, 2, 12 + i * 2, 0.3, Pal.EMBER, 1.0, 1.0)
 		Sfx.play("explode", randf_range(0.8, 1.2), -6.0)
@@ -1282,9 +1288,14 @@ func _boss_death(b: Boss) -> void:
 		await get_tree().create_timer(0.16).timeout
 		if not is_inside_tree():
 			return
+	if b.ship:
+		await _ship_break(b, p)
+		if not is_inside_tree():
+			return
 	if not b.is_mini:
 		_arena_flash(Pal.WHITE, 1.0)
-	_shatter(b.pixel_image(), p, b.color.lerp(Pal.EMBER, 0.4))
+	if not b.ship:
+		_shatter(b.pixel_image(), p, b.color.lerp(Pal.EMBER, 0.4))
 	for k in 3:
 		fx.ring(p, 4 + k * 6, b.d + 20 + k * 14, 0.4 + k * 0.15, [Pal.WHITE, b.color, Pal.EMBER][k], 2.0, 1.0)
 	fx.burst(p, 40, [Pal.WHITE, Pal.LEMON, Pal.EMBER, b.color], Vector2(30, 140), Vector2(0.3, 0.9))
@@ -1298,6 +1309,78 @@ func _boss_death(b: Boss) -> void:
 		await get_tree().create_timer(0.9).timeout
 	_hold = maxi(0, _hold - 1)
 	remove_threat(b, true)
+
+func _ship_break(b: Boss, p: Vector2) -> void:
+	## A warship's last moments: its wings tear away in a spray of solar
+	## panel, then the hull cracks in two across the core, and each half
+	## drifts apart, burning, and goes up on its own.
+	var fwd := Vector2.from_angle(b.heading)
+	var side := fwd.orthogonal()
+	# the wings tear off
+	for sgn in [-1.0, 1.0]:
+		var wp: Vector2 = p + side * b.d * 0.3 * sgn - fwd * b.d * 0.1
+		fx.burst(wp, 18, [Pal.TEAL, Pal.PINE, Pal.WHITE, Pal.GLOW], Vector2(30, 110), Vector2(0.3, 0.8), {"dir": (side * sgn).angle(), "spread": 0.9})
+		Sfx.play("explode", 1.3, -6.0)
+		shake(4.0, 0.3)
+		b._flash_t = 0.12
+		await get_tree().create_timer(0.22).timeout
+		if not is_inside_tree():
+			return
+	b.pose.wings = 0.0
+	b._refresh_sprite()
+	# the hull cracks in two across the core
+	var img := b.pixel_image()
+	if img == null:
+		return
+	var w := img.get_width()
+	var h := img.get_height()
+	var halves := [Image.create_empty(w, h, false, Image.FORMAT_RGBA8), Image.create_empty(w, h, false, Image.FORMAT_RGBA8)]
+	var c := Vector2(w / 2.0, h / 2.0)
+	for y in h:
+		for x in w:
+			var col := img.get_pixel(x, y)
+			if col.a < 0.5:
+				continue
+			var along := (Vector2(x + 0.5, y + 0.5) - c).dot(fwd) + sin(((Vector2(x, y) - c).dot(side)) * 0.9) * 1.5
+			halves[0 if along < 0.0 else 1].set_pixel(x, y, col)
+	b.visible = false
+	Sfx.play("heavy_door", 0.5, -2.0)
+	Sfx.play("explode", 0.7, -3.0)
+	freeze = maxf(freeze, 0.2)
+	shake(7.0, 0.5)
+	_arena_flash(Pal.WHITE, 0.35, 0.5)
+	var parts := []
+	for i in 2:
+		var spr := Sprite2D.new()
+		spr.texture = ImageTexture.create_from_image(halves[i])
+		spr.position = p
+		threat_root.add_child(spr)
+		parts.append(spr)
+		var dir := fwd * (-1.0 if i == 0 else 1.0)
+		var tw := spr.create_tween()
+		tw.set_parallel(true)
+		tw.tween_property(spr, "position", p + dir * 16.0 + side * randf_range(-4.0, 4.0), 1.3).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+		tw.tween_property(spr, "rotation", 0.45 * (1.0 if i == 0 else -1.0), 1.3).set_ease(Tween.EASE_OUT)
+	# burning along the break while they drift apart
+	for k in 10:
+		for spr in parts:
+			fx.burst(spr.position + side * randf_range(-6.0, 6.0), 3, [Pal.EMBER, Pal.LEMON, Pal.SLATE], Vector2(10, 40), Vector2(0.2, 0.5))
+		if k % 3 == 0:
+			Sfx.play("explode", randf_range(1.0, 1.3), -10.0)
+		await get_tree().create_timer(0.12).timeout
+		if not is_inside_tree():
+			return
+	# each half goes up on its own
+	for spr in parts:
+		_shatter(spr.texture.get_image(), spr.position, b.color.lerp(Pal.EMBER, 0.4))
+		fx.ring(spr.position, 2, b.d * 0.6, 0.4, Pal.EMBER, 2.0, 1.0)
+		Sfx.play("explode", 0.8, -3.0)
+		shake(5.0, 0.35)
+		spr.queue_free()
+		await get_tree().create_timer(0.25).timeout
+		if not is_inside_tree():
+			return
+
 
 func _bg_color(e: Dictionary) -> void:
 	var name := str(e.get("color", "black")).to_lower()
@@ -1440,7 +1523,24 @@ const MINE_SHARDS := 3
 const MINE_SPREAD_DEG := 16.0
 
 
+## Test logs for the fairness check (PK_TEST=bossfair): when shot_log is
+## not null, each enemy shot's arrival at the planet [time, angle_deg, speed]
+## is appended, timed on fight_clock (play time, paced, not counting freezes).
+var shot_log = null
+var fight_clock := 0.0
+## Boss.fair planner: arrivals [time on fight_clock, angle_deg] committed
+## by fair bosses' attacks.
+var fair_ledger := []
+
+
 func spawn_enemy_shot(p: Vector2, dirv: Vector2, speed: float, dmg: float, r: float, kind: String, style: String = "") -> void:
+	if shot_log != null and style != "seed_mine":
+		# where along its line it meets the planet, and when
+		var along := (CENTER - p).dot(dirv)
+		var miss := ((p + dirv * along) - CENTER).length()
+		if along > 0.0 and miss <= PLAYER_RADIUS + r and speed > 0.0:
+			var hit_at := maxf(0.0, along - PLAYER_RADIUS)
+			shot_log.append([fight_clock + hit_at / maxf(1.0, speed * pace()), rad_to_deg((p - CENTER).angle()), speed, kind + ":" + style])
 	var sh := {"lp": p, "dir": dirv, "speed": speed, "dmg": dmg, "r": r, "kind": kind, "trail": [], "style": style, "spin": randf() * TAU}
 	if style == "seed_mine":
 		sh.hang = MINE_HANG_SEC
@@ -1481,6 +1581,7 @@ func _mine_tick(s: Dictionary, sd: float) -> bool:
 
 func _update_shots(delta: float) -> void:
 	var sd := delta * pace()
+	fight_clock += sd
 	var area := Rect2(Vector2.ZERO, Vector2(L, L))
 	for s in shots.duplicate():
 		s.trail.push_front(s.lp)
@@ -1704,9 +1805,11 @@ func begin_boss_transform(b: Boss, tr: Dictionary) -> void:
 	for sh in shots:
 		fx.burst((Vector2(sh.lp) * K).round(), 4, [Pal.WHITE, Pal.STEEL], Vector2(10, 30), Vector2(0.1, 0.25))
 	shots.clear()
+	fair_ledger.clear()
 	beam = {}
 	freeze = 0.0
-	shake(5.0, 0.3)
+	# each phase hits harder than the last
+	shake(5.0 + 1.5 * b.phase, 0.3 + 0.05 * b.phase)
 	_arena_flash(Pal.WHITE, 0.2, 0.3)
 	Sfx.play("plate", 0.7, -3.0)
 	Sfx.play("thrust", 0.6, -10.0)

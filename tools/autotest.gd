@@ -2393,6 +2393,12 @@ func _run(scenario: String) -> void:
 		"dronephase":
 			await _dronephase()
 			get_tree().quit()
+		"bossfair":
+			await _bossfair()
+			get_tree().quit()
+		"warpin":
+			await _warpin()
+			get_tree().quit()
 		"mission":
 			var lv := OS.get_environment("PK_LEVEL")
 			if lv == "":
@@ -4887,7 +4893,10 @@ func _runboss() -> void:
 	Game.chapter = "hub"
 	Game.testing = true
 	Game.dev_loadout = true
-	Game.dev_god = true
+	# PK_GOD=0: a real fight (the bot can lose); PK_DEATHSHOTS=1: frames of
+	# the boss's death (and, with the intro on, its entrance)
+	Game.dev_god = OS.get_environment("PK_GOD") != "0"
+	var deathshots := OS.get_environment("PK_DEATHSHOTS") == "1"
 	_apply_loadout()
 	bot = true
 	auto_talk = false
@@ -4909,13 +4918,27 @@ func _runboss() -> void:
 		var t := 0.0
 		var seen := false
 		var hurt_shot := false
+		var shots_entry := {}
+		var death_n := 0
 		var result := ""
 		while t < 240.0:
-			await wait(0.5)
-			t += 0.5
+			var step := 0.1 if deathshots and not seen else 0.5
+			await wait(step)
+			t += step
 			if m == null or not is_instance_valid(m) or m.finished:
 				result = "win" if seen and m != null and is_instance_valid(m) and m.alive else "ended"
 				break
+			if deathshots:
+				var ent: Array = m.bosses.filter(func(x): return is_instance_valid(x) and x.boss_id == bid and x._enter_t > 0.0)
+				if not ent.is_empty() and not shots_entry.has(int(ent[0]._enter_t * 4.0)):
+					shots_entry[int(ent[0]._enter_t * 4.0)] = true
+					await shot("runboss_%s_enter_%d" % [bid, shots_entry.size()])
+			if deathshots and seen and death_n < 6:
+				var dy: Array = threats_dying(m, bid)
+				if not dy.is_empty():
+					death_n += 1
+					await shot("runboss_%s_death_%d" % [bid, death_n])
+					await wait(0.45)
 			if not seen and m.bosses.any(func(x): return is_instance_valid(x) and x.boss_id == bid):
 				seen = true
 				await wait(2.5)
@@ -4925,13 +4948,16 @@ func _runboss() -> void:
 				if not hb.is_empty():
 					hurt_shot = true
 					await shot("runboss_%s_hurt" % bid)
-			if seen and m.bosses.all(func(x): return not is_instance_valid(x) or x.dying):
+			if seen and m.bosses.all(func(x): return not is_instance_valid(x) or x.dying) and (not deathshots or death_n >= 6 or threats_dying(m, bid).is_empty()):
 				result = "win"
+				break
+			if not m.alive:
+				result = "lost"
 				break
 		var ok: bool = ok_data and seen and result == "win"
 		if not ok:
 			fails += 1
-		print("[runboss] %s %s: spawned=%s result=%s in %.0fs" % ["PASS" if ok else "FAIL", bid, seen, result if result != "" else "timeout", t])
+		print("[runboss] %s %s: spawned=%s result=%s in %.0fs (integrity %.0f, god %s)" % ["PASS" if ok else "FAIL", bid, seen, result if result != "" else "timeout", t, m.hp + m.red_hp if is_instance_valid(m) else -1.0, Game.dev_god])
 		# let the mission finish its outro before the next one
 		var w := 0.0
 		while main.mission_layer.get_child_count() > 0 and w < 30.0:
@@ -5319,3 +5345,108 @@ func _dronephase() -> void:
 	await rwait(0.5)
 	pcheck("dronephase: its drones are cleared when it dies", m.threats.filter(func(x): return is_instance_valid(x) and x.has_meta("bay_of")).is_empty())
 	print("[dronephase] done, %d failed" % pad_fails.size())
+
+
+func _bossfair() -> void:
+	## The fairness rules (Boss header, Boss.fair_violations) on a boss's
+	## fight (PK_BOSS, default aegis_relay): each phase is played for PK_SECS
+	## (default 30) s with god mode and the bot, logging every shot's arrival
+	## at the planet; then the data is checked (tells, speeds) and adds that
+	## spawn opposite a shot in flight are counted. PK_REPORT=1 prints the
+	## violations without failing (for surveying other bosses).
+	var bid := OS.get_environment("PK_BOSS") if OS.get_environment("PK_BOSS") != "" else "aegis_relay"
+	var secs := float(OS.get_environment("PK_SECS")) if OS.get_environment("PK_SECS") != "" else 30.0
+	var report := OS.get_environment("PK_REPORT") == "1"
+	Game.player_name = "Tester"
+	Game.chapter = "hub"
+	Game.testing = true
+	Game.dev_god = true
+	bot = false   # nothing should end a phase early; the rules don't depend on the player
+	auto_talk = false
+	var d: Dictionary = main.boss_fight_data(bid, false)
+	main.start_mission(str(d.level_id), true, false, null, d)
+	var m := await _wait_running(60.0)
+	var b: Boss = null
+	while b == null:
+		await rwait(0.2)
+		for x in m.bosses:
+			if is_instance_valid(x) and x.boss_id == bid and x._enter_t <= 0.0:
+				b = x
+	var total := 0
+	# the data: tells and speeds
+	for i in b.phases.size():
+		for at in b.phases[i].get("attacks", []):
+			var t := str(at.get("type", ""))
+			if t == "adds" or (t == "on_rotate" and bool(at.get("lunge", false))):
+				continue
+			var tell_ok: bool = float(at.get("tell", 0.0)) >= Boss.FAIR_TELL or t == "on_rotate"
+			var spd_ok: bool = float(at.get("speed", 220.0)) <= Boss.SHOT_MAX_SPEED
+			if not tell_ok or not spd_ok:
+				total += 1
+				print("[bossfair] %s phase %d %s: tell %.2f speed %.0f" % [bid, i, t, float(at.get("tell", 0.0)), float(at.get("speed", 220.0))])
+	for i in b.phases.size():
+		if i > 0:
+			b.hp = b.max_hp * float(b.phases[i - 1].get("until", 0.0)) - 0.3
+			b._set_phase(b._phase_for_hp())
+			while not m._xf.is_empty():
+				await get_tree().process_frame
+		var lock_hp: float = b.max_hp * (1.0 if i == 0 else float(b.phases[i - 1].get("until", 0.0))) - 0.3
+		var floor_hp: float = b.max_hp * float(b.phases[i].get("until", 0.0)) + 0.5
+		m.shot_log = []
+		var opp_adds := 0
+		var seen := {}
+		var t := 0.0
+		while t < secs:
+			await get_tree().process_frame
+			t += get_process_delta_time()
+			b.hp = clampf(b.hp, floor_hp, lock_hp)
+			for th in m.threats:
+				if not is_instance_valid(th) or th is Boss or seen.has(th.get_instance_id()):
+					continue
+				seen[th.get_instance_id()] = true
+				var ta: float = (th.lp - m.CENTER).angle()
+				for sh in m.shots:
+					if absf(wrapf((sh.lp - m.CENTER).angle() - ta, -PI, PI)) > deg_to_rad(120.0):
+						opp_adds += 1
+						break
+		var kinds := {}
+		for e in m.shot_log:
+			kinds[e[3]] = int(kinds.get(e[3], 0)) + 1
+		print("[bossfair]   shots by kind: ", kinds)
+		var v: Array = Boss.fair_violations(m.shot_log)
+		print("[bossfair] %s phase %d: %d arrivals, %d violations, %d adds opposite a shot" % [bid, i, m.shot_log.size(), v.size(), opp_adds])
+		for line in v.slice(0, 6):
+			print("[bossfair]   ", line)
+		total += v.size() + opp_adds
+		if not report:
+			pcheck("bossfair: %s phase %d is fair" % [bid, i], v.is_empty() and opp_adds == 0)
+	m.shot_log = null
+	print("[bossfair] %s done, %d issues, %d failed" % [bid, total, pad_fails.size()])
+
+
+func threats_dying(m: Mission, bid: String) -> Array:
+	## A boss of this id still in the arena but dying (its death playing).
+	return m.threat_root.get_children().filter(func(x): return x is Boss and x.boss_id == bid and x.dying and x.visible) + m.threat_root.get_children().filter(func(x): return x is Sprite2D)
+
+
+func _warpin() -> void:
+	## A boss's staged entrance (PK_BOSS, default aegis_relay), a frame every
+	## 0.2 s from the WARNING to the name card.
+	var bid := OS.get_environment("PK_BOSS") if OS.get_environment("PK_BOSS") != "" else "aegis_relay"
+	Game.player_name = "Tester"
+	Game.chapter = "hub"
+	Game.testing = true
+	Game.dev_god = true
+	var d: Dictionary = main.boss_fight_data(bid, true)
+	main.start_mission(str(d.level_id), true, false, null, d)
+	var m := await _wait_running(60.0)
+	var k := 0
+	var t := 0.0
+	while t < 9.0:
+		await rwait(0.2)
+		t += 0.2
+		var bs: Array = m.bosses.filter(func(x): return is_instance_valid(x))
+		if not bs.is_empty() and (bs[0]._enter_t > 0.0 or k < 14):
+			k += 1
+			await shot("warpin_%02d" % k)
+			print("[warpin] %02d enter_t %.2f alpha %.2f" % [k, bs[0]._enter_t, bs[0].spr.modulate.a])

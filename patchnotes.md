@@ -1,5 +1,21 @@
 # Patch Notes
 
+## 2026-12-08 10:59 EST — `feature_aegis_relay_epic_fight_and_fairness` (v0.87.0)
+
+The full Aegis Relay rework comes together: a five-phase warship battle that builds to a finale, and every bullet pattern can be read and reacted to.
+
+- It drops out of warp: light pulls in from all round its arrival point, a ring tightens, and the warship snaps into being with a white flash and its name card.
+- Five phases, each opening with its own transformation:
+  - Signal: orbits, strafes and weaves, firing relay pulses.
+  - DRONE BAYS OPEN: the drone and vent loop.
+  - ARRAY LOCKING FOR ASSAULT: dives, broadsides, rock-shard arcs and a sweeping pulse stream.
+  - WARP DRIVE ONLINE: warp jumps, rock shards and seed mines.
+  - ALL SYSTEMS FIRING: the busiest phase, with strafes, warps and dives, wider pulse arcs and mines.
+- It's tougher (80 HP, up from 54), and every phase gives you at least two damage windows. Each phase change hits harder, with stronger shake, and the battle theme picks up speed phase by phase.
+- Fair by design: no bullets reach you from opposite sides at once. Whenever shots come from directions more than 90° apart, you get time to turn between them (1.25 s for a full turn-around). There are never more than two directions in play within 1.5 s, and every attack is flagged at least half a second ahead. The boss now plans each attack and holds it a moment if it wouldn't be fair with what's already in the air.
+- Its death is a long breakdown: blasts walk up the hull from the engines to the bow, both wings tear off in a spray of solar panels, the hull cracks in two across the core, and the burning halves drift apart and go up one after the other.
+- Code: `scripts/boss.gd` documents the fairness rules in its header, adds `fair_violations` and a planner (`_plan`, `_fits`, `_commit`, with aim locked at commit and attacks held during a run; on for bosses with `fair: true`), the warp entrance (`entrance: warp`) and `music_step`; `scripts/mission.gd` adds `fair_ledger`, the `shot_log`/`fight_clock` test log, `_ship_break` and escalating transform shake; `Sfx.music_pitch` lets the theme pick up speed; `data/bosses.json` holds the five-phase Aegis Relay. Autotests: `PK_TEST=bossfair` (fairness per phase; `PK_REPORT=1` to survey other bosses), `warpin`, and `runboss` with `PK_GOD=0` and `PK_DEATHSHOTS=1`.
+
 ## 2026-12-08 10:24 EST — `feature_aegis_relay_drone_phase` (v0.86.0)
 
 The Aegis Relay has a new drone phase: it goes frantic and floods the arena with Virex drones, then overheats and vents, wide open.

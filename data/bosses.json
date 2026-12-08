@@ -187,10 +187,10 @@
 	},
 	"aegis_relay": {
 		"name": "THE AEGIS RELAY",
-		"hp": 54,
+		"hp": 80,
 		"size": 140,
 		"dist": 150,
-		"fight_sec": 52,
+		"fight_sec": 100,
 		"color": [
 			0.36,
 			0.5,
@@ -203,7 +203,7 @@
 		"subtitle": "GUARDIAN OF TERRA VIREX",
 		"phases": [
 			{
-				"until": 0.6,
+				"until": 0.78,
 				"move": {
 					"type": "sequence",
 					"steps": [
@@ -245,7 +245,7 @@
 						"width_deg": 60,
 						"offset_deg": 180,
 						"speed": 170,
-						"tell": 0.5,
+						"tell": 0.6,
 						"shot": "relay_pulse"
 					},
 					{
@@ -261,7 +261,7 @@
 				]
 			},
 			{
-				"until": 0.4,
+				"until": 0.58,
 				"transform": {
 					"sec": 2.2,
 					"zoom": 1.3,
@@ -292,7 +292,7 @@
 				"attacks": []
 			},
 			{
-				"until": 0.2,
+				"until": 0.38,
 				"transform": {
 					"sec": 2.2,
 					"zoom": 1.3,
@@ -346,11 +346,11 @@
 						"type": "arc_burst",
 						"every": 3.8,
 						"first": 1.5,
-						"count": 5,
-						"width_deg": 100,
+						"count": 4,
+						"width_deg": 80,
 						"offset_deg": 180,
 						"speed": 170,
-						"tell": 0.5,
+						"tell": 0.6,
 						"shot": "rock_shard"
 					},
 					{
@@ -362,19 +362,20 @@
 						"deg_per_sec": 70,
 						"offset_deg": 180,
 						"speed": 180,
-						"shot": "relay_pulse"
+						"shot": "relay_pulse",
+						"tell": 0.6
 					}
 				]
 			},
 			{
-				"until": 0.0,
+				"until": 0.18,
 				"transform": {
-					"sec": 2.4,
+					"sec": 2.3,
 					"zoom": 1.35,
-					"caption": "ALL SYSTEMS FIRING",
+					"caption": "WARP DRIVE ONLINE",
 					"pose": {
-						"wings": 0.1,
-						"bays": 1.0,
+						"wings": 0.2,
+						"bays": 0.0,
 						"dish": 1.0
 					}
 				},
@@ -390,75 +391,146 @@
 						},
 						{
 							"type": "broadside",
-							"sec": 3.0
+							"sec": 4.0
 						},
 						{
 							"type": "strafe",
 							"sec": 2.2,
-							"span_deg": 110,
+							"span_deg": 100,
 							"tell": 0.9,
-							"shots": 4,
-							"speed": 165,
+							"shots": 3,
+							"speed": 160,
 							"first": 0.2,
 							"shot": "relay_pulse"
 						},
 						{
-							"type": "warp",
-							"out": 0.35,
-							"mark": 0.9,
-							"first": 0.3,
-							"sec": 2.0
-						},
-						{
-							"type": "dive",
-							"sec": 1.7,
-							"depth": 115,
-							"drift_deg": 40,
-							"tell": 0.7,
-							"first": 0.3
+							"type": "weave",
+							"sec": 4.5,
+							"cycle": 5.0,
+							"amp_deg": 30,
+							"depth": 20
 						}
 					]
 				},
 				"open": {
 					"type": "after_attack",
 					"on": "arc_burst",
-					"sec": 2.2
+					"sec": 2.3
 				},
 				"attacks": [
 					{
 						"type": "arc_burst",
-						"every": 3.4,
+						"every": 3.8,
 						"first": 1.5,
-						"count": 5,
-						"width_deg": 110,
-						"offset_deg": 180,
-						"speed": 180,
-						"tell": 0.4,
+						"count": 4,
+						"width_deg": 80,
+						"offset_deg": 0,
+						"speed": 170,
+						"tell": 0.6,
 						"shot": "rock_shard"
 					},
 					{
 						"type": "volley",
-						"every": 4.5,
-						"first": 3.0,
-						"n": 3,
-						"gap": 0.5,
+						"every": 5.5,
+						"first": 3.2,
+						"n": 2,
+						"gap": 0.6,
 						"speed": 80,
-						"tell": 0.5,
+						"tell": 0.6,
 						"shot": "seed_mine"
+					}
+				]
+			},
+			{
+				"until": 0.0,
+				"transform": {
+					"sec": 2.5,
+					"zoom": 1.4,
+					"caption": "ALL SYSTEMS FIRING",
+					"pose": {
+						"wings": 0.0,
+						"bays": 1.0,
+						"dish": 1.0
+					}
+				},
+				"move": {
+					"type": "sequence",
+					"steps": [
+						{
+							"type": "broadside",
+							"sec": 3.5
+						},
+						{
+							"type": "strafe",
+							"sec": 2.0,
+							"span_deg": 110,
+							"tell": 0.9,
+							"shots": 4,
+							"speed": 170,
+							"first": 0.2,
+							"shot": "relay_pulse"
+						},
+						{
+							"type": "weave",
+							"sec": 4.0,
+							"cycle": 4.0,
+							"amp_deg": 35,
+							"depth": 25
+						},
+						{
+							"type": "warp",
+							"out": 0.3,
+							"mark": 0.9,
+							"first": 0.2,
+							"sec": 1.6
+						},
+						{
+							"type": "broadside",
+							"sec": 3.0
+						},
+						{
+							"type": "dive",
+							"sec": 1.6,
+							"depth": 115,
+							"drift_deg": 40,
+							"tell": 0.7,
+							"first": 0.2
+						}
+					]
+				},
+				"open": {
+					"type": "after_attack",
+					"on": "arc_burst",
+					"sec": 2.0
+				},
+				"attacks": [
+					{
+						"type": "arc_burst",
+						"every": 2.8,
+						"first": 1.2,
+						"count": 5,
+						"width_deg": 80,
+						"offset_deg": 0,
+						"speed": 175,
+						"tell": 0.5,
+						"shot": "relay_pulse"
 					},
 					{
-						"type": "adds",
-						"every": 9.0,
-						"first": 5.0,
-						"enemy_type": "drone_basic",
-						"degrees": [
-							90,
-							-90
-						]
+						"type": "volley",
+						"every": 5.0,
+						"first": 2.6,
+						"n": 2,
+						"gap": 0.6,
+						"speed": 80,
+						"tell": 0.6,
+						"shot": "seed_mine"
 					}
 				]
 			}
-		]
+		],
+		"entrance": "warp",
+		"music_step": 0.03,
+		"fair": true
 	},
 	"frost_sentinel": {
 		"name": "FROST SENTINEL",

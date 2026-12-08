@@ -151,6 +151,7 @@ func music(name: String, fade: float = 1.0, vol: float = MUSIC_DB) -> void:
 		stream.loop_end = int(stream.get_length() * stream.mix_rate)
 	new_p.stream = stream
 	new_p.volume_db = -40.0
+	new_p.pitch_scale = 1.0
 	new_p.play()
 	var t := create_tween()
 	t.tween_property(new_p, "volume_db", vol, fade * 0.8).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
@@ -160,6 +161,14 @@ func music_volume(db: float, t: float = 0.5) -> void:
 	for m in [music_a, music_b]:
 		if m.playing:
 			create_tween().tween_property(m, "volume_db", db, t)
+
+
+func music_pitch(pitch: float, t: float = 1.0) -> void:
+	## Speeds the playing music up (and its pitch with it): a boss theme
+	## stepping up in intensity as the fight goes on. 1.0 = normal.
+	for m in [music_a, music_b]:
+		if m.playing:
+			create_tween().tween_property(m, "pitch_scale", pitch, t)
 
 
 func stop_music(fade: float = 1.0) -> void:
