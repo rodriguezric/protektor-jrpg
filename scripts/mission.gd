@@ -1607,6 +1607,28 @@ func on_block(th: Threat) -> void:
 	_block_fx(th.position, false)
 
 
+func on_boss_staggered(b: Boss) -> void:
+	## A boss's lunge blocked by the shield (Boss._stagger): the biggest block
+	## in the game. Hit-stop, a punch of shake, a white pop, rings and sparks
+	## thrown back at it, the stagger clang and a STAGGER popup.
+	var dir := (b.position - core.position).normalized()
+	var p := core.position + dir * (PLAYER_RADIUS * K + 4.0)
+	Achievements.blocked()
+	block_count += 1
+	_shield_pulse = 1.0
+	freeze = maxf(freeze, 0.16)
+	shake(6.0, 0.35)
+	_arena_flash(Pal.WHITE, 0.18, 0.4)
+	fx.ring(p, 2, 30, 0.4, Pal.SYNC, 2.0, 1.0)
+	fx.ring(p, 1, 18, 0.25, Pal.WHITE, 1.0, 1.0)
+	fx.ring(b.position, b.d * 0.3, b.d * 0.8, 0.45, Pal.LEMON, 1.0, 1.0, 0.08)
+	fx.burst(p, 30, [Pal.SYNC, Pal.WHITE, Pal.LEMON], Vector2(50, 160), Vector2(0.2, 0.55), {"dir": dir.angle(), "spread": 1.1})
+	Sfx.play("stagger", 1.0, -2.0)
+	Sfx.play("block", 0.8, -8.0)
+	_popup(p + dir * 10.0 + Vector2(0, -8), "STAGGER", Pal.LEMON)
+	_set_mood("smile", 0.8)
+
+
 func _block_fx(p: Vector2, is_shot: bool) -> void:
 	Achievements.blocked()
 	block_count += 1

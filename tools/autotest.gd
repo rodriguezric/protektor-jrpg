@@ -2372,6 +2372,9 @@ func _run(scenario: String) -> void:
 		"devtimeline":
 			await _devtimeline()
 			get_tree().quit()
+		"sentinel":
+			await _sentinel()
+			get_tree().quit()
 		"mission":
 			var lv := OS.get_environment("PK_LEVEL")
 			if lv == "":
@@ -4743,3 +4746,115 @@ func _devtimeline() -> void:
 	pcheck("devtimeline: a jump to the end reaches the boss or the end", m == null or boss_live or m.level_t >= p.end_t - 1.5)
 	await rwait(1.0)
 	await shot("devtimeline_end")
+
+
+# ------------------------------------------------------------ void sentinel ---
+# PK_TEST=sentinel: Umbra Vacua 02's mini-boss. Its lunge on a turn is blocked
+# by the shield (back toward it) and staggers it open; key steps don't set it
+# off; it never lunges while open; and the fight can be won without god mode.
+
+func _swing(m: Mission, to: Vector2, frames: int = 5) -> void:
+	var a0 := m.facing.angle()
+	var d := wrapf(to.angle() - a0, -PI, PI)
+	for i in frames:
+		m.facing = Vector2.from_angle(a0 + d * float(i + 1) / frames)
+		await get_tree().process_frame
+
+
+func _sentinel() -> void:
+	Game.player_name = "Tester"
+	Game.chapter = "hub"
+	Game.testing = true
+	Game.dev_god = false
+	Game.dev_jump = 62.5
+	main.start_mission("umbra_vacua_level_02", true, false)
+	var m := await _wait_running(60.0)
+	var b: Boss = null
+	var t := 0.0
+	while t < 20.0:
+		for x in m.bosses:
+			if is_instance_valid(x) and x.boss_id == "void_sentinel" and x._enter_t <= 0.0 and x._intro_t <= 0.0:
+				b = x
+		if b:
+			break
+		await rwait(0.1)
+		t += 0.1
+	pcheck("sentinel: reached the fight", b != null)
+	if b == null:
+		return
+	var to_b := func() -> Vector2: return (b.lp - m.CENTER).normalized()
+	var integ := func() -> float: return m.hp + m.red_hp
+	# a single 45-degree key step doesn't lunge
+	m.facing = -to_b.call()
+	# that snap was a swing of its own: let any lunge, stagger and cooldown pass
+	await rwait(0.1)
+	t = 0.0
+	while t < 6.0 and (b._lunging > 0.0 or b._stagger_t > 0.0 or b._rotate_cd > 0.0 or b.open):
+		m.facing = -to_b.call()
+		await rwait(0.1)
+		t += 0.1
+	await rwait(0.4)
+	m.facing = m.facing.rotated(PI / 4.0)
+	await rwait(0.4)
+	pcheck("sentinel: one 45-degree step doesn't lunge", b._lunging <= 0.0 and b._stagger_t <= 0.0)
+	# blocked lunge: face it, then swing your back to it
+	m.facing = to_b.call()
+	await rwait(0.6)
+	var hp0: float = integ.call()
+	await _swing(m, -to_b.call())
+	var shot_taken := false
+	t = 0.0
+	while t < 3.0 and b._stagger_t <= 0.0:
+		m.facing = -to_b.call()
+		await get_tree().process_frame
+		t += get_process_delta_time()
+		if b._lunging > 0.4 and not shot_taken:
+			shot_taken = true
+			await shot("sentinel_lunge")
+	await shot("sentinel_stagger")
+	pcheck("sentinel: a swing sets off the lunge and the shield blocks it (stagger)", b._stagger_t > 0.0)
+	pcheck("sentinel: blocking it costs no integrity (%.1f -> %.1f)" % [hp0, integ.call()], is_equal_approx(integ.call(), hp0))
+	await rwait(0.35)
+	await shot("sentinel_reeling")
+	pcheck("sentinel: staggered open", b.open)
+	# while open: turn and shoot freely, no lunge
+	var bhp := b.hp
+	var lunged := false
+	await _swing(m, to_b.call(), 3)
+	while b.open:
+		m.facing = to_b.call()
+		m._try_fire(true)
+		lunged = lunged or b._lunging > 0.0
+		await get_tree().process_frame
+	pcheck("sentinel: no lunge while open, and shots land (%.1f -> %.1f)" % [bhp, b.hp], not lunged and b.hp < bhp)
+	# unblocked: swing to side-on, the lunge lands
+	await rwait(max(0.0, b._rotate_cd) + 0.3)
+	m.facing = to_b.call().orthogonal()
+	await rwait(0.5)
+	hp0 = integ.call()
+	await _swing(m, -to_b.call().orthogonal(), 6)
+	t = 0.0
+	while t < 3.0 and is_equal_approx(integ.call(), hp0):
+		m.facing = -to_b.call().orthogonal()
+		await get_tree().process_frame
+		t += get_process_delta_time()
+	pcheck("sentinel: a lunge you don't block still hits (%.1f -> %.1f)" % [hp0, integ.call()], integ.call() < hp0)
+	# the fight: back to it until it opens, then turn and shoot
+	var staggers := 0
+	var was := false
+	var hits0 := m.hits_taken
+	t = 0.0
+	while t < 90.0 and is_instance_valid(b) and not b.dying and m.alive:
+		var dv: Vector2 = to_b.call()
+		if b.open:
+			m.facing = dv
+			m._try_fire(true)
+		else:
+			m.facing = -dv
+		if b._stagger_t > 0.0 and not was:
+			staggers += 1
+		was = b._stagger_t > 0.0
+		await get_tree().process_frame
+		t += get_process_delta_time()
+	print("[sentinel] fight: %.1f s, %d staggers, %d hits taken, integrity %.1f, boss dead=%s" % [t, staggers, m.hits_taken - hits0, integ.call(), not is_instance_valid(b) or b.dying])
+	pcheck("sentinel: beatable without god mode", m.alive and (not is_instance_valid(b) or b.dying))

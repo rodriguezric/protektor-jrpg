@@ -187,6 +187,15 @@ func _make(name: String) -> PackedFloat32Array:
 			return _mix([_tone(980, 980, 0.16, "tri", 0.3), _tone(1470, 1460, 0.2, "tri", 0.18), _noise(0.07, 0.35, 0.95)])
 		"hurt":
 			return _mix([_noise(0.25, 0.6, 0.4), _tone(220, 50, 0.3, "sq", 0.3)])
+		"stagger":
+			# a boss's lunge slammed into the shield: a big ringing clang and a
+			# body-blow thud, then a woozy 'wah-wah-wahh' as it reels back
+			return _mix([
+				_tone(1250, 1180, 0.24, "tri", 0.3), _tone(1870, 1790, 0.28, "tri", 0.18), _tone(2650, 2580, 0.2, "sin", 0.1),
+				_noise(0.09, 0.55, 0.95), _tone(150, 42, 0.3, "sin", 0.9),
+				_cat([_tone(0, 0, 0.14, "sin", 0.0), _tone(330, 230, 0.11, "sq", 0.13), _tone(285, 195, 0.11, "sq", 0.12),
+					_tone(240, 120, 0.22, "sq", 0.11, false, true)]),
+			])
 		"enemy_hit":
 			return _mix([_tone(700, 260, 0.07, "sq", 0.2), _noise(0.05, 0.3, 0.7)])
 		"enemy_die":
