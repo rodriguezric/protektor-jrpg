@@ -1,0 +1,109 @@
+{
+  "_about": "ktui cards exported from protektor-jrpg/kanban.sqlite3 on 2026-12-07 (all open Steam-release features). Re-import with: python3 future_tickets/import_tickets.py future_tickets/steam_release_tickets.json",
+  "cards": [
+    {
+      "id": 1,
+      "title": "feature soundtrack_dlc",
+      "description": "Motivation: a soundtrack DLC is extra revenue and visibility. The music is Suno-generated mp3s in music/ (not chipwave sources). Do: first confirm Suno's terms for the plan the tracks were made on allow selling them as a standalone soundtrack (see credits_and_licenses); if yes, a tool that collects the tracks, renames them with track numbers and titles, tags them (artist/credit per Suno terms) and adds cover art from the branding art code, laid out as a Steam soundtrack depot (MP3; FLAC only if lossless sources can be exported from Suno); an in-game Music Room (unlocked after finishing the game or from the title) that plays the tracks with titles and the Suno credit. Acceptance: rights confirmed and written down; one command builds the OST folder; the Music Room lists and plays all tracks with pad controls. Files: new tools/build_ost.sh, new scripts/music_room.gd.",
+      "status": "todo",
+      "created_at": "2026-12-03T23:10:49Z",
+      "updated_at": "2026-12-03T23:10:49Z"
+    },
+    {
+      "id": 2,
+      "title": "feature steam_playtest_and_feedback",
+      "description": "Motivation: before launch we need outside players and a way to hear from them. Do: a Steam Playtest build configuration (separate depot/branch notes in export_steam), an in-game Feedback entry in the pause menu that opens a prefilled form/Discord/Steam discussions link and copies the version and last log lines to the clipboard, and an optional, clearly disclosed, opt-in anonymous progress summary written to the log (no network) that testers can attach. Acceptance: testers can report an issue from inside the game in two presses with version info included. Files: pause menu, scripts/steam_service.gd, export_steam. Choose the feedback destination by Build.store(): Steam discussions on steam, the itch comments/community on itch, the site otherwise.",
+      "status": "todo",
+      "created_at": "2026-12-03T23:10:49Z",
+      "updated_at": "2026-12-03T23:10:49Z"
+    },
+    {
+      "id": 4,
+      "title": "feature store_page_copy",
+      "description": "Motivation: the Steam page needs short description (max 300 chars), long About This Game with GIF slots, feature bullets, tags, genre/category picks, system requirements, supported languages and controller support flags, and content descriptors. Do: write docs/steam/store_page.md with all fields filled from the game's actual content (Protektor: Children of the Void - kids drafted as mech pilots, JRPG story hub + action missions, relationships, multiple endings, minigames), candidate tags ranked, comparable titles, minimum/recommended specs measured from a low-end machine run, and the mature-content survey answers (child soldiers, death, propaganda themes). Acceptance: every Steamworks store field has text ready to paste. Also cover the Steam demo page (a separate app, used for Next Fest): short description and what the demo covers.",
+      "status": "todo",
+      "created_at": "2026-12-03T23:10:49Z",
+      "updated_at": "2026-12-03T23:10:49Z"
+    },
+    {
+      "id": 5,
+      "title": "feature steam_trailer_capture",
+      "description": "Motivation: the trailer is the strongest store-page conversion tool. Do: a scripted autotest scenario that plays a choreographed reel (opening, pilots in the hub, a mission with weapons and a boss, emotional story beats, a choice, the stargazing sky) and saves frames at 60 fps at 1920x1080 for assembly with ffmpeg, plus a script that muxes them with one of the game's Suno tracks from music/ (check the plan allows use in promotional video) into an mp4 (30-60 s cut and a 6-10 s GIF loop for the description). Acceptance: one command produces trailer.mp4 and a few store GIFs. Files: tools/autotest.gd, new tools/make_trailer.sh.",
+      "status": "todo",
+      "created_at": "2026-12-03T23:10:49Z",
+      "updated_at": "2026-12-03T23:10:49Z"
+    },
+    {
+      "id": 6,
+      "title": "feature steam_store_assets",
+      "description": "Motivation: a Steam page cannot go live without the required graphics. Do: extend tools/make_branding.gd (which already renders the icon and boot splash from the game's art code) to output every Steam asset at its exact size: header capsule 920x430, small capsule 462x174, main capsule 1232x706, vertical capsule 748x896, page background 1438x810, library capsule 600x900, library hero 3840x1240 (no text), library logo 1280x720 transparent PNG, community icon 184x184, client icon (.ico) - all with the game title in a big logo treatment, the main characters and a mech/planet scene. Plus a screenshot tool: an autotest scenario that captures at least 10 1920x1080 (integer-scaled from 320x180) screenshots of the best moments (missions, boss, hub, stargazing, choices). Acceptance: tools/steam_assets/ output folder with all files at the right sizes, readable logo at small capsule size.",
+      "status": "todo",
+      "created_at": "2026-12-03T23:10:49Z",
+      "updated_at": "2026-12-03T23:10:49Z"
+    },
+    {
+      "id": 7,
+      "title": "feature localization_framework",
+      "description": "Motivation: non-English markets are a large share of Steam sales, and localized store pages rank better. Do: move all player-facing strings (dialog in story_*.gd, npc_talk, UI labels, achievements, data names) to translation files via tr() / CSV with stable keys; extend PixFont with accented Latin glyphs (at least FR, DE, ES, PT-BR, IT) and check line widths for the 320x180 layout; add a Language option. Start with English only extracted, plus a pseudo-locale (longer strings with accents) to test layout. Acceptance: the game plays fully from the translation file; pseudo-locale shows no overflow or missing glyphs. Files: all scripts with text, scripts/pixfont.gd, tools/build_*.py.",
+      "status": "todo",
+      "created_at": "2026-12-03T23:10:49Z",
+      "updated_at": "2026-12-03T23:10:49Z"
+    },
+    {
+      "id": 8,
+      "title": "feature credits_and_licenses",
+      "description": "Motivation: release builds need credits and third-party notices (Godot engine MIT license and its third-party list, GodotSteam MIT, any fonts/sfx tools); players expect a credits roll. Music: the soundtrack (music/*.mp3) was made with Suno, so the credits must include a music credit for Suno (for example: Music created with Suno, suno.com) alongside the track list. Confirm the tracks were generated on a paid Suno plan that grants commercial use and record which account/plan in docs/steam/licenses.md, since Steam sale (and any soundtrack DLC) depends on those rights. Do: a Credits screen reachable from the title menu and shown after an ending, in the house pixel style, listing the team, the music (Suno credit plus track titles), tools, and a Licenses page with the full notice text (Engine.get_license_text / get_copyright_info). Acceptance: credits play after every ending and from the title, include the Suno music credit, and the licenses page scrolls by pad and keyboard. Files: new scripts/credits_screen.gd, title_screen.gd, story_endings.gd, docs/steam/licenses.md.",
+      "status": "todo",
+      "created_at": "2026-12-03T23:10:49Z",
+      "updated_at": "2026-12-03T23:10:49Z"
+    },
+    {
+      "id": 9,
+      "title": "feature steam_deck_ready",
+      "description": "Motivation: Deck Verified status boosts visibility. Requirements: default controller config, correct glyphs, no launcher, text readable at 1280x800, on-screen keyboard for text entry, no unsupported middleware. Do: at 1280x800 use 4x scale with letterbox; check the smallest text size reads on a 7 inch screen (bump any tiny labels); name entry calls Steam ShowGamepadTextInput / floating keyboard when on Deck and falls back to the in-game grid; detect Deck (SteamService/is_steam_running_on_steam_deck) to default to fullscreen and pad prompts; handle suspend/resume (pause on focus loss, audio resumes). Acceptance: checklist against Valve's Deck Verified criteria written into the card notes and all items pass in a 1280x800 run. Files: scripts/name_entry.gd, scripts/steam_service.gd, options.",
+      "status": "todo",
+      "created_at": "2026-12-03T23:10:49Z",
+      "updated_at": "2026-12-03T23:10:49Z"
+    },
+    {
+      "id": 10,
+      "title": "feature steam_leaderboards",
+      "description": "Motivation: missions already produce a score; leaderboards add replay value and community engagement. Do: one Steam leaderboard per planet level (best score) plus a total-score board; upload on mission completion with the loadout as score details; show a small post-mission panel with your global rank and friends' scores (pad-navigable), only when on Steam. Training drills could get their own boards. Acceptance: scores upload and the panel shows friends and global top entries; offline play unaffected. Files: scripts/mission.gd results, scripts/steam_service.gd.",
+      "status": "todo",
+      "created_at": "2026-12-03T23:10:49Z",
+      "updated_at": "2026-12-03T23:10:49Z"
+    },
+    {
+      "id": 11,
+      "title": "feature steam_rich_presence",
+      "description": "Motivation: friends-list status is free marketing. Do: set Steam rich presence strings via SteamService for: title screen, in the hub (current interval / chapter), deploying to <planet> level N, fighting a boss, watching TV, playing a console game, reading the ending. Provide the localization .vdf token file for upload to Steamworks. Acceptance: friends see the status update as you move between scenes; no-op without Steam. Files: scripts/steam_service.gd, main.gd scene changes, docs/steam/rich_presence.vdf.",
+      "status": "todo",
+      "created_at": "2026-12-03T23:10:49Z",
+      "updated_at": "2026-12-03T23:10:49Z"
+    },
+    {
+      "id": 12,
+      "title": "feature steam_cloud_saves",
+      "description": "Motivation: players switch between desktop and Steam Deck; Steam Cloud is expected. Do: configure Steam Auto-Cloud for the save files (save slots, user://protektor_profile.json, achievements file, settings) for Windows, Linux and Deck paths; make sure every save write is atomic (write temp then rename) so a sync never uploads a half file; keep settings like window mode per machine (separate file, not synced). Document the exact Auto-Cloud root and patterns to enter in Steamworks. Acceptance: save on desktop, continue on another machine/Deck with the same progress; corrupted or missing files fall back gracefully. Files: scripts/game.gd save paths, docs note in the export script header.",
+      "status": "todo",
+      "created_at": "2026-12-03T23:10:49Z",
+      "updated_at": "2026-12-03T23:10:49Z"
+    },
+    {
+      "id": 13,
+      "title": "feature steam_achievements",
+      "description": "Motivation: the game already has its own achievements (scripts/achievements.gd, about 23 entries with tiers) stored in user://protektor_achievements.json; Steam players expect them on Steam. Do: give each achievement a stable Steam API name, unlock it through SteamService when the local one unlocks, and on startup push any locally unlocked ones Steam does not have yet (re-sync). Tiered counters (aim, block) can become Steam stats with progress pop-ups. Generate the Steamworks upload set with the existing art code: 256x256 unlocked and greyed locked PNG per achievement plus a CSV/text list of API names, display names and descriptions for the partner site. Acceptance: unlocking in game shows the Steam toast; a tools script exports all icons; no achievement is unobtainable. Files: scripts/achievements.gd, scripts/art_achieve.gd, new tools/export_steam_achievements.gd.",
+      "status": "todo",
+      "created_at": "2026-12-03T23:10:49Z",
+      "updated_at": "2026-12-03T23:10:49Z"
+    },
+    {
+      "id": 14,
+      "title": "feature steamworks_integration",
+      "description": "Motivation: achievements, cloud saves, overlay, rich presence and the Deck keyboard all need the Steamworks API. Do: add GodotSteam (GDExtension build matching Godot 4.6) as an optional autoload wrapper SteamService that initialises with the app ID, runs callbacks each frame, and no-ops cleanly when Steam is absent (Android, web, dev runs, autotests). Add steam_appid.txt for dev runs only (never shipped), and restart-through-Steam check in release builds. Expose: is_on_steam, overlay active signal (pause the game when the overlay opens), persona name (offer it as the default pilot name). Acceptance: game runs identically with and without Steam; overlay Shift+Tab works and pauses missions; Android/web exports still build without the extension. Files: new scripts/steam_service.gd, project.godot autoloads, addons/. Store tags (build_edition_tags): initialise only when Build.store() is steam, and pick the full or demo app ID by Build.is_demo(). Exclude the GodotSteam binaries and steam_appid.txt from every non-Steam preset (itch, web, Android, site Windows) so those builds never load the extension.",
+      "status": "todo",
+      "created_at": "2026-12-03T23:10:49Z",
+      "updated_at": "2026-12-03T23:10:49Z"
+    }
+  ]
+}
