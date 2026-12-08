@@ -218,7 +218,9 @@ func tick(delta: float) -> void:
 		_capped_t = maxf(0.0, _capped_t - sd)
 		open = false
 	_window_edges()
-	if _stagger_t <= 0.0:
+	_atk_hold = maxf(0.0, _atk_hold - sd)
+	_flare_t = maxf(0.0, _flare_t - sd)
+	if _stagger_t <= 0.0 and _atk_hold <= 0.0 and not _warped_out():
 		_attacks(ph.get("attacks", []), sd)
 	_update_streams(sd)
 	_check_rotate(ph.get("attacks", []), sd)
@@ -231,6 +233,9 @@ func tick(delta: float) -> void:
 
 
 func _move(mv: Dictionary, sd: float) -> void:
+	_path_on = false
+	if str(mv.get("type", "")) == "sequence":
+		mv = _sequence_step(mv, sd)
 	match str(mv.get("type", "hold")):
 		"orbit":
 			angle += deg_to_rad(float(mv.get("speed_deg", 20.0))) * sd
@@ -255,6 +260,8 @@ func _move(mv: Dictionary, sd: float) -> void:
 				_lunging = 1.0
 				_lunge_hit = false
 				_tell(0.6)
+		"strafe", "dive", "warp", "weave", "broadside":
+			_path_move(mv, sd)
 		_:
 			pass
 	if _lunging > 0.0:
@@ -263,7 +270,7 @@ func _move(mv: Dictionary, sd: float) -> void:
 		# out to the planet's edge and back, shaped like a bump
 		var k := sin((1.0 - _lunging) * PI)
 		dist = lerpf(home_dist, float(mv.get("depth", m.PLAYER_RADIUS + hit_radius() - 2.0)), k)
-	elif _enter_t <= 0.0:
+	elif _enter_t <= 0.0 and not _path_on:
 		dist = move_toward(dist, home_dist, sd * 200.0)
 
 
@@ -526,7 +533,7 @@ func _phase_for_hp() -> int:
 # --------------------------------------------------------------- contact ---
 
 func can_be_hit() -> bool:
-	return not dying and _enter_t <= 0.0
+	return not dying and _enter_t <= 0.0 and not _warped_out()
 
 
 func can_take_damage() -> bool:
@@ -555,10 +562,23 @@ func _steer(sd: float) -> void:
 	_vel = _vel.lerp(v, clampf(sd * 4.0, 0.0, 1.0))
 	var to_planet: float = (m.CENTER - lp).angle()
 	var want := to_planet
-	if _vel.length() > 8.0:
-		var off := wrapf(_vel.angle() - to_planet, -PI, PI)
-		want = to_planet + clampf(off * 0.5, -SHIP_BANK, SHIP_BANK) * clampf(_vel.length() / 60.0, 0.0, 1.0)
-	heading = lerp_angle(heading, want, clampf(sd * 3.0, 0.0, 1.0))
+	var rate := 3.0
+	match _face:
+		"travel":
+			# a strafing run: nose along the run
+			if _vel.length() > 8.0:
+				want = _vel.angle()
+			else:
+				want = heading
+			rate = 5.0
+		"broadside":
+			want = to_planet + PI / 2.0 * float(_ms.get("side", 1.0))
+			rate = 1.6
+		_:
+			if _vel.length() > 8.0:
+				var off := wrapf(_vel.angle() - to_planet, -PI, PI)
+				want = to_planet + clampf(off * 0.5, -SHIP_BANK, SHIP_BANK) * clampf(_vel.length() / 60.0, 0.0, 1.0)
+	heading = lerp_angle(heading, want, clampf(sd * rate, 0.0, 1.0))
 
 
 func damage_stage() -> int:
@@ -663,12 +683,12 @@ func _refresh_sprite() -> void:
 		var hi := posmod(int(round(heading / (TAU / ArtMission.SHIP_HEADINGS))), ArtMission.SHIP_HEADINGS)
 		spr.texture = Art.warship(boss_id, def.get("art", {}), color, d, hi, frame, open, damage_stage(), pose)
 		spr.scale = Vector2.ONE
-		spr.modulate.a = 1.0
+		spr.modulate.a = _warp_alpha()
 		return
 	var look := posmod(int(round((m.CENTER - lp).angle() / (TAU / 8.0))), 8)
 	spr.texture = Art.boss(boss_id, def.get("art", {}), color, d, look, frame, open)
 	spr.scale = Vector2.ONE
-	spr.modulate.a = 1.0
+	spr.modulate.a = _warp_alpha()
 
 
 func _visual_tick(delta: float) -> void:
@@ -713,11 +733,15 @@ func _ship_fx(delta: float) -> void:
 	var fwd := Vector2.from_angle(heading)
 	var side := fwd.orthogonal()
 	var stern := position - fwd * d * 0.5
+	if _warp_alpha() < 0.5:
+		return
 	_trail_t -= delta
 	if _trail_t <= 0.0:
-		_trail_t = 0.05
+		# a flare (a run or dive about to go) burns hotter and longer
+		var flare := _flare_t > 0.0
+		_trail_t = 0.02 if flare else 0.05
 		var off := side * d * 0.13 * float(randi_range(-1, 1))
-		m.fx.particle(stern + off, -fwd * randf_range(18.0, 30.0) + side * randf_range(-3.0, 3.0), 0.35, Pal.GLOW.lerp(Pal.WHITE, 0.2), {"size": 2.0, "size_end": 0.5})
+		m.fx.particle(stern + off, -fwd * randf_range(18.0, 30.0) * (2.2 if flare else 1.0) + side * randf_range(-3.0, 3.0), 0.45 if flare else 0.35, Pal.WHITE if flare else Pal.GLOW.lerp(Pal.WHITE, 0.2), {"size": 3.0 if flare else 2.0, "size_end": 0.5})
 	var dmg := damage_stage()
 	if dmg <= 0:
 		return
@@ -757,6 +781,10 @@ func transform_begin(tr: Dictionary) -> void:
 	_xf_to.merge(tr.get("pose", {}), true)
 	_xf_beat = 0
 	_xf_on = true
+	_ms = {}
+	_ms_key = ""
+	_face = "planet"
+	_atk_hold = 0.0
 	_xf_dist = dist
 	_lunging = 0.0
 	_tell_t = 0.0
@@ -808,3 +836,245 @@ func transform_end() -> void:
 	spr.scale = Vector2.ONE
 	spr.rotation = 0.0
 	_flash_t = 0.3
+
+
+# -------------------------------------------------------------- flight ---
+## Flight moves (any boss can use them; a warship turns to match). Each is
+## telegraphed before it commits: an engine flare plus a marker.
+##   strafe     {sec, span_deg, tell, shots, speed, every, first}: a straight
+##              run across a chord of the arena, nose along the run, firing
+##              `shots` broadside shots at the planet as it passes
+##   dive       {sec, depth, drift_deg, tell, every, first}: in toward the
+##              planet to `depth` and back out, never touching it
+##   warp       {out, mark, every, first}: fades out, the arrival point is
+##              marked for `mark` s (at least 0.8), then it flashes back in.
+##              It only arrives in front of where the player faces (never
+##              behind them) and holds fire for a second after
+##   weave      {cycle, amp_deg, depth, drift_deg}: a lazy figure-eight at range
+##   broadside  {turn_side}: stops and swings its hull side-on to the planet
+##   sequence   {steps: [move + sec, ...]}: plays its steps in turn, each for
+##              its sec (a strafe/dive/warp step does one run, and a step
+##              never cuts a run short)
+
+var _path_on := false
+var _face := "planet"
+## The current flight move's own state (reset when the move changes).
+var _ms := {}
+var _ms_key := ""
+var _seq_i := 0
+var _seq_t := 0.0
+var _seq_of: Dictionary = {}
+var _atk_hold := 0.0
+var _flare_t := 0.0
+## The nearest a dive comes to the planet's centre, at least.
+const DIVE_MIN := 110.0
+
+
+func _sequence_step(seq: Dictionary, sd: float) -> Dictionary:
+	var steps: Array = seq.get("steps", [])
+	if steps.is_empty():
+		return {}
+	if not is_same(_seq_of, seq):
+		_seq_of = seq
+		_seq_i = 0
+		_seq_t = 0.0
+	_seq_t += sd
+	var st: Dictionary = steps[_seq_i % steps.size()]
+	if _seq_t >= float(st.get("sec", 4.0)) and not bool(_ms.get("busy", false)):
+		_seq_i = (_seq_i + 1) % steps.size()
+		_seq_t = 0.0
+		st = steps[_seq_i]
+		_ms_key = ""   # a fresh run of the next step
+	var tagged := st.duplicate()
+	tagged["_step"] = _seq_i
+	return tagged
+
+
+func _warp_alpha() -> float:
+	match str(_ms.get("stage", "")):
+		"fade":
+			return 1.0 - clampf(float(_ms.t) / maxf(0.05, float(_ms.get("out", 0.35))), 0.0, 1.0)
+		"mark", "gone":
+			return 0.0
+		"in":
+			return clampf(float(_ms.t) / 0.2, 0.0, 1.0)
+	return 1.0
+
+
+func _warped_out() -> bool:
+	return str(_ms.get("stage", "")) == "gone" or str(_ms.get("stage", "")) == "mark"
+
+
+func _set_polar(p: Vector2) -> void:
+	var off: Vector2 = p - m.CENTER
+	angle = off.angle()
+	dist = off.length()
+
+
+func _path_move(mv: Dictionary, sd: float) -> void:
+	var key := "%d:%s:%s" % [phase, mv.get("type", ""), mv.get("_step", "")]
+	if key != _ms_key:
+		_ms_key = key
+		_ms = {"wait": float(mv.get("first", 0.3)), "stage": "idle", "t": 0.0, "base": angle, "side": 1.0}
+		_face = "planet"
+	_path_on = true
+	var typ := str(mv.get("type", ""))
+	match typ:
+		"weave":
+			_ms.t = float(_ms.t) + sd
+			var w := TAU / float(mv.get("cycle", 6.0))
+			_ms.base = float(_ms.base) + deg_to_rad(float(mv.get("drift_deg", 6.0))) * sd
+			var target := float(_ms.base) + deg_to_rad(float(mv.get("amp_deg", 30.0))) * sin(w * float(_ms.t))
+			angle = lerp_angle(angle, target, clampf(sd * 4.0, 0.0, 1.0))
+			var want_d := home_dist - float(mv.get("depth", 25.0)) * (0.5 - 0.5 * cos(2.0 * w * float(_ms.t)))
+			dist = move_toward(dist, want_d, sd * 80.0)
+			_face = "planet"
+		"broadside":
+			if str(_ms.stage) == "idle":
+				_ms.stage = "hold"
+				var ts := float(mv.get("turn_side", 0.0))
+				_ms.side = ts if ts != 0.0 else (1.0 if randf() < 0.5 else -1.0)
+				_flare_t = 0.5
+			dist = move_toward(dist, home_dist, sd * 60.0)
+			_face = "broadside"
+		"strafe":
+			_strafe(mv, sd)
+		"dive":
+			_dive(mv, sd)
+		"warp":
+			_warp(mv, sd)
+
+
+func _strafe(mv: Dictionary, sd: float) -> void:
+	var tell := maxf(0.8, float(mv.get("tell", 0.9)))
+	var run := float(mv.get("sec", 2.4))
+	match str(_ms.stage):
+		"idle":
+			dist = move_toward(dist, home_dist, sd * 120.0)
+			_ms.wait = float(_ms.wait) - sd
+			if float(_ms.wait) <= 0.0:
+				# pick the chord: from here, swinging span_deg round the planet
+				var span := deg_to_rad(float(mv.get("span_deg", 100.0)))
+				var sgn := 1.0 if randf() < 0.5 else -1.0
+				_ms.a = lp
+				_ms.b = m.CENTER + Vector2.from_angle(angle + span * sgn) * home_dist
+				_ms.stage = "tell"
+				_ms.t = 0.0
+				_ms.busy = true
+				_ms.fired = 0
+				_tell(tell)
+				_flare_t = tell
+		"tell":
+			_ms.t = float(_ms.t) + sd
+			_face = "travel"
+			# the run's line, dotted across the arena
+			if int(float(_ms.t) * 20.0) % 3 == 0:
+				var k := randf()
+				var p: Vector2 = Vector2(_ms.a).lerp(_ms.b, k)
+				m.fx.particle((p * m.K).round(), Vector2.ZERO, 0.25, Pal.GLOW.lerp(Pal.INK, 0.3), {"size": 1.5, "size_end": 0.5})
+			# nose round toward the run before it goes
+			heading = lerp_angle(heading, (Vector2(_ms.b) - Vector2(_ms.a)).angle(), clampf(sd * 4.0, 0.0, 1.0))
+			if float(_ms.t) >= tell:
+				_ms.stage = "run"
+				_ms.t = 0.0
+				Sfx.play("thrust", 1.0, -8.0)
+		"run":
+			_ms.t = float(_ms.t) + sd
+			_face = "travel"
+			var k := clampf(float(_ms.t) / run, 0.0, 1.0)
+			_set_polar(Vector2(_ms.a).lerp(_ms.b, smoothstep(0.0, 1.0, k)))
+			# broadside shots spaced through the middle of the run
+			var n := int(mv.get("shots", 3))
+			while int(_ms.fired) < n and k >= (float(_ms.fired) + 1.0) / (n + 1.0):
+				_ms.fired = int(_ms.fired) + 1
+				_shoot_from(lp, float(mv.get("speed", 160.0)), 6.0, 1.0)
+			if k >= 1.0:
+				_ms.stage = "idle"
+				_ms.wait = float(mv.get("every", 5.0))
+				_ms.busy = false
+				_face = "planet"
+
+
+func _dive(mv: Dictionary, sd: float) -> void:
+	var tell := maxf(0.6, float(mv.get("tell", 0.7)))
+	var run := float(mv.get("sec", 1.8))
+	match str(_ms.stage):
+		"idle":
+			dist = move_toward(dist, home_dist, sd * 120.0)
+			_ms.wait = float(_ms.wait) - sd
+			if float(_ms.wait) <= 0.0:
+				_ms.stage = "tell"
+				_ms.t = 0.0
+				_ms.busy = true
+				_ms.a0 = angle
+				_ms.drift = deg_to_rad(float(mv.get("drift_deg", 30.0))) * (1.0 if randf() < 0.5 else -1.0)
+				_tell(tell)
+				_flare_t = tell
+		"tell":
+			_ms.t = float(_ms.t) + sd
+			# it backs off a touch, gathering itself
+			dist = move_toward(dist, home_dist + 10.0, sd * 30.0)
+			if float(_ms.t) >= tell:
+				_ms.stage = "run"
+				_ms.t = 0.0
+				Sfx.play("thrust", 0.8, -6.0)
+		"run":
+			_ms.t = float(_ms.t) + sd
+			var k := clampf(float(_ms.t) / run, 0.0, 1.0)
+			var depth := maxf(DIVE_MIN, float(mv.get("depth", 115.0)))
+			dist = lerpf(home_dist, depth, sin(k * PI))
+			angle = float(_ms.a0) + float(_ms.drift) * smoothstep(0.0, 1.0, k)
+			if k >= 1.0:
+				_ms.stage = "idle"
+				_ms.wait = float(mv.get("every", 5.0))
+				_ms.busy = false
+
+
+func _warp(mv: Dictionary, sd: float) -> void:
+	var out := float(mv.get("out", 0.35))
+	var mark := maxf(0.8, float(mv.get("mark", 0.9)))
+	match str(_ms.stage):
+		"idle":
+			dist = move_toward(dist, home_dist, sd * 120.0)
+			_ms.wait = float(_ms.wait) - sd
+			if float(_ms.wait) <= 0.0:
+				_ms.stage = "fade"
+				_ms.out = out
+				_ms.t = 0.0
+				_ms.busy = true
+				Sfx.play("warp", 1.2, -6.0)
+		"fade":
+			_ms.t = float(_ms.t) + sd
+			if float(_ms.t) >= out:
+				# arrive in front of the player (within 70 degrees of where
+				# they face), never behind them, and not where it already is
+				var fa: float = m.facing.angle()
+				var dest := fa + deg_to_rad(randf_range(20.0, 70.0)) * (1.0 if randf() < 0.5 else -1.0)
+				if absf(wrapf(dest - angle, -PI, PI)) < deg_to_rad(30.0):
+					dest = fa - wrapf(dest - fa, -PI, PI)
+				_ms.dest = dest
+				_ms.stage = "mark"
+				_ms.t = 0.0
+		"mark":
+			_ms.t = float(_ms.t) + sd
+			var dp: Vector2 = m.CENTER + Vector2.from_angle(float(_ms.dest)) * home_dist
+			if int(float(_ms.t) * 10.0) != int((float(_ms.t) - sd) * 10.0):
+				m.fx.ring((dp * m.K).round(), 2.0, d * 0.45, 0.3, Pal.GLOW, 1.0, 1.0)
+			if float(_ms.t) >= mark:
+				angle = float(_ms.dest)
+				dist = home_dist
+				lp = m.CENTER + Vector2.from_angle(angle) * dist
+				_prev_lp = lp
+				heading = (m.CENTER - lp).angle()
+				_ms.stage = "in"
+				_ms.t = 0.0
+				_flash_t = 0.3
+				_atk_hold = 1.0
+				m.fx.ring(position, 2.0, d * 0.7, 0.35, Pal.WHITE, 1.0, 1.0)
+				Sfx.play("warp_hit", 1.0, -6.0)
+		"in":
+			_ms.t = float(_ms.t) + sd
+			if float(_ms.t) >= 0.2:
+				_ms.stage = "idle"
+				_ms.wait = float(mv.get("every", 6.0))
+				_ms.busy = false

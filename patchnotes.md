@@ -1,5 +1,16 @@
 # Patch Notes
 
+## 2026-12-08 10:10 EST — `feature_aegis_relay_movement_patterns` (v0.84.0)
+
+The Aegis Relay flies like a warship now, not just circling the planet: strafing runs, close passes, warp jumps and broadsides.
+
+- Strafing run: its engines flare white and a dotted green line shows its path, then it swings its nose round and sweeps across the arena, firing a few broadside shots as it passes.
+- Close pass: after a warning flash it backs off for a beat, then dives in toward the planet and pulls away, never touching you.
+- Warp jump: it fades out, green rings mark where it will appear for most of a second, and it flashes back in. It only arrives in front of where you're facing, never behind you, and it holds fire for a second after.
+- Weave: a lazy figure-eight at range. Broadside: it stops and swings its hull side-on to you.
+- Each phase flies its own pattern: phase 1 orbits, strafes and weaves; phase 2 dives, weaves, holds broadside and strafes; phase 3 warps, holds broadside, strafes and dives.
+- Code: `scripts/boss.gd` flight moves `strafe`, `dive`, `warp`, `weave` and `broadside`, plus a `sequence` move that chains them per phase (`_path_move`, `_strafe`, `_dive`, `_warp`, `_sequence_step`; while warped out it can't be hit or attack). Warships face along a run (`_face`) and their engines burn hotter before a move (`_flare_t`). Any boss can use them from `data/bosses.json`; the other bosses are unchanged. Autotest: `PK_TEST=bossmoves` checks arena bounds, planet clearance, where warps land and telegraph length.
+
 ## 2026-12-08 10:01 EST — `feature_boss_phase_transform_cinematic` (v0.83.0)
 
 When the Aegis Relay changes phase, the fight now stops for a short cinematic: the view zooms in and the warship visibly reconfigures for its next attack.
