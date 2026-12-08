@@ -237,6 +237,15 @@
 			},
 			{
 				"until": 0.25,
+				"transform": {
+					"sec": 2.2,
+					"zoom": 1.3,
+					"caption": "ARRAY LOCKING FOR ASSAULT",
+					"pose": {
+						"wings": 0.35,
+						"dish": 0.3
+					}
+				},
 				"move": {
 					"type": "orbit",
 					"speed_deg": -24
@@ -271,6 +280,16 @@
 			},
 			{
 				"until": 0.0,
+				"transform": {
+					"sec": 2.4,
+					"zoom": 1.35,
+					"caption": "HANGARS OPEN",
+					"pose": {
+						"wings": 0.1,
+						"bays": 1.0,
+						"dish": 1.0
+					}
+				},
 				"move": {
 					"type": "hop",
 					"every": 4.0,

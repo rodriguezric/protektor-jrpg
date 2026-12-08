@@ -133,6 +133,11 @@ var _planet_frame := 0.0
 
 # nodes
 var arena: Control
+## The arena's world (space, stars, threats, shots, the player, fx) inside
+## the clipped arena: a boss phase transform zooms it toward the boss.
+var view: Node2D
+## A boss phase transform in progress (begin_boss_transform), else empty.
+var _xf := {}
 var space: TextureRect
 var stars: StarLayer
 var danger: ColorRect
@@ -316,32 +321,34 @@ func _build() -> void:
 	arena.size = ARENA.size
 	arena.clip_contents = true
 	add_child(arena)
+	view = Node2D.new()
+	arena.add_child(view)
 	space = TextureRect.new()
 	# ./run_mission ... --no-nebula: plain dark space, to compare the look
 	var nebula := not Build.dev_args().has("--no-nebula")
 	space.texture = Art.space(176, 176, planet_key, nebula)
 	space.modulate.a = NEBULA_ALPHA
-	arena.add_child(space)
+	view.add_child(space)
 	stars = StarLayer.new()
 	stars.m = self
-	arena.add_child(stars)
+	view.add_child(stars)
 	danger = ColorRect.new()
 	danger.size = ARENA.size
 	danger.color = Color(Pal.BLOOD, 0.0)
-	arena.add_child(danger)
+	view.add_child(danger)
 	threat_root = Node2D.new()
-	arena.add_child(threat_root)
+	view.add_child(threat_root)
 	shot_layer = ShotLayer.new()
 	shot_layer.m = self
-	arena.add_child(shot_layer)
+	view.add_child(shot_layer)
 	core = PlayerCore.new()
 	core.m = self
 	core.position = (CENTER * K).round()
-	arena.add_child(core)
+	view.add_child(core)
 	fx = Fx.new()
-	arena.add_child(fx)
+	view.add_child(fx)
 	popups = Node2D.new()
-	arena.add_child(popups)
+	view.add_child(popups)
 	vignette = ColorRect.new()
 	vignette.size = ARENA.size
 	vignette.color = Color(Pal.BLOOD, 0.0)
@@ -792,6 +799,9 @@ func _process(delta: float) -> void:
 	_update_shake(delta)
 	_update_hud(delta)
 	if paused or _cutin:
+		return
+	if not _xf.is_empty():
+		_transform_tick(delta)
 		return
 	if running and alive and not finished and Input.is_action_just_pressed("cancel"):
 		_pause_menu()
@@ -1608,6 +1618,79 @@ func on_tell(th: Threat, kind: String) -> void:
 
 func on_block(th: Threat) -> void:
 	_block_fx(th.position, false)
+
+
+## A boss phase transform (a transform block on the phase in data/bosses.json:
+## {sec, zoom, caption, pose}): play freezes and nothing can hit you, shots
+## in flight dissolve, a hit-stop and a punch, the arena zooms in toward the
+## boss while it reconfigures (Boss.transform_tick), then zooms back out and
+## the fight resumes. Shake Off (Access) plays it shorter with no zoom.
+const XF_STOP := 0.12
+const XF_ZOOM_IN := 0.45
+const XF_ZOOM_OUT := 0.45
+
+
+func begin_boss_transform(b: Boss, tr: Dictionary) -> void:
+	b.transform_begin(tr)
+	if _dev_catching or not alive or finished or not running:
+		b.transform_end()
+		return
+	var calm := Access.shake_k() <= 0.0
+	var sec := clampf(float(tr.get("sec", 2.2)), 1.2, 2.5) * (0.6 if calm else 1.0)
+	_xf = {"b": b, "t": 0.0, "sec": sec, "zoom": 1.0 if calm else clampf(float(tr.get("zoom", 1.3)), 1.0, 1.4), "cap": null}
+	for sh in shots:
+		fx.burst((Vector2(sh.lp) * K).round(), 4, [Pal.WHITE, Pal.STEEL], Vector2(10, 30), Vector2(0.1, 0.25))
+	shots.clear()
+	beam = {}
+	freeze = 0.0
+	shake(5.0, 0.3)
+	_arena_flash(Pal.WHITE, 0.2, 0.3)
+	Sfx.play("plate", 0.7, -3.0)
+	Sfx.play("thrust", 0.6, -10.0)
+	var cap := str(tr.get("caption", ""))
+	if cap != "":
+		var lab := Art.shadow_label(cap, Pal.GLOW.lerp(Pal.WHITE, 0.3))
+		lab.position = Vector2(roundf(ARENA.size.x / 2.0 - Art.text_width(cap) / 2.0), ARENA.size.y - 22)
+		lab.modulate.a = 0.0
+		overlay.add_child(lab)
+		_xf.cap = lab
+
+
+func _transform_tick(delta: float) -> void:
+	var x := _xf
+	x.t = float(x.t) + delta
+	var t: float = x.t
+	var sec: float = x.sec
+	var b = x.b
+	var k := 0.0
+	if t < XF_STOP:
+		k = 0.0
+	elif t < XF_STOP + XF_ZOOM_IN:
+		k = ease((t - XF_STOP) / XF_ZOOM_IN, 0.4)
+	elif t < sec - XF_ZOOM_OUT:
+		k = 1.0
+	else:
+		k = 1.0 - ease(clampf((t - (sec - XF_ZOOM_OUT)) / XF_ZOOM_OUT, 0.0, 1.0), -2.0)
+	var z := lerpf(1.0, float(x.zoom), k)
+	var focus: Vector2 = core.position
+	if is_instance_valid(b):
+		focus = core.position.lerp(b.position, 0.85)
+	focus = focus.clamp(Vector2.ZERO, ARENA.size)
+	view.scale = Vector2(z, z)
+	view.position = (focus * (1.0 - z)).round()
+	if x.cap != null:
+		x.cap.modulate.a = clampf(minf((t - XF_STOP - 0.2) / 0.2, (sec - 0.3 - t) / 0.2), 0.0, 1.0)
+	if is_instance_valid(b):
+		var span := sec - XF_STOP - XF_ZOOM_IN * 0.5 - XF_ZOOM_OUT
+		b.transform_tick(clampf((t - XF_STOP - XF_ZOOM_IN * 0.5) / maxf(0.1, span), 0.0, 1.0), delta)
+	if t >= sec:
+		view.scale = Vector2.ONE
+		view.position = Vector2.ZERO
+		if x.cap != null:
+			x.cap.queue_free()
+		_xf = {}
+		if is_instance_valid(b):
+			b.transform_end()
 
 
 func on_boss_staggered(b: Boss) -> void:

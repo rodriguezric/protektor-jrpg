@@ -358,22 +358,24 @@ func _fire_attack(a: Dictionary) -> void:
 		# punish panic: shots at the player's back as they face now; hold
 		# that facing and the shield takes them, keep turning and they land
 		var back: Vector2 = -m.facing
+		var g := _gen
 		for k in int(a.get("n", 1)):
 			var ang: float = back.angle() + (k - (int(a.get("n", 1)) - 1) / 2.0) * deg_to_rad(float(a.get("spread_deg", 18.0)))
 			get_tree().create_timer((0.25 + k * float(a.get("gap", 0.25))) / maxf(0.05, m.pace()), false).timeout.connect(func() -> void:
-				if not dying and is_inside_tree() and m.alive and not m.finished:
+				if g == _gen and not dying and is_inside_tree() and m.alive and not m.finished:
 					_shoot_from(m._edge_point(Vector2.from_angle(ang), -10.0), spd, r, dmg))
 		return
 	match str(a.get("type", "")):
 		"volley", "on_rotate":
 			var n := int(a.get("n", 1))
 			var gap := float(a.get("gap", 0.18))
+			var g := _gen
 			for k in n:
 				if k == 0:
 					_shoot_from(lp, spd, r, dmg)
 				else:
 					get_tree().create_timer(gap * k / maxf(0.05, m.pace()), false).timeout.connect(func() -> void:
-						if not dying and is_inside_tree() and m.alive and not m.finished:
+						if g == _gen and not dying and is_inside_tree() and m.alive and not m.finished:
 							_shoot_from(lp, spd, r, dmg))
 		"arc_burst":
 			var count := int(a.get("count", 5))
@@ -446,6 +448,8 @@ func _update_streams(sd: float) -> void:
 
 
 func _shoot_from(p: Vector2, spd: float, r: float, dmg: float) -> void:
+	if not m._xf.is_empty():
+		return   # a phase transform holds fire
 	var dirv: Vector2 = (m.CENTER - p).normalized()
 	m.spawn_enemy_shot(p, dirv, spd, dmg, r, "boss")
 
@@ -488,6 +492,7 @@ func on_shot_blocked() -> void:
 
 func _set_phase(i: int) -> void:
 	phase = clampi(i, 0, phases.size() - 1)
+	_gen += 1   # shots still queued from the last phase's attacks are dropped
 	var list: Array = phases[phase].get("attacks", [])
 	_timers = []
 	for a in list:
@@ -502,6 +507,11 @@ func _set_phase(i: int) -> void:
 	if i > 0:
 		_invuln_t = 1.2
 		_flash_t = 0.4
+	var ph: Dictionary = phases[phase]
+	if i > 0 and ph.has("transform") and m != null:
+		m.begin_boss_transform(self, ph.transform)
+	elif ph.has("pose"):
+		pose.merge(ph.pose, true)
 	phase_changed.emit(phase)
 
 
@@ -671,7 +681,7 @@ func _visual_tick(delta: float) -> void:
 		flash = 0.35 + 0.65 * (sin(t * TAU * 8.0) * 0.5 + 0.5)
 		fcol = Pal.BLOOD
 		_jitter = Vector2(randf_range(-1, 1), randf_range(-1, 1))
-	if _invuln_t > 0.0:
+	if _invuln_t > 0.0 and not _xf_on:
 		flash = maxf(flash, 0.6 if int(t * 16.0) % 2 == 0 else 0.0)
 	if _flash_t > 0.0:
 		flash = maxf(flash, 1.0 if _flash_t > 0.06 else 0.5)
@@ -718,3 +728,83 @@ func _ship_fx(delta: float) -> void:
 		m.fx.particle(p, Vector2(randf_range(-4, 4), randf_range(-10, -4)), 0.8, Pal.SLATE.lerp(Pal.INK, 0.3), {"size": 3.0, "size_end": 1.0})
 		if dmg >= 2 and randf() < 0.5:
 			m.fx.particle(p, Vector2(randf_range(-20, 20), randf_range(-20, 20)), 0.25, Pal.EMBER, {"size": 1.5, "size_end": 0.5})
+
+
+# ------------------------------------------------------------- transform --
+## A phase transform (Mission.begin_boss_transform): the boss reconfigures
+## for its new phase while play is frozen. A warship slides between poses
+## (wings, bays, dish) with sparks and clanks; any other boss swells and
+## shudders. The phase's pose (transform.pose, or the phase's own pose) is
+## where it ends up.
+
+var _xf_from := {}
+## Bumped each phase change; queued volley shots from an older phase don't fire.
+var _gen := 0
+var _xf_to := {}
+var _xf_spark := 0.0
+## In a transform: no invulnerability blink, so the change can be seen.
+var _xf_on := false
+var _xf_dist := 0.0
+## How far a transforming boss pulls in toward the planet (it eases back after).
+const XF_PULL := 40.0
+var _xf_beat := 0
+
+
+func transform_begin(tr: Dictionary) -> void:
+	_xf_from = pose.duplicate()
+	_xf_to = pose.duplicate()
+	_xf_to.merge(phases[phase].get("pose", {}), true)
+	_xf_to.merge(tr.get("pose", {}), true)
+	_xf_beat = 0
+	_xf_on = true
+	_xf_dist = dist
+	_lunging = 0.0
+	_tell_t = 0.0
+	_flash_t = 0.0
+	open = false
+
+
+func transform_tick(a: float, delta: float) -> void:
+	var e := smoothstep(0.0, 1.0, a)
+	for key in _xf_to:
+		pose[key] = lerpf(float(_xf_from.get(key, _xf_to[key])), float(_xf_to[key]), e)
+	# three mechanical beats: unlatch, the slide, lock home
+	var beats := [0.05, 0.45, 0.92]
+	while _xf_beat < beats.size() and a >= beats[_xf_beat]:
+		match _xf_beat:
+			0:
+				Sfx.play("latch", 0.7, -4.0)
+			1:
+				Sfx.play("assemble", 0.8, -4.0)
+			2:
+				Sfx.play("heavy_door", 0.9, -2.0)
+				m.shake(3.0, 0.2)
+				m.fx.ring(position, d * 0.3, d * 0.75, 0.35, Pal.GLOW, 1.0, 1.0)
+		_xf_beat += 1
+	_xf_spark -= delta
+	if _xf_spark <= 0.0 and a > 0.0 and a < 1.0:
+		_xf_spark = 0.04
+		var fwd := Vector2.from_angle(heading if ship else 0.0)
+		var p := position + (fwd * d * randf_range(-0.4, 0.4) + fwd.orthogonal() * d * randf_range(-0.25, 0.25) if ship else Vector2.from_angle(randf() * TAU) * d * 0.4)
+		m.fx.burst(p, 3, [Pal.LEMON, Pal.WHITE, Pal.GLOW], Vector2(15, 45), Vector2(0.1, 0.25))
+	_anim += delta
+	# it looms in toward the planet while it reconfigures
+	dist = _xf_dist - XF_PULL * sin(minf(a * 1.6, 1.0) * PI * 0.5)
+	lp = m.CENTER + Vector2.from_angle(angle) * dist
+	if ship:
+		heading = lerp_angle(heading, (m.CENTER - lp).angle(), clampf(delta * 3.0, 0.0, 1.0))
+		_prev_lp = lp
+	_visual_tick(delta)
+	if not ship:
+		spr.scale = Vector2.ONE * (1.0 + 0.12 * sin(a * PI))
+		spr.rotation = sin(a * TAU * 3.0) * 0.06 * (1.0 - a)
+
+
+func transform_end() -> void:
+	_xf_on = false
+	if not _xf_to.is_empty():
+		pose = _xf_to.duplicate()
+	_xf_beat = 3
+	spr.scale = Vector2.ONE
+	spr.rotation = 0.0
+	_flash_t = 0.3
