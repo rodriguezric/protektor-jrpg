@@ -1415,11 +1415,59 @@ func _edge_point(dirv: Vector2, margin: float) -> Vector2:
 
 # ----------------------------------------------------------------- shots ---
 
-func spawn_enemy_shot(p: Vector2, dirv: Vector2, speed: float, dmg: float, r: float, kind: String) -> void:
-	shots.append({"lp": p, "dir": dirv, "speed": speed, "dmg": dmg, "r": r, "kind": kind, "trail": []})
+## Terra Virex boss shot styles (the Aegis Relay's). Each has its own shape
+## (so none relies on colour alone), trail, launch burst and block pop. All
+## of them can be blocked by the shield, like every boss shot.
+##   relay_pulse  a green-white arc of the colony array's signal, bowed forward
+##   seed_mine    a slow pod that drifts in to MINE_HANG_D, hangs for its
+##                hang time with a light blinking faster and faster, then
+##                pops into a fan of shards (rock_shard)
+##   rock_shard   a tumbling chunk of asteroid flung by the tractor array
+##   drone_spark  a small fast streak (the Virex drones' volleys)
+const SHOT_STYLES := ["relay_pulse", "seed_mine", "rock_shard", "drone_spark"]
+const MINE_HANG_D := 130.0
+const MINE_HANG_SEC := 1.3
+const MINE_SHARDS := 3
+const MINE_SPREAD_DEG := 16.0
+
+
+func spawn_enemy_shot(p: Vector2, dirv: Vector2, speed: float, dmg: float, r: float, kind: String, style: String = "") -> void:
+	var sh := {"lp": p, "dir": dirv, "speed": speed, "dmg": dmg, "r": r, "kind": kind, "trail": [], "style": style, "spin": randf() * TAU}
+	if style == "seed_mine":
+		sh.hang = MINE_HANG_SEC
+	shots.append(sh)
 	var sp := (p * K).round()
-	fx.burst(sp, 6, [Pal.LEMON if kind == "tank" else Pal.VOID, Pal.WHITE], Vector2(15, 40), Vector2(0.1, 0.25))
-	Sfx.play("enemy_shoot", randf_range(0.9, 1.1), -10.0)
+	match style:
+		"relay_pulse", "seed_mine":
+			fx.burst(sp, 6, [Pal.GLOW, Pal.WHITE], Vector2(15, 40), Vector2(0.1, 0.25))
+			Sfx.play("enemy_shoot", randf_range(1.2, 1.3), -10.0)
+		"rock_shard":
+			fx.burst(sp, 6, [Pal.STONE, Pal.WOOD], Vector2(15, 40), Vector2(0.1, 0.3))
+			Sfx.play("thrust", randf_range(1.6, 1.8), -14.0)
+		"drone_spark":
+			fx.burst(sp, 4, [Pal.GLOW, Pal.WHITE], Vector2(20, 50), Vector2(0.08, 0.18))
+			Sfx.play("enemy_shoot", randf_range(1.5, 1.6), -12.0)
+		_:
+			fx.burst(sp, 6, [Pal.LEMON if kind == "tank" else Pal.VOID, Pal.WHITE], Vector2(15, 40), Vector2(0.1, 0.25))
+			Sfx.play("enemy_shoot", randf_range(0.9, 1.1), -10.0)
+
+
+func _mine_tick(s: Dictionary, sd: float) -> bool:
+	## A seed mine: drifts in, hangs, pops into shards. True once it has popped.
+	if s.lp.distance_to(CENTER) > MINE_HANG_D:
+		return false
+	s.speed = 0.0
+	s.hang = float(s.hang) - sd
+	if float(s.hang) > 0.0:
+		return false
+	var base: float = (CENTER - s.lp).angle()
+	for k in MINE_SHARDS:
+		var off := deg_to_rad(MINE_SPREAD_DEG) * (k - (MINE_SHARDS - 1) / 2.0)
+		var dirv := Vector2.from_angle(base + off)
+		spawn_enemy_shot(s.lp, dirv, 115.0, float(s.dmg), 6.0, s.kind, "rock_shard")
+	fx.ring((s.lp * K).round(), 1.0, 9.0, 0.3, Pal.GLOW, 1.0, 1.0)
+	Sfx.play("pop", 0.8, -6.0)
+	return true
 
 
 func _update_shots(delta: float) -> void:
@@ -1430,6 +1478,10 @@ func _update_shots(delta: float) -> void:
 		if s.trail.size() > 4:
 			s.trail.pop_back()
 		s.lp += s.dir * s.speed * sd
+		s.spin = float(s.get("spin", 0.0)) + sd * 6.0
+		if str(s.get("style", "")) == "seed_mine" and _mine_tick(s, sd):
+			shots.erase(s)
+			continue
 		var r: float = s.r
 		if not area.grow(r).has_point(s.lp):
 			shots.erase(s)
@@ -1440,6 +1492,8 @@ func _update_shots(delta: float) -> void:
 		if dist <= shot_block_r + r and (s.lp - CENTER).dot(-facing) >= -r:
 			shots.erase(s)
 			_block_fx((s.lp * K).round(), true)
+			if str(s.get("style", "")) != "":
+				fx.burst((s.lp * K).round(), 6, [Pal.GLOW if s.style != "rock_shard" else Pal.STONE, Pal.WHITE], Vector2(20, 60), Vector2(0.12, 0.3))
 			if s.kind == "boss":
 				for b in bosses:
 					if is_instance_valid(b):
@@ -2924,6 +2978,9 @@ class ShotLayer extends Node2D:
 			var flame: Vector2 = (p + back * (4.0 + randf() * 2.0)).round()
 			draw_rect(Rect2(flame, Vector2.ONE), Pal.LEMON)
 		for s in m.shots:
+			if str(s.get("style", "")) != "":
+				_draw_styled(s, K)
+				continue
 			var p: Vector2 = (s.lp * K).round()
 			var col: Color = Pal.EMBER if s.kind == "tank" else (Pal.BLOOD.lerp(Pal.PINK, 0.3) if s.kind == "boss" else Pal.VOID)
 			if Access.colour_assist():
@@ -2939,6 +2996,69 @@ class ShotLayer extends Node2D:
 			draw_circle(p, r + 1.0, Color(col, 0.5))
 			draw_circle(p, r, col.lerp(Pal.WHITE, 0.3 * fl))
 			draw_rect(Rect2(p - Vector2(0, 1), Vector2(1, 1)), Pal.WHITE)
+
+
+	func _draw_styled(s: Dictionary, K: float) -> void:
+		## The Terra Virex shot styles (Mission.SHOT_STYLES). Colour assist
+		## keeps each shape and draws it in yellow on a dark rim.
+		var p: Vector2 = (s.lp * K).round()
+		var ca := Access.colour_assist()
+		var dirv: Vector2 = s.dir
+		var nrm := Vector2(-dirv.y, dirv.x)
+		var fl := int(Time.get_ticks_msec() / 60) % 2 == 0
+		match str(s.style):
+			"relay_pulse":
+				# an arc bowed toward where it's going, with a faint echo behind
+				var col := Pal.LEMON if ca else Pal.GLOW
+				for k in range(-4, 5):
+					var q: Vector2 = p + nrm * k - dirv * (absf(k) * absf(k) * 0.12)
+					if ca:
+						draw_rect(Rect2((q - Vector2.ONE).round(), Vector2(3, 3)), Pal.INK)
+				for k in range(-4, 5):
+					var q: Vector2 = p + nrm * k - dirv * (absf(k) * absf(k) * 0.12)
+					draw_rect(Rect2(q.round(), Vector2(1, 2)), col.lerp(Pal.WHITE, 0.6 if absi(k) < 2 else (0.25 if fl else 0.0)))
+					draw_rect(Rect2((q - dirv * 2.0).round(), Vector2.ONE), Color(col, 0.35))
+			"seed_mine":
+				# a pod in two leaf-halves round a light that blinks faster as it ripens
+				var hang: float = s.get("hang", m.MINE_HANG_SEC)
+				var rate: float = 4.0 + (m.MINE_HANG_SEC - hang) * 14.0 if s.speed == 0.0 else 3.0
+				var on := int(Time.get_ticks_msec() / 1000.0 * rate) % 2 == 0
+				if ca:
+					draw_circle(p, 6.0, Pal.INK)
+				var a := float(s.spin) * 0.3
+				for side in [-1.0, 1.0]:
+					var c: Vector2 = p + Vector2.from_angle(a + PI / 2.0) * side * 1.6
+					draw_circle(c, 3.4, Pal.dark(Pal.LEAF) if not ca else Pal.INK)
+					draw_circle(c, 2.8, Pal.LEMON if ca else Pal.LEAF.lerp(Pal.GLOW, 0.35))
+				draw_circle(p, 1.8, (Pal.WHITE if on else Pal.LEMON) if not ca else (Pal.INK if on else Pal.WHITE))
+				if s.speed == 0.0 and on:
+					draw_arc(p, 6.5, 0.0, TAU, 12, Color(Pal.GLOW if not ca else Pal.LEMON, 0.6), 1.0)
+			"rock_shard":
+				# a tumbling chunk of rock: five uneven corners that turn as it
+				# flies, a dark edge so it never reads as a star, a lit face
+				var col := Pal.LEMON if ca else Pal.WOOD.lerp(Pal.STONE, 0.35)
+				var pts := PackedVector2Array()
+				var rim := PackedVector2Array()
+				for k in 5:
+					var rr: float = [3.6, 2.6, 3.2, 2.4, 3.0][k]
+					var v := Vector2.from_angle(float(s.spin) + k * TAU / 5.0)
+					pts.append(p + v * rr)
+					rim.append(p + v * (rr + 1.0))
+				for i in s.trail.size():
+					var q: Vector2 = (s.trail[i] * K).round()
+					draw_rect(Rect2(q, Vector2.ONE), Color(col, 0.45 - i * 0.1))
+				draw_colored_polygon(rim, Pal.INK if ca else Pal.dark(col))
+				draw_colored_polygon(pts, col)
+				draw_rect(Rect2((p + Vector2(-1.5, -1.5)).round(), Vector2(2, 1)), Pal.hi(col))
+				draw_rect(Rect2((p + Vector2(0.5, 1.0)).round(), Vector2.ONE), Pal.deep(col))
+			"drone_spark":
+				# a thin fast streak, bright at the head
+				var col := Pal.LEMON if ca else Pal.GLOW
+				var tail: Vector2 = (p - dirv * 5.0).round()
+				if ca:
+					draw_line(tail, p, Pal.INK, 3.0)
+				draw_line(tail, p, Color(col, 0.6), 1.0)
+				draw_rect(Rect2(p - Vector2(0.5, 0.5), Vector2(2, 2)), Pal.WHITE)
 
 
 	func _draw_beam(K: float) -> void:

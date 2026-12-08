@@ -354,6 +354,7 @@ func _fire_attack(a: Dictionary) -> void:
 	var spd := float(a.get("speed", 220.0))
 	var r := float(a.get("radius", 8.0))
 	var dmg := float(a.get("damage", 1.0))
+	var sty := str(a.get("shot", ""))
 	if str(a.get("type", "")) == "on_rotate" and bool(a.get("lunge", false)):
 		# a lunge at the planet instead of a shot
 		if _lunging <= 0.0:
@@ -370,7 +371,7 @@ func _fire_attack(a: Dictionary) -> void:
 			var ang: float = back.angle() + (k - (int(a.get("n", 1)) - 1) / 2.0) * deg_to_rad(float(a.get("spread_deg", 18.0)))
 			get_tree().create_timer((0.25 + k * float(a.get("gap", 0.25))) / maxf(0.05, m.pace()), false).timeout.connect(func() -> void:
 				if g == _gen and not dying and is_inside_tree() and m.alive and not m.finished:
-					_shoot_from(m._edge_point(Vector2.from_angle(ang), -10.0), spd, r, dmg))
+					_shoot_from(m._edge_point(Vector2.from_angle(ang), -10.0), spd, r, dmg, sty))
 		return
 	match str(a.get("type", "")):
 		"volley", "on_rotate":
@@ -379,11 +380,11 @@ func _fire_attack(a: Dictionary) -> void:
 			var g := _gen
 			for k in n:
 				if k == 0:
-					_shoot_from(lp, spd, r, dmg)
+					_shoot_from(lp, spd, r, dmg, sty)
 				else:
 					get_tree().create_timer(gap * k / maxf(0.05, m.pace()), false).timeout.connect(func() -> void:
 						if g == _gen and not dying and is_inside_tree() and m.alive and not m.finished:
-							_shoot_from(lp, spd, r, dmg))
+							_shoot_from(lp, spd, r, dmg, sty))
 		"arc_burst":
 			var count := int(a.get("count", 5))
 			var width := deg_to_rad(float(a.get("width_deg", 120.0)))
@@ -391,10 +392,10 @@ func _fire_attack(a: Dictionary) -> void:
 			for k in count:
 				var t := 0.5 if count == 1 else float(k) / float(count - 1)
 				var ang := mid - width / 2.0 + width * t
-				_shoot_from(m._edge_point(Vector2.from_angle(ang), -10.0), spd, r, dmg)
+				_shoot_from(m._edge_point(Vector2.from_angle(ang), -10.0), spd, r, dmg, sty)
 		"spin_stream":
 			_streams.append({"a": angle + deg_to_rad(float(a.get("offset_deg", 180.0))), "turn": deg_to_rad(float(a.get("deg_per_sec", 90.0))),
-				"left": float(a.get("duration", 3.0)), "gap": float(a.get("gap", 0.3)), "t": 0.0, "spd": spd, "r": r, "dmg": dmg})
+				"left": float(a.get("duration", 3.0)), "gap": float(a.get("gap", 0.3)), "t": 0.0, "spd": spd, "r": r, "dmg": dmg, "sty": sty})
 		"adds":
 			for dg in a.get("degrees", [0]):
 				var deg := rad_to_deg(angle) + 90.0 + float(dg)
@@ -449,14 +450,25 @@ func _update_streams(sd: float) -> void:
 		s.a += s.turn * sd
 		if s.t <= 0.0:
 			s.t = s.gap
-			_shoot_from(m._edge_point(Vector2.from_angle(s.a), -10.0), s.spd, s.r, s.dmg)
+			_shoot_from(m._edge_point(Vector2.from_angle(s.a), -10.0), s.spd, s.r, s.dmg, str(s.get("sty", "")))
 		if s.left <= 0.0:
 			_streams.erase(s)
 
 
-func _shoot_from(p: Vector2, spd: float, r: float, dmg: float) -> void:
+## Boss shot styles (an attack's or strafe's "shot"; see Mission.SHOT_STYLES).
+## Styled shots never go faster than SHOT_MAX_SPEED, so they can be read
+## and reacted to.
+const SHOT_MAX_SPEED := 190.0
+
+
+func _shoot_from(p: Vector2, spd: float, r: float, dmg: float, style: String = "") -> void:
 	if not m._xf.is_empty():
 		return   # a phase transform holds fire
+	if style != "":
+		spd = minf(spd, SHOT_MAX_SPEED)
+		var dirs: Vector2 = (m.CENTER - p).normalized()
+		m.spawn_enemy_shot(p, dirs, spd, dmg, r, "boss", style)
+		return
 	var dirv: Vector2 = (m.CENTER - p).normalized()
 	m.spawn_enemy_shot(p, dirv, spd, dmg, r, "boss")
 
@@ -987,7 +999,7 @@ func _strafe(mv: Dictionary, sd: float) -> void:
 			var n := int(mv.get("shots", 3))
 			while int(_ms.fired) < n and k >= (float(_ms.fired) + 1.0) / (n + 1.0):
 				_ms.fired = int(_ms.fired) + 1
-				_shoot_from(lp, float(mv.get("speed", 160.0)), 6.0, 1.0)
+				_shoot_from(lp, float(mv.get("speed", 160.0)), 6.0, 1.0, str(mv.get("shot", "")))
 			if k >= 1.0:
 				_ms.stage = "idle"
 				_ms.wait = float(mv.get("every", 5.0))
