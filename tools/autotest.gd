@@ -2387,6 +2387,9 @@ func _run(scenario: String) -> void:
 		"bossmoves":
 			await _bossmoves()
 			get_tree().quit()
+		"blockpop":
+			await _blockpop()
+			get_tree().quit()
 		"shotstyles":
 			await _shotstyles()
 			get_tree().quit()
@@ -5450,3 +5453,27 @@ func _warpin() -> void:
 			k += 1
 			await shot("warpin_%02d" % k)
 			print("[warpin] %02d enter_t %.2f alpha %.2f" % [k, bs[0]._enter_t, bs[0].spr.modulate.a])
+
+
+func _blockpop() -> void:
+	## A fan of shots blocked by the shield at once: one 'BLOCK xN' popup,
+	## not a stack of overlapping ones.
+	Game.player_name = "Tester"
+	Game.chapter = "hub"
+	Game.testing = true
+	Game.dev_god = true
+	var d: Dictionary = main.boss_fight_data("aegis_relay", false)
+	d.events = []
+	main.start_mission(str(d.level_id), true, false, null, d)
+	var m := await _wait_running(60.0)
+	m.facing = Vector2.UP   # shield on the back: blocks shots from below
+	for k in 3:
+		var ang := PI / 2.0 + (k - 1) * 0.12
+		var p: Vector2 = m.CENTER + Vector2.from_angle(ang) * 60.0
+		m.spawn_enemy_shot(p, (m.CENTER - p).normalized(), 200.0, 1.0, 4.0, "boss", "")
+	await rwait(0.35)
+	var pops: Array = m.popups.get_children().filter(func(x): return x is Sprite2D and not x.is_queued_for_deletion())
+	await shot("blockpop")
+	print("[blockpop] popups %d, merged count %d" % [pops.size(), m._block_pop_n])
+	pcheck("three blocks at once make one popup", pops.size() == 1)
+	pcheck("it counts them", m._block_pop_n == 3)

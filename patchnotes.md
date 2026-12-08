@@ -1,5 +1,12 @@
 # Patch Notes
 
+## 2026-12-08 11:14 EST — `bugfix_block_popups_stack_into_garbled_text` (v0.87.1)
+
+Blocking several shots at once now shows one readable popup that counts up, instead of a pile of overlapping 'BLOCK' text.
+
+- When the shield blocks shots close together (within 0.45 s and 40 px), they share one popup that pops and counts up: BLOCK, BLOCK x2, BLOCK x3. This happens most against the Aegis Relay's arc bursts.
+- Code: `scripts/mission.gd` adds `_block_popup` (merges into the live popup and restarts its tween); `_popup` now returns its sprite. New autotest: `PK_TEST=blockpop`.
+
 ## 2026-12-08 10:59 EST — `feature_aegis_relay_epic_fight_and_fairness` (v0.87.0)
 
 The full Aegis Relay rework comes together: a five-phase warship battle that builds to a finale, and every bullet pattern can be read and reacted to.
