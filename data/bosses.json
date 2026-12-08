@@ -188,17 +188,16 @@
 	"aegis_relay": {
 		"name": "THE AEGIS RELAY",
 		"hp": 54,
-		"size": 100,
-		"dist": 165,
+		"size": 140,
+		"dist": 150,
 		"fight_sec": 52,
 		"color": [
-			0.45,
-			0.6,
-			0.78
+			0.36,
+			0.5,
+			0.4
 		],
 		"art": {
-			"shape": "relay",
-			"nodes": 6
+			"shape": "warship"
 		},
 		"warning": "ORBITAL ARRAY ALIGNING",
 		"subtitle": "GUARDIAN OF TERRA VIREX",

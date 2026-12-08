@@ -240,6 +240,8 @@ static func boss(art: Dictionary, col: Color, d: int, look: int, frame: int, ope
 	## cyclone | heart | eye | mirror), a ring of `nodes` that turns with the
 	## frame, `spikes` around the rim, and a big eye on the planet. When the
 	## boss is shut (can't be hurt) the eye is lidded and the rim armoured.
+	if str(art.get("shape", "")) == "warship":
+		return warship(art, col, d, look * 2, frame, open)
 	var pad := 6
 	var b := PixBuf.new(d + pad * 2, d + pad * 2)
 	var c := Vector2(b.w / 2.0, b.h / 2.0)
@@ -310,6 +312,180 @@ static func boss(art: Dictionary, col: Color, d: int, look: int, frame: int, ope
 		# shut: a lid and an armour band across the eye
 		b.circ(ec.x, ec.y, eye_r, Pal.deep(body))
 		b.rect(ec.x - eye_r, ec.y - 1, eye_r * 2, 2, Pal.STEEL.lerp(Pal.INK, 0.3))
+	b.outline()
+	return b
+
+
+## Headings a warship is drawn at (its sprite is drawn fresh per heading, not
+## rotated, so the pixels stay crisp).
+const SHIP_HEADINGS := 16
+
+
+static func warship(art: Dictionary, col: Color, d: int, heading: int, frame: int, open: bool, dmg: int = 0, pose: Dictionary = {}) -> PixBuf:
+	## A long warship seen from above, nose along `heading` (0..SHIP_HEADINGS-1,
+	## 0 = pointing right, clockwise). d is the hull length in pixels. Terra
+	## Virex's Aegis Relay: a colony defence relay refitted as a gunship, a
+	## green-and-steel armoured hull with a relay dish at the bow, solar wings,
+	## hangar bays down both flanks, a reactor core amidships behind armour
+	## shutters (open = shutters apart and the core blazing) and a bank of
+	## three green engines at the stern.
+	## pose (all 0..1, the transform poses later phases use):
+	##   wings (folded..spread), bays (shut..open), dish (stowed..raised).
+	## dmg 0..2: scorch, then torn panels and a broken wing.
+	var pad := 8
+	var sz := int(ceil(d * 1.02)) + pad * 2
+	var b := PixBuf.new(sz, sz)
+	var c := Vector2(sz / 2.0, sz / 2.0)
+	var ang := heading * TAU / SHIP_HEADINGS
+	var fwd := Vector2.from_angle(ang)
+	var side := fwd.orthogonal()
+	var L := float(d)
+	var P := func(u: float, v: float) -> Vector2: return c + fwd * (u * L) + side * (v * L)
+	var wings := clampf(float(pose.get("wings", art.get("wings", 1.0))), 0.0, 1.0)
+	var bays := clampf(float(pose.get("bays", 0.0)), 0.0, 1.0)
+	var dish := clampf(float(pose.get("dish", 1.0)), 0.0, 1.0)
+	var hull := col
+	var trim := Pal.STEEL
+	var panel := Pal.TEAL.lerp(Pal.PINE, 0.35)
+	var light := Pal.GLOW
+	var l3 := PixBuf.LIGHT.normalized()
+	# a filled polygon lit like a long rounded hull: the normal tilts across
+	# the ship (side axis), so one flank catches the light and the other falls
+	# into shade, in the four house bands
+	var lit := func(pts: Array, cc: Color, half_w: float, centre: Vector2) -> void:
+		var mn := Vector2(INF, INF)
+		var mx := Vector2(-INF, -INF)
+		for p in pts:
+			mn = mn.min(p)
+			mx = mx.max(p)
+		for py in range(maxi(0, floori(mn.y)), mini(b.h, ceili(mx.y) + 1)):
+			for px in range(maxi(0, floori(mn.x)), mini(b.w, ceili(mx.x) + 1)):
+				if PixBuf._inside(pts, px + 0.5, py + 0.5):
+					var s := clampf((Vector2(px + 0.5, py + 0.5) - centre).dot(side) / maxf(0.5, half_w), -1.0, 1.0)
+					var n := Vector3(side.x * s, side.y * s, sqrt(maxf(0.0, 1.0 - s * s)))
+					b.img.set_pixel(px, py, Pal.band(cc, n.dot(l3) + 0.15))
+	var poly := func(pts: Array, cc: Color) -> void: b.poly(pts, cc)
+	var quad := func(u0: float, u1: float, v0: float, v1: float) -> Array:
+		return [P.call(u0, v0), P.call(u1, v0), P.call(u1, v1), P.call(u0, v1)]
+	# engine flames first, so the hull sits over them
+	var flick: float = [0.0, 0.05, 0.02, 0.07][frame % 4]
+	for v in [-0.13, 0.0, 0.13]:
+		var fl: float = 0.1 + flick + (0.03 if v == 0.0 else 0.0)
+		poly.call([P.call(-0.44, v - 0.045), P.call(-0.44, v + 0.045), P.call(-0.44 - fl, v)], light.lerp(Pal.WHITE, 0.15))
+		poly.call([P.call(-0.44, v - 0.022), P.call(-0.44, v + 0.022), P.call(-0.44 - fl * 0.6, v)], Pal.WHITE)
+	# solar wings: a long panel each side, spread or folded against the hull
+	for sgn in [-1.0, 1.0]:
+		if dmg >= 2 and sgn > 0.0:
+			# the starboard wing is shot to a stump
+			var stub := [P.call(-0.2, 0.1 * sgn), P.call(0.06, 0.1 * sgn), P.call(0.02, 0.2 * sgn), P.call(-0.14, 0.24 * sgn)]
+			poly.call(stub, panel.lerp(Pal.INK, 0.3))
+			continue
+		# swept back like a gunship's, not square like a satellite's
+		var reach := lerpf(0.16, 0.38, wings)
+		var root_u0 := -0.26
+		var root_u1 := 0.04
+		var tip_u0 := lerpf(-0.24, -0.38, wings)
+		var tip_u1 := lerpf(-0.02, -0.2, wings)
+		var w_pts := [P.call(root_u0, 0.1 * sgn), P.call(root_u1, 0.1 * sgn), P.call(tip_u1, reach * sgn), P.call(tip_u0, reach * sgn)]
+		poly.call(w_pts, panel)
+		# the cell grid and a green running light at the tip
+		if wings > 0.3:
+			for k in range(1, 4):
+				var t := k / 4.0
+				var a: Vector2 = P.call(lerpf(root_u0, tip_u0, t), lerpf(0.1, reach, t) * sgn)
+				var e: Vector2 = P.call(lerpf(root_u1, tip_u1, t), lerpf(0.1, reach, t) * sgn)
+				b.line(int(a.x), int(a.y), int(e.x), int(e.y), Pal.PINE.lerp(Pal.INK, 0.3))
+			var spar_a: Vector2 = P.call((root_u0 + root_u1) * 0.5, 0.1 * sgn)
+			var spar_e: Vector2 = P.call((tip_u0 + tip_u1) * 0.5, reach * sgn)
+			b.line(int(spar_a.x), int(spar_a.y), int(spar_e.x), int(spar_e.y), trim.lerp(Pal.INK, 0.2))
+		var tip: Vector2 = P.call((tip_u0 + tip_u1) * 0.5, reach * sgn)
+		var blink := (frame + (1 if sgn > 0.0 else 3)) % 4 < 2
+		b.rect(tip.x - 0.5, tip.y - 0.5, 1.5, 1.5, light if blink else Pal.SAGE)
+	# the engine block at the stern
+	lit.call(quad.call(-0.46, -0.3, -0.19, 0.19), trim.lerp(hull, 0.3), 0.19 * L, P.call(-0.38, 0.0))
+	for v in [-0.13, 0.0, 0.13]:
+		var nz: Vector2 = P.call(-0.45, v)
+		b.rect(nz.x - 1, nz.y - 1, 2.5, 2.5, light if frame % 2 == 0 else light.lerp(Pal.WHITE, 0.4))
+	# the main hull: a long armoured hexagon tapering to the bow
+	var hull_pts := [P.call(-0.34, -0.15), P.call(0.18, -0.13), P.call(0.36, -0.07), P.call(0.42, 0.0),
+		P.call(0.36, 0.07), P.call(0.18, 0.13), P.call(-0.34, 0.15)]
+	lit.call(hull_pts, hull, 0.15 * L, P.call(0.0, 0.0))
+	# a steel keel plate down the spine and armour seams across it
+	lit.call(quad.call(-0.3, 0.3, -0.035, 0.035), trim, 0.15 * L, P.call(0.0, 0.0))
+	for u in [-0.2, 0.12, 0.26]:
+		var s0: Vector2 = P.call(u, -0.12)
+		var s1: Vector2 = P.call(u, 0.12)
+		b.line(int(s0.x), int(s0.y), int(s1.x), int(s1.y), Pal.shade(hull))
+	# hangar bays down both flanks: steel doors, or dark mouths lit green inside
+	for sgn in [-1.0, 1.0]:
+		for u in [-0.24, 0.1]:
+			var door: Array = quad.call(u, u + 0.12, 0.075 * sgn, 0.15 * sgn)
+			if bays > 0.5:
+				poly.call(door, Pal.INK)
+				# the launch lights inside, a green strip down the bay
+				var l0: Vector2 = P.call(u + 0.02, 0.112 * sgn)
+				var l1: Vector2 = P.call(u + 0.1, 0.112 * sgn)
+				b.line(int(l0.x), int(l0.y), int(l1.x), int(l1.y), light if frame % 2 == 0 else light.lerp(Pal.INK, 0.3))
+			else:
+				poly.call(door, trim.lerp(Pal.INK, 0.15) if bays <= 0.0 else Pal.SLATE)
+	# the bridge: a raised block forward of the core, its windows lit
+	lit.call(quad.call(0.1, 0.22, -0.06, 0.06), trim.lerp(hull, 0.25), 0.06 * L, P.call(0.16, 0.0))
+	for v in [-0.03, 0.0, 0.03]:
+		var wp: Vector2 = P.call(0.2, v)
+		b.pset(int(wp.x), int(wp.y), Pal.SYNC.lerp(Pal.WHITE, 0.3) if (frame + int(v * 100.0)) % 3 != 0 else Pal.SYNC)
+	# twin relay prongs flanking the dish: the colony array's emitters, now guns
+	for sgn in [-1.0, 1.0]:
+		lit.call([P.call(0.26, 0.06 * sgn), P.call(0.5, 0.075 * sgn), P.call(0.5, 0.105 * sgn), P.call(0.26, 0.13 * sgn)], trim, 0.035 * L, P.call(0.38, 0.09 * sgn))
+		var tipg: Vector2 = P.call(0.5, 0.09 * sgn)
+		b.rect(tipg.x - 1, tipg.y - 1, 2.5, 2.5, light if frame % 2 == 0 else light.lerp(Pal.WHITE, 0.5))
+	# the relay dish at the bow, on a short mast; stowed it folds flat
+	var mast_u := 0.36 + 0.06 * dish
+	var mast: Vector2 = P.call(mast_u, 0.0)
+	var base: Vector2 = P.call(0.32, 0.0)
+	b.cap(base.x, base.y, mast.x, mast.y, 0.8, trim)
+	var dr := L * lerpf(0.05, 0.11, dish)
+	var dc: Vector2 = P.call(mast_u + 0.02, 0.0)
+	var drx := dr * lerpf(0.35, 0.55, dish)
+	# a dish seen edge-on along the heading: an ellipse squashed along fwd
+	var dish_pts := []
+	for k in 14:
+		var a := k * TAU / 14.0
+		dish_pts.append(dc + fwd * cos(a) * drx + side * sin(a) * dr)
+	lit.call(dish_pts, Pal.FROST, dr, dc)
+	var emit: Vector2 = dc + fwd * drx * 0.6
+	var pulse := frame % 4 == 0
+	b.rect(emit.x - 1, emit.y - 1, 2.5, 2.5, Pal.WHITE if pulse else Pal.SYNC)
+	# the reactor core amidships, under two armour shutters
+	var core: Vector2 = P.call(-0.04, 0.0)
+	var cr := L * 0.075
+	if open:
+		b.circ(core.x, core.y, cr + 1.0, light.lerp(Pal.INK, 0.2))
+		b.ball(core.x, core.y, cr, cr, light.lerp(Pal.WHITE, 0.25 + 0.15 * (frame % 2)))
+		b.circ(core.x, core.y, cr * 0.45, Pal.WHITE)
+		# shutters slid wide to the flanks
+		for sgn in [-1.0, 1.0]:
+			lit.call(quad.call(-0.13, 0.05, (0.07 + 0.02) * sgn, 0.125 * sgn), trim, 0.15 * L, P.call(0.0, 0.0))
+	else:
+		b.circ(core.x, core.y, cr, Pal.deep(hull))
+		for sgn in [-1.0, 1.0]:
+			lit.call(quad.call(-0.13, 0.05, 0.004 * sgn, (cr / L + 0.02) * sgn), trim.lerp(Pal.SLATE, 0.3), 0.15 * L, P.call(0.0, 0.0))
+		var s0: Vector2 = P.call(-0.12, 0.0)
+		var s1: Vector2 = P.call(0.04, 0.0)
+		b.line(int(s0.x), int(s0.y), int(s1.x), int(s1.y), Pal.INK2)
+		# a faint glow leaking at the seam
+		var seam: Vector2 = P.call(-0.04, 0.0)
+		b.pset(int(seam.x), int(seam.y), light.lerp(Pal.INK, 0.35))
+	# battle damage: scorch blotches, then torn plating
+	if dmg >= 1:
+		for k in 7 + dmg * 5:
+			var u := lerpf(-0.3, 0.32, Pal.hash2(k, 3, 17))
+			var v := lerpf(-0.12, 0.12, Pal.hash2(k, 5, 23))
+			var p: Vector2 = P.call(u, v)
+			if b.solid(int(p.x), int(p.y)):
+				b.pset(int(p.x), int(p.y), Pal.INK2.lerp(hull, 0.25))
+				if dmg >= 2 and k % 3 == 0:
+					b.pset(int(p.x) + 1, int(p.y), Pal.INK2)
+					b.pset(int(p.x), int(p.y) + 1, Pal.EMBER.lerp(Pal.INK, 0.3))
 	b.outline()
 	return b
 

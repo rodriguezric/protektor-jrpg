@@ -2378,6 +2378,9 @@ func _run(scenario: String) -> void:
 		"runboss":
 			await _runboss()
 			get_tree().quit()
+		"shipsheet":
+			_shipsheet()
+			get_tree().quit()
 		"mission":
 			var lv := OS.get_environment("PK_LEVEL")
 			if lv == "":
@@ -4893,6 +4896,7 @@ func _runboss() -> void:
 		var m := await _wait_running(60.0)
 		var t := 0.0
 		var seen := false
+		var hurt_shot := false
 		var result := ""
 		while t < 240.0:
 			await wait(0.5)
@@ -4904,6 +4908,11 @@ func _runboss() -> void:
 				seen = true
 				await wait(2.5)
 				await shot("runboss_%s" % bid)
+			if seen and not hurt_shot:
+				var hb: Array = m.bosses.filter(func(x): return is_instance_valid(x) and x.boss_id == bid and not x.dying and x.hp < x.max_hp * 0.3)
+				if not hb.is_empty():
+					hurt_shot = true
+					await shot("runboss_%s_hurt" % bid)
 			if seen and m.bosses.all(func(x): return not is_instance_valid(x) or x.dying):
 				result = "win"
 				break
@@ -4920,3 +4929,34 @@ func _runboss() -> void:
 			_send("accept", false)
 		await wait(1.0)
 	print("[runboss] done, %d failed" % fails)
+
+
+func _shipsheet() -> void:
+	## A contact sheet of a warship boss (PK_BOSS, default aegis_relay) at
+	## 1x and 4x: every heading, shut and open, each damage stage and the
+	## transform poses. Saved as shipsheet_1x.png / shipsheet_4x.png.
+	var bid := OS.get_environment("PK_BOSS") if OS.get_environment("PK_BOSS") != "" else "aegis_relay"
+	var bd: Dictionary = Boss.defs().get(bid, {})
+	var bc: Array = bd.get("color", [0.5, 0.5, 0.5])
+	var col := Color(bc[0], bc[1], bc[2])
+	var d := int(round(float(bd.get("size", 150)) * Mission.K))
+	var cells := []
+	for h in ArtMission.SHIP_HEADINGS:
+		cells.append(ArtMission.warship(bd.art, col, d, h, h % 4, h % 2 == 1, 0, {}))
+	for dmg in 3:
+		cells.append(ArtMission.warship(bd.art, col, d, 12, 0, false, dmg, {}))
+		cells.append(ArtMission.warship(bd.art, col, d, 12, 1, true, dmg, {}))
+	for p in [{"wings": 0.0, "bays": 0.0, "dish": 0.0}, {"wings": 0.5, "bays": 0.5, "dish": 0.5}, {"wings": 1.0, "bays": 1.0, "dish": 1.0}]:
+		cells.append(ArtMission.warship(bd.art, col, d, 12, 2, false, 0, p))
+	var cw: int = cells[0].w
+	var cols := 8
+	var rows := int(ceil(cells.size() / float(cols)))
+	var img := Image.create_empty(cols * cw, rows * cw, false, Image.FORMAT_RGBA8)
+	img.fill(Pal.INK)
+	for i in cells.size():
+		var src: Image = cells[i].img
+		img.blend_rect(src, Rect2i(Vector2i.ZERO, src.get_size()), Vector2i((i % cols) * cw, (i / cols) * cw))
+	img.save_png("%s/shipsheet_1x.png" % out)
+	img.resize(img.get_width() * 4, img.get_height() * 4, Image.INTERPOLATE_NEAREST)
+	img.save_png("%s/shipsheet_4x.png" % out)
+	print("[shipsheet] %s: %d cells of %dpx" % [bid, cells.size(), cw])
