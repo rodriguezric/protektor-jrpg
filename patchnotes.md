@@ -1,5 +1,15 @@
 # Patch Notes
 
+## 2026-12-08 10:01 EST — `feature_boss_phase_transform_cinematic` (v0.83.0)
+
+When the Aegis Relay changes phase, the fight now stops for a short cinematic: the view zooms in and the warship visibly reconfigures for its next attack.
+
+- At each phase change the arena freezes with a hit-stop and a jolt. Any shots in flight burst harmlessly, the camera eases in about 1.3x toward the boss, and the warship pulls in close while it transforms with sparks and three mechanical clanks (unlatch, slide, lock). A caption names the change ("ARRAY LOCKING FOR ASSAULT": wings fold back and the dish stows; "HANGARS OPEN": the bays open and the wings tuck in). Then the view eases back and the fight resumes.
+- Nothing can hit you during it, and the fight's clock doesn't move: the boss picks up exactly where it was, with a fresh beat before its next attack.
+- Volleys queued just before a phase change no longer fire after it.
+- With Screen shake set to Off (Options > Accessibility) the transform plays shorter and without the zoom.
+- Code: `scripts/mission.gd` puts the arena's world under a zoomable `view` node and adds `begin_boss_transform` and `_transform_tick` (skipped during dev timeline catch-up); `scripts/boss.gd` adds `transform_begin`/`transform_tick`/`transform_end` (pose easing, sparks, sounds, a pull-in toward the planet, no invulnerability blink during it), plus `_gen`, which drops queued shots from an older phase. Any boss can use it through a phase's `transform` block {sec, zoom, caption, pose} in `data/bosses.json`; bosses without one are unchanged. Autotest: `PK_TEST=bossxf` (`PK_CALM=1` for shake Off).
+
 ## 2026-12-08 09:42 EST — `feature_aegis_relay_warship_art` (v0.82.0)
 
 The Aegis Relay, Terra Virex's guardian, is now a huge warship instead of an orb with an eye.

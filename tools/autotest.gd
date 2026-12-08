@@ -2381,6 +2381,9 @@ func _run(scenario: String) -> void:
 		"shipsheet":
 			_shipsheet()
 			get_tree().quit()
+		"bossxf":
+			await _bossxf()
+			get_tree().quit()
 		"mission":
 			var lv := OS.get_environment("PK_LEVEL")
 			if lv == "":
@@ -4960,3 +4963,70 @@ func _shipsheet() -> void:
 	img.resize(img.get_width() * 4, img.get_height() * 4, Image.INTERPOLATE_NEAREST)
 	img.save_png("%s/shipsheet_4x.png" % out)
 	print("[shipsheet] %s: %d cells of %dpx" % [bid, cells.size(), cw])
+
+
+func _bossxf() -> void:
+	## Boss phase transforms (PK_BOSS, default aegis_relay): forces each phase
+	## change and checks that the arena zooms in and back, nothing moves or
+	## hurts during it (player HP, boss clock, no shots), the pose lands, and
+	## the fight resumes. Screenshots mid-transform. PK_CALM=1: shake Off,
+	## which must play it without the zoom.
+	var bid := OS.get_environment("PK_BOSS") if OS.get_environment("PK_BOSS") != "" else "aegis_relay"
+	Game.player_name = "Tester"
+	Game.chapter = "hub"
+	Game.testing = true
+	Game.dev_god = false
+	var calm := OS.get_environment("PK_CALM") == "1"
+	var shake0 = Game.settings.get("shake", 2)
+	if calm:
+		Game.settings.shake = 0
+	var d: Dictionary = main.boss_fight_data(bid, false)
+	main.start_mission(str(d.level_id), true, false, null, d)
+	var m := await _wait_running(60.0)
+	var b: Boss = null
+	while b == null:
+		await rwait(0.2)
+		for x in m.bosses:
+			if is_instance_valid(x) and x.boss_id == bid and x._enter_t <= 0.0:
+				b = x
+	await rwait(2.0)
+	for i in range(1, b.phases.size()):
+		var ph: Dictionary = b.phases[i]
+		if not ph.has("transform"):
+			continue
+		var until_prev := float(b.phases[i - 1].get("until", 0.0))
+		b.hp = b.max_hp * until_prev - 0.5
+		var hp0: float = m.hp + m.red_hp
+		b._set_phase(b._phase_for_hp())
+		pcheck("bossxf: phase %d transform started" % i, not m._xf.is_empty())
+		var clock0: float = b._clock
+		var lt0: float = m.level_t
+		var max_zoom := 1.0
+		var t := 0.0
+		var shots_n := 0
+		while not m._xf.is_empty() and t < 4.0:
+			await get_tree().process_frame
+			t += get_process_delta_time()
+			max_zoom = maxf(max_zoom, m.view.scale.x)
+			shots_n = maxi(shots_n, m.shots.size())
+			if t > 0.8 and t - get_process_delta_time() <= 0.8:
+				await shot("bossxf_p%d_mid%s" % [i, "_calm" if calm else ""])
+		print("[bossxf] phase %d: %.2fs, max zoom %.2f, pose %s" % [i, t, max_zoom, b.pose])
+		pcheck("bossxf: phase %d ended in time" % i, m._xf.is_empty() and t < 3.0)
+		pcheck("bossxf: phase %d zoom %s" % [i, "off (calm)" if calm else "in"], is_equal_approx(max_zoom, 1.0) if calm else max_zoom > 1.2)
+		pcheck("bossxf: phase %d view reset" % i, m.view.scale == Vector2.ONE and m.view.position == Vector2.ZERO)
+		pcheck("bossxf: phase %d nothing hurt the player" % i, is_equal_approx(m.hp + m.red_hp, hp0))
+		pcheck("bossxf: phase %d froze the boss clock and level clock" % i, is_equal_approx(b._clock, clock0) and is_equal_approx(m.level_t, lt0))
+		pcheck("bossxf: phase %d no shots during it" % i, shots_n == 0)
+		var want: Dictionary = ph.transform.get("pose", {})
+		var ok := true
+		for k in want:
+			ok = ok and is_equal_approx(float(b.pose[k]), float(want[k]))
+		pcheck("bossxf: phase %d pose landed" % i, ok)
+		await rwait(0.3)
+		await shot("bossxf_p%d_after%s" % [i, "_calm" if calm else ""])
+		var c1: float = b._clock
+		await rwait(1.0)
+		pcheck("bossxf: phase %d fight resumed" % i, b._clock > c1 + 0.5)
+	Game.settings.shake = shake0
+	print("[bossxf] done, %d failed" % pad_fails.size())
