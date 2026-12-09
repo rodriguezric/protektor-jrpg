@@ -962,6 +962,36 @@ func _trailer(seg: String) -> void:
 			mom.set_pose("reach_r")
 			mom.refresh()
 			await wait(3.5)
+		"academy":
+			# the Academy from outside, stars drifting (orientation's opening)
+			var c := Cinema.open()
+			c.show_tex(Art.cine("academy_ext"), 0.0)
+			c.effect = "stars"
+			c.effect_k = 0.3
+			await wait(float(OS.get_environment("PK_LEN")) if OS.get_environment("PK_LEN") != "" else 4.0)
+		"pod":
+			# the pairing pod: you walk into the circle of light, the badge
+			# thrums, a gasp, and the vignette closes in on the pulse
+			Game.new_game()
+			Game.player_name = "Ari"
+			Game.chapter = "academy"
+			var w = main.load_map(Maps.corridor(), Vector2i(23, 4), 2)
+			w.player.spec = Game.player_spec("academy")
+			w.player.refresh()
+			w.busy = true
+			await wait(0.3)
+			await w.player.walk_to([w.tile_center(Vector2i(26, 3)) + Vector2(0, 4)], 40.0)
+			w.player.face(0)
+			Sfx.play("door", 0.8, -4.0)
+			await wait(0.6)
+			Sfx.play("gasp", 1.0, -2.0)
+			var c := Cinema.open(Color(0, 0, 0, 0))
+			c.set_vignette(1.3, 0.0)
+			await c.set_vignette(0.35, 0.6)
+			c.back.color = Pal.INK
+			c.set_vignette(1.3, 0.0)
+			c.effect = "pulse"
+			await wait(2.5)
 		"sync":
 			# the badge: thumb down, a gasp, the eyes roll back, the rush of
 			# light, then the starscape (no dialog)
