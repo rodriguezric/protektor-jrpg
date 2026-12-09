@@ -27,6 +27,8 @@ extends Node
 ##   CLIP_GOD=0         let the player take damage (default: can't die)
 ##   CLIP_SEED=1        RNG seed (default 1)
 ##   CLIP_FPS=60        the movie's --fixed-fps (the clock counts frames)
+##   CLIP_MUSIC=0       mute the game's music bus, keep sound effects (trailers
+##                      lay their own music over the clips)
 ##   CLIP_CAPTION=TEXT  a caption in the game's pixel font, bottom centre, for
 ##                      the whole run (drawn in the 320x180 game viewport)
 
@@ -103,6 +105,11 @@ func _process(_delta: float) -> void:
 			_set_phase(m)
 		if bot:
 			_bot(m)
+	if _env("CLIP_MUSIC", "1") == "0":
+		for bus in ["Music", "MusicBus"]:
+			var i := AudioServer.get_bus_index(bus)
+			if i >= 0 and not AudioServer.is_bus_mute(i):
+				AudioServer.set_bus_mute(i, true)
 	if _caption == null and _env("CLIP_CAPTION", "") != "":
 		_add_caption(_env("CLIP_CAPTION", ""))
 	var f := Engine.get_frames_drawn()
