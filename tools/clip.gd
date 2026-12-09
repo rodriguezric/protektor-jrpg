@@ -26,6 +26,9 @@ extends Node
 ##   CLIP_BOT=0         no bot (default on in missions)
 ##   CLIP_GOD=0         let the player take damage (default: can't die)
 ##   CLIP_SEED=1        RNG seed (default 1)
+##   CLIP_FPS=60        the movie's --fixed-fps (the clock counts frames)
+##   CLIP_CAPTION=TEXT  a caption in the game's pixel font, bottom centre, for
+##                      the whole run (drawn in the 320x180 game viewport)
 
 var sec := 15.0
 var anchor := "boot"
@@ -33,10 +36,15 @@ var after := 0.0
 var phase := 0
 var bot := true
 var god := true
-var _t := -1.0          # seconds since the anchor, -1 = not reached
+## The clock is drawn frames, not game time: under --write-movie --fixed-fps
+## every drawn frame is one movie frame, and slow motion (time_scale) or a
+## hit-stop must not stretch the clip.
+var fps := 60
+var _anchor_frame := -1
 var _start_frame := -1
 var _phased := {}
 var _quitting := false
+var _caption: Node = null
 
 
 func _ready() -> void:
@@ -48,6 +56,7 @@ func _ready() -> void:
 	after = float(_env("CLIP_AFTER", "0"))
 	phase = int(_env("CLIP_PHASE", "0"))
 	bot = _env("CLIP_BOT", "1") != "0"
+	fps = int(_env("CLIP_FPS", "60"))
 	god = _env("CLIP_GOD", "1") != "0"
 	var args := " ".join(OS.get_cmdline_user_args())
 	var def_anchor := "boss" if args.contains("--boss=") else ("mission" if args.contains("--mission=") else "boot")
@@ -61,7 +70,7 @@ func _ready() -> void:
 			game.dev_jump = float(_env("CLIP_AT", "0"))
 	print("[clip] %.1f s, anchor %s +%.1f s, phase %d, bot %s, god %s" % [sec, anchor, after, phase, bot, god])
 	if anchor == "boot":
-		_t = 0.0
+		_anchor_frame = 0
 
 
 func _env(k: String, d: String) -> String:
@@ -85,7 +94,7 @@ func _bosses(m: Node) -> Array:
 	return m.bosses.filter(func(b): return is_instance_valid(b) and not b.dying)
 
 
-func _process(delta: float) -> void:
+func _process(_delta: float) -> void:
 	var m := _mission()
 	var game := get_node_or_null("/root/Game")
 	if m != null:
@@ -94,33 +103,34 @@ func _process(delta: float) -> void:
 			_set_phase(m)
 		if bot:
 			_bot(m)
-	if _t < 0.0:
-		_t = _anchor_reached(m)
-		if _t < 0.0:
+	if _caption == null and _env("CLIP_CAPTION", "") != "":
+		_add_caption(_env("CLIP_CAPTION", ""))
+	var f := Engine.get_frames_drawn()
+	if _anchor_frame < 0:
+		if not _anchor_reached(m):
 			return
-	else:
-		_t += delta
-	if _start_frame < 0 and _t >= after:
-		_start_frame = Engine.get_frames_drawn()
+		_anchor_frame = f
+	if _start_frame < 0 and f >= _anchor_frame + int(round(after * fps)):
+		_start_frame = f
 		print("[clip] rec_start frame=%d" % _start_frame)
-	if _start_frame >= 0 and not _quitting and _t >= after + sec:
+	if _start_frame >= 0 and not _quitting and f >= _start_frame + int(round(sec * fps)):
 		_quitting = true
-		print("[clip] rec_end frame=%d" % Engine.get_frames_drawn())
+		print("[clip] rec_end frame=%d" % f)
 		get_tree().quit()
 
 
-func _anchor_reached(m: Node) -> float:
+func _anchor_reached(m: Node) -> bool:
 	if m == null or not m.running or m.get("_dev_catching") == true:
-		return -1.0
+		return false
 	match anchor:
 		"mission":
-			return 0.0
+			return true
 		"fight", "boss":
 			for b in _bosses(m):
 				if b.get("_enter_t") == null or b._enter_t <= 0.0:
 					if anchor == "fight" or not b.has_method("can_be_hit") or b.can_be_hit():
-						return 0.0
-	return -1.0
+						return true
+	return false
 
 
 func _clean(m: Node, game: Node) -> void:
@@ -130,6 +140,33 @@ func _clean(m: Node, game: Node) -> void:
 		tag.modulate.a = 0.0
 	if game and god and "dev_god" in game:
 		game.dev_god = true
+
+
+func _add_caption(text: String) -> void:
+	var game := get_node_or_null("/root/Game")
+	var shell = game.get("shell") if game else null
+	if shell == null or not is_instance_valid(shell) or shell.get("viewport") == null:
+		return
+	var layer := CanvasLayer.new()
+	layer.layer = 90
+	shell.viewport.add_child(layer)
+	var art := get_node_or_null("/root/Art")
+	var l: Label
+	if art and art.has_method("shadow_label"):
+		l = art.shadow_label(text, Color(1, 1, 1), 1)
+	else:
+		l = Label.new()
+		l.text = text
+	# a dark band so the caption reads over any scene
+	var band := ColorRect.new()
+	band.color = Color(0.086, 0.075, 0.122, 0.78)
+	band.position = Vector2(0, 162)
+	band.size = Vector2(320, 18)
+	layer.add_child(band)
+	layer.add_child(l)
+	var w: float = art.text_width(text) if art and art.has_method("text_width") else l.get_minimum_size().x
+	l.position = Vector2(round(160.0 - w / 2.0), 166)
+	_caption = layer
 
 
 func _set_phase(m: Node) -> void:
