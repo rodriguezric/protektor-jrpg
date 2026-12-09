@@ -916,6 +916,114 @@ func _trailer(seg: String) -> void:
 			caption("FIVE ENDINGS.", 0.6, 1.6, 20)
 			caption("HOW MUCH OF YOU REMAINS?", 2.4, 1.6, 20)
 			await wait(4.6)
+		"street":
+			# the street outside home at evening: you step out of your door
+			# and walk the sidewalk past the neighbours (camera follows)
+			Game.new_game()
+			Game.player_name = "Ari"
+			Game.chapter = "prologue"
+			var w = main.load_map(Maps.block7("evening"), Vector2i(9, 3), 0)
+			w.player.spec = Game.player_spec("home")
+			w.player.refresh()
+			w.busy = true
+			await wait(0.6)
+			w.player.walk_to([w.tile_center(Vector2i(9, 4)), w.tile_center(Vector2i(22, 4))], 34.0)
+			await wait(float(OS.get_environment("PK_LEN")) if OS.get_environment("PK_LEN") != "" else 7.0)
+		"hands":
+			# the parade: your mother and father at the barrier, and he finds
+			# her hand without taking his eyes off the parade
+			Game.new_game()
+			Game.player_name = "Ari"
+			Game.chapter = "prologue"
+			var w = main.load_map(Maps.parade(), Vector2i(17, 9), 1)
+			w.busy = true
+			w.cam_follow = false
+			w.cam_focus = w.tile_center(Vector2i(6, 11))
+			w.cam.position = w.cam_focus
+			w.tint.color = Color(1.05, 1.02, 0.95)
+			var mom: Actor = w.actor("mother")
+			var dad: Actor = w.actor("father")
+			mom.position = w.tile_center(Vector2i(4, 13))
+			dad.position = w.tile_center(Vector2i(6, 13))
+			mom.face(1)
+			for i in 16:
+				var cr = w.actor("crowd%d" % i)
+				if cr:
+					cr.hop(3.0, 0.35)
+			main.story.confetti(w.tile_center(Vector2i(8, 9)), 40)
+			await wait(0.8)
+			dad.walk_to([w.tile_center(Vector2i(5, 13))], 30.0)
+			await wait(1.3)
+			dad.face(1)
+			await wait(0.4)
+			dad.set_pose("reach_l")
+			dad.refresh()
+			await wait(0.35)
+			mom.set_pose("reach_r")
+			mom.refresh()
+			await wait(3.5)
+		"sync":
+			# the badge: thumb down, a gasp, the eyes roll back, the rush of
+			# light, then the starscape (no dialog)
+			Game.player_name = "Ari"
+			var c := Cinema.open()
+			c.show_tex(Art.cine("badge_bg"), 0.0)
+			var bs := c.sprite(Art.cine("badge", 0), Vector2(160, 104), 1.0)
+			var nm := Art.shadow_label("ARI", Pal.FROST)
+			nm.position = Vector2(-Art.text_width(nm.text) / 2.0, 8)
+			bs.add_child(nm)
+			await wait(1.2)
+			bs.texture = Art.cine("badge", 1)
+			Sfx.play("sync", 0.8, -4.0)
+			await wait(0.35)
+			Sfx.play("gasp", 1.0, -2.0)
+			await c.eyes_roll(1.2)
+			var to_warp := func() -> void:
+				nm.queue_free()
+				c.clear_sprites()
+				c.show_tex(null, 0.0)
+				c.effect = "warp"
+				c.effect_k = 1.0
+				c.set_vignette(0.75, 0.0)
+				Sfx.play("warp", 1.0, -2.0)
+			await c.eyes_fade(to_warp, 0.6, 0.4, 1.2)
+			main.shake(2.0, 1.5)
+			await wait(1.4)
+			c.effect = "stars"
+			c.effect_k = 0.2
+			c.set_vignette(1.2, 1.5)
+			await wait(4.0)
+		"talk":
+			# a pilot in the Commons turns to you and says one line
+			# (PK_WHO = hiro | pala | midas), dialog box and portrait shown
+			Game.new_game()
+			Game.player_name = "Ari"
+			Game.chapter = "hub"
+			Game.mark_completed("terra_virex", 1)
+			var who := OS.get_environment("PK_WHO") if OS.get_environment("PK_WHO") != "" else "hiro"
+			var lines := {
+				"hiro": ["You felt it, right? The flow. That turn near the end was perfect.", "still_smiling", "note"],
+				"pala": ["My hands are still shaking. I don't remember moving them.", "closed", "sweat"],
+				"midas": ["I hope she's not watching the sky right now.", "uneasy", "dots"],
+			}
+			var w = main.load_map(main.story.hub._map(), Vector2i(12, 6), 1)
+			w.busy = true
+			var npc: Actor = w.actor(who)
+			if npc == null:
+				push_error("talk: no %s in the Commons" % who)
+				return
+			w.player.position = npc.position + Vector2(18, 10)
+			w.player.face(3)
+			w.cam_follow = false
+			w.cam_focus = npc.position + Vector2(9, 0)
+			w.cam.position = w.cam_focus
+			await wait(0.4)
+			npc.face(2)
+			npc.hop()
+			npc.emote(lines[who][2])
+			await wait(0.5)
+			main.story.say(who, lines[who][0], lines[who][1])
+			await wait(float(OS.get_environment("PK_LEN")) if OS.get_environment("PK_LEN") != "" else 4.0)
 		"title":
 			main.title()
 			await wait(7.0)

@@ -23,6 +23,8 @@ extends Node
 ##   CLIP_AFTER=2.5     seconds after the anchor before recording starts
 ##   CLIP_AT=80         mission time to jump to first (the dev panel's timeline jump)
 ##   CLIP_PHASE=3       boss phase to fight (1-based): its HP is set into that phase
+##   CLIP_PHASE_AFTER=3 seconds after the anchor before the phase is set (let the
+##                      boss's name card clear so its transform plays in shot)
 ##   CLIP_BOT=0         no bot (default on in missions)
 ##   CLIP_GOD=0         let the player take damage (default: can't die)
 ##   CLIP_SEED=1        RNG seed (default 1)
@@ -36,6 +38,7 @@ var sec := 15.0
 var anchor := "boot"
 var after := 0.0
 var phase := 0
+var phase_after := 0.0
 var bot := true
 var god := true
 ## The clock is drawn frames, not game time: under --write-movie --fixed-fps
@@ -57,6 +60,7 @@ func _ready() -> void:
 	sec = float(_env("CLIP_SEC", "15"))
 	after = float(_env("CLIP_AFTER", "0"))
 	phase = int(_env("CLIP_PHASE", "0"))
+	phase_after = float(_env("CLIP_PHASE_AFTER", "0"))
 	bot = _env("CLIP_BOT", "1") != "0"
 	fps = int(_env("CLIP_FPS", "60"))
 	god = _env("CLIP_GOD", "1") != "0"
@@ -101,7 +105,7 @@ func _process(_delta: float) -> void:
 	var game := get_node_or_null("/root/Game")
 	if m != null:
 		_clean(m, game)
-		if phase > 0:
+		if phase > 0 and _anchor_frame >= 0 and Engine.get_frames_drawn() >= _anchor_frame + int(round(phase_after * fps)):
 			_set_phase(m)
 		if bot:
 			_bot(m)
