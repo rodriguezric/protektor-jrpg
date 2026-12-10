@@ -1,5 +1,13 @@
 # Patch Notes
 
+## 2026-12-10 — `bugfix_marker_centering` (v0.89.1)
+
+The bobbing route marker now sits centred over the whole thing it points at, not over its left-hand tile.
+
+- **Doors, doorways, exits and stairs** that are two tiles wide get the marker between the two tiles. That covers the deploy route through the Academy (Commons → Operations, every room's way back out) and the exits on the home maps.
+- **People and props** get the marker over the middle of their sprite.
+- Code: `scripts/world.gd` adds `marker_x(tile)` and records each prop's footprint and sprite centre in `prop_spans`. `show_marker` uses `marker_x`, so story scripts still pass a single tile.
+
 ## 2026-12-08 15:21 EST — `feature_aegis_relay_iteration` (v0.89.0)
 
 A hands-on polish pass on the Aegis Relay: it looks and fights like one warship from start to finish.
