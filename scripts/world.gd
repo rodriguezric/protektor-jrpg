@@ -31,6 +31,9 @@ var handler: Object
 var cam_follow := true
 var cam_focus := Vector2.ZERO
 var marker: Sprite2D
+## Every placed prop, for centring the marker on the whole of what's drawn:
+## {tile, area (its footprint), x (its sprite's centre)}.
+var prop_spans: Array = []
 var fired := {}
 var step_t := 0.0
 var cam_bias := 0.0
@@ -171,6 +174,7 @@ func _build_props() -> void:
 			var lp: Vector2 = pos + p.get("light_off", Vector2(0, -tex.get_height() * 0.6))
 			add_light(lp, p.get("lr", 18), p.light, p.get("pulse", 0.0))
 		var area: Rect2i = p.get("area", Rect2i(t.x, t.y, 1, 1) if not p.get("decal", false) and not p.get("wall", false) else Rect2i())
+		prop_spans.append({"tile": t, "area": area, "x": pos.x})
 		for yy in range(area.position.y, area.end.y):
 			for xx in range(area.position.x, area.end.x):
 				solid[Vector2i(xx, yy)] = true
@@ -833,9 +837,41 @@ func show_marker(tile: Vector2i) -> void:
 		marker.texture = Art.ui("marker")
 		marker.z_index = 30
 		add_child(marker)
-	marker.position = tile_center(tile) + Vector2(0, -22)
+	marker.position = Vector2(marker_x(tile), tile_center(tile).y - 22)
 	marker.set_meta("y", marker.position.y)
 	marker.visible = true
+
+
+func marker_x(tile: Vector2i) -> float:
+	## Where the marker centres for whatever is at tile: the middle of the
+	## whole thing drawn there, not of the one tile named. A 2-wide door or
+	## exit gets the marker between its two tiles. In order: someone standing
+	## there, a prop whose footprint (or anchor) is that tile, a run of door
+	## or stair tiles along the row (at the tile or just above it), an exit
+	## rect; else the tile's centre.
+	for a in npcs:
+		if is_instance_valid(a) and a.visible and Vector2i(floori(a.position.x / TILE), floori(a.position.y / TILE)) == tile:
+			return a.position.x
+	for p in prop_spans:
+		if (p.area as Rect2i).has_point(tile) or p.tile == tile:
+			return p.x
+	# the door or stairs at tile, or the door just above it (a route
+	# marker on the step in front of a door in the top wall)
+	for q in [tile, tile + Vector2i(0, -1)]:
+		var ch := char_at(q)
+		if "DdSvU".contains(ch):
+			var x0: int = q.x
+			while char_at(Vector2i(x0 - 1, q.y)) == ch:
+				x0 -= 1
+			var x1: int = q.x
+			while char_at(Vector2i(x1 + 1, q.y)) == ch:
+				x1 += 1
+			return (x0 + x1 + 1) * TILE / 2.0
+	for e in def.get("exits", []):
+		var r: Rect2i = e.rect
+		if r.has_point(tile):
+			return (r.position.x + r.end.x) * TILE / 2.0
+	return tile_center(tile).x
 
 
 func hide_marker() -> void:
