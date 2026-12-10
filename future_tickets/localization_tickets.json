@@ -1,0 +1,53 @@
+{
+  "_about": "Localization cards (Chinese/Korean influencer demo first, then wider Steam languages), written 2026-12-09. They build on 'feature localization_framework' in steam_release_tickets.json, which must land first (tr()/CSV extraction, accented Latin glyphs, Language option, pseudo-locale). Listed in the order they should be done. Re-import with: python3 future_tickets/import_tickets.py future_tickets/localization_tickets.json",
+  "cards": [
+    {
+      "id": 1,
+      "title": "feature cjk_font_support",
+      "description": "Motivation: we want Simplified Chinese and Korean builds for influencers, and PixFont (scripts/pixfont.gd) is a hand-drawn ASCII-only font with 7px caps at 320x180, where CJK can't be drawn legibly. Requires: feature localization_framework. Do: add open-licence pixel fonts as fallbacks behind PixFont (Fusion Pixel or Zpix 12px for zh-Hans/zh-Hant/ja, Galmuri 11/12 for ko; check the OFL terms and add them to credits), loaded with antialiasing off and pixel-snapped; subset each font to the characters used in that locale's translation file (a tools/ script run at build time) so exports stay small; English keeps the hand-drawn PixFont look. Fix the wrappers that only break at spaces so Chinese/Japanese break between characters (with no line starting on closing punctuation such as 。，！): achievements_screen.gd _wrap (~line 303), mission.gd _comms_wrap (~line 2642), tv_stage.gd _wrap (~line 379); autowrap Labels already handle CJK. Then do a layout pass: CJK lines are ~12px tall vs 10, so dialog boxes, comms panels, menus, workshop/training descriptions and achievement cards need room for that or the line count per page has to change. Acceptance: a CJK test locale (pseudo strings made of common hanzi and hangul) shows every screen with no tofu, no clipped text and no overflow; export size grows by under ~2 MB per CJK locale. Files: scripts/pixfont.gd, scripts/achievements_screen.gd, scripts/mission.gd, scripts/tv_stage.gd, dialog/UI scripts with fixed box sizes, new tools/subset_fonts.py, assets for the font files, credits.",
+      "status": "todo",
+      "created_at": "2026-12-09T00:00:00Z",
+      "updated_at": "2026-12-09T00:00:00Z"
+    },
+    {
+      "id": 2,
+      "title": "feature translation_pipeline",
+      "description": "Motivation: AI-drafted translations are good enough for an influencer demo (disclosed), but only if terms are consistent, strings are translated with context, and placeholders survive. Requires: feature localization_framework. Do: (1) docs/localization/glossary.csv with the 50-100 key terms (characters, factions, mechs, weapons, planets, UI verbs) and their fixed translation per language, plus a 'do not translate' list (game title, studio name); (2) docs/localization/style.md with a short voice note per main character and the game's tone; (3) a context export: each string key with where it appears (screen/scene, speaker, max width in px or chars) so whole screens and conversations are translated together, not one string at a time; (4) a tools/ script that drafts a locale from the English source with glossary + context + style (batched per screen/conversation) and writes the locale's CSV column; (5) a checker that fails on mismatched placeholders ({name}, %d, BBCode), missing keys, untranslated English left behind, and strings over their width budget. Acceptance: one command drafts a full locale; the checker passes on it; glossary terms appear identically everywhere. Files: new tools/translate_draft.py, new tools/check_translations.py, docs/localization/*.",
+      "status": "todo",
+      "created_at": "2026-12-09T00:00:00Z",
+      "updated_at": "2026-12-09T00:00:00Z"
+    },
+    {
+      "id": 3,
+      "title": "feature zh_ko_influencer_demo",
+      "description": "Motivation: ship a Simplified Chinese and Korean demo build to influencers, with the AI translation disclosed in the proposal letter. Viewers don't read the letter, so the disclosure has to be in the game too. Requires: feature cjk_font_support, feature translation_pipeline. Do: draft zh-Hans and ko with the pipeline (demo content first: everything reachable in demo.gd's scope, plus all UI); on the title screen / language picker, show a small note in each language that the translation is a work in progress and feedback is welcome; let players switch language from the pause menu so a streamer can fall back to English mid-stream; pick the starting language from Steam's game language (or OS.get_locale() when not on Steam); get roughly 1 hour of native review per language on the first ~15 minutes of the demo (what a stream will show) and apply the fixes; write the letter disclosure text in docs/localization/influencer_note.md. Acceptance: a demo export plays start to finish in zh-Hans and in ko with no English left, no overflow and no missing glyphs (localization_qa run clean); language can be changed from the pause menu; the WIP note shows; the native-review fixes are in. Files: data/translations/*.csv, scripts/demo.gd, title/options/pause scripts, docs/localization/.",
+      "status": "todo",
+      "created_at": "2026-12-09T00:00:00Z",
+      "updated_at": "2026-12-09T00:00:00Z"
+    },
+    {
+      "id": 4,
+      "title": "devtool localization_qa",
+      "description": "Motivation: every locale has to be checked for overflow, clipped text, missing glyphs and untranslated strings on every screen, and doing that by hand for 5-10 languages doesn't scale. Do: extend the automated playthrough/screenshot tooling so it takes a --locale flag and captures every screen (title, options, hub, dialog, comms, workshop, training, starmap, achievements, missions, bosses, demo end) in that locale; at run time, log any Label/draw_string whose text is wider than its box, any character the active font can't draw, and any string shown that's still the English source; write a per-locale report plus a contact sheet of the screenshots. Acceptance: one command per locale produces the screenshots and a report listing overflow / missing-glyph / untranslated hits with their screen and string key; running it on the pseudo-locale and the CJK test locale catches a deliberately oversized string. No version bump or patch note (devtool). Files: tools/ playthrough scripts, a debug hook in the text-drawing helpers.",
+      "status": "todo",
+      "created_at": "2026-12-09T00:00:00Z",
+      "updated_at": "2026-12-09T00:00:00Z"
+    },
+    {
+      "id": 5,
+      "title": "feature wave2_languages",
+      "description": "Motivation: after Chinese and Korean, the largest Steam audiences are Russian, Spanish, Brazilian Portuguese, German, French and Japanese. Requires: feature localization_framework (accented Latin glyphs), feature cjk_font_support (Japanese uses the same fallback font), feature translation_pipeline. Do: add Cyrillic glyphs to PixFont in the same hand-drawn style (~66 letters, incl. Ё/ё and Й/й; diacritics on caps may need an extra pixel row of ascent); draft ja, ru, es (Spain + Latin America check), pt-BR, de, fr with the pipeline; German and Russian run ~30% longer than English, so fix the boxes localization_qa flags; native proofread per language before release (full professional translation for launch is a budget decision, not this ticket). Acceptance: each locale passes check_translations and a clean localization_qa run; the Cyrillic glyphs match PixFont's style at 1x. Files: scripts/pixfont.gd, data/translations/*.csv, any layouts flagged by QA.",
+      "status": "todo",
+      "created_at": "2026-12-09T00:00:00Z",
+      "updated_at": "2026-12-09T00:00:00Z"
+    },
+    {
+      "id": 6,
+      "title": "feature localized_store_pages",
+      "description": "Motivation: Steam ranks and converts better with a store page in the visitor's language, and the influencer push points Chinese and Korean viewers at the store page. Requires: feature store_page_copy, feature zh_ko_influencer_demo. Do: translate the short description, About This Game, feature bullets and demo page text into each shipped locale (glossary terms consistent with the game); make localized capsule/header art where the art has English text (logo can stay English, taglines get translated), drawn with the same art code; translate the trailer title and end cards (trailer-creator); set the Steamworks supported-languages grid correctly (interface / full audio / subtitles) for each locale. Acceptance: docs/steam/store_page_<locale>.md is ready to paste for every shipped locale; the localized capsules render at every Steam size; the supported-languages grid matches what the build actually ships. Files: docs/steam/, branding art code, trailer card scripts.",
+      "status": "todo",
+      "created_at": "2026-12-09T00:00:00Z",
+      "updated_at": "2026-12-09T00:00:00Z"
+    }
+  ]
+}
