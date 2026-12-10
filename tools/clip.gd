@@ -33,6 +33,12 @@ extends Node
 ##                      lay their own music over the clips)
 ##   CLIP_CAPTION=TEXT  a caption in the game's pixel font, bottom centre, for
 ##                      the whole run (drawn in the 320x180 game viewport)
+##   CLIP_MAP=commons   a field map to film (a Building map id, or "hub" for the
+##                      Commons as the story builds it). Run with PK_TEST=clipmap
+##                      (no autotest scenario: the title is skipped, nothing else
+##                      runs). CLIP_TILE=x,y and CLIP_DIR=0..3 place the player;
+##                      CLIP_WALK=x,y walks them there after 0.6 s; the map's
+##                      route marker shows (or CLIP_MARKER=x,y).
 
 var sec := 15.0
 var anchor := "boot"
@@ -50,6 +56,7 @@ var _start_frame := -1
 var _phased := {}
 var _quitting := false
 var _caption: Node = null
+var _map_done := false
 
 
 func _ready() -> void:
@@ -114,6 +121,8 @@ func _process(_delta: float) -> void:
 			var i := AudioServer.get_bus_index(bus)
 			if i >= 0 and not AudioServer.is_bus_mute(i):
 				AudioServer.set_bus_mute(i, true)
+	if not _map_done and _env("CLIP_MAP", "") != "":
+		_load_map()
 	if _caption == null and _env("CLIP_CAPTION", "") != "":
 		_add_caption(_env("CLIP_CAPTION", ""))
 	var f := Engine.get_frames_drawn()
@@ -128,6 +137,36 @@ func _process(_delta: float) -> void:
 		_quitting = true
 		print("[clip] rec_end frame=%d" % f)
 		get_tree().quit()
+
+
+func _vec(k: String, d: String) -> Vector2i:
+	var parts := _env(k, d).split(",")
+	return Vector2i(int(parts[0]), int(parts[1]))
+
+
+func _load_map() -> void:
+	## CLIP_MAP: put the player on a field map with its route marker up.
+	var game := get_node_or_null("/root/Game")
+	var main = game.get("main") if game else null
+	if main == null or not is_instance_valid(main) or main.get("story") == null:
+		return
+	_map_done = true
+	game.new_game()
+	game.player_name = "Ari"
+	game.chapter = "hub"
+	for pl in ["terra_virex", "glacien_ix"]:
+		game.story.completed_levels[pl] = 3
+	main.fade_rect.color.a = 0.0
+	var id := _env("CLIP_MAP", "hub")
+	var d: Dictionary = main.story.hub._map() if id == "hub" else Building.map(id)
+	var w = main.load_map(d, _vec("CLIP_TILE", "2,4"), int(_env("CLIP_DIR", "0")))
+	var mk = _vec("CLIP_MARKER", "0,0") if _env("CLIP_MARKER", "") != "" else w.def.get("route", null)
+	if mk is Vector2i:
+		w.show_marker(mk)
+	if _env("CLIP_WALK", "") != "":
+		await get_tree().create_timer(0.6).timeout
+		if is_instance_valid(w) and is_instance_valid(w.player):
+			w.player.walk_to([w.tile_center(_vec("CLIP_WALK", "0,0"))], 50.0)
 
 
 func _anchor_reached(m: Node) -> bool:
