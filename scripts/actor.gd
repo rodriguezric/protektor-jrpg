@@ -31,6 +31,11 @@ var blinking := false
 ## Idle breathing: counts down to the next breath, then holds it in briefly.
 var breath_t := 0.0
 var breathing := false
+## Seated with their back to you, someone sorts a few pixels further down than
+## their seat (the picture stays put), so they draw over the bench they sit on
+## instead of behind it (which left only a head showing above the bench).
+const BACK_SEAT_SORT := 6.0
+var _sort_shift := 0.0
 
 
 func _init(p_spec: Dictionary = {}) -> void:
@@ -47,6 +52,11 @@ func _init(p_spec: Dictionary = {}) -> void:
 	blink_t = randf_range(1.5, 4.5)
 	breath_t = randf_range(1.0, 4.0)
 	refresh()
+
+
+func set_feet(p: Vector2) -> void:
+	## Put someone's feet (their seat) on p, whatever their pose.
+	position = p + Vector2(0, _sort_shift)
 
 
 func set_spec(s: Dictionary) -> void:
@@ -90,10 +100,15 @@ func refresh() -> void:
 	if breathing and pose != "lie":
 		f = 4
 	sprite.texture = Art.person(spec, td, f, m, pose)
+	var shift := BACK_SEAT_SORT if pose == "sit" and dir == 1 else 0.0
+	if shift != _sort_shift:
+		position.y += shift - _sort_shift
+		_sort_shift = shift
+		shadow.position.y = -1.0 - _sort_shift
 	if pose == "lie":
 		sprite.offset = Vector2(-16, -20 - lift)
 	else:
-		sprite.offset = Vector2(-16, -31 - lift)
+		sprite.offset = Vector2(-16, -31 - lift - _sort_shift)
 	sprite.flip_h = dir == 3
 	_place_bubble()
 
@@ -203,7 +218,7 @@ func hop(height: float = 4.0, t: float = 0.22) -> void:
 
 func _set_lift(v: float) -> void:
 	lift = v
-	sprite.offset.y = (-20.0 if pose == "lie" else -31.0) - lift
+	sprite.offset.y = (-20.0 if pose == "lie" else -31.0 - _sort_shift) - lift
 	if bot:
 		sprite.offset.y = -13 - lift
 	_place_bubble()

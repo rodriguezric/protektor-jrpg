@@ -520,7 +520,7 @@ static func room(id: String) -> Dictionary:
 			events = [{"tile": Vector2i(7, 1), "id": "rec_tv"}, {"tile": Vector2i(8, 1), "id": "rec_tv"}]
 			# the ping-pong player waits at the far end of the table, the card
 			# dealer stands behind the card table: the people the games talk about
-			npcs = [{"id": "fan", "spec": Data.EXTRAS[1], "tile": Vector2i(9, 4), "dir": 1, "pose": "sit", "no_turn": true},
+			npcs = [{"id": "fan", "spec": Data.EXTRAS[1], "tile": Vector2i(8, 4), "dir": 1, "pose": "sit", "no_turn": true},
 				{"id": "paddler", "spec": Data.EXTRAS[2], "tile": Vector2i(14, 6), "dir": 3},
 				{"id": "dealer", "spec": Data.EXTRAS[6], "tile": Vector2i(4, 5), "dir": 0}]
 		"mess":

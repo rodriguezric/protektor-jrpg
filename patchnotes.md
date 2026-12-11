@@ -1,5 +1,12 @@
 # Patch Notes
 
+## 2026-12-10 21:48 EST — `bugfix_seated_back_view_disembodied_heads` (v0.89.14)
+
+People seated with their backs to you show their shoulders and back on the bench, instead of a row of heads.
+
+- **Orientation and Briefing Halls, the rec room couch:** anyone sitting facing away from the camera draws over the bench or couch they sit on, so the bench no longer hides everything below the head. The rec room's TV fan now sits on the couch rather than on the floor beside it.
+- Code: `scripts/actor.gd` shifts a back-seated person's sort point 6 px down and their picture 6 px up (`BACK_SEAT_SORT`, `_sort_shift`, `set_feet()`), undone when they stand or turn; `Story.place` uses `set_feet`. `scripts/building.gd` moves the fan to the couch tile.
+
 ## 2026-12-10 21:44 EST — `bugfix_hiro_ends_up_inside_player` (v0.89.13)
 
 After you talk to Hiro (or any pilot) in the Commons, you step out of their way, so they no longer walk right through you on the way out.
