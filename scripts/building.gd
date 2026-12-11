@@ -233,9 +233,9 @@ static func commons() -> Dictionary:
 		p("plant", 26, 12, {"v": 1}),
 		p("plant", 1, 12, {}),
 		p("table", 21, 7, {"v": 1, "offset": Vector2(8, 0), "area": Rect2i(21, 7, 2, 1)}),
-		p("chair", 20, 7, {"v": 1, "offset": Vector2(2, 0), "area": Rect2i()}),
+		p("chair", 20, 7, {"v": 1, "offset": Vector2(2, 0)}),
 		p("table", 6, 11, {"offset": Vector2(8, 0), "area": Rect2i(6, 11, 2, 1), "event": {"id": "commons_table"}}),
-		p("chair", 5, 11, {"offset": Vector2(2, 0), "area": Rect2i()}),
+		p("chair", 5, 11, {"offset": Vector2(2, 0)}),
 		p("pillar", 7, 9, {}), p("pillar", 16, 9, {}),
 	]
 	var events := [{"tile": Vector2i(9, 1), "id": "board"}, {"tile": Vector2i(10, 1), "id": "board"},
@@ -514,7 +514,7 @@ static func room(id: String) -> Dictionary:
 				p("starbox", 2, 2, {"anim": 2, "fps": 1.5, "event": {"id": "rec_starbox"}, "light": Pal.SYNC, "lr": 8, "light_off": Vector2(0, -14)}),
 				p("pingpong", 12, 6, {"offset": Vector2(8, 0), "area": Rect2i(11, 6, 3, 1), "event": {"id": "pingpong"}}),
 				p("table", 3, 6, {"offset": Vector2(8, 0), "v": 1, "area": Rect2i(3, 6, 2, 1), "event": {"id": "cards"}}),
-				p("chair", 2, 6, {"v": 1, "offset": Vector2(2, 0), "area": Rect2i()}),
+				p("chair", 2, 6, {"v": 1, "offset": Vector2(2, 0)}),
 				p("plant", 14, 2, {}),
 			]
 			events = [{"tile": Vector2i(7, 1), "id": "rec_tv"}, {"tile": Vector2i(8, 1), "id": "rec_tv"}]

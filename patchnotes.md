@@ -1,5 +1,12 @@
 # Patch Notes
 
+## 2026-12-10 21:02 EST — `bugfix_chairs_have_no_collision` (v0.89.3)
+
+Chairs are solid: you walk around them instead of standing on the seat.
+
+- **Home kitchen, Midas's memory, Pilot Commons and the rec room:** every chair blocks like the table beside it. People who sit in scenes are still placed on their seats.
+- Code: the chair props in `scripts/maps.gd` (home, midas_home) and `scripts/building.gd` (commons, rec room) drop their empty `area`, so each takes its own tile as solid. PK_TEST=mapcheck and buildcheck: 0 problems.
+
 ## 2026-12-10 20:53 EST — `bugfix_area_name_covers_door_signs` (v0.89.2)
 
 The area name tag and the collectible toast no longer cover the door plaques when you arrive in a hall.
