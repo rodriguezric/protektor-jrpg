@@ -666,6 +666,17 @@ func _unstick_player() -> void:
 			return
 
 
+## How close two people may stand: side by side 11 px, one above the other
+## 14 px (sprites are ~24 px tall, so less than that drew a head inside the
+## body in front of it), a full tile in front of someone seated.
+const PERSON_DX := 11.0
+const PERSON_DY := 14.0
+
+
+func _person_dy(n: Actor, y: float) -> float:
+	return PERSON_DY + (2.0 if n.pose == "sit" and y > n.position.y else 0.0)
+
+
 func blocked(p: Vector2, who: Node2D) -> bool:
 	for c in [Vector2(-5, -5), Vector2(5, -5), Vector2(-5, -1), Vector2(5, -1)]:
 		var q: Vector2 = p + c
@@ -675,15 +686,15 @@ func blocked(p: Vector2, who: Node2D) -> bool:
 	for n: Actor in npcs:
 		if n == who or not n.visible or n.info.get("ghost", false):
 			continue
-		if absf(n.position.x - p.x) < 11 and absf(n.position.y - p.y) < 7:
+		if absf(n.position.x - p.x) < PERSON_DX and absf(n.position.y - p.y) < _person_dy(n, p.y):
 			# already overlapping (a cutscene parked someone on top of you):
 			# any step that doesn't go deeper in is allowed, so you can't be pinned
 			var cur: Vector2 = who.position
-			if absf(n.position.x - cur.x) < 11 and absf(n.position.y - cur.y) < 7 \
+			if absf(n.position.x - cur.x) < PERSON_DX and absf(n.position.y - cur.y) < _person_dy(n, cur.y) \
 					and p.distance_to(n.position) >= cur.distance_to(n.position):
 				continue
 			return true
-	if who != player and absf(player.position.x - p.x) < 11 and absf(player.position.y - p.y) < 7:
+	if who != player and absf(player.position.x - p.x) < PERSON_DX and absf(player.position.y - p.y) < PERSON_DY:
 		return true
 	return false
 
