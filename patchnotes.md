@@ -1,5 +1,12 @@
 # Patch Notes
 
+## 2026-12-10 21:26 EST — `bugfix_transfer_scene_walks_through_player` (v0.89.9)
+
+In Kit's transfer scene you step aside from the Commons doors first, so the instructor and Kit no longer walk in on top of you.
+
+- **Pilot Commons, 'Your transfer has been approved':** you arrive right in front of the double doors; the scene now walks you a few steps off the doorway lane before the instructor comes in, and Kit walks out past you rather than through you.
+- Code: `scripts/story_scenes.gd` `_transfer` walks the player out of the lane (tiles 10–14, rows 10–13) to the nearer side before the pan.
+
 ## 2026-12-10 21:24 EST — `bugfix_midas_memory_mom_and_kid_pop` (v0.89.8)
 
 Midas's memory plays without anyone jumping across the room.
