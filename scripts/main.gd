@@ -479,6 +479,7 @@ func hub_game(kind: String, opponent: Dictionary = {}) -> Dictionary:
         world.paused = true
     await fade_out(0.25)
     var g := HubGame.new()
+    g.prepare(kind, opponent)
     ui.add_child(g)
     await fade_in(0.2)
     var res: Dictionary = await g.run(kind, opponent)
