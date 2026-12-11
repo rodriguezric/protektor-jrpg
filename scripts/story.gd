@@ -344,8 +344,96 @@ func walk(id: String, tiles: Array, speed: float = 48.0) -> void:
 	if not pts.is_empty():
 		make_way(act, pts[-1])
 	touch()
-	await act.walk_to(pts, speed)
+	await act.walk_to(route(act.position, pts), speed)
 	touch()
+
+
+func route(from: Vector2, pts: Array) -> Array:
+	## Scripted walks go point to point; where a straight leg would cross
+	## furniture, a pillar or a wall, it goes around on open floor instead
+	## (the shortest way on the tile grid, then straightened). The tiles a
+	## leg starts and ends on may be solid (a seat, a door), and legs to or
+	## from off the map stay straight.
+	var out := []
+	var a := from
+	for b in pts:
+		if _leg_clear(a, b):
+			out.append(b)
+		else:
+			out.append_array(_detour(a, b))
+		a = b
+	return out
+
+
+func _foot(p: Vector2) -> Vector2i:
+	return Vector2i(floori(p.x / World.TILE), floori((p.y - 3.0) / World.TILE))
+
+
+func _on_map(t: Vector2i) -> bool:
+	return t.x >= 0 and t.y >= 0 and t.x < w.tw and t.y < w.th
+
+
+func _tile_open(t: Vector2i, ends: Array) -> bool:
+	if t in ends:
+		return true
+	if not _on_map(t):
+		return false
+	var ch := w.char_at(t)
+	if "DdvSU".contains(ch):
+		return true
+	return not w.solid.has(t) and not ArtTiles.is_solid(ch)
+
+
+func _leg_clear(a: Vector2, b: Vector2) -> bool:
+	var ta := _foot(a)
+	var tb := _foot(b)
+	if not _on_map(ta) or not _on_map(tb):
+		return true
+	var ends := [ta, tb]
+	var n := maxi(1, int(a.distance_to(b) / 2.0))
+	for k in n + 1:
+		var p := a.lerp(b, float(k) / n)
+		# the body is about 10 px wide at the feet
+		for dx in [-4.0, 0.0, 4.0]:
+			if not _tile_open(_foot(p + Vector2(dx, 0)), ends):
+				return false
+	return true
+
+
+func _detour(a: Vector2, b: Vector2) -> Array:
+	var ta := _foot(a)
+	var tb := _foot(b)
+	var ends := [ta, tb]
+	var prev := {ta: ta}
+	var q := [ta]
+	var found := false
+	while not q.is_empty() and q.size() < 4000:
+		var t: Vector2i = q.pop_front()
+		if t == tb:
+			found = true
+			break
+		for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var nt: Vector2i = t + d
+			if not prev.has(nt) and _tile_open(nt, ends):
+				prev[nt] = t
+				q.append(nt)
+	if not found:
+		return [b]
+	var tiles := [tb]
+	while tiles[0] != ta:
+		tiles.push_front(prev[tiles[0]])
+	# straighten: from each corner, jump to the furthest tile still in sight
+	var res := []
+	var cur := a
+	var i := 1
+	while i < tiles.size():
+		var j := tiles.size() - 1
+		while j > i and not _leg_clear(cur, w.tile_center(tiles[j])):
+			j -= 1
+		cur = b if j == tiles.size() - 1 else w.tile_center(tiles[j])
+		res.append(cur)
+		i = j + 1
+	return res
 
 
 func make_way(walker: Actor, dest: Vector2) -> void:
@@ -504,6 +592,7 @@ func enter(n: Dictionary, from: Vector2i, path: Array = [], speed: float = 48.0)
 		pts.append(w.tile_center(from))
 	for t in path:
 		pts.append(w.tile_center(t) if t is Vector2i else t)
+	pts = route(act.position, pts)
 	_trace("enter", str(n.get("id", n.get("who", ""))), [act.position] + pts, ent == null)
 	if is_instance_valid(act):
 		await act.walk_to(pts, speed)
@@ -571,6 +660,7 @@ func leave(id: String, path: Array = [], speed: float = 48.0, keep: bool = false
 		pts.append(ent.pos)
 	else:
 		pts.append(w.offstage(last))
+	pts = route(act.position, pts)
 	_trace("leave", id, [act.position] + pts, ent == null)
 	await act.walk_to(pts, speed)
 	if not is_instance_valid(act):

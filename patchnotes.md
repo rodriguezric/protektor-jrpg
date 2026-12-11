@@ -1,5 +1,13 @@
 # Patch Notes
 
+## 2026-12-10 21:31 EST — `bugfix_nell_birthday_dov_walks_through_pillar_couch` (v0.89.10)
+
+People in scenes walk around furniture, pillars and walls instead of through them.
+
+- **Nell's birthday (Pilot Commons):** Dov walks around the pillar and the couch to reach Nell, instead of straight through them and over the seat.
+- **Every scripted walk** (`Story.walk`, `enter`, `leave`): when a straight leg would cross a solid tile, it takes the shortest way round on open floor, straightened so it doesn't zigzag. Legs that are already clear are unchanged; the tiles a leg starts and ends on may be solid (seats, doors); legs off the map edge stay straight.
+- Code: `scripts/story.gd` `route()`, `_leg_clear()`, `_detour()` (BFS on the tile grid). PK_TEST=scenes with PK_TRACE=1: all 9 scenes play, every enter/leave clean.
+
 ## 2026-12-10 21:26 EST — `bugfix_transfer_scene_walks_through_player` (v0.89.9)
 
 In Kit's transfer scene you step aside from the Commons doors first, so the instructor and Kit no longer walk in on top of you.
