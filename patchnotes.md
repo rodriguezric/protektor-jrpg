@@ -1,5 +1,12 @@
 # Patch Notes
 
+## 2026-12-10 21:24 EST — `bugfix_midas_memory_mom_and_kid_pop` (v0.89.8)
+
+Midas's memory plays without anyone jumping across the room.
+
+- **Midas's memory:** Mom finishes each toy trip (in, set it down, back out) before the next morning's trip starts, so she no longer jumps 80 px from the table to the doorway. Young Midas hops down off his chair and walks off instead of popping to the floor, and Mom stops beside his chair rather than over him.
+- Code: `scripts/story_hub.gd` `_mom_brings` waits on `_mom_out` and clears it when she has left; `_midas_memory` waits for her before step 4 and walks the kid off the seat. Logged per frame: largest jump 82 px → none over 6 px.
+
 ## 2026-12-10 21:13 EST — `bugfix_hubgame_flashes_pingpong_table` (v0.89.7)
 
 High-low and the reflex drill fade in on their own screen; the ping-pong table no longer flashes up first.
