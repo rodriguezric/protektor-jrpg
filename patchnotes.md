@@ -1,5 +1,12 @@
 # Patch Notes
 
+## 2026-12-10 23:09 EST — `bugfix_rec_room_fan_sits_facing_down` (v0.89.21)
+
+The rec room's TV fan sits on the couch facing into the room, so you see her face and her whole seated body.
+
+- **Rec Room:** she faces you from the couch instead of showing her back, and she's drawn in front of it rather than half hidden behind it. You can still walk up and talk to her.
+- Code: `scripts/building.gd` room_rec `fan`: dir 0 and a 6 px downward offset so she sorts in front of the couch. PK_TEST=buildcheck: 0 problems.
+
 ## 2026-12-10 23:08 EST — `bugfix_revert_back_seated_sort_shift` (v0.89.20)
 
 Recruits seated with their backs to you sit behind their benches again, as before v0.89.14.
