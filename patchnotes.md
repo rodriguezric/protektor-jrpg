@@ -1,5 +1,12 @@
 # Patch Notes
 
+## 2026-12-10 23:08 EST — `bugfix_revert_back_seated_sort_shift` (v0.89.20)
+
+Recruits seated with their backs to you sit behind their benches again, as before v0.89.14.
+
+- **Orientation and Briefing Halls:** the bench is drawn over the lower half of anyone sitting with their back to the camera again, so the rows read as people on seats with a back. The v0.89.14 change that drew them in front of the bench looked wrong and is undone.
+- Code: reverts the `scripts/actor.gd` sort shift (`BACK_SEAT_SORT`, `_sort_shift`, `set_feet`) and `Story.place` from bugfix_seated_back_view_disembodied_heads. The rec room fan's seat is handled separately.
+
 ## 2026-12-10 22:16 EST — `bugfix_night_mother_walks_through_starbox` (v0.89.19)
 
 On the night before you leave, your mother walks around the Starbox to your bed instead of through it.
