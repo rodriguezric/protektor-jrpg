@@ -1,5 +1,12 @@
 # Patch Notes
 
+## 2026-12-10 21:44 EST — `bugfix_hiro_ends_up_inside_player` (v0.89.13)
+
+After you talk to Hiro (or any pilot) in the Commons, you step out of their way, so they no longer walk right through you on the way out.
+
+- **Pilot Commons:** you usually stand right below a pilot to talk, which is exactly where their walk to the Concourse door starts; you now take a step aside before they set off.
+- Code: `scripts/story.gd` `clear_path` includes the player (their home tile is left alone). Measured: Hiro inside the player for 22 frames before, none after.
+
 ## 2026-12-10 21:41 EST — `bugfix_pilots_leave_through_recruits` (v0.89.12)
 
 When the pilots head off after a talk, recruits in the way step aside and the pilots leave one at a time without walking through anyone.

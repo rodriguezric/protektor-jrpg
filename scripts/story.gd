@@ -461,10 +461,12 @@ func make_way(walker: Actor, dest: Vector2) -> void:
 
 func clear_path(pts: Array, keep: Array = []) -> void:
 	## People standing on or beside a route (world points) step off it to
-	## the nearest open tile clear of it, before someone walks it.
+	## the nearest open tile clear of it, before someone walks it. You too:
+	## you're often standing right where you talked to the one leaving.
 	var others: Array = w.npcs.duplicate()
+	others.append(w.player)
 	for n: Actor in others:
-		if n == null or not n.visible or n in keep or n.scripted or n.info.get("ghost", false) or n.pose != "walk":
+		if n == null or not n.visible or n in keep or (n.scripted and n != w.player) or n.info.get("ghost", false) or n.pose != "walk":
 			continue
 		if _dist_to_path(n.position, pts) >= 16.0:
 			continue
@@ -480,7 +482,7 @@ func clear_path(pts: Array, keep: Array = []) -> void:
 					if w.blocked_by_map(c) or _dist_to_path(c, pts) < 22.0:
 						continue
 					var taken := false
-					for o: Actor in others + [w.player]:
+					for o: Actor in others:
 						if o != n and o.visible and o.position.distance_to(c) < 16.0:
 							taken = true
 							break
@@ -495,7 +497,8 @@ func clear_path(pts: Array, keep: Array = []) -> void:
 		if best == Vector2.INF:
 			continue
 		n.walk_target = null
-		n.home_tile = _foot(best)
+		if n != w.player:
+			n.home_tile = _foot(best)
 		var face_to: Vector2 = n.position
 		var go := func() -> void:
 			await n.walk_to(route(n.position, [best]), 60.0)
