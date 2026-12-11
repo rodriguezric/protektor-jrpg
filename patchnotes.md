@@ -1,5 +1,13 @@
 # Patch Notes
 
+## 2026-12-10 20:53 EST — `bugfix_area_name_covers_door_signs` (v0.89.2)
+
+The area name tag and the collectible toast no longer cover the door plaques when you arrive in a hall.
+
+- **Main Concourse, Lower and Upper Deck, Rec Deck:** when a wall plaque (ENGINEERING, DORMITORIES, LOWER DECK...) is on screen, the area name slides in just below it and the 'FILED' toast drops below it too, so you can read where each door goes.
+- Code: `scripts/world.gd` adds `sign_band_bottom()` (screen y under the lowest plaque in view, plaques tagged with meta `sign`); `show_area_name` and `Main._show_toasts` use it.
+- Dev: `tools/clip.gd` gains `CLIP_SCRIPT` (a staging script run the same way on every version filmed, with `CLIP_ANCHOR=script` / `clip.mark()`) and `CLIP_TALK` (auto-advance dialog), for before/after clips of field fixes.
+
 ## 2026-12-10 — `bugfix_marker_centering` (v0.89.1)
 
 The bobbing route marker now sits centred over the whole thing it points at, not over its left-hand tile.
