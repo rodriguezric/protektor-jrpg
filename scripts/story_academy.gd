@@ -32,6 +32,8 @@ func orientation() -> void:
 	pl.set_pose("sit")
 	s.w.busy = true
 	s.place("instructor", Vector2i(10, 12), 1)
+	# centred on the double door (tiles 9-10), as if he has just come in
+	s.a("instructor").position.x -= 8.0
 	s.w.cam_follow = false
 	s.w.cam_focus = s.w.tile_center(Vector2i(9, 7))
 	s.w.cam.position = s.w.cam_focus

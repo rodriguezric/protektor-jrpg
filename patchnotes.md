@@ -1,5 +1,12 @@
 # Patch Notes
 
+## 2026-12-11 11:00 EST — `bugfix_hall_instructor_starts_off_door_center` (v0.89.23)
+
+In the Orientation Hall, the instructor starts lined up with the middle of the double door.
+
+- **Orientation:** when the hall fades in, the instructor stands centred in the entrance, as if he has just come through it, instead of 8 px to the right. His walk up the aisle and around the lectern is unchanged.
+- Code: `scripts/story_academy.gd` `orientation()`: after `place("instructor", (10, 12))`, an 8 px left shift puts him on the door's centre line (x 160, between tiles 9 and 10). Checked with `PK_TEST=storypoint PK_STORY=orientation`.
+
 ## 2026-12-11 10:01 EST — `bugfix_pingpong_paddle_floats_at_head` (v0.89.22)
 
 In the Rec Room ping-pong game, the players hold their paddles in hand and swing them the way fighters swing a sword in the Sword Stories battles.
