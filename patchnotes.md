@@ -1,5 +1,12 @@
 # Patch Notes
 
+## 2026-12-10 22:11 EST — `bugfix_block7_family_walks_through_lamp` (v0.89.18)
+
+On the morning you leave Block 7, your family walks down the middle of the sidewalk instead of through a street lamp, with your parents a step behind you.
+
+- **Block 7, the departure:** you and your parents walk the sidewalk's middle row, clear of the lamps on the kerb row and a tile below the neighbours seeing you off. Your parents start behind you, so you no longer walk through your father on the first stretch; Mrs. Okafor waits beside her chair.
+- Code: `scripts/story_prologue.gd` `_departure` (row 3, parents start at (7,3)/(8,3), direct walks so Story.walk's make-way doesn't move the neighbours); `scripts/maps.gd` block7 dawn Okafor at (25,2). Measured: lamp crossing and father/player overlap before, none after.
+
 ## 2026-12-10 22:03 EST — `bugfix_hall_instructor_walks_through_lectern` (v0.89.17)
 
 The instructor walks round the lectern to stand behind it, instead of straight through it.
