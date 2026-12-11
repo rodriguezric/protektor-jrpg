@@ -202,7 +202,8 @@ func badge() -> void:
 		s.a(id).set_spec(Game.cast(id))
 	s.w.player.emote("sync", 1.4)
 	# the officer's round is done: down the centre aisle and out the doorway
-	s.leave("officer", [Vector2i(8, 6), Vector2i(9, 12), Vector2i(9, 13)], 50.0)
+	# (through the gap the line leaves at x 10, not through you and Midas)
+	s.leave("officer", [OFFICER_LANE + s.w.tile_center(Vector2i(10, 5)), Vector2i(10, 6), Vector2i(10, 12), Vector2i(10, 13)], 50.0)
 	await s.say("instructor", ["Synchronization complete.", "Do not remove the badge."])
 	await s.say("", ["The badge is warm now.", "Almost pulsing."])
 	s.face("hiro", 2)
@@ -220,13 +221,18 @@ func badge() -> void:
 	await pods()
 
 
+## The officer walks the row in front of the line a few pixels higher than
+## its tile centre, so the recruits' heads don't cover his legs.
+const OFFICER_LANE := Vector2(0, -10)
+
+
 func walk_officer(off) -> void:
 	for x in range(3, 17):
 		if x == 10:
 			continue
 		if not is_instance_valid(off) or not off.visible or off.has_meta("leaving"):
 			return
-		await off.walk_to([s.w.tile_center(Vector2i(x, 5))], 26.0)
+		await off.walk_to([s.w.tile_center(Vector2i(x, 5)) + OFFICER_LANE], 26.0)
 		if not is_instance_valid(off):
 			return
 		off.face(0)

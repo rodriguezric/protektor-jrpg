@@ -1,5 +1,12 @@
 # Patch Notes
 
+## 2026-12-10 21:56 EST — `bugfix_badge_officer_walks_through_line` (v0.89.15)
+
+The badge officer walks just in front of the line in full view, and leaves through the gap in the line instead of through you and Midas.
+
+- **Orientation Hall, badge distribution:** the officer's walk down the line is lifted 10 px, so the recruits' heads no longer swallow his legs, and when his round is done he goes out through the gap at the centre of the line and down the aisle.
+- Code: `scripts/story_academy.gd` `OFFICER_LANE` in `walk_officer` and the officer's `leave` path. Measured: the officer overlapped rec3, Midas and the player before; no overlaps after.
+
 ## 2026-12-10 21:48 EST — `bugfix_seated_back_view_disembodied_heads` (v0.89.14)
 
 People seated with their backs to you show their shoulders and back on the bench, instead of a row of heads.
