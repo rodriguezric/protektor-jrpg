@@ -405,6 +405,9 @@ const MEM_DRESSER := Vector2i(14, 3)
 const MORNING := Color(1.05, 0.95, 0.82)
 const EVENING := Color(0.78, 0.72, 0.86)
 var _toys_on_table := 0
+## Mom is on one of her toy trips (they overlap with the narration, and a
+## new one waits for the last one to finish so she never jumps)
+var _mom_out := false
 
 
 func _midas_specs() -> Array:
@@ -441,6 +444,7 @@ func _midas_memory() -> void:
 	w.cam.position = w.cam_focus
 	w.tint.color = EVENING
 	_toys_on_table = 0
+	_mom_out = false
 	# a memory: warm haze at the edges
 	var haze := Cinema.open(Color(0, 0, 0, 0))
 	haze.set_vignette(0.9, 0.0)
@@ -470,10 +474,13 @@ func _midas_memory() -> void:
 	await s.say("midas", "The morning after that, she discovered another one. Then another the day after that.", "smile")
 	await _wait_until(func(): return _toys_on_table >= 3)
 
-	# 4. the hidden stash
+	# Mom is out of the room before anyone moves (she was still walking out)
+	await _wait_until(func(): return not _mom_out)
+
+	# 4. the hidden stash: he hops down off his chair, then goes looking
 	kid.set_pose("walk")
-	kid.position = w.tile_center(MEM_SEAT + Vector2i(0, 1))
-	await kid.walk_to([w.tile_center(Vector2i(12, 6)), w.tile_center(Vector2i(12, 3)), w.tile_center(MEM_DRESSER)], 34.0)
+	kid.hop(3.0, 0.3)
+	await kid.walk_to([w.tile_center(MEM_SEAT + Vector2i(0, 1)), w.tile_center(Vector2i(12, 6)), w.tile_center(Vector2i(12, 3)), w.tile_center(MEM_DRESSER)], 34.0)
 	kid.face(1)
 	await s.wait(0.3)
 	Sfx.play("latch", 1.2, -6.0)
@@ -533,6 +540,8 @@ func _next_morning(w: World) -> void:
 func _mom_brings(w: World, mom: Actor, kid: Actor, v: int, speed: float = 46.0) -> void:
 	## Mom comes in through the door with toy v, sets it by Midas, and he
 	## lights up. The toy joins the others on the table.
+	await _wait_until(func(): return not _mom_out)
+	_mom_out = true
 	mom.set_mood("smile")
 	mom.position = w.tile_center(MEM_HALL)
 	# she steps out of the doorway
@@ -543,7 +552,8 @@ func _mom_brings(w: World, mom: Actor, kid: Actor, v: int, speed: float = 46.0) 
 	toy.texture = Art.prop("toy", v)
 	toy.position = Vector2(6, -14)
 	mom.add_child(toy)
-	await mom.walk_to([w.tile_center(MEM_DOOR), w.tile_center(Vector2i(12, 6)), w.tile_center(MEM_SEAT + Vector2i(1, 1))], speed)
+	# she stops beside his chair, not over him
+	await mom.walk_to([w.tile_center(MEM_DOOR), w.tile_center(Vector2i(12, 6)), w.tile_center(MEM_SEAT + Vector2i(1, 1)) + Vector2(6, 0)], speed)
 	mom.face(1)
 	kid.face(0)
 	await s.wait(0.25)
@@ -570,6 +580,7 @@ func _mom_brings(w: World, mom: Actor, kid: Actor, v: int, speed: float = 46.0) 
 	await out.finished
 	mom.visible = false
 	mom.modulate.a = 1.0
+	_mom_out = false
 
 
 func _stash_peek(w: World) -> void:
