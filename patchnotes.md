@@ -1,5 +1,12 @@
 # Patch Notes
 
+## 2026-12-10 21:41 EST — `bugfix_pilots_leave_through_recruits` (v0.89.12)
+
+When the pilots head off after a talk, recruits in the way step aside and the pilots leave one at a time without walking through anyone.
+
+- **Pilot Commons, after the interval conversation:** recruits standing on the row to the Concourse door step off it first. The pilots set off nearest-the-door first, each timed to reach the door at least 0.7 s after the one ahead, so nobody overtakes slow Midas.
+- Code: `scripts/story.gd` adds `clear_path(pts, keep)` (people near a route step to the nearest open tile clear of it) and `_dist_to_path`; `scripts/story_hub.gd` `_pilots_leave` plans the departures. Measured: 4 overlapping pairs (156 frames) before, none after.
+
 ## 2026-12-10 21:36 EST — `bugfix_ops_pilots_stack_in_doorway` (v0.89.11)
 
 Hiro, Pala and Midas come into Operations single file instead of piling up in the doorway.

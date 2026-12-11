@@ -200,19 +200,35 @@ func _pilots_leave() -> void:
 			gone.append(who)
 	if gone.is_empty():
 		return
-	for i in gone.size():
-		var act := s.a(gone[i])
+	# along the open row under the windows and the archive console, then
+	# up through the Concourse doors; anyone standing on the way steps
+	# aside first. Nearest the door goes first, and each sets off late
+	# enough to reach the door well behind the one ahead (Midas is slow).
+	var plan := []
+	for who in gone:
+		var act := s.a(who)
 		act.scripted = true
 		var from := Vector2i(floori(act.position.x / 16.0), floori(act.position.y / 16.0))
-		# along the open row under the windows and the archive console, then
-		# up through the Concourse doors
 		var path := [Vector2i(from.x, 4), Vector2i(21, 4), Vector2i(21, 1)]
-		var slow := 28.0 if gone[i] == "midas" else 44.0
-		if i == gone.size() - 1:
-			await s.leave(gone[i], path, slow)
+		var pts := [act.position]
+		for t in path:
+			pts.append(s.w.tile_center(t))
+		var length := 0.0
+		for k in range(1, pts.size()):
+			length += (pts[k - 1] as Vector2).distance_to(pts[k])
+		var slow := 28.0 if who == "midas" else 44.0
+		plan.append({"who": who, "path": path, "pts": pts, "speed": slow, "t": length / slow, "len": length})
+		s.clear_path(pts, [act])
+	plan.sort_custom(func(x, y): return x.len < y.len)
+	for i in plan.size():
+		var p: Dictionary = plan[i]
+		if i > 0:
+			var prev: Dictionary = plan[i - 1]
+			await s.wait(maxf(0.6, prev.t - p.t + 0.7))
+		if i == plan.size() - 1:
+			await s.leave(p.who, p.path, p.speed)
 		else:
-			s.leave(gone[i], path, slow)
-			await s.wait(0.6)
+			s.leave(p.who, p.path, p.speed)
 	await s.say("", "The others drift off to wherever they go when nobody needs them.")
 
 
