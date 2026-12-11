@@ -499,7 +499,12 @@ func _process(delta: float) -> void:
 	var want := 34.0 if Game.main.dialog.visible and not Game.main.field_menu_open else 0.0
 	cam_bias = move_toward(cam_bias, want, delta * 120.0)
 	var target := _clamp_cam((player.position if cam_follow else cam_focus) + Vector2(0, cam_bias))
-	cam.position = cam.position.lerp(target, minf(1.0, delta * 8.0)) if not cam_follow else target
+	if _pan_k >= 0.0:
+		# a pan eases the camera itself from where it was to where it should
+		# be, so it starts and ends at rest with no snap into follow mode
+		cam.position = _pan_from.lerp(target, _pan_k)
+	else:
+		cam.position = cam.position.lerp(target, minf(1.0, delta * 8.0)) if not cam_follow else target
 	cam.position = cam.position.round()
 	_safety_net(delta)
 	if not busy and not paused and player.visible and not player.scripted and not Game.main.dialog.visible:
@@ -829,13 +834,26 @@ func actor(id: String) -> Actor:
 	return by_id.get(id, null)
 
 
+var _pan_k := -1.0
+var _pan_from := Vector2.ZERO
+var _pan_id := 0
+
+
 func pan_to(p: Vector2, t: float = 0.8) -> void:
+	## Ease the camera from exactly where it is now to its framing of p.
 	cam_follow = false
-	var from := cam.position
 	cam_focus = p
+	_pan_id += 1
+	var id := _pan_id
+	_pan_from = cam.position
+	_pan_k = 0.0
 	var tw_ := create_tween()
-	tw_.tween_method(func(v: Vector2) -> void: cam_focus = v, from, p, t).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tw_.tween_method(func(k: float) -> void:
+		if id == _pan_id:
+			_pan_k = k, 0.0, 1.0, t).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	await tw_.finished
+	if id == _pan_id:
+		_pan_k = -1.0
 
 
 func pan_back(t: float = 0.6) -> void:

@@ -506,7 +506,7 @@ func _midas_memory() -> void:
 	await s.say("midas", "She just shrugged and said, 'Birthdays end too quickly. I thought yours could have a few more mornings.'", "smile")
 
 	# the memory breaks: back to the Commons, mid-word
-	w.cam_focus = w.cam_focus.lerp(mom.position, 0.5)
+	w.pan_to(w.cam_focus.lerp(mom.position, 0.5), 1.2)
 	await s.say("midas", "I-I think maybe she knew that someday I would need to remember how much she-", "cry", {"auto": true, "auto_delay": 0.05})
 	Sfx.play("static", 1.0, -4.0)
 	Sfx.stop_music(0.0)
