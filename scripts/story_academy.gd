@@ -85,25 +85,37 @@ func orientation() -> void:
 	Sfx.music("low_sync_hum", 1.5)
 	await s.w.set_tint(Maps.COLD, 1.0)
 	await s.say("", "The room empties in neat lines.")
-	# nearest the door first, one at a time, so they file out instead of
-	# crowding the aisle
+	# one at a time, so they file out instead of crowding: each walks off
+	# the bench into the gap below it, along the gap to the middle of the
+	# hall, then down the middle and out. The shortest way out goes first,
+	# and each sets off late enough to reach the door half a second behind
+	# the one ahead, so nobody walks into anyone or piles up at the door.
 	var order := []
+	var plan := []
 	for i in 13:
-		if s.a("rec%d" % i):
-			order.append("rec%d" % i)
-	order.sort_custom(func(p: String, q: String) -> bool: return s.a(p).position.y > s.a(q).position.y)
-	for id in order:
-		var act := s.a(id)
+		var act := s.a("rec%d" % i)
+		if act == null:
+			continue
 		act.set_pose("walk")
-		# off the bench into the gap below it, along the gap to the middle
-		# of the hall, then straight down the middle and out
+		order.append("rec%d" % i)
 		var gap: float = act.position.y + 16.0
 		var mid: float = s.w.tile_center(Vector2i(9 if act.position.x < 160.0 else 10, 0)).x
+		var pts := [Vector2(act.position.x, gap), Vector2(mid, gap), Vector2(mid, s.w.tile_center(Vector2i(0, 12)).y),
+			Vector2(mid, s.w.tile_center(Vector2i(0, 13)).y)]
+		var length := 0.0
+		var from: Vector2 = act.position
+		for q in pts:
+			length += from.distance_to(q)
+			from = q
+		plan.append({"id": "rec%d" % i, "pts": pts, "t": length / 50.0})
+	plan.sort_custom(func(x, y): return x.t < y.t)
+	for k in plan.size():
+		var p: Dictionary = plan[k]
+		if k > 0:
+			await s.wait(maxf(0.35, plan[k - 1].t - p.t + 0.5))
 		var go := func() -> void:
-			await s.leave(id, [Vector2(act.position.x, gap), Vector2(mid, gap), Vector2(mid, s.w.tile_center(Vector2i(0, 12)).y),
-				Vector2(mid, s.w.tile_center(Vector2i(0, 13)).y)], 50.0, true)
+			await s.leave(p.id, p.pts, 50.0, true)
 		go.call()
-		await s.wait(0.35)
 	while order.any(func(id: String) -> bool: return s.a(id) != null and s.a(id).visible):
 		await s.wait(0.1)
 	m.shake(1.0, 1.2)

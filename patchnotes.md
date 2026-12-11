@@ -1,5 +1,12 @@
 # Patch Notes
 
+## 2026-12-10 22:01 EST — `bugfix_hall_exit_recruits_through_benches_pile_at_door` (v0.89.16)
+
+'The room empties in neat lines' now looks like it: the recruits file out of the Orientation Hall one at a time instead of piling up at the door.
+
+- **Orientation Hall, after the speech:** each recruit steps off their bench into the gap, walks along it to the centre aisle and out. The shortest way out goes first and each sets off so they reach the door half a second behind the one ahead, so people on the same bench no longer walk through each other and nobody stacks up in the doorway.
+- Code: `scripts/story_academy.gd` `orientation` plans every exit route and schedules departures by arrival time. Measured: 8 overlapping pairs (661 frames) before, none after (apart from a 3-frame brush with seated Midas).
+
 ## 2026-12-10 21:56 EST — `bugfix_badge_officer_walks_through_line` (v0.89.15)
 
 The badge officer walks just in front of the line in full view, and leaves through the gap in the line instead of through you and Midas.
