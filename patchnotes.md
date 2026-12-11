@@ -1,5 +1,12 @@
 # Patch Notes
 
+## 2026-12-10 21:08 EST — `bugfix_people_overlap_vertical_collision_too_small` (v0.89.5)
+
+Walking straight up or down into someone stops you a body's height away, so your head is no longer drawn inside them.
+
+- **Every field map:** people keep 14 px apart vertically (was 7), and a full tile in front of someone seated. Side by side is unchanged (11 px), and talking still reaches.
+- Code: `scripts/world.gd` `blocked()` uses `PERSON_DX` / `PERSON_DY` and `_person_dy()` (seated people). PK_TEST=stuckcheck unchanged from master.
+
 ## 2026-12-10 21:04 EST — `bugfix_camera_pan_snaps_and_lurches` (v0.89.4)
 
 Story camera pans glide from start to finish: no jump on the first frame, no snap when the camera goes back to following you.
