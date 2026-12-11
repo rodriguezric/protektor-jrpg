@@ -46,8 +46,8 @@ static func home() -> Dictionary:
 		p("table", 4, 6, {"offset": Vector2(8, 0), "area": Rect2i(4, 6, 2, 1), "event": {"id": "table"}}),
 		p("letter", 4, 6, {"offset": Vector2(2, 1), "lift": 12, "id": "letter", "area": Rect2i()}),
 		p("cup", 5, 6, {"offset": Vector2(6, 1), "lift": 12, "area": Rect2i()}),
-		p("chair", 3, 6, {"offset": Vector2(2, 0), "area": Rect2i()}),
-		p("chair", 6, 6, {"offset": Vector2(-2, 0), "area": Rect2i()}),
+		p("chair", 3, 6, {"offset": Vector2(2, 0)}),
+		p("chair", 6, 6, {"offset": Vector2(-2, 0)}),
 		p("plant", 1, 9, {}),
 		# living room
 		p("tv", 11, 1, {"offset": Vector2(8, 0), "wall": true, "lift": 7, "area": Rect2i(), "light": Pal.SYNC, "lr": 16, "light_off": Vector2(0, -14), "pulse": 1.2}),
@@ -97,8 +97,8 @@ static func midas_home() -> Dictionary:
 		p("plant", 19, 2, {}),
 		p("table", 9, 5, {"offset": Vector2(8, 0), "area": Rect2i(9, 5, 2, 1)}),
 		p("cup", 10, 5, {"offset": Vector2(6, 1), "lift": 12, "area": Rect2i()}),
-		p("chair", 8, 5, {"offset": Vector2(2, 0), "area": Rect2i()}),
-		p("chair", 11, 5, {"offset": Vector2(-2, 0), "area": Rect2i()}),
+		p("chair", 8, 5, {"offset": Vector2(2, 0)}),
+		p("chair", 11, 5, {"offset": Vector2(-2, 0)}),
 		p("lamp", 18, 7, {"light": Pal.LEMON, "lr": 24, "light_off": Vector2(0, -24), "pulse": 1.5}),
 		p("plant", 1, 7, {}),
 	]
