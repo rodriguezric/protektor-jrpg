@@ -795,13 +795,16 @@ func _terminal() -> void:
 		var spots := [Vector2i(11, 6), Vector2i(7, 6), Vector2i(10, 7)]
 		var in_ops: bool = s.w.def.id == "ops"
 		if in_ops:
+			# single file: each through the half of the doorway on the side
+			# they're heading for, far enough apart that nobody stacks up in it
 			for i in who.size():
 				var spot: Vector2i = spots[i]
+				var dx := 9 if spot.x >= 9 else 8
 				if i == who.size() - 1:
-					await s.enter({"id": "ops_" + who[i], "who": who[i], "dir": 1}, Vector2i(8 + i % 2, 9), [Vector2i(8 + i % 2, 8), spot], 70.0)
+					await s.enter({"id": "ops_" + who[i], "who": who[i], "dir": 1}, Vector2i(dx, 9), [Vector2i(dx, 8), spot], 70.0)
 				else:
-					s.enter({"id": "ops_" + who[i], "who": who[i], "dir": 1}, Vector2i(8 + i % 2, 9), [Vector2i(8 + i % 2, 8), spot], 70.0)
-					await s.wait(0.35)
+					s.enter({"id": "ops_" + who[i], "who": who[i], "dir": 1}, Vector2i(dx, 9), [Vector2i(dx, 8), spot], 70.0)
+					await s.wait(0.9)
 		await s.say("hiro", "High-density debris field. That'd be intense.", "still_smiling")
 		if who.has("pala"):
 			await s.say("pala", "Some of them are blinking. That means we don't have all the information.", "anxious")
@@ -809,12 +812,18 @@ func _terminal() -> void:
 			await s.say("midas", "I wish they told us how many people live on each one.", "uneasy")
 		await s.say("", "The system does not respond.")
 		if in_ops:
-			for i in who.size():
-				var path := [Vector2i(8 + i % 2, 8), Vector2i(8 + i % 2, 9)]
-				if i == who.size() - 1:
+			# out the same way, one after another (nearest the door first)
+			var order := range(who.size())
+			order.sort_custom(func(x, y): return spots[x].y > spots[y].y)
+			for k in order.size():
+				var i: int = order[k]
+				var dx := 9 if spots[i].x >= 9 else 8
+				var path := [Vector2i(dx, 8), Vector2i(dx, 9)]
+				if k == order.size() - 1:
 					await s.leave("ops_" + who[i], path, 70.0)
 				else:
 					s.leave("ops_" + who[i], path, 70.0)
+					await s.wait(0.6)
 		Game.story.terminal_seen = true
 	var pick: String = await m.starmap(false, first)
 	if pick == "":

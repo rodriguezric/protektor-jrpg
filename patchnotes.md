@@ -1,5 +1,12 @@
 # Patch Notes
 
+## 2026-12-10 21:36 EST — `bugfix_ops_pilots_stack_in_doorway` (v0.89.11)
+
+Hiro, Pala and Midas come into Operations single file instead of piling up in the doorway.
+
+- **Operations, the first time you use the deploy terminal:** the pilots come in 0.9 s apart (was 0.35 s), each through the half of the doorway on the side they're heading to, and afterwards leave one after another, nearest the door first.
+- Code: `scripts/story_hub.gd` `_terminal`. Measured: overlapping pilots for 19+19 frames before, none after.
+
 ## 2026-12-10 21:31 EST — `bugfix_nell_birthday_dov_walks_through_pillar_couch` (v0.89.10)
 
 People in scenes walk around furniture, pillars and walls instead of through them.
