@@ -1,5 +1,12 @@
 # Patch Notes
 
+## 2026-12-10 22:16 EST — `bugfix_night_mother_walks_through_starbox` (v0.89.19)
+
+On the night before you leave, your mother walks around the Starbox to your bed instead of through it.
+
+- **Your bedroom, the night scene:** after 'Can I come in?' she comes through the doorway, up the gap between your bag and the Starbox, and across to the bed.
+- Code: `scripts/story_prologue.gd` `_night` gives her walk an L-shaped path through open floor.
+
 ## 2026-12-10 22:11 EST — `bugfix_block7_family_walks_through_lamp` (v0.89.18)
 
 On the morning you leave Block 7, your family walks down the middle of the sidewalk instead of through a street lamp, with your parents a step behind you.

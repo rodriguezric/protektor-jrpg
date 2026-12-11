@@ -572,7 +572,9 @@ func _night() -> void:
 	await s.say("mother", "Can I come in?", "gentle")
 	await s.say("you", "Yeah.")
 	var door_x: float = s.w.tile_center(Vector2i(4, 0)).x + 8.0
-	await s.walk("mother", [Vector2(door_x, s.w.tile_center(Vector2i(4, 5)).y), Vector2i(3, 4), Vector2i(3, 3)], 34.0)
+	# in through the doorway, then up the clear column beside the Starbox
+	# and across to the bed: never through the Starbox or the bag
+	await s.walk("mother", [Vector2(door_x, s.w.tile_center(Vector2i(4, 5)).y), s.w.tile_center(Vector2i(4, 5)) + Vector2(-4, 0), s.w.tile_center(Vector2i(4, 4)) + Vector2(-4, 0), Vector2i(3, 4), Vector2i(3, 3)], 34.0)
 	s.face("mother", 3)
 	await s.say("mother", "You don't have to be strong for us.", "gentle")
 	var r := await s.ask("How do you respond?", ["I am scared.", "I'll be fine."])
