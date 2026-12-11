@@ -208,7 +208,7 @@ static func block7(time: String = "evening") -> Dictionary:
 	else:
 		# dawn: the block lines the sidewalk
 		npcs = [
-			{"id": "okafor", "who": "okafor", "tile": Vector2i(24, 3), "dir": 0},
+			{"id": "okafor", "who": "okafor", "tile": Vector2i(25, 2), "dir": 0},
 			{"id": "hale", "who": "hale", "tile": Vector2i(14, 2), "dir": 0},
 			{"id": "benno", "who": "benno", "tile": Vector2i(17, 2), "dir": 0},
 			{"id": "tomas", "who": "tomas", "tile": Vector2i(19, 2), "dir": 0},

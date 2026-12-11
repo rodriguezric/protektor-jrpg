@@ -480,8 +480,10 @@ func _departure() -> void:
 	var m = s.m
 	m.load_map(Maps.block7("dawn"), Vector2i(9, 3), 0)
 	s.w.busy = true
-	s.w.add_npc({"id": "mother", "who": "mother", "tile": Vector2i(8, 2), "dir": 0})
-	s.w.add_npc({"id": "father", "who": "father", "tile": Vector2i(10, 2), "dir": 0})
+	# your parents a step behind you from the start, so you never have to
+	# walk through your father to get ahead of him
+	s.w.add_npc({"id": "mother", "who": "mother", "tile": Vector2i(7, 3), "dir": 0})
+	s.w.add_npc({"id": "father", "who": "father", "tile": Vector2i(8, 3), "dir": 0})
 	Sfx.music("mellow_loop", 1.0)
 	await m.fade_in(1.0)
 	await s.say("", ["Morning comes grey and gold. The whole block has come out onto the sidewalk, which it never does.", "Your parents walk a step behind you, as if you already belong to somewhere else."])
@@ -491,13 +493,17 @@ func _departure() -> void:
 		[19, "tomas", "Don't forget us!", "sad"],
 		[20, "juno", "Wear it!" if bool(Game.story.get("bracelet", false)) else "Bye! BYE!", "smile"],
 		[22, "pip", "BEEP BOOP! Good luck, robot!", "smile"],
-		[24, "okafor", "Come back and tell me if they still smile.", ""],
+		[25, "okafor", "Come back and tell me if they still smile.", ""],
 	]
+	# along the sidewalk's middle row, a tile below the neighbours and clear
+	# of the street lamps on the kerb row
 	for st in stops:
 		var x: int = st[0]
-		s.walk_bg("mother", [Vector2i(x - 2, 4)], 40.0)
-		s.walk_bg("father", [Vector2i(x - 1, 4)], 40.0)
-		await s.w.player.walk_to([s.w.tile_center(Vector2i(x, 4))], 40.0)
+		# straight walks (not Story.walk): its make-way would shoo the
+		# neighbours lining the row above out of their places
+		s.a("mother").walk_to([s.w.tile_center(Vector2i(x - 2, 3))], 40.0)
+		s.a("father").walk_to([s.w.tile_center(Vector2i(x - 1, 3))], 40.0)
+		await s.w.player.walk_to([s.w.tile_center(Vector2i(x, 3))], 40.0)
 		s.w.player.face(1)
 		s.face_to(st[1], "player")
 		if st[1] == "pip":
