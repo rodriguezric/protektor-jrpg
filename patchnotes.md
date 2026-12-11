@@ -1,5 +1,13 @@
 # Patch Notes
 
+## 2026-12-11 15:28 EST — `bugfix_arrivals_off_door_center` (v0.89.24)
+
+Walking into the Pilot Commons after a mission, or into any room of the building, you arrive lined up with the middle of the door you came through.
+
+- **Pilot Commons:** after each deployment you stand centred in the double doors from the briefing halls, instead of 8 px to the right.
+- **Building rooms:** going through a door into Operations, the Concourse, Engineering, the Dormitories, the decks, the rec and upper-deck rooms or a dorm, you step out centred under the door (or above the doorway) instead of half a tile to one side. Arrivals by the stairs, where you step off sideways, are unchanged.
+- Code: `scripts/world.gd` `setup()` → new `_door_centred_x()`: when the arrival tile is on an entrance, or one tile above or below one, the player's x snaps to that entrance's centre (`entrance().pos.x`). Doors are two tiles wide, so their centre falls between tiles, where `tile_center()` can never land. Checked every building arrival headlessly (all door arrivals now on the centre line) and with `PK_TEST=storypoint PK_STORY=hub`.
+
 ## 2026-12-11 11:00 EST — `bugfix_hall_instructor_starts_off_door_center` (v0.89.23)
 
 In the Orientation Hall, the instructor starts lined up with the middle of the double door.
