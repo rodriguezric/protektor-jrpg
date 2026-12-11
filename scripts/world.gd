@@ -73,6 +73,7 @@ func setup(map_def: Dictionary, tile: Vector2i, facing: int, p_handler: Object) 
 	_build_npcs()
 	player = Actor.new(Game.player_spec(def.get("outfit", "")))
 	player.position = tile_center(tile)
+	player.position.x = _door_centred_x(tile, player.position.x)
 	player.face(facing)
 	player.visible = not def.get("no_player", false)
 	ents.add_child(player)
@@ -403,6 +404,17 @@ func entrance(t: Vector2i) -> Variant:
 			end.y += dy
 		return {"pos": tile_center(end), "step": Vector2(0, -14 if ch == "v" else 14)}
 	return null
+
+
+func _door_centred_x(t: Vector2i, x: float) -> float:
+	## Arriving on (or just inside) an entrance, you stand on its centre line:
+	## a double door's centre falls between two tiles, half a tile off any
+	## tile centre. Anywhere else x is kept.
+	for dy in [0, -1, 1]:
+		var e = entrance(t + Vector2i(0, dy))
+		if e != null and absf((e.pos as Vector2).x - x) <= TILE * 0.5:
+			return (e.pos as Vector2).x
+	return x
 
 
 func open_edge(t: Vector2i) -> bool:
