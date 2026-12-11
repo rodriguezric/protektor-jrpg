@@ -7,12 +7,28 @@ class_name ArtPeople
 ## mood changes only the face: "", smile, sad, hollow, closed, shock, cry, angry.
 ## pose: walk (default), sit (legs tucked behind a seat), lie (flat, for pods),
 ## reach_l / reach_r (front/back views: one arm out to the side, holding hands).
+## Action poses (side view, from the Sword Stories battle rig): ready, windup,
+## strike, follow, with the item in spec.held ("paddle:red" / "paddle:blue")
+## in the near hand at the pose's angle, the way a sword is held there.
 
 const W := 32
 const H := 32
 const HEAD_K := 1.28
 ## Hair cut close enough to show the head's shape from every side.
 const SHORT_STYLES := ["short", "spiky", "messy", "slick", "bun"]
+## Side-view action poses, as in the Sword Stories rig (_params): offsets from
+## the feet centre, +x forward. lean tips the upper body forward, crouch
+## lowers it, legs is the stance, near/far are the hands and wpn the held
+## item's angle (radians, 0 = forward, negative = up). strike's hand is a
+## little higher than a sword cut so a paddle meets a ball over a table, and
+## follow ends a touch higher so the paddle stays inside the 32 px sprite.
+const ACTION := {
+	"ready": {"lean": 1.0, "crouch": 1.0, "legs": "stride", "near": Vector2(4.0, -5.5), "far": Vector2(5.0, -5.0), "wpn": -0.35},
+	"windup": {"lean": -1.0, "crouch": 0.0, "legs": "stride", "near": Vector2(-5.5, -10.0), "far": Vector2(3.0, -6.0), "wpn": -2.5},
+	"strike": {"lean": 2.0, "crouch": 1.0, "legs": "lunge", "near": Vector2(8.0, -8.5), "far": Vector2(-1.0, -5.5), "wpn": -0.25},
+	"follow": {"lean": 2.0, "crouch": 1.0, "legs": "lunge", "near": Vector2(6.0, -4.0), "far": Vector2(-1.5, -6.0), "wpn": 0.7},
+}
+const PADDLE := {"red": Pal.RED, "blue": Pal.BLUE}
 
 
 static func render(s: Dictionary, dir: int, frame: int, mood: String = "", pose: String = "walk") -> PixBuf:
@@ -29,6 +45,8 @@ static func render(s: Dictionary, dir: int, frame: int, mood: String = "", pose:
 	var side := dir == 2
 	var back := dir == 1
 	var sit := pose == "sit"
+	var act: Dictionary = ACTION.get(pose, {}) if side else {}
+	var lean: float = act.get("lean", 0.0)
 
 	var lstep := 0.0
 	var rstep := 0.0
@@ -47,7 +65,8 @@ static func render(s: Dictionary, dir: int, frame: int, mood: String = "", pose:
 			swing = -1.0
 	if sit:
 		by = 29.0
-	var hx := cx
+	bob += act.get("crouch", 0.0)
+	var hx := cx + lean
 	var hy := by - 14.0 + bob
 	var head := [hx, hy, 6.4, 5.8]
 
@@ -66,7 +85,12 @@ static func render(s: Dictionary, dir: int, frame: int, mood: String = "", pose:
 	b.scale_about(Vector2.ZERO, 1.0)
 	if s.get("hood", false) and back:
 		b.ball(cx, by - 9.0 + bob, 4.6, 2.4, s.get("hoodc", top))
-	if side and not sit:
+	if side and not act.is_empty():
+		# action pose: the far arm where the pose puts it
+		var fh: Vector2 = Vector2(cx, by) + act.far + Vector2(lean * 0.5, bob)
+		b.cap(cx + lean * 0.6 + 2.8, by - 7 + bob, fh.x, fh.y, 1.2, Pal.shade(jacket if jacket != null else top))
+		b.circ(fh.x, fh.y + 0.4, 1.2, Pal.shade(s.get("skin", Pal.SKIN)))
+	elif side and not sit:
 		# far arm, half hidden behind the body, swinging against the near one
 		b.cap(cx + 2.8, by - 7 + bob, cx + 3.4 - swing, by - 4.5 + bob, 1.2, Pal.shade(jacket if jacket != null else top))
 		b.circ(cx + 3.4 - swing, by - 3.8 + bob, 1.2, Pal.shade(s.get("skin", Pal.SKIN)))
@@ -75,6 +99,18 @@ static func render(s: Dictionary, dir: int, frame: int, mood: String = "", pose:
 	if sit:
 		b.rect(cx - 3, by - 3, 2, 2, bottom)
 		b.rect(cx + 1, by - 3, 2, 2, bottom)
+	elif not act.is_empty():
+		# a fighting stance: feet apart along the facing, the front leg
+		# forward (wider in a lunge), hips over them
+		var spread: float = 5.0 if act.legs == "lunge" else 3.5
+		var shift: float = 1.0 if act.legs == "lunge" else 0.0
+		var hip := Vector2(cx + lean * 0.4, by - 3.2)
+		var front := Vector2(cx + shift + spread, by - 0.6)
+		var rear := Vector2(cx + shift - spread, by - 0.6)
+		b.cap(hip.x + 0.5, hip.y, rear.x, rear.y, 1.0, Pal.shade(bottom))
+		b.rect(rear.x - 1.5, by - 1, 3, 1, Pal.shade(shoes))
+		b.cap(hip.x - 0.5, hip.y, front.x, front.y, 1.0, bottom)
+		b.rect(front.x - 1.0, by - 1, 3, 1, shoes)
 	elif side:
 		# both legs show; the stride reaches toward the walking direction and
 		# the lifted foot rises a pixel, so the step reads with depth
@@ -90,7 +126,7 @@ static func render(s: Dictionary, dir: int, frame: int, mood: String = "", pose:
 		b.rect(cx + 1, by - 1 + rstep, 2, 1, shoes)
 
 	# --- body --------------------------------------------------------------
-	var tx := cx
+	var tx := cx + lean * 0.6
 	var ty := by - 5.0 + bob
 	if jacket != null:
 		b.ball(tx, ty, 4.0, 3.2, jacket)
@@ -169,7 +205,14 @@ static func render(s: Dictionary, dir: int, frame: int, mood: String = "", pose:
 		b.rect(hx - 5.0 + so, hy - 4.9, 1.2, 0.9, sheen)
 	b.scale_about(Vector2.ZERO, 1.0)
 
-	if side:
+	if side and not act.is_empty():
+		# action pose: the near arm out to the pose's hand, holding the item
+		var ns := Vector2(tx - 3.2 + (2.0 if act.near.x > 2.0 else 0.0), ty - 2.0)
+		var nh: Vector2 = Vector2(cx, by) + act.near + Vector2(lean * 0.5, bob)
+		b.cap(ns.x, ns.y, nh.x, nh.y, 1.2, sleeve)
+		_held(b, s, nh, act.wpn)
+		b.circ(nh.x, nh.y + 0.4, 1.2, skin)
+	elif side:
 		# near arm, in front of the body
 		var hand_y := by - 4.5 + bob
 		var hand_x := cx - 3.6 + swing
@@ -198,6 +241,25 @@ static func render(s: Dictionary, dir: int, frame: int, mood: String = "", pose:
 	if pose == "lie":
 		b.img.rotate_90(COUNTERCLOCKWISE)
 	return b
+
+
+static func _held(b: PixBuf, s: Dictionary, hand: Vector2, angle: float) -> void:
+	## The item in the near hand of an action pose, drawn out from the hand
+	## along angle like a sword's blade (Sword Stories _weapon).
+	var held: String = s.get("held", "")
+	if not held.begins_with("paddle"):
+		return
+	var rubber: Color = PADDLE.get(held.get_slice(":", 1), Pal.RED)
+	var d := Vector2(cos(angle), sin(angle))
+	var n := Vector2(-d.y, d.x)
+	# the wooden handle through the fist, then the round blade
+	var grip := hand - d * 1.2
+	var neck := hand + d * 2.0
+	b.cap(grip.x, grip.y, neck.x, neck.y, 0.7, Pal.WOOD)
+	var head := hand + d * 4.0
+	b.circ(head.x, head.y, 2.3, Pal.shade(rubber))
+	b.circ(head.x - n.x * 0.3, head.y - n.y * 0.3, 1.7, rubber)
+	b.pset(int(head.x - n.x * 1.0 - d.x * 0.5), int(head.y - n.y * 1.0 - d.y * 0.5), Pal.hi(rubber))
 
 
 static func _hair(b: PixBuf, s: Dictionary, style: String, hair: Color, dir: int, hx: float, hy: float, head: Array) -> void:

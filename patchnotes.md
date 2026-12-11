@@ -1,5 +1,12 @@
 # Patch Notes
 
+## 2026-12-11 10:01 EST — `bugfix_pingpong_paddle_floats_at_head` (v0.89.22)
+
+In the Rec Room ping-pong game, the players hold their paddles in hand and swing them the way fighters swing a sword in the Sword Stories battles.
+
+- **Ping-pong:** the paddles no longer float beside the players' heads. Each player holds theirs in a ready stance, cocks it back as the ball comes, strikes forward and follows through, with the same poses as a sword battle and a slash arc on the strike. The table is lower, at hand height, and the ball, its bounce, its shadow and the timing ring all moved down with it, and the small fixed circle marking the hit spot is gone (the closing ring still shows when to swing), so hit timing is unchanged.
+- Code: `scripts/art_people.gd`: new side-view action poses `ready` / `windup` / `strike` / `follow` (`ACTION`, from the Sword Stories rig: lean, crouch, stride/lunge legs, hand positions, item angle) and `_held()`, which draws `spec.held` (`paddle:red` / `paddle:blue`) in the near hand like a sword. `scripts/art.gd`: the held item is part of the sprite cache key. `scripts/hub_game.gd`: `_pong_pose()` picks the pose from the swing and ball timers, `_swing_arc()` draws the slash arc, `TABLE_DROP` (18 px) lowers the table, net and `TABLE_Y`, and `CONTACT_H` goes from 10 to 7. The old fixed y 116 paddles and the always-on 3 px sweet-spot circle in `_draw_pong()` are gone. Checked with PK_TEST=hubgame PK_HG=pingpong and a sheet of the four poses.
+
 ## 2026-12-10 23:09 EST — `bugfix_rec_room_fan_sits_facing_down` (v0.89.21)
 
 The rec room's TV fan sits on the couch facing into the room, so you see her face and her whole seated body.

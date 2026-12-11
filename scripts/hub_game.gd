@@ -192,11 +192,15 @@ static func record(k: String, score: int) -> Dictionary:
 const PADDLE_X := 54.0
 const FOE_X := 266.0
 const FLOOR_Y := 152.0
-const TABLE_Y := 121.0 # middle of the table top, where the ball bounces
+## The table stands at the players' hands (2x chibi), TABLE_DROP below where
+## it first stood at their chins, so a strike (ArtPeople ACTION) meets the
+## ball just over it.
+const TABLE_DROP := 18.0
+const TABLE_Y := 121.0 + TABLE_DROP # middle of the table top, where the ball bounces
 const TABLE_L := 64.0
 const TABLE_R := 256.0
 const BOUNCE_K := 0.74 # the ball lands this far along its flight
-const CONTACT_H := 10.0 # ball height above the table at the paddle
+const CONTACT_H := 7.0 # ball height above the table at the paddle
 
 var ball_h := 0.0
 var ball_vh := 0.0
@@ -461,14 +465,20 @@ func _draw_pong() -> void:
 	b.draw_string(Art.font, Vector2(160 - Art.text_width(rs, 2) / 2.0, 47 - round(pop * 3.0)), rs, HORIZONTAL_ALIGNMENT_LEFT, -1, PixFont.SIZE * 2, rcol)
 	_draw_table(b)
 	# the players, 2x, at either end
-	var you := Art.person(Game.player_spec(), 2, 1 if swing_t > 0.0 else 0, my_mood, "walk")
-	var lean := 3.0 if swing_t > 0.0 else 0.0
-	b.draw_texture_rect(you, Rect2(PADDLE_X - 54 + lean, FLOOR_Y - 62, 64, 64), false)
-	var opp := Art.person(opponent if not opponent.is_empty() else Data.EXTRAS[0], 2, 1 if foe_swing > 0.0 else 0, "", "walk")
-	var flean := 3.0 if foe_swing > 0.0 else 0.0
-	b.draw_texture_rect(opp, Rect2(FOE_X - 10 - flean, FLOOR_Y - 62, -64, 64), false)
-	_draw_paddle(b, Vector2(PADDLE_X - 8 + lean, 116), 1.0, swing_t, Pal.RED)
-	_draw_paddle(b, Vector2(FOE_X + 8 - flean, 116), -1.0, foe_swing, Pal.BLUE)
+	# the players, 2x, paddle in hand like a sword in the Sword Stories
+	# battles: ready stance, windup as the ball comes, strike, follow-through
+	var my_spec := Game.player_spec().duplicate()
+	my_spec.held = "paddle:red"
+	var incoming := _ttc() if ball_dir < 0 and not missed else -1.0
+	var you := Art.person(my_spec, 2, 0, my_mood, _pong_pose(swing_t, incoming))
+	b.draw_texture_rect(you, Rect2(PADDLE_X - 54, FLOOR_Y - 62, 64, 64), false)
+	var foe_spec: Dictionary = (opponent if not opponent.is_empty() else Data.EXTRAS[0]).duplicate()
+	foe_spec.held = "paddle:blue"
+	var foe_in := (FOE_X - ball_x) / ball_speed if ball_dir > 0 and not missed else -1.0
+	var opp := Art.person(foe_spec, 2, 0, "", _pong_pose(foe_swing, foe_in))
+	b.draw_texture_rect(opp, Rect2(FOE_X - 10, FLOOR_Y - 62, -64, 64), false)
+	_swing_arc(b, Vector2(PADDLE_X - 8, 132), 1.0, swing_t)
+	_swing_arc(b, Vector2(FOE_X + 8, 132), -1.0, foe_swing)
 	# the timing ring: closes on the sweet spot, lemon when it's time
 	var spot := Vector2(PADDLE_X, TABLE_Y - CONTACT_H * 1.15)
 	var ttc := _ttc()
@@ -476,7 +486,6 @@ func _draw_pong() -> void:
 		var now := absf(ttc) <= _window()
 		var r := 3.0 + maxf(0.0, ttc) * 26.0
 		b.draw_arc(spot, r, 0, TAU, 20, Color(Pal.LEMON if now else Pal.SYNC, 0.9 if now else 0.55), 1.0)
-	b.draw_arc(spot, 3.0, 0, TAU, 12, Color(Pal.SYNC, 0.35), 1.0)
 	# the ball: shadow, trail, ball
 	var bp := _ball_pos()
 	var on_table := bp.x >= TABLE_L and bp.x <= TABLE_R
@@ -532,46 +541,48 @@ func _draw_table(b: Node2D) -> void:
 	# shadow on the floor
 	b.draw_rect(Rect2(TABLE_L + 6, FLOOR_Y, TABLE_R - TABLE_L - 12, 3), Color(Pal.INK, 0.35))
 	# legs
+	var d := TABLE_DROP
+	var leg_top := 128.0 + d
 	for lx in [TABLE_L + 10, TABLE_L + 22, TABLE_R - 26, TABLE_R - 14]:
-		b.draw_rect(Rect2(lx, 128, 4, FLOOR_Y - 128), Pal.shade(Pal.STEEL))
-		b.draw_rect(Rect2(lx, 128, 1, FLOOR_Y - 128), Pal.hi(Pal.STEEL))
-	b.draw_rect(Rect2(TABLE_L + 10, 138, 16, 2), Pal.deep(Pal.STEEL))
-	b.draw_rect(Rect2(TABLE_R - 26, 138, 16, 2), Pal.deep(Pal.STEEL))
+		b.draw_rect(Rect2(lx, leg_top, 4, FLOOR_Y - leg_top), Pal.shade(Pal.STEEL))
+		b.draw_rect(Rect2(lx, leg_top, 1, FLOOR_Y - leg_top), Pal.hi(Pal.STEEL))
+	b.draw_rect(Rect2(TABLE_L + 10, 148, 16, 1), Pal.deep(Pal.STEEL))
+	b.draw_rect(Rect2(TABLE_R - 26, 148, 16, 1), Pal.deep(Pal.STEEL))
 	# the top face, seen a little from above
-	b.draw_colored_polygon(PackedVector2Array([Vector2(TABLE_L + 4, 118), Vector2(TABLE_R - 4, 118), Vector2(TABLE_R, 124), Vector2(TABLE_L, 124)]), top)
-	b.draw_colored_polygon(PackedVector2Array([Vector2(TABLE_L + 4, 118), Vector2(160, 118), Vector2(160, 124), Vector2(TABLE_L, 124)]), Pal.hi(top).lerp(top, 0.5))
-	b.draw_line(Vector2(TABLE_L + 4, 118), Vector2(TABLE_R - 4, 118), Pal.WHITE, 1.0)
-	b.draw_line(Vector2(TABLE_L + 2, 121), Vector2(TABLE_R - 2, 121), Color(Pal.WHITE, 0.45), 1.0)
+	b.draw_colored_polygon(PackedVector2Array([Vector2(TABLE_L + 4, 118 + d), Vector2(TABLE_R - 4, 118 + d), Vector2(TABLE_R, 124 + d), Vector2(TABLE_L, 124 + d)]), top)
+	b.draw_colored_polygon(PackedVector2Array([Vector2(TABLE_L + 4, 118 + d), Vector2(160, 118 + d), Vector2(160, 124 + d), Vector2(TABLE_L, 124 + d)]), Pal.hi(top).lerp(top, 0.5))
+	b.draw_line(Vector2(TABLE_L + 4, 118 + d), Vector2(TABLE_R - 4, 118 + d), Pal.WHITE, 1.0)
+	b.draw_line(Vector2(TABLE_L + 2, TABLE_Y), Vector2(TABLE_R - 2, TABLE_Y), Color(Pal.WHITE, 0.45), 1.0)
 	# the front edge and apron
-	b.draw_rect(Rect2(TABLE_L, 124, TABLE_R - TABLE_L, 1), Pal.WHITE)
-	b.draw_rect(Rect2(TABLE_L, 125, TABLE_R - TABLE_L, 3), Pal.shade(top))
-	b.draw_rect(Rect2(TABLE_L, 128, TABLE_R - TABLE_L, 1), Pal.deep(top))
+	b.draw_rect(Rect2(TABLE_L, 124 + d, TABLE_R - TABLE_L, 1), Pal.WHITE)
+	b.draw_rect(Rect2(TABLE_L, 125 + d, TABLE_R - TABLE_L, 3), Pal.shade(top))
+	b.draw_rect(Rect2(TABLE_L, 128 + d, TABLE_R - TABLE_L, 1), Pal.deep(top))
 	# the net: posts, mesh and tape
-	b.draw_rect(Rect2(158, 108, 1, 16), Pal.STEEL)
-	b.draw_rect(Rect2(162, 108, 1, 16), Pal.shade(Pal.STEEL))
+	b.draw_rect(Rect2(158, 108 + d, 1, 16), Pal.STEEL)
+	b.draw_rect(Rect2(162, 108 + d, 1, 16), Pal.shade(Pal.STEEL))
 	for y in range(110, 121, 2):
-		b.draw_rect(Rect2(159, y, 3, 1), Color(Pal.INK2, 0.8))
-	b.draw_rect(Rect2(159, 109, 3, 11), Color(Pal.WHITE, 0.15))
-	b.draw_rect(Rect2(158, 108, 5, 1), Pal.WHITE)
+		b.draw_rect(Rect2(159, y + d, 3, 1), Color(Pal.INK2, 0.8))
+	b.draw_rect(Rect2(159, 109 + d, 3, 11), Color(Pal.WHITE, 0.15))
+	b.draw_rect(Rect2(158, 108 + d, 5, 1), Pal.WHITE)
 
 
-func _draw_paddle(b: Node2D, hand: Vector2, side: float, swing: float, rubber: Color) -> void:
-	## A paddle held at the end of the table. It rests cocked back and,
-	## during a swing, sweeps up and forward with a little motion arc.
-	var a := -0.5
+func _pong_pose(swing: float, incoming: float) -> String:
+	## The battle pose for a paddle swing (swing counts down from 0.22 s):
+	## strike for its first 0.07 s, then the follow-through; windup while the
+	## ball is under 0.28 s away; otherwise the ready stance.
 	if swing > 0.0:
-		var u := 1.0 - swing / 0.22
-		a = lerpf(1.1, -1.4, minf(1.0, u * 2.0))
-		if u < 0.6:
-			var a0 := -1.4 if side > 0 else PI - 1.1
-			b.draw_arc(hand, 9.0, a0, a0 + 2.5, 8, Color(Pal.WHITE, 0.25), 1.0)
-	var dir := Vector2.from_angle(a)
-	dir.x *= side
-	var head := hand + dir * 8.0
-	b.draw_line(hand, hand + dir * 4.0, Pal.WOOD, 2.0)
-	b.draw_circle(head, 4.0, Pal.shade(rubber))
-	b.draw_circle(head + Vector2(-0.5 * side, -0.5), 3.0, rubber)
-	b.draw_rect(Rect2(head.floor() + Vector2(-1, -2), Vector2(1, 1)), Pal.hi(rubber))
+		return "strike" if swing > 0.15 else "follow"
+	if incoming >= 0.0 and incoming < 0.28:
+		return "windup"
+	return "ready"
+
+
+func _swing_arc(b: Node2D, at: Vector2, side: float, swing: float) -> void:
+	## The slash arc of a strike, as the battles draw behind a sword cut.
+	if swing <= 0.15:
+		return
+	var a0 := -1.6 if side > 0 else PI - 0.6
+	b.draw_arc(at, 11.0, a0, a0 + 2.2, 10, Color(Pal.WHITE, 0.3), 1.0)
 
 
 func _card_face(at: Vector2, rank: int, suit: int, w: float) -> void:
