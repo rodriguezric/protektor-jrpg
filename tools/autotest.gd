@@ -2492,6 +2492,23 @@ func _run(scenario: String) -> void:
 		"levelcheck":
 			await _levelcheck()
 			get_tree().quit()
+		"storypoint":
+			# ./run_story's story points, played hands-off: PK_STORY=<id>
+			# (PK_STORY_ARGS='--set=relationships.hiro=2 ...'), dialogs
+			# advanced, the bot plays any mission, a shot every PK_EVERY s
+			# (default 2) for PK_N shots (default 8)
+			var sid := OS.get_environment("PK_STORY")
+			var sargs := PackedStringArray(Array(OS.get_environment("PK_STORY_ARGS").split(" ", false)))
+			bot = true
+			var every := float(OS.get_environment("PK_EVERY")) if OS.get_environment("PK_EVERY") != "" else 2.0
+			var n := int(OS.get_environment("PK_N")) if OS.get_environment("PK_N") != "" else 8
+			var sp: RefCounted = load("res://tools/story_points.gd").new(main)
+			sp.run(sid, sargs)
+			for i in n:
+				await wait(every)
+				await shot("%s_%02d" % [sid, i])
+			print("[storypoint] %s chapter=%s phase=%s map=%s" % [sid, Game.chapter, main.story.phase, main.world.def.id if main.world else "-"])
+			get_tree().quit()
 		"title":
 			main.title()
 			await wait(2.5)
