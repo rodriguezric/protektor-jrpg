@@ -748,7 +748,7 @@ func place(id: String, tile: Vector2i, d: int = -1, pose: String = "") -> void:
 	var act := a(id)
 	if act == null:
 		return
-	act.set_feet(w.tile_center(tile))
+	act.position = w.tile_center(tile)
 	act.visible = true
 	if d >= 0:
 		act.face(d)
