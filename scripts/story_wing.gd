@@ -543,6 +543,10 @@ func talk(n: Actor) -> void:
 				"'Or WAS it?' I haven't slept. Two pairs of sunglasses. TWO.",
 			]
 			await s.say("", "\"%s\"" % lines[mini(ep, lines.size() - 1)])
+		"paddler":
+			await s.hub_minigame("pingpong")
+		"dealer":
+			await s.hub_minigame("cards")
 		"gossip0", "gossip1":
 			var g := [
 				["Is it true the top tier eats less? Like they forget to?", "I heard the Paragon was a pilot once. Before."],

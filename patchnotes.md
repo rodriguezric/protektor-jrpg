@@ -1,5 +1,12 @@
 # Patch Notes
 
+## 2026-12-10 21:12 EST — `bugfix_rec_room_minigame_partners_missing` (v0.89.6)
+
+The Rec Room's game partners are really there: someone waits at the ping-pong table and a dealer at the card table.
+
+- **Rec Room:** the recruit who 'spins a paddle at you' stands at the far end of the ping-pong table (the same face as your opponent in the game), and the high-low dealer stands behind the card table. Talking to either offers their game.
+- Code: `scripts/building.gd` room_rec npcs add `paddler` and `dealer`; `scripts/story_wing.gd` `talk` sends them to `hub_minigame`; `scripts/story.gd` the cards opponent uses the dealer's look (EXTRAS[6]) instead of the couch fan's.
+
 ## 2026-12-10 21:08 EST — `bugfix_people_overlap_vertical_collision_too_small` (v0.89.5)
 
 Walking straight up or down into someone stops you a body's height away, so your head is no longer drawn inside them.
