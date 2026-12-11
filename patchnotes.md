@@ -1,5 +1,12 @@
 # Patch Notes
 
+## 2026-12-10 21:04 EST — `bugfix_camera_pan_snaps_and_lurches` (v0.89.4)
+
+Story camera pans glide from start to finish: no jump on the first frame, no snap when the camera goes back to following you.
+
+- **Every scripted pan** (the parade, briefings, Commons scenes, Midas's memory) eases the camera from exactly where it is to its new framing. Before, a pan could leap about 20 px on its first frame and snap 6–10 px when it handed back to the player.
+- Code: `scripts/world.gd` `pan_to` drives a 0→1 ease (`_pan_k`, `_pan_from`, a pan id so overlapping pans hand over cleanly) and `_process` places the camera on that curve instead of chasing the focus with a lerp. `story_hub.gd` Midas's memory uses `pan_to` for its last move instead of setting `cam_focus`. Measured on the parade: largest per-frame step 23.3 px → 6.3 px (the ease's top speed), no jerks.
+
 ## 2026-12-10 21:02 EST — `bugfix_chairs_have_no_collision` (v0.89.3)
 
 Chairs are solid: you walk around them instead of standing on the seat.
