@@ -577,7 +577,11 @@ func _show_toasts() -> void:
         var a: Dictionary = _toasts.pop_front()
         var box := Art.make_box("gold_box")
         box.size = Vector2(156, 30)
-        box.position = Vector2(330, 4)
+        # clear of the door plaques on the field (a toast on arrival hid them)
+        var top := 4.0
+        if world != null and is_instance_valid(world) and world.visible:
+            top = maxf(top, world.sign_band_bottom() + 2.0)
+        box.position = Vector2(330, top)
         ui.add_child(box)
         var ic := TextureRect.new()
         ic.texture = Art.achievement(a, true)

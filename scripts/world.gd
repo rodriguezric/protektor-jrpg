@@ -272,6 +272,7 @@ func _build_signs() -> void:
 		var rim := ColorRect.new()
 		rim.color = Pal.STEEL
 		rim.size = Vector2(w, 11)
+		rim.set_meta("sign", true)
 		rim.position = Vector2(x, int(sg.get("y", 1)) * TILE - 15)
 		var plate := ColorRect.new()
 		plate.color = Pal.INK2
@@ -451,6 +452,21 @@ func offstage(t: Vector2i) -> Vector2:
 	return Vector2(clampf(p.x, v.position.x, v.end.x), v.end.y + 36)
 
 
+func sign_band_bottom() -> float:
+	## Screen y just under the lowest wall plaque in view near the top of the
+	## screen (0 when none): HUD tags and toasts sit below it.
+	var top := cam.position.y - 90.0
+	var left := cam.position.x - 160.0
+	var bottom := 0.0
+	for rim in decals.get_children():
+		if not rim.has_meta("sign"):
+			continue
+		var r := Rect2((rim as ColorRect).position - Vector2(left, top), (rim as ColorRect).size)
+		if r.end.x > 0.0 and r.position.x < 320.0 and r.end.y > 0.0 and r.position.y < 48.0:
+			bottom = maxf(bottom, r.end.y)
+	return roundf(bottom)
+
+
 func show_area_name(text: String = "") -> void:
 	if text == "":
 		text = def.get("name", "")
@@ -462,7 +478,9 @@ func show_area_name(text: String = "") -> void:
 	l.position = Vector2(6, 3)
 	b.add_child(l)
 	b.size = Vector2(Art.text_width(text) + 14, 15)
-	b.position = Vector2(-b.size.x, 6)
+	# below the door plaques when they are on screen, so the tag never hides
+	# where the doors go
+	b.position = Vector2(-b.size.x, maxf(6.0, sign_band_bottom() + 3.0))
 	hud.add_child(b)
 	var tw_ := b.create_tween()
 	tw_.tween_property(b, "position:x", 6.0, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)

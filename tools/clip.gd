@@ -39,6 +39,15 @@ extends Node
 ##                      runs). CLIP_TILE=x,y and CLIP_DIR=0..3 place the player;
 ##                      CLIP_WALK=x,y walks them there after 0.6 s; the map's
 ##                      route marker shows (or CLIP_MARKER=x,y).
+##   CLIP_SCRIPT=/abs/path.gd  a staging script (outside the project) with
+##                      func run(clip: Node, main: Node) -> void (may await):
+##                      sets up a story moment (map, cast, the scene function)
+##                      the same way on every version filmed, for BEFORE /
+##                      AFTER clips of field fixes. Run with PK_TEST=clipmap.
+##                      With CLIP_ANCHOR=script the clock starts when the
+##                      script calls clip.mark() (after its setup).
+##   CLIP_TALK=1        press accept every 0.5 s while a dialog box is open
+##                      (story scenes play through on their own)
 
 var sec := 15.0
 var anchor := "boot"
@@ -57,6 +66,8 @@ var _phased := {}
 var _quitting := false
 var _caption: Node = null
 var _map_done := false
+var _script_done := false
+var _talk_t := 0.0
 
 
 func _ready() -> void:
@@ -123,6 +134,10 @@ func _process(_delta: float) -> void:
 				AudioServer.set_bus_mute(i, true)
 	if not _map_done and _env("CLIP_MAP", "") != "":
 		_load_map()
+	if not _script_done and _env("CLIP_SCRIPT", "") != "":
+		_run_script()
+	if _env("CLIP_TALK", "0") == "1":
+		_talk(_delta)
 	if _caption == null and _env("CLIP_CAPTION", "") != "":
 		_add_caption(_env("CLIP_CAPTION", ""))
 	var f := Engine.get_frames_drawn()
@@ -167,6 +182,40 @@ func _load_map() -> void:
 		await get_tree().create_timer(0.6).timeout
 		if is_instance_valid(w) and is_instance_valid(w.player):
 			w.player.walk_to([w.tile_center(_vec("CLIP_WALK", "0,0"))], 50.0)
+
+
+func _run_script() -> void:
+	var game := get_node_or_null("/root/Game")
+	var main = game.get("main") if game else null
+	if main == null or not is_instance_valid(main) or main.get("story") == null:
+		return
+	_script_done = true
+	var g := GDScript.new()
+	g.source_code = FileAccess.get_file_as_string(_env("CLIP_SCRIPT", ""))
+	if g.reload() != OK:
+		push_error("[clip] CLIP_SCRIPT failed to compile")
+		return
+	var obj = g.new()
+	await obj.run(self, main)
+
+
+func mark() -> void:
+	## CLIP_ANCHOR=script: the staging script says the shot starts now.
+	if _anchor_frame < 0:
+		_anchor_frame = Engine.get_frames_drawn()
+
+
+func _talk(delta: float) -> void:
+	var game := get_node_or_null("/root/Game")
+	var main = game.get("main") if game else null
+	if main == null or not is_instance_valid(main) or main.get("dialog") == null:
+		return
+	_talk_t += delta
+	if main.dialog.visible and _talk_t >= 0.5:
+		_talk_t = 0.0
+		_send("accept", true)
+		await get_tree().create_timer(0.08).timeout
+		_send("accept", false)
 
 
 func _anchor_reached(m: Node) -> bool:
