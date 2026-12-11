@@ -43,8 +43,9 @@ func orientation() -> void:
 		await s.wait(0.18)
 	await s.say("~", "It smells like metal... and something burnt.")
 	Sfx.play("door", 1.0, -4.0)
-	await s.walk("instructor", [Vector2i(10, 4), Vector2i(10, 3)], 40.0)
-	s.a("instructor").position.x -= 8
+	# up the aisle, round the right side of the lectern and in behind it
+	# (he used to walk straight through it, then hop 8 px to its middle)
+	await s.walk("instructor", [Vector2i(11, 5), Vector2i(11, 3), s.w.tile_center(Vector2i(10, 3)) + Vector2(-8, 0)], 40.0)
 	s.face("instructor", 0)
 	await s.say("instructor", ["Welcome, recruits.", "You have been chosen because you possess something rare. Adaptability.",
 		"Most minds resist neural integration. Yours don't.", "This is not a burden. This is a gift."], "neutral")

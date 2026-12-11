@@ -1,5 +1,12 @@
 # Patch Notes
 
+## 2026-12-10 22:03 EST — `bugfix_hall_instructor_walks_through_lectern` (v0.89.17)
+
+The instructor walks round the lectern to stand behind it, instead of straight through it.
+
+- **Orientation Hall:** he comes up the aisle, steps round the right side of the lectern and in behind it, ending in place without the 8 px hop he used to make.
+- Code: `scripts/story_academy.gd` `orientation` instructor walk path.
+
 ## 2026-12-10 22:01 EST — `bugfix_hall_exit_recruits_through_benches_pile_at_door` (v0.89.16)
 
 'The room empties in neat lines' now looks like it: the recruits file out of the Orientation Hall one at a time instead of piling up at the door.
