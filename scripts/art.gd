@@ -31,7 +31,7 @@ func _cached(key: String, gen: Callable) -> Texture2D:
 
 
 func _spec_key(spec: Dictionary) -> String:
-	return "%s%s%s" % [spec.get("id", str(spec.hash())), "h" if spec.get("hollow", false) else "", spec.get("variant", "")]
+	return "%s%s%s%s" % [spec.get("id", str(spec.hash())), "h" if spec.get("hollow", false) else "", spec.get("variant", ""), spec.get("held", "")]
 
 
 func person(spec: Dictionary, dir: int, frame: int, mood: String = "", pose: String = "walk") -> Texture2D:
