@@ -218,7 +218,7 @@ func hub_minigame(kind: String) -> void:
 			opp = Data.EXTRAS[2]
 		"cards":
 			await say("", ["A deck of cards with three missing; someone has drawn the missing ones by hand.", "\"High-low,\" says the recruit shuffling it. \"For ration chits.\""])
-			opp = Data.EXTRAS[1]
+			opp = Data.EXTRAS[6]
 		"drill":
 			await say("system", ["SYNC-REFLEX DRILL. Respond to the indicated vector.", "Your results will be shared with your instructors."])
 	if await ask("Play?", ["Play", "Not now"]) != 0:
