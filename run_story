@@ -1,0 +1,73 @@
+#!/usr/bin/env bash
+# Start the story at a given point, for testing scenes without playing up to them.
+#
+#   ./run_story parade                              # the parade, with the state you'd have there
+#   ./run_story hub_hiro --set relationships.hiro=2 # Hiro's third conversation
+#   ./run_story call_home --set home_contacts=3     # the escape-route call
+#   ./run_story hub --progress=late                 # a late-game interval in the Commons
+#   ./run_story hub --map=room_observation          # an interval, standing in a building room
+#   ./run_story deploy_first --god                  # the first mission, god mode on
+#   ./run_story                                     # list the story points
+#
+# Each point (tools/story_points.json) sets the chapter, how far the playthrough
+# has got (missions done, relationships, loadout: a 'progress' preset) and
+# the choices made before it, then runs the scene from its start.
+#   --set key=value   change a story value first (dots reach into dictionaries:
+#                     relationships.pala=3, completed_levels.tempestris=2;
+#                     vars.letter_choice=silent for Game.vars). Values are JSON
+#                     (true, 3, "text") or else plain text.
+#   --progress=<name> use another progress preset (./run_story --progress lists them)
+#   --map=<id>        hub points: start on that building map (ops, concourse,
+#                     dorms, room_rec, dorm_you, ...) instead of the Commons
+#   --name=<name>     the pilot's name (default Ari)
+#   --god             god mode in any mission the story reaches
+#
+# In missions the backtick (`) debug panel works as in ./run_mission. The story
+# carries on from the point as normal play would. Nothing is written to your
+# save slots, profile or achievements.
+set -euo pipefail
+DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+GODOT="${GODOT:-godot}"
+
+usage() {
+	echo "usage: ./run_story <story_id> [--set key=value ...] [--progress=<preset>] [--map=<building map>] [--name=<name>] [--god]"
+	echo "  starts the story at that point with the game state a player would have there"
+	echo "  --set changes a story value first (relationships.hiro=2, home_contacts=3, vars.letter_choice=silent)"
+	echo "  --progress swaps the progress preset; --map starts a hub point on a building map"
+	echo "  nothing is written to the save slots, profile or achievements"
+	echo
+	echo "story points (id, chapter, progress, what it starts):"
+	python3 "$DIR/tools/story_index.py"
+}
+
+if [[ $# -lt 1 ]]; then
+	usage
+	exit 1
+fi
+if [[ "$1" == "--progress" ]]; then
+	echo "progress presets (missions done; see tools/story_points.json for the rest):"
+	python3 "$DIR/tools/story_index.py" --progress
+	exit 0
+fi
+
+NAME="$1"
+shift
+if ! python3 "$DIR/tools/story_index.py" "$NAME"; then
+	echo "no story point named '$NAME' (looked in tools/story_points.json)" >&2
+	echo "run ./run_story with no arguments to list them" >&2
+	exit 1
+fi
+
+# --set key=value and --set=key=value both work
+EXTRA=()
+while [[ $# -gt 0 ]]; do
+	if [[ "$1" == "--set" && $# -ge 2 ]]; then
+		EXTRA+=("--set=$2")
+		shift 2
+	else
+		EXTRA+=("$1")
+		shift
+	fi
+done
+
+exec "$GODOT" --path "$DIR" -- --story="$NAME" "${EXTRA[@]}"

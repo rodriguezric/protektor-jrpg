@@ -74,6 +74,11 @@ func _ready() -> void:
     if test_boss_id != "":
         test_boss(test_boss_id)
         return
+    var story_point := _arg("--story=")
+    if story_point != "" and ResourceLoader.exists("res://tools/story_points.gd"):
+        # ./run_story <id>: start the story at that point (nothing is saved)
+        await load("res://tools/story_points.gd").new(self).run(story_point, Build.dev_args())
+        return
     # itch's page has its own Run game button, so web builds start straight
     # into the studio card (no click-to-play screen of our own)
     await company_splash()
