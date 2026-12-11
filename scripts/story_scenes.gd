@@ -150,6 +150,15 @@ func _hiro_alone() -> void:
 
 
 func _transfer() -> void:
+	# the instructor comes in through the double doors and Kit walks out
+	# through them: step off that lane first (you arrive right on it)
+	var me := s.w.player
+	var pt := Vector2i(floori(me.position.x / 16.0), floori((me.position.y - 3.0) / 16.0))
+	if Rect2i(10, 10, 5, 4).has_point(pt):
+		var side := 15 if pt.x >= 12 else 8
+		var row := clampi(pt.y, 11, 12)
+		await me.walk_to([s.w.tile_center(Vector2i(pt.x, row)), s.w.tile_center(Vector2i(side, row))], 60.0)
+		me.face(3 if side > 12 else 2)
 	await s.pan(Vector2i(11, 11), 0.7)
 	Sfx.play("heavy_door", 1.0, -6.0)
 	var kit := s.a("rec3")
