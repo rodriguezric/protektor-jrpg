@@ -459,6 +459,61 @@ func make_way(walker: Actor, dest: Vector2) -> void:
 		go.call()
 
 
+func clear_path(pts: Array, keep: Array = []) -> void:
+	## People standing on or beside a route (world points) step off it to
+	## the nearest open tile clear of it, before someone walks it.
+	var others: Array = w.npcs.duplicate()
+	for n: Actor in others:
+		if n == null or not n.visible or n in keep or n.scripted or n.info.get("ghost", false) or n.pose != "walk":
+			continue
+		if _dist_to_path(n.position, pts) >= 16.0:
+			continue
+		var here := _foot(n.position)
+		var best := Vector2.INF
+		var bd := 1e9
+		for r in range(1, 4):
+			for dy in range(-r, r + 1):
+				for dx in range(-r, r + 1):
+					if maxi(absi(dx), absi(dy)) != r:
+						continue
+					var c: Vector2 = w.tile_center(here + Vector2i(dx, dy))
+					if w.blocked_by_map(c) or _dist_to_path(c, pts) < 22.0:
+						continue
+					var taken := false
+					for o: Actor in others + [w.player]:
+						if o != n and o.visible and o.position.distance_to(c) < 16.0:
+							taken = true
+							break
+					if taken:
+						continue
+					var d := c.distance_to(n.position)
+					if d < bd:
+						bd = d
+						best = c
+			if best != Vector2.INF:
+				break
+		if best == Vector2.INF:
+			continue
+		n.walk_target = null
+		n.home_tile = _foot(best)
+		var face_to: Vector2 = n.position
+		var go := func() -> void:
+			await n.walk_to(route(n.position, [best]), 60.0)
+			n.face_toward(face_to)
+		go.call()
+
+
+func _dist_to_path(p: Vector2, pts: Array) -> float:
+	var best := 1e9
+	for i in range(1, pts.size()):
+		var a: Vector2 = pts[i - 1]
+		var b: Vector2 = pts[i]
+		var ab := b - a
+		var k := 0.0 if ab.length_squared() < 0.01 else clampf((p - a).dot(ab) / ab.length_squared(), 0.0, 1.0)
+		best = minf(best, p.distance_to(a + ab * k))
+	return best
+
+
 func _free_spot(n: Actor, dest: Vector2, walker: Actor) -> Vector2:
 	var here := Vector2i(floori(n.position.x / 16.0), floori((n.position.y - 3.0) / 16.0))
 	var best := Vector2.INF
