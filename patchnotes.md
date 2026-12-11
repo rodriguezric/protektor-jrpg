@@ -1,5 +1,12 @@
 # Patch Notes
 
+## 2026-12-10 21:13 EST — `bugfix_hubgame_flashes_pingpong_table` (v0.89.7)
+
+High-low and the reflex drill fade in on their own screen; the ping-pong table no longer flashes up first.
+
+- **Rec Room cards, Gym drill:** the minigame screen is set up for its game before it fades in.
+- Code: `scripts/hub_game.gd` adds `prepare(kind, opp)` (kind, opponent, title, help line, redraw), called by `run` and by `Main.hub_game` before `fade_in`.
+
 ## 2026-12-10 21:12 EST — `bugfix_rec_room_minigame_partners_missing` (v0.89.6)
 
 The Rec Room's game partners are really there: someone waits at the ping-pong table and a dealer at the card table.

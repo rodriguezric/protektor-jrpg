@@ -84,13 +84,20 @@ func _big(text: String, col: Color = Pal.WHITE, y: float = -1.0) -> void:
 	big_l.position = Vector2(floorf(160 - Art.text_width(text, 2) / 2.0), y)
 
 
-func run(p_kind: String, opp: Dictionary = {}) -> Dictionary:
-	## Plays one round and returns {score, best, new_best, kind}.
+func prepare(p_kind: String, opp: Dictionary = {}) -> void:
+	## Set the game up before the screen fades in, so the first frame shown
+	## is this game's board (it used to flash the ping-pong table first).
 	kind = p_kind
 	opponent = opp
 	title_l.text = TITLES[kind]
-	Game.touch_layout = TOUCH[kind]
 	info_l.text = _help()
+	board.queue_redraw()
+
+
+func run(p_kind: String, opp: Dictionary = {}) -> Dictionary:
+	## Plays one round and returns {score, best, new_best, kind}.
+	prepare(p_kind, opp)
+	Game.touch_layout = TOUCH[kind]
 	_big("READY?", Pal.LEMON)
 	Sfx.play("chime", 1.2, -8.0)
 	await _pause(1.0)
