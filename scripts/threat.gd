@@ -152,6 +152,11 @@ var trail_color := ""
 ## right) and contrail (hex: a thin trail off its stern while it flies).
 var bank_art := ""
 var contrail := ""
+## Roster option: art shown for a moment after a circle shooter fires.
+var recoil_art := ""
+## Whether this circle-shooter hold ends in a shot: rolled when the hold
+## starts (-1 = not rolled), so a wind-up drawn in the art is never a feint.
+var _cs_fire := -1
 var deploy_sec := 0.0
 var deploy_vel := Vector2.ZERO
 var _deploy_t := 0.0
@@ -514,9 +519,13 @@ func _update_circle_shooter(delta: float) -> void:
 		_:
 			lp = _cs_slot(_cs_side)
 			_move_dir = Vector2.ZERO
+			if _cs_fire < 0:
+				_cs_fire = 1 if randf() <= clampf(circle_shooter_shoot_chance, 0.0, 1.0) else 0
 			_cs_left = maxf(0.0, _cs_left - delta)
 			if _cs_left <= 0.0:
-				if randf() <= clampf(circle_shooter_shoot_chance, 0.0, 1.0):
+				var fire := _cs_fire == 1
+				_cs_fire = -1
+				if fire:
 					_fire(circle_shooter_projectile_speed, circle_shooter_projectile_damage, circle_shooter_projectile_radius, "circle")
 					_cs_state = "post_shot"
 					_cs_left = circle_shooter_post_shot_wait_sec
@@ -694,9 +703,11 @@ func _refresh_sprite() -> void:
 		var tk := _tell_k()
 		if tell_art != "" and tk >= 0.0:
 			# the wind-up drawn in the art: pulsing, then held for the end
-			var hz := charger_flash_hz if behavior_type == "charger" else tank_flash_hz
+			var hz := charger_flash_hz if behavior_type == "charger" else (6.0 if behavior_type == "circle_shooter" else tank_flash_hz)
 			if tk > 0.6 or sin(Time.get_ticks_msec() / 1000.0 * TAU * hz) > -0.2:
 				k = tell_art
+		if recoil_art != "" and behavior_type == "circle_shooter" and _cs_state == "post_shot" and _cs_left > circle_shooter_post_shot_wait_sec - 0.16:
+			k = recoil_art
 		if bank_art != "" and behavior_type == "sine" and _sine_init:
 			var turn := cos(_sine_t) * _sine_sign
 			if absf(turn) > 0.35:
@@ -713,6 +724,8 @@ func _tell_k() -> float:
 		return 1.0 - _charger_left / maxf(charger_tell_sec, 0.001)
 	if not is_asteroid and drone_type == "drone_tank" and behavior_type == "" and _tank_state == "tell":
 		return 1.0 - _tank_left / maxf(tank_tell_sec, 0.001)
+	if behavior_type == "circle_shooter" and _cs_init and _cs_state == "hold" and _cs_fire == 1:
+		return 1.0 - _cs_left / maxf(circle_shooter_hold_sec, 0.001)
 	return -1.0
 
 

@@ -1,5 +1,13 @@
 # Patch Notes
 
+## 2026-12-11 20:49 EST — `bugfix_virex_gun_platform_enemy` (v0.89.30)
+
+On Terra Virex the ring turret is now the Virex Gun Platform. Its muzzle charges green before every shot it takes.
+
+- **Virex Gun Platform:** a gunmetal hexagonal weapons deck with blinking green corner lights and one long barrel on a squared turret, always aimed at the planet. During a hold that ends in a shot, the muzzle gathers green light, pulsing and then holding steady. When it fires, the barrel kicks back with a white muzzle flash. A hold that won't end in a shot shows no charge, so the warning is never a feint. Timings and the 70% chance to fire are unchanged.
+- Code: `data/enemy_rosters.json` terra_virex.circle_shooter_drone -> Virex Gun Platform. `ArtEnemyTerra._gun_platform()` (art kinds `virex_gun_platform`, `_charge` and `_recoil`). `threat.gd`: a circle shooter now rolls its shot chance when its hold starts (`_cs_fire`) instead of when it ends; same odds. `_tell_k()` covers a circle shooter's hold that will fire, so `tell_art` works for them too. New roster option `recoil_art`, shown for 0.16 s after a shot. `PK_TEST=enemysheet` shows a recoil row.
+- Checked: enemysheet (normal, charge and recoil rows) and a platform's settle, charge, fire and recoil in `terra_virex_level_02`.
+
 ## 2026-12-11 20:47 EST — `bugfix_virex_skimmer_enemy` (v0.89.29)
 
 On Terra Virex the weaving drone is now the Virex Skimmer, which banks into each turn so you can see its next swing coming.

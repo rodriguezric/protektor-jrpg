@@ -2027,6 +2027,8 @@ func _enemysheet(planet: String) -> void:
 		rows.append({"name": str(cfg.get("name", kind)), "sub": ("<- " + kind) if rostered else "", "rostered": rostered, "art": art, "rock": rock, "d": d})
 		if str(cfg.get("tell_art", "")) != "":
 			rows.append({"name": "  (wind-up)", "sub": "", "rostered": rostered, "art": str(cfg.tell_art), "rock": rock, "d": d})
+		if str(cfg.get("recoil_art", "")) != "":
+			rows.append({"name": "  (recoil)", "sub": "", "rostered": rostered, "art": str(cfg.recoil_art), "rock": rock, "d": d})
 		if str(cfg.get("bank_art", "")) != "":
 			rows.append({"name": "  (banking +)", "sub": "", "rostered": rostered, "art": str(cfg.bank_art) + "_p", "rock": rock, "d": d})
 			rows.append({"name": "  (banking -)", "sub": "", "rostered": rostered, "art": str(cfg.bank_art) + "_n", "rock": rock, "d": d})

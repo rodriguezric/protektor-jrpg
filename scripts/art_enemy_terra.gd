@@ -23,6 +23,8 @@ static func drone(kind: String, d: int, look: int, frame: int) -> PixBuf:
 			_lancer(b, c, r, dir, nrm, P, f, kind.ends_with("_tell"))
 		"virex_skimmer", "virex_skimmer_bank_p", "virex_skimmer_bank_n":
 			_skimmer(b, c, r, dir, nrm, P, f, 1.0 if kind.ends_with("_p") else (-1.0 if kind.ends_with("_n") else 0.0))
+		"virex_gun_platform", "virex_gun_platform_charge", "virex_gun_platform_recoil":
+			_gun_platform(b, c, r, dir, nrm, P, f, kind.trim_prefix("virex_gun_platform").trim_prefix("_"))
 		_:
 			_picket(b, c, r, dir, nrm, P, f)
 	b.outline()
@@ -99,3 +101,48 @@ static func _skimmer(b: PixBuf, c: Vector2, r: float, dir: Vector2, nrm: Vector2
 	b.line(int(round(s0.x)), int(round(s0.y)), int(round(s1.x)), int(round(s1.y)), WING.lerp(Pal.INK, 0.35))
 	var g: Vector2 = P.call(-0.38, 0.0)
 	b.pset(int(round(g.x)), int(round(g.y)), Pal.GLOW.lerp(Pal.WHITE, 0.4 if f == 0 else 0.1))
+
+
+static func _gun_platform(b: PixBuf, c: Vector2, r: float, dir: Vector2, nrm: Vector2, P: Callable, f: int, state: String) -> void:
+	## Virex Gun Platform: a hexagonal weapons deck with one long barrel on
+	## a squared turret, aimed at the planet. state "charge": the muzzle
+	## gathers green light before it fires; "recoil": the barrel kicks back
+	## with a muzzle flash.
+	var hex := []
+	for k in 6:
+		var a := k * TAU / 6.0 + PI / 6.0
+		hex.append(c + Vector2(cos(a), sin(a)) * r * 0.86)
+	ArtMission.lit_poly(b, c, r, Vector2.RIGHT, Vector2.DOWN, hex, WING, 0.0, 0.9, -0.86, 0.86)
+	# deck plating: a ring of panel seams and a light on every other corner
+	for k in 6:
+		var q: Vector2 = (hex[k] as Vector2).lerp(c, 0.42)
+		var q2: Vector2 = (hex[(k + 1) % 6] as Vector2).lerp(c, 0.42)
+		b.line(int(round(q.x)), int(round(q.y)), int(round(q2.x)), int(round(q2.y)), WING.lerp(Pal.INK, 0.35))
+		if k % 2 == f:
+			var lq: Vector2 = (hex[k] as Vector2).lerp(c, 0.1)
+			b.pset(int(round(lq.x)), int(round(lq.y)), Pal.GLOW)
+	var kick := 0.22 if state == "recoil" else 0.0
+	# the barrel
+	var b0: Vector2 = P.call(0.1 - kick, 0.0)
+	var b1: Vector2 = P.call(1.32 - kick, 0.0)
+	b.cap(b0.x, b0.y, b1.x, b1.y, maxf(1.0, r * 0.12), HULL.lerp(Pal.INK, 0.15))
+	var hl0: Vector2 = P.call(0.3 - kick, -0.06)
+	var hl1: Vector2 = P.call(1.2 - kick, -0.06)
+	b.line(int(round(hl0.x)), int(round(hl0.y)), int(round(hl1.x)), int(round(hl1.y)), HULL.lerp(Pal.FROST, 0.3))
+	# the turret: a squared housing
+	ArtMission.lit_poly(b, c, r, dir, nrm, [P.call(0.36, 0.3), P.call(-0.34, 0.36), P.call(-0.34, -0.36), P.call(0.36, -0.3)], HULL, 0.0, 0.36, -0.34, 0.36)
+	var mz: Vector2 = P.call(1.36 - kick, 0.0)
+	match state:
+		"charge":
+			b.rect(mz.x - 1, mz.y - 1, 2.5, 2.5, Pal.GLOW.lerp(Pal.WHITE, 0.45))
+			for v in [-0.2, 0.2]:
+				var hz: Vector2 = P.call(1.3, v)
+				b.pset(int(round(hz.x)), int(round(hz.y)), Pal.GLOW)
+		"recoil":
+			var fl: Vector2 = P.call(1.42 - kick, 0.0)
+			b.rect(fl.x - 1, fl.y - 1, 2.5, 2.5, Pal.WHITE)
+			for v in [-0.26, 0.26]:
+				var sp: Vector2 = P.call(1.3 - kick, v)
+				b.pset(int(round(sp.x)), int(round(sp.y)), Pal.LEMON.lerp(Pal.WHITE, 0.5))
+		_:
+			b.pset(int(round(mz.x)), int(round(mz.y)), HULL.lerp(Pal.INK, 0.4))
