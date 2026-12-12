@@ -1,5 +1,13 @@
 # Patch Notes
 
+## 2026-12-11 21:02 EST — `bugfix_terra_virex_enemy_roster_integration` (v0.89.32)
+
+Terra Virex is the first planet with a full set of its own enemies: every threat on it, in all three levels and both boss fights, is now part of the Virex fleet.
+
+- **Terra Virex:** Virex Pickets, Lancers, Skimmers and Gun Platforms, plus Orbital Debris, in place of the shared sim drones and boulders. That includes the escort drones the harder levels add and the drones the Relay Sentinel and Aegis Relay send in; the Aegis bay ships keep their own look. All three levels still play the same way (same wins and times for the test bot).
+- Code: `Mission._spawn()` (debug builds only) warns `[roster] <planet> spawned base enemy '<id>'` when a planet that has a roster spawns an enemy it has no entry for. An event that sets its own `look` (the bay ships) is exempt.
+- Checked: `PK_TEST=levelcheck PK_LEVEL=terra_virex PK_SPEED=3`: all three levels WIN with no hits and no `[roster]` warnings (97.7 s, 114.2 s and 179.3 s, the same as before the rework). `tools/level_report.py terra`: level 3 is still flagged LONG (190 s against a 150 s target), as it was before this card; the long Aegis Relay fight sets that. Ten in-play screenshots per level.
+
 ## 2026-12-11 20:53 EST — `bugfix_virex_orbital_debris_hazard` (v0.89.31)
 
 On Terra Virex the asteroids are now Orbital Debris: scorched wreckage tumbling in from old battles.

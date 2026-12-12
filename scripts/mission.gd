@@ -1470,6 +1470,11 @@ func _spawn(e: Dictionary) -> void:
 	var kind := str(e.get("enemy_type", "")).strip_edges()
 	# this planet's version of it (data/enemy_rosters.json)
 	var cfg := enemy_config(kind, planet_type)
+	if OS.is_debug_build() and not e.has("look"):
+		var roster = enemy_rosters().get(planet_type, {})
+		if typeof(roster) == TYPE_DICTIONARY and not roster.is_empty() and not roster.has(kind):
+			# a planet that has its own enemies spawned a shared one
+			push_warning("[roster] %s spawned base enemy '%s' (no roster entry)" % [planet_type, kind])
 	for k in cfg:
 		if k == "color":
 			var c: Array = cfg[k]
