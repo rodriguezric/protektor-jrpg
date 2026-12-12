@@ -1,5 +1,13 @@
 # Patch Notes
 
+## 2026-12-11 20:47 EST — `bugfix_virex_skimmer_enemy` (v0.89.29)
+
+On Terra Virex the weaving drone is now the Virex Skimmer, which banks into each turn so you can see its next swing coming.
+
+- **Virex Skimmer:** a wide gunmetal chevron flying wing (no fuselage, so it never looks like the Picket's needle), with green wingtip lights that blink tip to tip. As it weaves, the wing on the side it is turning toward dips (shorter and darker) and the other lifts, and it leaves a thin green contrail that traces its weave. Its path and speed are unchanged.
+- Code: `data/enemy_rosters.json` terra_virex.drone_sine -> Virex Skimmer. `ArtEnemyTerra._skimmer()` (art kinds `virex_skimmer`, `virex_skimmer_bank_p` and `_n`). New roster options in `threat.gd`: `bank_art` (a sine weaver shows `<bank_art>_p` / `_n` while turning, picked from the weave's turn rate) and `contrail` (hex: a thin trail off the stern). `PK_TEST=enemysheet` shows the banked rows.
+- Checked: enemysheet (Picket and Skimmer side by side, both banks) and Skimmers weaving in `terra_virex_level_02` with the bot off.
+
 ## 2026-12-11 20:45 EST — `bugfix_virex_lancer_enemy` (v0.89.28)
 
 On Terra Virex the charger is now the Virex Lancer, a ram ship whose wind-up you can read from the ship itself.
