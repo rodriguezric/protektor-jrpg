@@ -2041,6 +2041,8 @@ func _enemysheet(planet: String) -> void:
 			vp.add_child(base_l)
 		var rock := bool(cfg.get("is_asteroid", false))
 		var art := str(cfg.get("art", "asteroid" if rock else ("spiral_drone" if str(cfg.get("behavior_type", "")) == "spiral" else str(cfg.get("drone_type", kind)))))
+		if art == "spiral_drone" and int(cfg.get("spiral_turn_direction", 1)) < 0:
+			art = "spiral_drone_ccw"
 		var d := ArtMission.sprite_size("asteroid" if rock else art, float(cfg.get("size", 22.0)))
 		for c in 16:
 			var spr := Sprite2D.new()

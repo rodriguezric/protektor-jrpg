@@ -1,8 +1,9 @@
 class_name ArtMission
 ## Planets, threats and space. Planets are lit spheres in four bands with a
-## surface pattern sampled in 3D (so rotation frames wrap seamlessly). Drones are
-## Greywater-style monsters: chubby lit bodies, an outline, and one big eye that
-## always watches the planet.
+## surface pattern sampled in 3D (so rotation frames wrap seamlessly). The base
+## drones are the Academy sim pod's training holograms (drone()); each planet
+## draws its own enemies through its roster (data/enemy_rosters.json). Enemies
+## never have big eyes: heading shows in the silhouette, lights and trails.
 
 const PLANET_FRAMES := 32
 
@@ -134,88 +135,102 @@ static func sprite_size(kind: String, logical_size: float) -> int:
 	return clampi(d, 8, 22)
 
 
+const HOLO := Color("5fb7bf")
+const HOLO_D := Color("2f6f7a")
+const HOLO_EDGE := Color("e2f7f3")
+## Sim hazards (the boulders you block) are amber, so block-only threats
+## never read as the cyan drones you shoot.
+const HOLO_ROCK := Color("c08a48")
+const HOLO_ROCK_D := Color("7a5232")
+
+
 static func drone(kind: String, d: int, look: int, frame: int) -> PixBuf:
-	## look: 0..7 octant the eye points at (0 = right, 2 = down, ...).
+	## look: 0..7 octant the drone noses toward (0 = right, 2 = down, ...).
+	## The base kinds are the Academy sim pod's training holograms, and what
+	## a planet shows until its roster (data/enemy_rosters.json) has its own
+	## art: lit cyan sim solids with a scanline flicker and a bright leading
+	## edge for their heading. No eyes.
 	var pad := 4
 	var b := PixBuf.new(d + pad * 2, d + pad * 2)
 	var c := Vector2(b.w / 2.0, b.h / 2.0)
 	var r := d / 2.0
 	var dir := Vector2.from_angle(look * TAU / 8.0)
-	var eye_r := maxf(1.8, r * 0.38)
+	var nrm := Vector2(-dir.y, dir.x)
 	var f := float(frame % 2)
+	var P := func(u: float, v: float) -> Vector2: return c + dir * (u * r) + nrm * (v * r)
+	## bright pixels drawn after the lighting: the leading edge
+	var lead: Array = []
 	match kind:
 		"drone_fast":
-			var body := Pal.SKY.lerp(Pal.FROST, 0.3)
-			var tail := c - dir * r * 1.1
-			var nrm := Vector2(-dir.y, dir.x)
-			b.poly([c + dir * r * 0.9, c + nrm * r * 0.75, tail, c - nrm * r * 0.75], body)
-			b.ball(c.x, c.y, r * 0.7, r * 0.7, body)
-			eye_r = maxf(1.6, r * 0.32)
+			# a dart: a long nose and a swept tail
+			b.poly([P.call(1.1, 0.0), P.call(-0.15, 0.6), P.call(-0.95, 0.55), P.call(-0.5, 0.0), P.call(-0.95, -0.55), P.call(-0.15, -0.6)], HOLO)
+			b.line(_xi(P.call(-0.45, 0.0)), _yi(P.call(-0.45, 0.0)), _xi(P.call(0.3, 0.0)), _yi(P.call(0.3, 0.0)), HOLO_D)
+			lead = [[P.call(1.0, 0.0), P.call(0.55, 0.0)]]
 		"drone_tank":
-			var body := Pal.SLATE.lerp(Pal.STEEL, 0.4)
-			b.ball(c.x, c.y + 1, r, r * 0.9, Pal.shade(body))
-			b.ball(c.x, c.y - 1, r * 0.92, r * 0.82, body)
-			for k in 6:
-				var a := k * TAU / 6.0 + 0.3
-				b.rect(c.x + cos(a) * r * 0.78 - 1, c.y + sin(a) * r * 0.7 - 1, 2, 2, Pal.deep(body))
-			b.rect(c.x - r * 0.9, c.y + r * 0.35, r * 1.8, 1.5, Pal.LEMON.lerp(Pal.INK2, 0.4))
-			eye_r = maxf(2.0, r * 0.3)
+			# a heavy block, armour seams across it, its whole front face lit
+			b.poly([P.call(0.85, 0.42), P.call(0.42, 0.92), P.call(-0.42, 0.92), P.call(-0.88, 0.42), P.call(-0.88, -0.42), P.call(-0.42, -0.92), P.call(0.42, -0.92), P.call(0.85, -0.42)], HOLO)
+			for u in [0.15, -0.42]:
+				var a0: Vector2 = P.call(u, -0.8)
+				var a1: Vector2 = P.call(u, 0.8)
+				b.line(_xi(a0), _yi(a0), _xi(a1), _yi(a1), HOLO_D)
+			# the lit front face: a bright bar across the whole front
+			lead = [[P.call(0.78, -0.42), P.call(0.78, 0.42)], [P.call(0.66, -0.5), P.call(0.66, 0.5)]]
 		"charger_drone":
-			var body := Pal.PEACH.lerp(Pal.ROSE, 0.35)
-			var nrm := Vector2(-dir.y, dir.x)
-			b.tri(c.x + nrm.x * r * 0.5, c.y + nrm.y * r * 0.5, c.x + dir.x * r * 1.05 + nrm.x * r * 0.8, c.y + dir.y * r * 1.05 + nrm.y * r * 0.8, c.x + dir.x * r * 0.3, c.y + dir.y * r * 0.3, Pal.CREAM)
-			b.tri(c.x - nrm.x * r * 0.5, c.y - nrm.y * r * 0.5, c.x + dir.x * r * 1.05 - nrm.x * r * 0.8, c.y + dir.y * r * 1.05 - nrm.y * r * 0.8, c.x + dir.x * r * 0.3, c.y + dir.y * r * 0.3, Pal.CREAM)
-			b.ball(c.x, c.y, r * 0.85, r * 0.85, body)
-			for k in 3:
-				var a := dir.angle() + PI + (k - 1) * 0.6
-				b.tri(c.x + cos(a - 0.25) * r * 0.7, c.y + sin(a - 0.25) * r * 0.7, c.x + cos(a + 0.25) * r * 0.7, c.y + sin(a + 0.25) * r * 0.7, c.x + cos(a) * r * 1.25, c.y + sin(a) * r * 1.25, Pal.shade(body))
+			# a wedge: an arrowhead with a notched back
+			b.poly([P.call(1.15, 0.0), P.call(-0.7, 0.88), P.call(-0.3, 0.0), P.call(-0.7, -0.88)], HOLO)
+			b.line(_xi(P.call(-0.2, 0.0)), _yi(P.call(-0.2, 0.0)), _xi(P.call(0.6, 0.0)), _yi(P.call(0.6, 0.0)), HOLO_D)
+			lead = [[P.call(1.05, 0.0), P.call(0.45, 0.38)], [P.call(1.05, 0.0), P.call(0.45, -0.38)]]
 		"drone_shifter":
-			var body := Pal.TEAL.lerp(Pal.MINT, 0.4)
-			b.poly([c + Vector2(0, -r), c + Vector2(r, 0), c + Vector2(0, r), c + Vector2(-r, 0)], Pal.shade(body))
-			b.ball(c.x, c.y, r * 0.72, r * 0.72, body)
-			b.pset(int(c.x), int(c.y - r + 1), Pal.SYNC)
-			b.pset(int(c.x), int(c.y + r - 2), Pal.SYNC)
+			# a diamond with side marks: it slides across lanes
+			b.poly([P.call(1.0, 0.0), P.call(0.0, 0.72), P.call(-0.85, 0.0), P.call(0.0, -0.72)], HOLO)
+			b.ell(c.x, c.y, r * 0.25, r * 0.25, HOLO_D)
+			lead = [P.call(0.9, 0.0), P.call(0.72, 0.0), P.call(0.0, 0.95 + f * 0.12), P.call(0.0, -0.95 - f * 0.12)]
 		"drone_sine":
-			var body := Pal.LILAC.lerp(Pal.PINK, 0.3)
-			var back := -dir
-			var nrm := Vector2(-dir.y, dir.x)
-			for k in 3:
-				var o := (k - 1) * r * 0.5
-				var p0 := c + back * r * 0.4 + nrm * o
-				var wig := sin(f * PI + k * 1.7) * r * 0.35
-				var p1 := c + back * r * 1.3 + nrm * (o * 1.3 + wig)
-				b.cap(p0.x, p0.y, p1.x, p1.y, 0.7, Pal.shade(body))
-			b.ball(c.x, c.y, r * 0.85, r * 0.75, body)
-			b.rect(c.x - r * 0.6, c.y + r * 0.2, r * 1.2, 1, Pal.hi(body))
+			# a ribbon: a small head and a band that weaves behind it
+			var prev: Vector2 = P.call(0.35, 0.0)
+			for k in 5:
+				var u := 0.2 - k * 0.3
+				var q: Vector2 = P.call(u, sin(k * 1.3 + f * PI) * 0.38 * (k / 4.0 + 0.3))
+				b.cap(prev.x, prev.y, q.x, q.y, maxf(0.7, r * (0.3 - k * 0.04)), HOLO if k % 2 == 0 else HOLO_D)
+				prev = q
+			var hd: Vector2 = P.call(0.45, 0.0)
+			b.ell(hd.x, hd.y, r * 0.45, r * 0.42, HOLO)
+			lead = [P.call(0.85, 0.0), P.call(0.7, 0.0)]
 		"circle_shooter_drone":
-			var body := Pal.STEEL.lerp(Pal.FROST, 0.35)
-			b.ball(c.x, c.y, r, r, body)
-			b.ball(c.x, c.y, r * 0.62, r * 0.62, Pal.NAVY.lerp(Pal.INK, 0.2))
-			for k in 8:
-				var a := k * TAU / 8.0 + f * 0.4
-				b.rect(c.x + cos(a) * r * 0.82 - 1, c.y + sin(a) * r * 0.82 - 1, 2, 2, Pal.SYNC if k % 2 == int(f) else Pal.deep(body))
-			var tip := c + dir * r * 0.95
-			b.cap(c.x, c.y, tip.x, tip.y, 1.3, Pal.SLATE)
-			eye_r = maxf(1.8, r * 0.3)
-		"spiral_drone":
-			var body := Pal.SKY.lerp(Pal.FROST, 0.45)
-			b.ball(c.x, c.y, r, r * 0.92, body)
-			var a0 := f * 0.8
-			for k in 26:
-				var t := k / 26.0
-				var a := a0 + t * TAU * 1.5
-				var rr := r * (0.15 + t * 0.75)
-				b.pset(int(c.x + cos(a) * rr), int(c.y + sin(a) * rr * 0.92), Pal.shade(body).lerp(Pal.BLUE, 0.3))
-			eye_r = maxf(1.6, r * 0.26)
+			# a ring turret: a square hub, a barrel on the planet, ring lights
+			b.ell(c.x, c.y, r, r, HOLO)
+			b.ell(c.x, c.y, r * 0.66, r * 0.66, HOLO_D)
+			b.poly([P.call(0.36, 0.36), P.call(-0.36, 0.36), P.call(-0.36, -0.36), P.call(0.36, -0.36)], HOLO)
+			var tip: Vector2 = P.call(1.15, 0.0)
+			b.cap(c.x, c.y, tip.x, tip.y, maxf(1.0, r * 0.14), HOLO)
+			lead = [P.call(1.12, 0.0)]
+			for k in 6:
+				if k % 2 == int(f):
+					var a := k * TAU / 6.0 + 0.5
+					lead.append(c + Vector2(cos(a), sin(a)) * r * 0.83)
+		"spiral_drone", "spiral_drone_ccw":
+			# a rotor: three blades swept back against the spin, so which way
+			# it turns shows in the shape (and steps that way each frame)
+			var s := -1.0 if kind == "spiral_drone_ccw" else 1.0
+			for k in 3:
+				var a0 := k * TAU / 3.0 + f * 0.35 * s
+				var prev := c
+				for j in 5:
+					var t := (j + 1) / 5.0
+					var a := a0 - s * 1.0 * t * t
+					var q := c + Vector2(cos(a), sin(a)) * r * (0.25 + t * 0.72)
+					b.cap(prev.x, prev.y, q.x, q.y, maxf(0.6, r * (0.24 - t * 0.12)), HOLO)
+					prev = q
+				lead.append(c + Vector2(cos(a0 - s * 0.2), sin(a0 - s * 0.2)) * r * 0.55)
+			b.ell(c.x, c.y, r * 0.36, r * 0.36, HOLO_D)
+
 		"aegis_drone":
 			# an Aegis Relay bay ship: a stubby armoured gunmetal hull with
 			# twin engine pods down its flanks, a canopy at the bow and engine
 			# glows at the stern; it noses at the planet (dir). Lit like the
 			# warship: each part a rounded body in the four house bands.
 			var hull := Pal.STEEL.lerp(Pal.SLATE, 0.55)
-			var nrm := Vector2(-dir.y, dir.x)
 			var l3 := PixBuf.LIGHT.normalized()
-			var P := func(u: float, v: float) -> Vector2: return c + dir * (u * r) + nrm * (v * r)
 			# fills a polygon shaded as a rounded body: curved across (nrm)
 			# about centre v0, and bevelled at its fore and aft ends
 			var lit := func(pts: Array, cc: Color, v0: float, half_w: float, u0: float, u1: float) -> void:
@@ -267,31 +282,54 @@ static func drone(kind: String, d: int, look: int, frame: int) -> PixBuf:
 			b.outline()
 			return b
 		_:
-			# drone_basic: a round watcher with stubby fins
-			var body := Pal.STONE.lerp(Pal.LILAC, 0.3)
-			var nrm := Vector2(-dir.y, dir.x)
-			for s in [-1.0, 1.0]:
-				var fin: Vector2 = c + nrm * s * r * 0.95 - dir * r * 0.2
-				b.ball(fin.x, fin.y, r * 0.35, r * 0.35, Pal.shade(body))
-			b.ball(c.x, c.y, r * 0.88, r * 0.88, body)
-			var ant := c - dir * r * 1.15
-			b.line(int(c.x - dir.x * r * 0.7), int(c.y - dir.y * r * 0.7), int(ant.x), int(ant.y), Pal.INK2)
-			b.pset(int(ant.x), int(ant.y), Pal.BLOOD if f == 0.0 else Pal.EMBER)
-	# the eye
-	var ec := c + dir * r * (0.22 if kind != "drone_fast" else 0.35)
-	if kind == "drone_tank":
-		b.rect(ec.x - eye_r, ec.y - 1, eye_r * 2, 3, Pal.INK)
-		b.rect(ec.x - 1 + dir.x * eye_r * 0.5, ec.y - 1, 2, 2, Pal.BLOOD)
-	else:
-		b.circ(ec.x, ec.y, eye_r, Pal.WHITE)
-		var pc := ec + dir * eye_r * 0.45
-		var pr := maxf(0.9, eye_r * 0.55)
-		var iris := Pal.BLOOD if kind == "charger_drone" else (Pal.VOID if kind == "drone_sine" else Pal.INK)
-		b.circ(pc.x, pc.y, pr, iris)
-		b.pset(int(pc.x), int(pc.y), Pal.INK)
-		b.pset(int(ec.x - eye_r * 0.4), int(ec.y - eye_r * 0.5), Pal.WHITE)
-	b.outline()
+			# drone_basic: a teardrop target drone, its nose on the planet and
+			# a tail bar across its back
+			var t0: Vector2 = P.call(-0.75, -0.72)
+			var t1: Vector2 = P.call(-0.75, 0.72)
+			b.cap(t0.x, t0.y, t1.x, t1.y, maxf(0.8, r * 0.16), HOLO_D)
+			b.ell(c.x - dir.x * r * 0.1, c.y - dir.y * r * 0.1, r * 0.66, r * 0.66, HOLO)
+			b.poly([P.call(1.15, 0.0), P.call(0.25, 0.62), P.call(0.25, -0.62)], HOLO)
+			lead = [[P.call(0.6, 0.0), P.call(1.05, 0.0)]]
+	_holo_finish(b, c, r, frame, lead)
 	return b
+
+
+static func _xi(p: Vector2) -> int:
+	return int(round(p.x))
+
+
+static func _yi(p: Vector2) -> int:
+	return int(round(p.y))
+
+
+static func _holo_finish(b: PixBuf, c: Vector2, r: float, frame: int, lead: Array, edge: Color = HOLO_EDGE) -> void:
+	## Lights a sim hologram as one dome from the top left (each part keeps
+	## its own colour's bands, short of the highlight), runs scanlines down it that step each
+	## frame, lights the leading-edge pixels, then the house outline.
+	var l3 := PixBuf.LIGHT.normalized()
+	b.recolor(func(x: int, y: int, col: Color) -> Color:
+		var nx := clampf((x + 0.5 - c.x) / (r * 1.15), -1.0, 1.0)
+		var ny := clampf((y + 0.5 - c.y) / (r * 1.15), -1.0, 1.0)
+		var nz := sqrt(maxf(0.0, 1.0 - nx * nx - ny * ny))
+		# no highlight band: the brightest pixels are the leading edge
+		var o := Pal.band(col, minf(0.7, Vector3(nx, ny, nz).dot(l3) * 1.2 + 0.1))
+		if (y + frame) % 3 == 0:
+			o = o.lerp(Pal.NAVY, 0.3)
+		return o)
+	## lead: pixels (Vector2) and bars ([from, to]), drawn only on the body
+	for q in lead:
+		var pts: Array = [q]
+		if q is Array:
+			pts = []
+			var n := maxi(1, int(ceil((q[1] as Vector2).distance_to(q[0]))))
+			for i in n + 1:
+				pts.append((q[0] as Vector2).lerp(q[1], float(i) / n))
+		for p in pts:
+			var px := int(round(p.x))
+			var py := int(round(p.y))
+			if b.solid(px, py):
+				b.pset(px, py, edge)
+	b.outline()
 
 
 static func boss(art: Dictionary, col: Color, d: int, look: int, frame: int, open: bool) -> PixBuf:
@@ -579,11 +617,30 @@ static func asteroid(d: int, v: int, frame: int) -> PixBuf:
 
 
 static func hazard(kind: String, d: int, v: int, frame: int) -> PixBuf:
-	## Planet hazards (the blockable threats a roster draws in place of the
-	## asteroid): one match arm per art kind; anything unknown is the rock.
+	## Blockable threats: one match arm per planet roster's hazard art kind;
+	## "asteroid" (and anything unknown) is the sim pod's boulder.
 	match kind:
 		_:
-			return asteroid(d, v, frame)
+			return sim_boulder(d, v, frame)
+
+
+static func sim_boulder(d: int, v: int, frame: int) -> PixBuf:
+	## The training hologram of an asteroid: a faceted amber block that
+	## tumbles (16 frames), amber so it never reads as a drone to shoot.
+	var b := PixBuf.new(d + 4, d + 4)
+	var c := Vector2(b.w / 2.0, b.h / 2.0)
+	var r := d / 2.0
+	var pts := []
+	for k in 6:
+		var a := k * TAU / 6.0 + frame * TAU / 16.0
+		pts.append(c + Vector2(cos(a), sin(a)) * r * (0.82 + Pal.hash2(k, v, 5) * 0.18))
+	b.poly(pts, HOLO_ROCK)
+	# facet lines from the centre to every other corner
+	for k in [0, 2, 4]:
+		var q: Vector2 = pts[(k + v) % 6]
+		b.line(int(round(c.x)), int(round(c.y)), int(round(q.x)), int(round(q.y)), HOLO_ROCK_D)
+	_holo_finish(b, c, r, frame / 4, [pts[(1 + v) % 6].lerp(c, 0.2)], Pal.LEMON.lerp(Pal.WHITE, 0.4))
+	return b
 
 
 static func spawn_portal(d: int, frame: int) -> PixBuf:

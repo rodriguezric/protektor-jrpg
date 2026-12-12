@@ -1,5 +1,15 @@
 # Patch Notes
 
+## 2026-12-11 20:32 EST — `bugfix_training_sim_enemies_have_big_eyes` (v0.89.26)
+
+The shared enemies no longer have big eyes. They are now the Academy sim pod's training holograms.
+
+- **Sim targets:** every shared enemy is redrawn as a cyan training hologram with a scanline flicker and a bright leading edge that shows which way it is heading. Each keeps a shape that says what it does: the basic drone is a teardrop, the fast drone a dart, the tank a heavy block with a lit front face, the charger an arrowhead, the shifter a diamond with side marks, the sine drone a weaving ribbon, the circle shooter a ring turret with a barrel, and the spiral drone a three-bladed rotor. The rotors sweep the way they spin, so clockwise and counter-clockwise ones look different.
+- **Sim boulders:** asteroids are faceted amber holograms, so block-only threats never read as drones to shoot.
+- **Where you see them:** the sim pod's block, shoot and combo drills. For now they also stand in on every planet, until each planet gets its own enemies in the next patches. Warning flashes, tints and timings are unchanged. The rocks in the escape scene are still rocks.
+- Code: `scripts/art_mission.gd` `drone()` rewritten for the base kinds: flat shapes in HOLO / HOLO_D lit by the new `_holo_finish()` (dome lighting without the highlight band, scanlines that step each frame, then lead pixels and bars, then the outline). The eye code is gone. New `spiral_drone_ccw` art kind; `Threat._refresh_sprite()` uses it when a spiral turns counter-clockwise. New `ArtMission.sim_boulder()` is the default `hazard()`, and `Art.hazard("asteroid")` uses it (`Art.asteroid()` stays the plain rock for scenery). The `aegis_drone` art is unchanged. Header comment updated. `PK_TEST=enemysheet` shows the counter-clockwise rotor on its row.
+- Checked: `PK_TEST=enemysheet PK_PLANET=base` (all kinds, 8 directions, both frames); `PK_TEST=mission PK_LEVEL=training_combo_3` with the bot off and `terra_virex_level_02` (charger and tank warnings, ring turret, boulders in play); `levelcheck terra_virex_level_01`.
+
 ## 2026-12-11 19:42 EST — `bugfix_enemy_roster_per_planet` (v0.89.25)
 
 Groundwork for giving every planet its own enemies: each planet can now have its own version of every enemy, with its own look, name and tuning. Nothing looks or plays differently yet.
