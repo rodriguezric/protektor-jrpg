@@ -1,5 +1,13 @@
 # Patch Notes
 
+## 2026-12-11 20:42 EST — `bugfix_virex_picket_enemy` (v0.89.27)
+
+Terra Virex gets its first enemy of its own: the Virex Picket replaces the basic drone there.
+
+- **Virex Picket:** a small gunmetal interceptor from the same fleet as the Aegis Relay's bay ships. It has a needle hull nosed at the planet, two swept stub wings, a green running light that blinks wingtip to wingtip and an engine glow at the stern. It lights its engines with a small green flare as it arrives. It moves and takes hits exactly like the basic drone did. Other planets and the training sim are unchanged.
+- Code: `data/enemy_rosters.json` terra_virex.drone_basic -> Virex Picket (`art: virex_picket`, `spawn_flare`). New `scripts/art_enemy_terra.gd` (`ArtEnemyTerra`, where Terra's enemy art lives; `ArtMission.drone()` sends it every `virex_*` kind). New shared `ArtMission.lit_poly()` (the bay-ship rounded-body lighting, for planet enemies). New roster option `Threat.spawn_flare` (hex colour): a burst behind the threat as it spawns.
+- Checked: `PK_TEST=enemysheet PK_PLANET=terra_virex` and `PK_TEST=mission PK_LEVEL=terra_virex_level_01` (Pickets readable against space at 1x).
+
 ## 2026-12-11 20:32 EST — `bugfix_training_sim_enemies_have_big_eyes` (v0.89.26)
 
 The shared enemies no longer have big eyes. They are now the Academy sim pod's training holograms.

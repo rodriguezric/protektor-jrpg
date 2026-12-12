@@ -137,6 +137,8 @@ var vis_kind := "drone_basic"
 var look := ""
 ## What this planet calls it (its roster entry's name), "" for a base enemy.
 var enemy_name := ""
+## Roster option: an engine flare of this colour (hex) as it arrives.
+var spawn_flare := ""
 var deploy_sec := 0.0
 var deploy_vel := Vector2.ZERO
 var _deploy_t := 0.0
@@ -183,6 +185,10 @@ func _ready() -> void:
 		create_tween().tween_property(self, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	_refresh_sprite()
 	sync_pos()
+	if spawn_flare != "" and not is_asteroid and deploy_sec <= 0.0:
+		# a roster enemy lighting its engines as it arrives
+		var back := -Vector2.from_angle(_look() * TAU / 8.0)
+		m.fx.burst(position + back * d * 0.45, 6, [Color(spawn_flare), Pal.WHITE], Vector2(12, 40), Vector2(0.1, 0.25), {"dir": back.angle(), "spread": 0.5})
 
 
 func sync_pos() -> void:
