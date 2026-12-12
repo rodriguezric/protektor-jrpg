@@ -671,7 +671,11 @@ func _refresh_sprite() -> void:
 		# vis_kind is "asteroid" or a planet roster's hazard art
 		spr.texture = Art.hazard(vis_kind, d, _rock_v, posmod(int(_anim * _rock_spin), 16))
 	else:
-		spr.texture = Art.drone(vis_kind, d, _look(), int(_anim * 5.0) % 2)
+		var k := vis_kind
+		if k == "spiral_drone" and _spiral_sign < 0:
+			# the sim rotor shows which way it turns
+			k = "spiral_drone_ccw"
+		spr.texture = Art.drone(k, d, _look(), int(_anim * 5.0) % 2)
 
 
 func _visual_tick(delta: float) -> void:

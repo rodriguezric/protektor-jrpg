@@ -71,9 +71,8 @@ func asteroid(d: int, v: int, frame: int) -> Texture2D:
 
 
 func hazard(kind: String, d: int, v: int, frame: int) -> Texture2D:
-	## A blockable hazard: the base asteroid, or a planet roster's hazard art.
-	if kind == "asteroid":
-		return asteroid(d, v, frame)
+	## A blockable threat: "asteroid" is the sim pod's boulder, anything else
+	## a planet roster's hazard art. (asteroid() is the plain rock scenery.)
 	return _cached("hazard:%s:%d:%d:%d" % [kind, d, v, frame], func(): return ArtMission.hazard(kind, d, v, frame))
 
 
