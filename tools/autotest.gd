@@ -2007,7 +2007,7 @@ func _levelcheck() -> void:
 func _enemysheet(planet: String) -> void:
 	## One row per base enemy id: its planet name (or the base id) and, when
 	## a roster changes it, "<- base id"; then 16 cells: look octants 0-7 on
-	## frame 0, then 0-7 on frame 1 (hazards: their 16 tumble frames). An
+	## frame 0, then 0-7 on frame 1 (hazards: 16 tumble frames, variant = column % 5). An
 	## enemy with tell_art gets a row for its wind-up art, one with bank_art
 	## a row for each banked art.
 	const CELL := 30
@@ -2057,7 +2057,7 @@ func _enemysheet(planet: String) -> void:
 			vp.add_child(base_l)
 		for c in 16:
 			var spr := Sprite2D.new()
-			spr.texture = Art.hazard(row.art, row.d, 0, c) if row.rock else Art.drone(row.art, row.d, c % 8, c / 8)
+			spr.texture = Art.hazard(row.art, row.d, c % 5, c) if row.rock else Art.drone(row.art, row.d, c % 8, c / 8)
 			spr.position = Vector2(LABEL_W + c * CELL + CELL / 2, y + CELL / 2)
 			vp.add_child(spr)
 	await RenderingServer.frame_post_draw

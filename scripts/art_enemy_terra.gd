@@ -7,6 +7,10 @@ class_name ArtEnemyTerra
 
 const HULL := Color("8c95a8")
 const WING := Color("666c84")
+## Debris is scorched (warm), so block-only threats never read as the cool
+## gunmetal ships you shoot.
+const SCORCH := Color("9a7562")
+const SCORCH_D := Color("5e4740")
 
 
 static func drone(kind: String, d: int, look: int, frame: int) -> PixBuf:
@@ -146,3 +150,53 @@ static func _gun_platform(b: PixBuf, c: Vector2, r: float, dir: Vector2, nrm: Ve
 				b.pset(int(round(sp.x)), int(round(sp.y)), Pal.LEMON.lerp(Pal.WHITE, 0.5))
 		_:
 			b.pset(int(round(mz.x)), int(round(mz.y)), HULL.lerp(Pal.INK, 0.4))
+
+
+static func hazard(kind: String, d: int, v: int, frame: int) -> PixBuf:
+	## Terra Virex's blockable threats. virex_debris: scorched orbital
+	## wreckage tumbling in (16 frames), one of three pieces by variant v: a bent
+	## hull plate, a broken antenna mast or a shattered solar panel, each
+	## with a dead running light that flickers once per tumble.
+	var b := PixBuf.new(d + 4, d + 4)
+	var c := Vector2(b.w / 2.0, b.h / 2.0)
+	var r := d / 2.0
+	var dir := Vector2.from_angle(frame * TAU / 16.0 + v * 1.3)
+	var nrm := Vector2(-dir.y, dir.x)
+	var P := func(u: float, w: float) -> Vector2: return c + dir * (u * r) + nrm * (w * r)
+	var light: Vector2 = P.call(0.4, 0.3)
+	match v % 3:
+		0:
+			# a bent hull plate with a fold across it and rivets
+			ArtMission.lit_poly(b, c, r, dir, nrm, [P.call(0.95, 0.5), P.call(-0.15, 0.9), P.call(-0.95, 0.35), P.call(-0.65, -0.75), P.call(0.6, -0.85)], SCORCH, 0.0, 0.9, -0.95, 0.95)
+			var f0: Vector2 = P.call(0.15, 0.85)
+			var f1: Vector2 = P.call(-0.1, -0.8)
+			b.line(int(round(f0.x)), int(round(f0.y)), int(round(f1.x)), int(round(f1.y)), SCORCH_D)
+			light = P.call(0.55, -0.45)
+		1:
+			# a broken antenna mast: a truss with a dish fragment
+			var m0: Vector2 = P.call(-1.05, 0.0)
+			var m1: Vector2 = P.call(0.75, 0.0)
+			b.cap(m0.x, m0.y, m1.x, m1.y, maxf(1.0, r * 0.2), SCORCH)
+			for u in [-0.6, -0.1]:
+				var x0: Vector2 = P.call(u, -0.35)
+				var x1: Vector2 = P.call(u + 0.25, 0.35)
+				b.line(int(round(x0.x)), int(round(x0.y)), int(round(x1.x)), int(round(x1.y)), SCORCH_D)
+			ArtMission.lit_poly(b, c, r, dir, nrm, [P.call(0.55, 0.75), P.call(1.05, 0.45), P.call(1.05, -0.3), P.call(0.6, -0.65), P.call(0.8, 0.05)], SCORCH.lerp(Pal.CREAM, 0.25), 0.0, 0.8, 0.55, 1.05)
+			light = P.call(-0.85, 0.0)
+		_:
+			# a shattered solar panel on a stub of strut
+			var s0: Vector2 = P.call(-0.75, 0.0)
+			var s1: Vector2 = P.call(-1.15, 0.0)
+			b.cap(s0.x, s0.y, s1.x, s1.y, 1.0, SCORCH)
+			var cell := Pal.NAVY.lerp(Pal.BLUE, 0.4).lerp(SCORCH, 0.35)
+			ArtMission.lit_poly(b, c, r, dir, nrm, [P.call(0.85, 0.6), P.call(-0.8, 0.6), P.call(-0.8, -0.15), P.call(-0.25, -0.6), P.call(0.1, -0.25), P.call(0.85, -0.6)], cell, 0.0, 0.9, -0.8, 0.85)
+			for u in [-0.25, 0.3]:
+				var g0: Vector2 = P.call(u, 0.55)
+				var g1: Vector2 = P.call(u, -0.5)
+				b.line(int(round(g0.x)), int(round(g0.y)), int(round(g1.x)), int(round(g1.y)), cell.lerp(Pal.INK, 0.4))
+			light = P.call(0.6, 0.35)
+	# the dead running light: lit for one frame of the tumble
+	if b.solid(int(round(light.x)), int(round(light.y))):
+		b.pset(int(round(light.x)), int(round(light.y)), Pal.GLOW if frame == (v * 5) % 16 else SCORCH_D)
+	b.outline()
+	return b
