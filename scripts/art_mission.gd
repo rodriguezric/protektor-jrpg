@@ -14,6 +14,8 @@ static func _n3(x: float, y: float, z: float, s: float, seed: float) -> float:
 
 
 static func planet(key: String, d: int, frame: int) -> PixBuf:
+	if key == SIM_GLOBE:
+		return sim_globe(d, frame)
 	var b := PixBuf.new(d + 4, d + 4)
 	var r := d / 2.0
 	var c0 := Vector2(b.w / 2.0, b.h / 2.0)
@@ -700,6 +702,8 @@ static func nebula_colors(key: String) -> Array:
 
 static func space(w: int, h: int, key: String, nebula: bool = true) -> PixBuf:
 	## nebula = false: the same star dust on the nebula's darkest tone, flat.
+	if key == SIM_GLOBE:
+		return sim_grid(w, h)
 	var b := PixBuf.new(w, h)
 	var cols := nebula_colors(key)
 	if not nebula:
@@ -733,3 +737,80 @@ static func star(kind: int) -> PixBuf:
 		_:
 			b.ascii(["..X..", "..X..", "XXWXX", "..X..", "..X.."], {"X": Pal.SYNC.lerp(Pal.WHITE, 0.4), "W": Pal.WHITE})
 	return b
+
+
+# ------------------------------------------------------------ the sim pod --
+## Training drills run inside the Academy's sim pod: no planet, no space, a
+## machine drawing one. The planet is a turning wireframe globe and the
+## arena a dark polar grid, in neon line work (Mission sets planet_key to
+## SIM_GLOBE when Mission.training is on).
+
+const SIM_GLOBE := "sim_globe"
+const SIM_BG := Color("050b12")
+const SIM_GRID := Color("09161d")
+const SIM_RING := Color("0f2f38")
+const SIM_LINE := Color("5ff0e6")
+const SIM_LINE_BACK := Color("1d5a63")
+const SIM_RIM := Color("b8fff6")
+const SIM_FILL := Color("0b1e28")
+
+
+static func sim_globe(d: int, frame: int) -> PixBuf:
+	## A wireframe globe: latitude rings and meridians that turn with the
+	## frame (PLANET_FRAMES), the far side's lines dim through the near side,
+	## a bright rim.
+	var b := PixBuf.new(d + 4, d + 4)
+	var c := Vector2(b.w / 2.0, b.h / 2.0)
+	var r := d / 2.0
+	b.circ(c.x, c.y, r, SIM_FILL)
+	var rot := float(frame) / PLANET_FRAMES * TAU
+	var lats := [-0.55, 0.0, 0.55] if d < 40 else [-0.8, -0.55, -0.28, 0.0, 0.28, 0.55, 0.8]
+	var mers := 8 if d < 40 else 16
+	var steps := maxi(24, d * 3)
+	for pass_i in 2:
+		# pass 0: the far side (dim), pass 1: the near side (bright)
+		var front := pass_i == 1
+		for k in mers:
+			var lam := rot + k * TAU / mers
+			if (cos(lam) > 0.0) != front:
+				continue
+			for i in steps + 1:
+				var phi := -PI / 2.0 + PI * i / steps
+				b.pset(int(floor(c.x + r * cos(phi) * sin(lam))), int(floor(c.y + r * sin(phi))), SIM_LINE if front else SIM_LINE_BACK)
+		for lat in lats:
+			var w: float = r * sqrt(1.0 - lat * lat)
+			for i in steps + 1:
+				var a := PI * i / steps
+				# the near half of each ring runs across the front of the globe
+				var y: float = c.y + lat * r + (sin(a) * w * 0.18 if front else -sin(a) * w * 0.18)
+				b.pset(int(floor(c.x - cos(a) * w)), int(floor(y)), SIM_LINE if front else SIM_LINE_BACK)
+	for i in steps * 2:
+		var a := TAU * i / (steps * 2)
+		b.pset(int(floor(c.x + cos(a) * (r - 0.5))), int(floor(c.y + sin(a) * (r - 0.5))), SIM_RIM if sin(a) + cos(a) < 0.3 else SIM_LINE)
+	return b
+
+
+static func sim_grid(w: int, h: int) -> PixBuf:
+	## The sim pod's arena: near black, a faint square grid, and polar rings
+	## and spokes around the centre where the globe sits.
+	var b := PixBuf.new(w, h)
+	b.img.fill(SIM_BG)
+	var c := Vector2(w / 2.0, h / 2.0)
+	for x in range(int(c.x) % 11, w, 11):
+		for y in h:
+			b.pset(x, y, SIM_GRID)
+	for y in range(int(c.y) % 11, h, 11):
+		for x in w:
+			b.pset(x, y, SIM_GRID)
+	for k in 12:
+		var a := k * TAU / 12.0
+		var p0 := c + Vector2(cos(a), sin(a)) * 14.0
+		var p1 := c + Vector2(cos(a), sin(a)) * float(w)
+		b.line(int(p0.x), int(p0.y), int(p1.x), int(p1.y), SIM_RING.lerp(SIM_BG, 0.5))
+	for rr in [22.0, 44.0, 66.0, 88.0, 110.0]:
+		var n := int(rr * 7.0)
+		for i in n:
+			var a := TAU * i / n
+			b.pset(int(floor(c.x + cos(a) * rr)), int(floor(c.y + sin(a) * rr)), SIM_RING)
+	return b
+
