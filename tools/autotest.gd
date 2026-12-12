@@ -2057,7 +2057,7 @@ func _enemysheet(planet: String) -> void:
 			vp.add_child(base_l)
 		for c in 16:
 			var spr := Sprite2D.new()
-			spr.texture = Art.hazard(row.art, row.d, c % 5, c) if row.rock else Art.drone(row.art, row.d, c % 8, c / 8)
+			spr.texture = Art.hazard(row.art, row.d, c % 5, c) if row.rock else Art.drone(row.art, row.d, int(c * 22.5), c % 2)
 			spr.position = Vector2(LABEL_W + c * CELL + CELL / 2, y + CELL / 2)
 			vp.add_child(spr)
 	await RenderingServer.frame_post_draw

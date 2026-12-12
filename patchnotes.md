@@ -1,5 +1,30 @@
 # Patch Notes
 
+## 2026-12-11 23:07 EST — `bugfix_enemy_exact_facing` (v0.89.35)
+
+Enemies point their noses straight at the planet, to the degree, instead of snapping to the nearest of eight directions.
+
+- **All planets and the sim pod:** a ship coming in on a slant now faces exactly along its line to the planet and turns smoothly as it moves (weavers, orbiters, shifters). Before, it turned in 45° jumps.
+- Code: `Threat._look()` returns whole degrees (0..359) instead of an octant. `ArtMission.drone()` and `ArtEnemyTerra.drone()` take that heading, and the art is cached per degree. The spawn flare uses the same heading. `PK_TEST=enemysheet` now shows 16 headings 22.5° apart, and `tools/sheet.gd` was updated to match.
+
+## 2026-12-11 23:07 EST — `bugfix_terra_virex_enemy_detail` (v0.89.34)
+
+The Virex ships get more surface detail. Their sizes and hitboxes are unchanged.
+
+- **Picket:** green fleet stripes on the wing roots, a lit nose cap, a two-tone canopy, a spine seam and twin nozzles around the engine glow.
+- **Lancer:** armour seams across the hull, a green band around each engine pod, dark inner edges on the tines, a ram plate between them, a canopy glint and nozzles.
+- **Skimmer:** lit leading edges, dark elevons on the trailing edges and a canopy glint.
+- **Gun Platform:** a lit rim on the deck, struts out to the corners, vents behind the turret, a hatch, bands on the barrel and a muzzle brake.
+- Code: `scripts/art_enemy_terra.gd` (new `_px` / `_ln` helpers).
+
+## 2026-12-11 23:03 EST — `bugfix_terra_virex_plain_asteroids` (v0.89.33)
+
+Terra Virex goes back to plain asteroids; the Orbital Debris wreckage is gone.
+
+- **Terra Virex:** the threats you block are ordinary tumbling rocks again (the look from before the enemy rework). The Virex ships are unchanged.
+- Code: the terra_virex roster's `asteroid` / `asteroid_slow` entries now use art `"rock"`. `ArtMission.hazard()` draws that kind with `asteroid()`, the plain rock. The debris drawing (`ArtEnemyTerra.hazard`, SCORCH colours) was removed.
+- Checked: `PK_TEST=enemysheet PK_PLANET=terra_virex` and ten in-play frames of Terra Virex 1 show the plain rocks, with no script errors or `[roster]` warnings.
+
 ## 2026-12-11 21:02 EST — `bugfix_terra_virex_enemy_roster_integration` (v0.89.32)
 
 Terra Virex is the first planet with a full set of its own enemies: every threat on it, in all three levels and both boss fights, is now part of the Virex fleet.
