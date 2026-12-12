@@ -67,7 +67,7 @@
       "type": "spawn_enemy",
       "enemy_type": "asteroid",
       "spawn_side": "degrees",
-      "degrees": 105,
+      "degrees": 195,
       "id": "terra_virex_level_01_003",
       "time": 4.2
     },
@@ -75,7 +75,7 @@
       "type": "spawn_enemy",
       "enemy_type": "asteroid",
       "spawn_side": "degrees",
-      "degrees": 105,
+      "degrees": 285,
       "id": "terra_virex_level_01_004",
       "time": 6.4
     },
