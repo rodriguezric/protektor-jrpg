@@ -147,6 +147,11 @@ var spawn_flare := ""
 var tell_art := ""
 var ghost_on := ""
 var trail_color := ""
+## Roster options: bank_art (a sine weaver drawn banked into its turns:
+## "<bank_art>_p" turning to its left of the planet line, "_n" to its
+## right) and contrail (hex: a thin trail off its stern while it flies).
+var bank_art := ""
+var contrail := ""
 var deploy_sec := 0.0
 var deploy_vel := Vector2.ZERO
 var _deploy_t := 0.0
@@ -692,6 +697,10 @@ func _refresh_sprite() -> void:
 			var hz := charger_flash_hz if behavior_type == "charger" else tank_flash_hz
 			if tk > 0.6 or sin(Time.get_ticks_msec() / 1000.0 * TAU * hz) > -0.2:
 				k = tell_art
+		if bank_art != "" and behavior_type == "sine" and _sine_init:
+			var turn := cos(_sine_t) * _sine_sign
+			if absf(turn) > 0.35:
+				k = bank_art + ("_p" if turn > 0.0 else "_n")
 		if k == "spiral_drone" and _spiral_sign < 0:
 			# the sim rotor shows which way it turns
 			k = "spiral_drone_ccw"
@@ -766,6 +775,9 @@ func _visual_tick(delta: float) -> void:
 		elif behavior_type == "charger" and _charger_state == "charge":
 			_trail_t = 0.02
 			m.fx.particle(position, Vector2.ZERO, 0.2, Color(trail_color) if trail_color != "" else Pal.BLOOD, {"size": 3.0, "size_end": 1.0})
+		elif contrail != "" and _move_dir.length() > 0.1:
+			_trail_t = 0.035
+			m.fx.particle(position - _move_dir * d * 0.45, Vector2.ZERO, 0.32, Color(contrail), {"size": 1.0, "size_end": 0.5, "color2": Color(Color(contrail), 0.0)})
 		elif drone_type == "drone_fast":
 			_trail_t = 0.04
 			m.fx.particle(position - _move_dir * d * 0.4, Vector2.ZERO, 0.2, Pal.SYNC.lerp(Pal.SKY, 0.4), {"size": 2.0, "size_end": 0.5})

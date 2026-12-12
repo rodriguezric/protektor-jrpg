@@ -2008,7 +2008,8 @@ func _enemysheet(planet: String) -> void:
 	## One row per base enemy id: its planet name (or the base id) and, when
 	## a roster changes it, "<- base id"; then 16 cells: look octants 0-7 on
 	## frame 0, then 0-7 on frame 1 (hazards: their 16 tumble frames). An
-	## enemy with tell_art gets a second row showing its wind-up art.
+	## enemy with tell_art gets a row for its wind-up art, one with bank_art
+	## a row for each banked art.
 	const CELL := 30
 	const LABEL_W := 96
 	var key: String = Data.PLANET_INFO.get(planet, {}).get("tex", "green_planet")
@@ -2026,6 +2027,9 @@ func _enemysheet(planet: String) -> void:
 		rows.append({"name": str(cfg.get("name", kind)), "sub": ("<- " + kind) if rostered else "", "rostered": rostered, "art": art, "rock": rock, "d": d})
 		if str(cfg.get("tell_art", "")) != "":
 			rows.append({"name": "  (wind-up)", "sub": "", "rostered": rostered, "art": str(cfg.tell_art), "rock": rock, "d": d})
+		if str(cfg.get("bank_art", "")) != "":
+			rows.append({"name": "  (banking +)", "sub": "", "rostered": rostered, "art": str(cfg.bank_art) + "_p", "rock": rock, "d": d})
+			rows.append({"name": "  (banking -)", "sub": "", "rostered": rostered, "art": str(cfg.bank_art) + "_n", "rock": rock, "d": d})
 	var w := LABEL_W + CELL * 16
 	var h := 14 + CELL * rows.size()
 	var vp := SubViewport.new()

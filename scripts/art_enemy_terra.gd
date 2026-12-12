@@ -21,6 +21,8 @@ static func drone(kind: String, d: int, look: int, frame: int) -> PixBuf:
 	match kind:
 		"virex_lancer", "virex_lancer_tell":
 			_lancer(b, c, r, dir, nrm, P, f, kind.ends_with("_tell"))
+		"virex_skimmer", "virex_skimmer_bank_p", "virex_skimmer_bank_n":
+			_skimmer(b, c, r, dir, nrm, P, f, 1.0 if kind.ends_with("_p") else (-1.0 if kind.ends_with("_n") else 0.0))
 		_:
 			_picket(b, c, r, dir, nrm, P, f)
 	b.outline()
@@ -75,3 +77,25 @@ static func _lancer(b: PixBuf, c: Vector2, r: float, dir: Vector2, nrm: Vector2,
 			b.pset(int(round(tp2.x)), int(round(tp2.y)), Pal.LEMON.lerp(Pal.WHITE, 0.5))
 		else:
 			b.pset(int(round(g.x)), int(round(g.y)), Pal.GLOW.lerp(Pal.WHITE, 0.3 if f == 0 else 0.0))
+
+
+static func _skimmer(b: PixBuf, c: Vector2, r: float, dir: Vector2, nrm: Vector2, P: Callable, f: int, bank: float) -> void:
+	## Virex Skimmer: a wide chevron flying wing (no fuselage, unlike the
+	## Picket's needle) that weaves in. bank (+1 / -1 / 0) is the side it
+	## is turning toward: that wing dips (shorter, darker) and the other
+	## lifts (full span, lighter), so its next swing reads.
+	for sg in [-1.0, 1.0]:
+		var dip: bool = bank * sg > 0.0
+		var lift: bool = bank * sg < 0.0
+		var span := 1.12 - (0.4 if dip else 0.0)
+		var col := WING.lerp(Pal.INK, 0.25) if dip else (HULL if lift else HULL.lerp(WING, 0.5))
+		ArtMission.lit_poly(b, c, r, dir, nrm, [P.call(0.95, 0.0), P.call(-0.55, span * sg), P.call(-0.8, span * 0.9 * sg), P.call(-0.3, 0.0)], col, 0.5 * sg, 0.55, -0.8, 0.95)
+		# wingtip light, blinking tip to tip
+		var t: Vector2 = P.call(-0.62, span * 0.92 * sg)
+		b.pset(int(round(t.x)), int(round(t.y)), Pal.GLOW if (f == 0) == (sg > 0.0) else col.lerp(Pal.INK, 0.3))
+	# a short dark spine and the engine slot in the notch
+	var s0: Vector2 = P.call(0.6, 0.0)
+	var s1: Vector2 = P.call(-0.15, 0.0)
+	b.line(int(round(s0.x)), int(round(s0.y)), int(round(s1.x)), int(round(s1.y)), WING.lerp(Pal.INK, 0.35))
+	var g: Vector2 = P.call(-0.38, 0.0)
+	b.pset(int(round(g.x)), int(round(g.y)), Pal.GLOW.lerp(Pal.WHITE, 0.4 if f == 0 else 0.1))
