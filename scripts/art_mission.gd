@@ -578,6 +578,14 @@ static func asteroid(d: int, v: int, frame: int) -> PixBuf:
 	return b
 
 
+static func hazard(kind: String, d: int, v: int, frame: int) -> PixBuf:
+	## Planet hazards (the blockable threats a roster draws in place of the
+	## asteroid): one match arm per art kind; anything unknown is the rock.
+	match kind:
+		_:
+			return asteroid(d, v, frame)
+
+
 static func spawn_portal(d: int, frame: int) -> PixBuf:
 	var b := PixBuf.new(d, d)
 	var c := d / 2.0

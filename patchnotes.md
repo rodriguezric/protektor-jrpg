@@ -1,5 +1,14 @@
 # Patch Notes
 
+## 2026-12-11 19:42 EST — `bugfix_enemy_roster_per_planet` (v0.89.25)
+
+Groundwork for giving every planet its own enemies: each planet can now have its own version of every enemy, with its own look, name and tuning. Nothing looks or plays differently yet.
+
+- **Planet rosters:** a mission on a planet now looks up that planet's version of each enemy it spawns, along with the enemies bosses and mini-bosses send in. With no planet entry, the shared enemy is used exactly as before, so this patch changes nothing on screen. The new enemies arrive planet by planet in the next patches.
+- Code: new `data/enemy_rosters.json` (planet_type -> base enemy id -> overrides, plus `name` and `art`; empty for all seven planets). `Mission.enemy_rosters()` / `Mission.enemy_config(kind, planet)` merge a roster entry over `data/enemies.json`. `Mission._spawn()` uses it: `art` becomes `Threat.look`, `name` becomes the new `Threat.enemy_name`, and a tuned `move_speed` scales the level's per-event speeds by the same ratio, so the `build_levels.py` RAMP still applies. Boss and mini-boss adds go through `_spawn` and get the roster too; an event's own `look` (the Aegis bay ships) still wins. Hazards: `Art.hazard()` / `ArtMission.hazard()` draw a roster's hazard art for asteroids (falls back to the rock). Missions and `tools/build_levels.py` keep the base ids (documented in its header).
+- Dev: `PK_TEST=enemysheet PK_PLANET=<planet>|base|all` saves `enemies_<planet>.png` to PK_OUT: every enemy a planet's missions can spawn, through its roster, in all 8 look octants and both frames on the planet's nebula, labelled with the planet name and the base id it replaces.
+- Checked: a temporary Terra Virex roster entry changed only Terra Virex's art, name and speed (level 2 drone 123.2 -> 246.4 with a 2x roster speed); Glacien IX and the Training sim were unchanged; full `PK_TEST=levelcheck PK_LEVEL=all PK_SPEED=3` with the empty roster.
+
 ## 2026-12-11 15:28 EST — `bugfix_arrivals_off_door_center` (v0.89.24)
 
 Walking into the Pilot Commons after a mission, or into any room of the building, you arrive lined up with the middle of the door you came through.
