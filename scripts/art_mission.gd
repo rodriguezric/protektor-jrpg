@@ -158,6 +158,8 @@ static func drone(kind: String, d: int, look: int, frame: int) -> PixBuf:
 	var nrm := Vector2(-dir.y, dir.x)
 	var f := float(frame % 2)
 	var P := func(u: float, v: float) -> Vector2: return c + dir * (u * r) + nrm * (v * r)
+	if kind.begins_with("virex_"):
+		return ArtEnemyTerra.drone(kind, d, look, frame)
 	## bright pixels drawn after the lighting: the leading edge
 	var lead: Array = []
 	match kind:
@@ -292,6 +294,28 @@ static func drone(kind: String, d: int, look: int, frame: int) -> PixBuf:
 			lead = [[P.call(0.6, 0.0), P.call(1.05, 0.0)]]
 	_holo_finish(b, c, r, frame, lead)
 	return b
+
+
+static func lit_poly(b: PixBuf, c: Vector2, r: float, dir: Vector2, nrm: Vector2, pts: Array, cc: Color, v0: float, half_w: float, u0: float, u1: float) -> void:
+	## Fills a polygon shaded as a rounded body (the Aegis bay-ship lighting,
+	## for planet enemies): curved across nrm about centre v0 (half width
+	## half_w, in units of r), bevelled at its fore (u1) and aft (u0) ends
+	## along dir, in the four house bands.
+	var l3 := PixBuf.LIGHT.normalized()
+	var mn := Vector2(INF, INF)
+	var mx := Vector2(-INF, -INF)
+	for q in pts:
+		mn = mn.min(q)
+		mx = mx.max(q)
+	for py in range(maxi(0, floori(mn.y)), mini(b.h, ceili(mx.y) + 1)):
+		for px in range(maxi(0, floori(mn.x)), mini(b.w, ceili(mx.x) + 1)):
+			if PixBuf._inside(pts, px + 0.5, py + 0.5):
+				var o := Vector2(px + 0.5, py + 0.5) - c
+				var sv := clampf((o.dot(nrm) / r - v0) / half_w, -1.0, 1.0)
+				var su := o.dot(dir) / r
+				var bev := clampf((su - u1 + 0.3) / 0.3, 0.0, 1.0) - clampf((u0 + 0.3 - su) / 0.3, 0.0, 1.0)
+				var n3 := Vector3(nrm.x * sv * 0.8 + dir.x * bev * 0.5, nrm.y * sv * 0.8 + dir.y * bev * 0.5, 1.0).normalized()
+				b.img.set_pixel(px, py, Pal.band(cc, n3.dot(l3) * 1.25 - 0.05))
 
 
 static func _xi(p: Vector2) -> int:

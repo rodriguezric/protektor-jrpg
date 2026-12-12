@@ -1,6 +1,12 @@
 {
  "_about": "Per-planet enemy rosters. planet_type -> base enemy id (data/enemies.json) -> overrides. When a mission on that planet spawns the base id, the threat takes the base entry, then these fields on top: any enemies.json / Threat field (move_speed, max_hp, charger_tell_sec, sine_wave_speed, ...), plus 'name' (what it is called on this planet) and 'art' (the ArtMission kind it is drawn as: a drone art kind for drones, a hazard art kind for asteroids). A move_speed here scales the level's own per-event speeds by the same ratio, so the RAMP in tools/build_levels.py still applies. A planet with no entry for a base id uses the base. Missions and build_levels.py keep using base ids. Check a roster with PK_TEST=enemysheet PK_PLANET=<planet>.",
- "terra_virex": {},
+ "terra_virex": {
+  "drone_basic": {
+   "name": "Virex Picket",
+   "art": "virex_picket",
+   "spawn_flare": "9cf08c"
+  }
+ },
  "glacien_ix": {},
  "ignara_prime": {},
  "tempestris": {},
