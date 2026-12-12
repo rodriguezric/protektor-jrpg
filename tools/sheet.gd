@@ -111,7 +111,7 @@ func _init() -> void:
 			for kind in ["drone_basic", "drone_fast", "drone_tank", "charger_drone", "drone_shifter", "drone_sine", "circle_shooter_drone", "spiral_drone"]:
 				var sz: float = {"drone_basic": 22.0, "drone_fast": 22.0, "drone_tank": 40.0, "charger_drone": 30.0, "drone_shifter": 22.0, "drone_sine": 22.0, "circle_shooter_drone": 42.0, "spiral_drone": 26.0}[kind]
 				var dd := ArtMission.sprite_size(kind, sz)
-				for look in [0, 2, 5]:
+				for look in [0, 90, 225]:
 					var im := ArtMission.drone(kind, dd, look, 0).img
 					im.resize(im.get_width() * 2, im.get_height() * 2, Image.INTERPOLATE_NEAREST)
 					put(im)

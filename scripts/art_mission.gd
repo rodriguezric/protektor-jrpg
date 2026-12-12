@@ -145,7 +145,8 @@ const HOLO_ROCK_D := Color("7a5232")
 
 
 static func drone(kind: String, d: int, look: int, frame: int) -> PixBuf:
-	## look: 0..7 octant the drone noses toward (0 = right, 2 = down, ...).
+	## look: the heading the drone noses toward, in whole degrees (0 = right,
+	## 90 = down, ...), so it faces the planet exactly.
 	## The base kinds are the Academy sim pod's training holograms, and what
 	## a planet shows until its roster (data/enemy_rosters.json) has its own
 	## art: lit cyan sim solids with a scanline flicker and a bright leading
@@ -154,7 +155,7 @@ static func drone(kind: String, d: int, look: int, frame: int) -> PixBuf:
 	var b := PixBuf.new(d + pad * 2, d + pad * 2)
 	var c := Vector2(b.w / 2.0, b.h / 2.0)
 	var r := d / 2.0
-	var dir := Vector2.from_angle(look * TAU / 8.0)
+	var dir := Vector2.from_angle(deg_to_rad(look))
 	var nrm := Vector2(-dir.y, dir.x)
 	var f := float(frame % 2)
 	var P := func(u: float, v: float) -> Vector2: return c + dir * (u * r) + nrm * (v * r)
@@ -642,10 +643,11 @@ static func asteroid(d: int, v: int, frame: int) -> PixBuf:
 
 static func hazard(kind: String, d: int, v: int, frame: int) -> PixBuf:
 	## Blockable threats: one match arm per planet roster's hazard art kind;
-	## "asteroid" (and anything unknown) is the sim pod's boulder.
-	if kind.begins_with("virex_"):
-		return ArtEnemyTerra.hazard(kind, d, v, frame)
+	## "rock" is the plain asteroid, "asteroid" (and anything unknown) the
+	## sim pod's boulder.
 	match kind:
+		"rock":
+			return asteroid(d, v, frame)
 		_:
 			return sim_boulder(d, v, frame)
 

@@ -207,7 +207,7 @@ func _ready() -> void:
 	sync_pos()
 	if spawn_flare != "" and not is_asteroid and deploy_sec <= 0.0:
 		# a roster enemy lighting its engines as it arrives
-		var back := -Vector2.from_angle(_look() * TAU / 8.0)
+		var back := -Vector2.from_angle(deg_to_rad(_look()))
 		m.fx.burst(position + back * d * 0.45, 6, [Color(spawn_flare), Pal.WHITE], Vector2(12, 40), Vector2(0.1, 0.25), {"dir": back.angle(), "spread": 0.5})
 
 
@@ -685,7 +685,8 @@ func _look() -> int:
 	var v := target() - lp
 	if not is_asteroid and drone_type == "drone_fast" and _move_dir.length() > 0.1:
 		v = _move_dir
-	return posmod(int(round(v.angle() / (TAU / 8.0))), 8)
+	# to the degree: the art is drawn (and cached) per whole degree
+	return posmod(int(round(rad_to_deg(v.angle()))), 360)
 
 
 func _refresh_sprite() -> void:
