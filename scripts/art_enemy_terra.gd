@@ -19,6 +19,8 @@ static func drone(kind: String, d: int, look: int, frame: int) -> PixBuf:
 	var f := frame % 2
 	var P := func(u: float, v: float) -> Vector2: return c + dir * (u * r) + nrm * (v * r)
 	match kind:
+		"virex_lancer", "virex_lancer_tell":
+			_lancer(b, c, r, dir, nrm, P, f, kind.ends_with("_tell"))
 		_:
 			_picket(b, c, r, dir, nrm, P, f)
 	b.outline()
@@ -43,3 +45,33 @@ static func _picket(b: PixBuf, c: Vector2, r: float, dir: Vector2, nrm: Vector2,
 		var t: Vector2 = P.call(-0.68, 0.92 * sg)
 		var on: bool = (f == 0) == (sg < 0.0)
 		b.pset(int(round(t.x)), int(round(t.y)), Pal.GLOW if on else WING.lerp(Pal.INK, 0.3))
+
+
+static func _lancer(b: PixBuf, c: Vector2, r: float, dir: Vector2, nrm: Vector2, P: Callable, f: int, tell: bool) -> void:
+	## Virex Lancer: a ram ship, a forked prow of two tines on a squat hull
+	## with two heavy engine pods. Winding up (tell, virex_lancer_tell) the
+	## tines glow white-hot and the engines flare green before it charges.
+	for sg in [-1.0, 1.0]:
+		# engine pod
+		ArtMission.lit_poly(b, c, r, dir, nrm, [P.call(-0.2, 0.42 * sg), P.call(-1.0, 0.42 * sg), P.call(-1.0, 0.86 * sg), P.call(-0.35, 0.8 * sg)], WING, 0.64 * sg, 0.24, -1.0, -0.2)
+		# a tine of the forked prow
+		var tine := HULL.lerp(Pal.EMBER, 0.85) if tell else HULL
+		ArtMission.lit_poly(b, c, r, dir, nrm, [P.call(0.3, 0.12 * sg), P.call(1.2, 0.3 * sg), P.call(1.1, 0.48 * sg), P.call(0.3, 0.46 * sg)], tine, 0.32 * sg, 0.2, 0.3, 1.2)
+	# the hull
+	ArtMission.lit_poly(b, c, r, dir, nrm, [P.call(0.45, 0.42), P.call(-0.75, 0.52), P.call(-0.92, 0.3), P.call(-0.92, -0.3), P.call(-0.75, -0.52), P.call(0.45, -0.42)], HULL, 0.0, 0.5, -0.92, 0.45)
+	var ck: Vector2 = P.call(0.1, 0.0)
+	b.rect(ck.x - 0.5, ck.y - 0.5, 1.5, 1.5, Pal.NAVY.lerp(Pal.FROST, 0.3))
+	for sg in [-1.0, 1.0]:
+		var g: Vector2 = P.call(-1.08, 0.64 * sg)
+		if tell:
+			# engines flared: a long green plume
+			b.rect(g.x - 1, g.y - 1, 2.5, 2.5, Pal.GLOW.lerp(Pal.WHITE, 0.3))
+			var pl: Vector2 = P.call(-1.38, 0.64 * sg)
+			b.pset(int(round(pl.x)), int(round(pl.y)), Pal.GLOW)
+			# white-hot tine tips
+			var tp: Vector2 = P.call(1.08, 0.36 * sg)
+			b.pset(int(round(tp.x)), int(round(tp.y)), Pal.WHITE)
+			var tp2: Vector2 = P.call(0.9, 0.34 * sg)
+			b.pset(int(round(tp2.x)), int(round(tp2.y)), Pal.LEMON.lerp(Pal.WHITE, 0.5))
+		else:
+			b.pset(int(round(g.x)), int(round(g.y)), Pal.GLOW.lerp(Pal.WHITE, 0.3 if f == 0 else 0.0))

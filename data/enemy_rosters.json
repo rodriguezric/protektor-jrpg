@@ -5,6 +5,13 @@
    "name": "Virex Picket",
    "art": "virex_picket",
    "spawn_flare": "9cf08c"
+  },
+  "charger_drone": {
+   "name": "Virex Lancer",
+   "art": "virex_lancer",
+   "tell_art": "virex_lancer_tell",
+   "ghost_on": "charge",
+   "trail_color": "9cf08c"
   }
  },
  "glacien_ix": {},

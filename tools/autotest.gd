@@ -2007,13 +2007,27 @@ func _levelcheck() -> void:
 func _enemysheet(planet: String) -> void:
 	## One row per base enemy id: its planet name (or the base id) and, when
 	## a roster changes it, "<- base id"; then 16 cells: look octants 0-7 on
-	## frame 0, then 0-7 on frame 1 (hazards: their 16 tumble frames).
+	## frame 0, then 0-7 on frame 1 (hazards: their 16 tumble frames). An
+	## enemy with tell_art gets a second row showing its wind-up art.
 	const CELL := 30
 	const LABEL_W := 96
 	var key: String = Data.PLANET_INFO.get(planet, {}).get("tex", "green_planet")
-	var kinds: Array = Mission.enemy_configs().keys()
+	var rows := []
+	var tuned := 0
+	for kind in Mission.enemy_configs().keys():
+		var cfg := Mission.enemy_config(kind, "" if planet == "base" else planet)
+		var rostered: bool = planet != "base" and Mission.enemy_rosters().get(planet, {}).has(kind)
+		tuned += int(rostered)
+		var rock := bool(cfg.get("is_asteroid", false))
+		var art := str(cfg.get("art", "asteroid" if rock else ("spiral_drone" if str(cfg.get("behavior_type", "")) == "spiral" else str(cfg.get("drone_type", kind)))))
+		if art == "spiral_drone" and int(cfg.get("spiral_turn_direction", 1)) < 0:
+			art = "spiral_drone_ccw"
+		var d := ArtMission.sprite_size("asteroid" if rock else art, float(cfg.get("size", 22.0)))
+		rows.append({"name": str(cfg.get("name", kind)), "sub": ("<- " + kind) if rostered else "", "rostered": rostered, "art": art, "rock": rock, "d": d})
+		if str(cfg.get("tell_art", "")) != "":
+			rows.append({"name": "  (wind-up)", "sub": "", "rostered": rostered, "art": str(cfg.tell_art), "rock": rock, "d": d})
 	var w := LABEL_W + CELL * 16
-	var h := 14 + CELL * kinds.size()
+	var h := 14 + CELL * rows.size()
 	var vp := SubViewport.new()
 	vp.size = Vector2i(w, h)
 	vp.transparent_bg = false
@@ -2025,28 +2039,19 @@ func _enemysheet(planet: String) -> void:
 	var title := Art.shadow_label("%s  (%s)" % [planet.to_upper(), "data/enemies.json" if planet == "base" else "roster + base"], Pal.LEMON)
 	title.position = Vector2(4, 1)
 	vp.add_child(title)
-	var tuned := 0
-	for i in kinds.size():
-		var kind: String = kinds[i]
-		var cfg := Mission.enemy_config(kind, "" if planet == "base" else planet)
-		var rostered: bool = planet != "base" and Mission.enemy_rosters().get(planet, {}).has(kind)
-		tuned += int(rostered)
+	for i in rows.size():
+		var row: Dictionary = rows[i]
 		var y := 14 + i * CELL
-		var name_l := Art.shadow_label(str(cfg.get("name", kind)), Pal.WHITE if rostered else Pal.STONE)
+		var name_l := Art.shadow_label(row.name, Pal.WHITE if row.rostered else Pal.STONE)
 		name_l.position = Vector2(4, y + 4)
 		vp.add_child(name_l)
-		if rostered:
-			var base_l := Art.shadow_label("<- " + kind, Pal.SYNC)
+		if row.sub != "":
+			var base_l := Art.shadow_label(row.sub, Pal.SYNC)
 			base_l.position = Vector2(4, y + 15)
 			vp.add_child(base_l)
-		var rock := bool(cfg.get("is_asteroid", false))
-		var art := str(cfg.get("art", "asteroid" if rock else ("spiral_drone" if str(cfg.get("behavior_type", "")) == "spiral" else str(cfg.get("drone_type", kind)))))
-		if art == "spiral_drone" and int(cfg.get("spiral_turn_direction", 1)) < 0:
-			art = "spiral_drone_ccw"
-		var d := ArtMission.sprite_size("asteroid" if rock else art, float(cfg.get("size", 22.0)))
 		for c in 16:
 			var spr := Sprite2D.new()
-			spr.texture = Art.hazard(art, d, 0, c) if rock else Art.drone(art, d, c % 8, c / 8)
+			spr.texture = Art.hazard(row.art, row.d, 0, c) if row.rock else Art.drone(row.art, row.d, c % 8, c / 8)
 			spr.position = Vector2(LABEL_W + c * CELL + CELL / 2, y + CELL / 2)
 			vp.add_child(spr)
 	await RenderingServer.frame_post_draw
@@ -2055,7 +2060,7 @@ func _enemysheet(planet: String) -> void:
 	img.resize(w * 3, h * 3, Image.INTERPOLATE_NEAREST)
 	var path := "%s/enemies_%s.png" % [out, planet]
 	img.save_png(path)
-	print("[enemysheet] %s: %d kinds, %d from the roster -> %s" % [planet, kinds.size(), tuned, path])
+	print("[enemysheet] %s: %d kinds, %d from the roster -> %s" % [planet, Mission.enemy_configs().size(), tuned, path])
 	vp.queue_free()
 
 

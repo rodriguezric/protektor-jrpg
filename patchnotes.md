@@ -1,5 +1,13 @@
 # Patch Notes
 
+## 2026-12-11 20:45 EST — `bugfix_virex_lancer_enemy` (v0.89.28)
+
+On Terra Virex the charger is now the Virex Lancer, a ram ship whose wind-up you can read from the ship itself.
+
+- **Virex Lancer:** a squat gunmetal hull with a forked prow of two tines and two heavy engine pods. As it winds up to charge, its tines glow orange-hot and its engines flare into green plumes, pulsing, then holding for the last moment. It shakes as before, but the old red flash over the whole sprite is gone. It charges trailing green after-images. Timings are unchanged (0.7 s wind-up, 0.5 s hold).
+- Code: `data/enemy_rosters.json` terra_virex.charger_drone -> Virex Lancer. `ArtEnemyTerra._lancer()` (art kinds `virex_lancer` and `virex_lancer_tell`). New roster options in `threat.gd`: `tell_art` (the art shown, pulsing, while a charger or tank winds up, replacing the colour flash; the shake stays), `ghost_on` ("always" or "charge": after-images like the Aegis bay ships) and `trail_color` (charge trail and after-image colour). New `Threat._tell_k()`. `PK_TEST=enemysheet` adds a wind-up row for any enemy with `tell_art`.
+- Checked: enemysheet (normal and wind-up rows) and a Lancer approaching, winding up and charging in `terra_virex_level_02`.
+
 ## 2026-12-11 20:42 EST — `bugfix_virex_picket_enemy` (v0.89.27)
 
 Terra Virex gets its first enemy of its own: the Virex Picket replaces the basic drone there.

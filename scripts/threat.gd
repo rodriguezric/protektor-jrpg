@@ -139,6 +139,14 @@ var look := ""
 var enemy_name := ""
 ## Roster option: an engine flare of this colour (hex) as it arrives.
 var spawn_flare := ""
+## Roster options for planet enemies whose warning is drawn in the art:
+## tell_art is the art kind shown (pulsing) while a charger or tank winds
+## up, in place of the colour flash (the shake stays); ghost_on leaves
+## after-images ("always", or "charge" while a charger charges); trail_color
+## (hex) colours the charge trail and the after-images.
+var tell_art := ""
+var ghost_on := ""
+var trail_color := ""
 var deploy_sec := 0.0
 var deploy_vel := Vector2.ZERO
 var _deploy_t := 0.0
@@ -227,7 +235,7 @@ func tick(delta: float) -> void:
 		_refresh_sprite()
 		sync_pos()
 		return
-	if look == "aegis_drone":
+	if look == "aegis_drone" or ghost_on == "always" or (ghost_on == "charge" and behavior_type == "charger" and _charger_state == "charge"):
 		_ghost_t -= sd
 		if _ghost_t <= 0.0:
 			_ghost_t = GHOST_EVERY
@@ -678,10 +686,25 @@ func _refresh_sprite() -> void:
 		spr.texture = Art.hazard(vis_kind, d, _rock_v, posmod(int(_anim * _rock_spin), 16))
 	else:
 		var k := vis_kind
+		var tk := _tell_k()
+		if tell_art != "" and tk >= 0.0:
+			# the wind-up drawn in the art: pulsing, then held for the end
+			var hz := charger_flash_hz if behavior_type == "charger" else tank_flash_hz
+			if tk > 0.6 or sin(Time.get_ticks_msec() / 1000.0 * TAU * hz) > -0.2:
+				k = tell_art
 		if k == "spiral_drone" and _spiral_sign < 0:
 			# the sim rotor shows which way it turns
 			k = "spiral_drone_ccw"
 		spr.texture = Art.drone(k, d, _look(), int(_anim * 5.0) % 2)
+
+
+func _tell_k() -> float:
+	## How far through its wind-up a charger or tank is (0..1), -1 if not.
+	if behavior_type == "charger" and _charger_state == "tell":
+		return 1.0 - _charger_left / maxf(charger_tell_sec, 0.001)
+	if not is_asteroid and drone_type == "drone_tank" and behavior_type == "" and _tank_state == "tell":
+		return 1.0 - _tank_left / maxf(tank_tell_sec, 0.001)
+	return -1.0
 
 
 func _visual_tick(delta: float) -> void:
@@ -695,14 +718,14 @@ func _visual_tick(delta: float) -> void:
 			spr.modulate = Color(0.75, 0.75, 0.8)
 		elif _charger_state == "tell":
 			var k := 1.0 - _charger_left / maxf(charger_tell_sec, 0.001)
-			flash = lerpf(0.35, 1.0, k) * (sin(t * TAU * charger_flash_hz) * 0.5 + 0.5)
+			flash = lerpf(0.35, 1.0, k) * (sin(t * TAU * charger_flash_hz) * 0.5 + 0.5) if tell_art == "" else 0.0
 			fcol = Pal.BLOOD
 			_jitter = Vector2(randf_range(-1, 1), randf_range(-1, 1)) * (charger_shake_amplitude / 4.0)
 		else:
 			spr.modulate = Color.WHITE
 	if not is_asteroid and drone_type == "drone_tank" and behavior_type == "" and _tank_state == "tell":
 		var k := 1.0 - _tank_left / maxf(tank_tell_sec, 0.001)
-		flash = lerpf(0.35, 1.0, k) * (sin(t * TAU * tank_flash_hz) * 0.5 + 0.5)
+		flash = lerpf(0.35, 1.0, k) * (sin(t * TAU * tank_flash_hz) * 0.5 + 0.5) if tell_art == "" else 0.0
 		fcol = Pal.WHITE
 	if retaliate:
 		# retaliators wear a hot pink cast, and glow red while winding up
@@ -742,7 +765,7 @@ func _visual_tick(delta: float) -> void:
 			m.fx.particle(position, Vector2.ZERO, 0.4 * spiral_trail_intensity, Pal.SYNC.lerp(Pal.SKY, 0.5), {"color2": Color(Pal.SKY, 0.0)})
 		elif behavior_type == "charger" and _charger_state == "charge":
 			_trail_t = 0.02
-			m.fx.particle(position, Vector2.ZERO, 0.2, Pal.BLOOD, {"size": 3.0, "size_end": 1.0})
+			m.fx.particle(position, Vector2.ZERO, 0.2, Color(trail_color) if trail_color != "" else Pal.BLOOD, {"size": 3.0, "size_end": 1.0})
 		elif drone_type == "drone_fast":
 			_trail_t = 0.04
 			m.fx.particle(position - _move_dir * d * 0.4, Vector2.ZERO, 0.2, Pal.SYNC.lerp(Pal.SKY, 0.4), {"size": 2.0, "size_end": 0.5})
@@ -758,7 +781,7 @@ func _leave_ghost() -> void:
 	var g := Sprite2D.new()
 	g.texture = spr.texture
 	g.position = position
-	g.modulate = Color(Pal.GLOW.lerp(Pal.FROST, 0.5), 0.45)
+	g.modulate = Color((Color(trail_color) if trail_color != "" else Pal.GLOW).lerp(Pal.FROST, 0.5), 0.45)
 	get_parent().add_child(g)
 	get_parent().move_child(g, get_index())
 	var tw := g.create_tween()
