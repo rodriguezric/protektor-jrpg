@@ -2041,6 +2041,12 @@ func on_threat_died(th: Threat, was_blocked: bool) -> void:
 	if was_blocked:
 		col = Pal.SYNC
 	_shatter(th.pixel_image(), p, col)
+	if not th.break_colors.is_empty():
+		# a roster enemy's own break-up sparks (Threat.break_colors)
+		var bc := []
+		for h in th.break_colors:
+			bc.append(Color(str(h)))
+		fx.burst(p, 10, bc, Vector2(30, 90), Vector2(0.15, 0.4))
 	fx.circle(p, th.d * 0.6, 1, 0.14, Pal.WHITE)
 	fx.ring(p, 2, th.d + 4, 0.3, col, 1.0, 1.0)
 	var collided := not was_blocked and th.lp.distance_to(CENTER) <= PLAYER_RADIUS + th.hit_radius() + 1.0

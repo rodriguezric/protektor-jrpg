@@ -154,6 +154,8 @@ var bank_art := ""
 var contrail := ""
 ## Roster option: art shown for a moment after a circle shooter fires.
 var recoil_art := ""
+## Roster option: extra spark colours (hex) burst out when it breaks up.
+var break_colors: Array = []
 ## Whether this circle-shooter hold ends in a shot: rolled when the hold
 ## starts (-1 = not rolled), so a wind-up drawn in the art is never a feint.
 var _cs_fire := -1
@@ -780,7 +782,8 @@ func _visual_tick(delta: float) -> void:
 		if is_asteroid:
 			_trail_t = 0.03
 			var back := -(target() - lp).normalized()
-			var cols := [Pal.EMBER, Pal.ROSE.lerp(Pal.VOID, 0.3), Pal.SYNC]
+			# a roster hazard trails its own colour (trail_color) with slate dust
+			var cols := [Pal.EMBER, Pal.ROSE.lerp(Pal.VOID, 0.3), Pal.SYNC] if trail_color == "" else [Color(trail_color), Color(trail_color), Pal.SLATE]
 			m.fx.particle(position + back * d * 0.35 + Vector2(randf_range(-1, 1), randf_range(-1, 1)), back * randf_range(8, 20), randf_range(0.18, 0.35), cols[randi() % 3], {"size": 2.0, "size_end": 0.5})
 		elif behavior_type == "spiral":
 			_trail_t = 0.06

@@ -643,6 +643,8 @@ static func asteroid(d: int, v: int, frame: int) -> PixBuf:
 static func hazard(kind: String, d: int, v: int, frame: int) -> PixBuf:
 	## Blockable threats: one match arm per planet roster's hazard art kind;
 	## "asteroid" (and anything unknown) is the sim pod's boulder.
+	if kind.begins_with("virex_"):
+		return ArtEnemyTerra.hazard(kind, d, v, frame)
 	match kind:
 		_:
 			return sim_boulder(d, v, frame)

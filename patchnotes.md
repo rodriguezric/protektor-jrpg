@@ -1,5 +1,13 @@
 # Patch Notes
 
+## 2026-12-11 20:53 EST — `bugfix_virex_orbital_debris_hazard` (v0.89.31)
+
+On Terra Virex the asteroids are now Orbital Debris: scorched wreckage tumbling in from old battles.
+
+- **Orbital Debris:** one of three pieces, each tumbling in on an ember trail: a bent hull plate with a fold across it, a broken antenna mast with a dish fragment, or a shattered solar panel on a stub of strut. Each has a dead running light that flickers green once per tumble. The metal is scorched warm brown, so the things you block never look like the cool gunmetal Virex ships you shoot. When it breaks on your shield it bursts into its own pieces plus a spray of orange sparks. It blocks and hits exactly like the asteroids did.
+- Code: `data/enemy_rosters.json` terra_virex.asteroid and .asteroid_slow -> Orbital Debris (`art: virex_debris`, `trail_color`, `break_colors`). New `ArtEnemyTerra.hazard()`; `ArtMission.hazard()` sends it every `virex_*` kind. `threat.gd`: a hazard with `trail_color` trails that colour with slate dust; new roster option `break_colors` (hex list), burst by `Mission.on_threat_died()`. `PK_TEST=enemysheet` hazard rows cycle through the variants (column % 5).
+- Checked: enemysheet (all three pieces, next to the Picket for colour) and debris in play in `terra_virex_level_01`.
+
 ## 2026-12-11 20:49 EST — `bugfix_virex_gun_platform_enemy` (v0.89.30)
 
 On Terra Virex the ring turret is now the Virex Gun Platform. Its muzzle charges green before every shot it takes.

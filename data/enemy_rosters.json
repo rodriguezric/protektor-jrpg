@@ -24,6 +24,26 @@
    "art": "virex_gun_platform",
    "tell_art": "virex_gun_platform_charge",
    "recoil_art": "virex_gun_platform_recoil"
+  },
+  "asteroid": {
+   "name": "Orbital Debris",
+   "art": "virex_debris",
+   "trail_color": "f0a050",
+   "break_colors": [
+    "f0a050",
+    "e6e1d3",
+    "8c95a8"
+   ]
+  },
+  "asteroid_slow": {
+   "name": "Orbital Debris",
+   "art": "virex_debris",
+   "trail_color": "f0a050",
+   "break_colors": [
+    "f0a050",
+    "e6e1d3",
+    "8c95a8"
+   ]
   }
  },
  "glacien_ix": {},
