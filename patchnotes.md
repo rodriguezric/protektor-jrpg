@@ -1,5 +1,13 @@
 # Patch Notes
 
+## 2026-12-12 07:50 EST — `bugfix_orientation_optional_training` (v0.89.37)
+
+Orientation keeps its promise: you can try the sim pods before your badge is issued, and you can just as easily skip them.
+
+- **Orientation Hall:** after the room empties, the instructor says the sim pods are open until issuance: calibration drills, no link, only the machine. You choose **Run a calibration drill** or **Proceed to issuance**. Training opens the usual module select. Run as many drills as you like (they're in the new neon sim look), and clears pay credits as they always do. When you step back out, the hall is quiet, a door unlocks ahead, and the badge ceremony begins. Proceeding goes straight to the badge, exactly as before.
+- Code: new `StoryAcademy.pre_badge_training()`, called at the end of `orientation()` before `badge()`. It reuses `Main.training()` and restores the hall's `low_sync_hum` music afterwards. `Game.vars.pretrained` is set when a drill is cleared there, so later scenes can mention it. A clear saves as usual; a reload replays orientation.
+- Checked with a temporary autotest that drove orientation both ways. Train: the choice, the module select, a Blocking I drill cleared by the bot (+20 credits, `training.block` = 1, `pretrained` = true), back out to the hall, then the badge. Skip: straight to the badge with nothing changed. No script errors.
+
 ## 2026-12-12 07:44 EST — `bugfix_training_sim_neon_look` (v0.89.36)
 
 Training drills look like what they are: a machine in the Academy's sim pod, drawn in neon lines, not a real planet in space.

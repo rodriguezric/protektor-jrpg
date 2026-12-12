@@ -124,8 +124,35 @@ func orientation() -> void:
 	m.shake(1.0, 1.2)
 	Sfx.play("heavy_door", 0.6, -10.0)
 	await s.say("", "Somewhere beneath the floor... something is waiting.")
+	await pre_badge_training()
 	await m.fade_out(1.0)
 	await badge()
+
+
+func pre_badge_training() -> void:
+	## Optional calibration drills before the badge, as orientation promised
+	## ('Participation is optional'). No neural link yet: the sim pods only.
+	## Clears pay credits and save as usual (a reload replays orientation).
+	## Game.vars.pretrained is set if any drill was cleared here.
+	var m = s.m
+	await s.say("instructor", ["One more thing. The sim pods are open until issuance.", "Calibration drills. No link, no Protektor. Only the machine.", "Optional."])
+	var c := await s.ask("Run a calibration drill before the badge?", ["Run a calibration drill", "Proceed to issuance"], "system")
+	if c != 0:
+		await s.say("~", "Later. Maybe.")
+		return
+	var before: Dictionary = Game.story.get("training", {}).duplicate()
+	await m.training()
+	Sfx.music("low_sync_hum", 1.0)
+	var after: Dictionary = Game.story.get("training", {})
+	var cleared := false
+	for k in after:
+		if int(after[k]) > int(before.get(k, 0)):
+			cleared = true
+	if cleared:
+		Game.vars.pretrained = true
+		await s.say("", ["You step out of the pod. Your hands are still buzzing.", "The hall is quiet now. Somewhere ahead, a door unlocks."])
+	else:
+		await s.say("", ["You step out of the pod. The hall is quiet now.", "Somewhere ahead, a door unlocks."])
 
 
 # ---------------------------------------------------------- 1.2 the badge --
