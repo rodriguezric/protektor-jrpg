@@ -1,5 +1,14 @@
 # Patch Notes
 
+## 2026-12-12 07:44 EST — `bugfix_training_sim_neon_look` (v0.89.36)
+
+Training drills look like what they are: a machine in the Academy's sim pod, drawn in neon lines, not a real planet in space.
+
+- **Sim pod drills:** the nebula and stars are replaced by a dark polar grid with a radar sweep and a rolling scan line. The planet is a turning wireframe globe, in the arena and in the HUD's planet box. Your shots are neon cyan, enemy shots neon magenta, the cannon is hologram cyan and wrecked targets break up in pink instead of fire. When a drill starts, the grid draws in top to bottom behind a scan line, and a blinking SIM tag sits in the arena's corner for the whole drill.
+- Gameplay is unchanged: the same hitboxes, warning timings and warning colours, and rocks stay amber against the cyan drones. Real missions, arcade runs and bosses look the same as before.
+- Code: `Mission._load()` sets `planet_key` to `ArtMission.SIM_GLOBE` when `training` is on. New `ArtMission.sim_globe()` (wireframe planet) and `sim_grid()` (arena background), reached through `planet()` and `space()`, plus the SIM_* colours. In `mission.gd`: StarLayer draws the sweep and scan line instead of stars, ShotLayer and PlayerCore use the sim colours, `on_threat_died()` uses a pink ring, `_sim_banner()` adds the boot-up wipe, and the new `_add_sim_tag()` adds the tag.
+- Checked: `PK_TEST=mission PK_LEVEL=training_combo_3` with the bot on, and a 12 s clip with the bot off (drones, tank and boulders all readable on the grid). `terra_virex_level_02` is unchanged. No script errors.
+
 ## 2026-12-11 23:07 EST — `bugfix_enemy_exact_facing` (v0.89.35)
 
 Enemies point their noses straight at the planet, to the degree, instead of snapping to the nearest of eight directions.

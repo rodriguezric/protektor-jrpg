@@ -286,6 +286,9 @@ func _load() -> void:
 	planet_type = str(data.get("planet_type", level_id.split("_level_")[0]))
 	level_index = int(data.get("level_index", 1))
 	planet_key = str(header.get("planet_texture", Data.PLANET_INFO.get(planet_type, {}).get("tex", "green_planet")))
+	if training:
+		# the sim pod draws a wireframe globe on a grid, not a planet in space
+		planet_key = ArtMission.SIM_GLOBE
 	for e in data.get("events", []):
 		if typeof(e) != TYPE_DICTIONARY:
 			continue
@@ -350,7 +353,7 @@ func _build() -> void:
 	# ./run_mission ... --no-nebula: plain dark space, to compare the look
 	var nebula := not Build.dev_args().has("--no-nebula")
 	space.texture = Art.space(176, 176, planet_key, nebula)
-	space.modulate.a = NEBULA_ALPHA
+	space.modulate.a = 1.0 if training else NEBULA_ALPHA
 	view.add_child(space)
 	stars = StarLayer.new()
 	stars.m = self
@@ -787,6 +790,24 @@ func _intro() -> void:
 
 
 func _sim_banner() -> void:
+	# the pod boots: the grid draws in top to bottom behind a scan line
+	var cover := ColorRect.new()
+	cover.color = Pal.INK
+	cover.size = ARENA.size
+	overlay.add_child(cover)
+	var scan := ColorRect.new()
+	scan.color = ArtMission.SIM_RIM
+	scan.size = Vector2(ARENA.size.x, 1)
+	overlay.add_child(scan)
+	Sfx.play("beep", 1.4, -12.0)
+	var bt := create_tween().set_parallel(true)
+	bt.tween_property(cover, "position:y", ARENA.size.y, 0.55)
+	bt.tween_property(cover, "size:y", 0.0, 0.55)
+	bt.tween_property(scan, "position:y", ARENA.size.y, 0.55)
+	await bt.finished
+	cover.queue_free()
+	scan.queue_free()
+	_add_sim_tag()
 	var t := Art.shadow_label("SIMULATION", Pal.SYNC, 2)
 	t.position = Vector2(88 - Art.text_width(t.text, 2) / 2.0, 60)
 	overlay.add_child(t)
@@ -801,6 +822,16 @@ func _sim_banner() -> void:
 	await tw.finished
 	t.queue_free()
 	sub_l.queue_free()
+
+
+func _add_sim_tag() -> void:
+	## A blinking SIM tag in the arena's top-right corner for the whole drill.
+	var tag := Art.label("SIM", ArtMission.SIM_LINE)
+	tag.position = Vector2(ARENA.size.x - Art.text_width("SIM") - 4, 1)
+	overlay.add_child(tag)
+	var tw := tag.create_tween().set_loops()
+	tw.tween_property(tag, "modulate:a", 0.35, 0.8)
+	tw.tween_property(tag, "modulate:a", 1.0, 0.8)
 
 
 func _arena_flash(c: Color, t: float, a: float = 0.9) -> void:
@@ -2043,6 +2074,9 @@ func _block_fx(p: Vector2, is_shot: bool) -> void:
 func on_threat_died(th: Threat, was_blocked: bool) -> void:
 	var p := th.position
 	var col := th.color.lerp(Pal.EMBER, 0.4)
+	if training:
+		# sim targets break up in neon, not fire
+		col = Pal.PINK.lerp(Pal.WHITE, 0.25)
 	if was_blocked:
 		col = Pal.SYNC
 	_shatter(th.pixel_image(), p, col)
@@ -3196,6 +3230,17 @@ class StarLayer extends Node2D:
 		for k in 4:
 			var d := Vector2.from_angle(k * PI / 2.0)
 			draw_line((c + d * 70).round(), (c + d * 76).round(), Color(Pal.TEAL, 0.35), 1.0)
+		if m.training:
+			# the sim pod: no stars, a radar sweep round the globe and a
+			# scanline rolling down the screen
+			var sa := t * 0.9
+			for k in 6:
+				var d := Vector2.from_angle(sa - k * 0.05)
+				draw_line((c + d * 12.0).round(), (c + d * 130.0).round(), Color(ArtMission.SIM_LINE, 0.16 - k * 0.025), 1.0)
+			var sy := roundf(fmod(t * 34.0, 196.0)) - 10.0
+			draw_line(Vector2(0, sy), Vector2(176, sy), Color(ArtMission.SIM_LINE, 0.07), 1.0)
+			draw_line(Vector2(0, sy - 1), Vector2(176, sy - 1), Color(ArtMission.SIM_LINE, 0.03), 1.0)
+			return
 		for s in pts:
 			var p: Vector2 = (s.p + sway * s.z).round()
 			var a: float = 0.4 + 0.6 * (0.5 + 0.5 * sin(t * 2.0 + s.ph))
@@ -3227,10 +3272,12 @@ class ShotLayer extends Node2D:
 						draw_rect(Rect2(q.round(), Vector2.ONE), col)
 						draw_rect(Rect2((q - b.dir).round(), Vector2.ONE), Color(Pal.SYNC, 0.45))
 				_:
+					# the sim pod draws your shots as neon (cyan on its grid)
+					var bc: Color = ArtMission.SIM_LINE if m.training else Pal.LEMON
 					for i in b.trail.size():
 						var q: Vector2 = (b.trail[i] * K).round()
-						draw_line(q, p, Color(Pal.LEMON, 0.5 - i * 0.15), 3.0 - i)
-					draw_rect(Rect2(p - Vector2(1, 1), Vector2(3, 3)), Pal.LEMON)
+						draw_line(q, p, Color(bc, 0.5 - i * 0.15), 3.0 - i)
+					draw_rect(Rect2(p - Vector2(1, 1), Vector2(3, 3)), bc)
 					draw_rect(Rect2(p, Vector2(1, 1)), Pal.WHITE)
 		if not m.beam.is_empty():
 			_draw_beam(K)
@@ -3249,6 +3296,9 @@ class ShotLayer extends Node2D:
 				continue
 			var p: Vector2 = (s.lp * K).round()
 			var col: Color = Pal.EMBER if s.kind == "tank" else (Pal.BLOOD.lerp(Pal.PINK, 0.3) if s.kind == "boss" else Pal.VOID)
+			if m.training and s.kind != "tank":
+				# sim shots: neon magenta on the grid
+				col = Pal.PINK
 			if Access.colour_assist():
 				# bright yellow on a dark rim: stands out from space and from
 				# your own cyan shots whatever colours you see
@@ -3440,7 +3490,7 @@ class PlayerCore extends Node2D:
 			var steps := int(r1 - r0) + 1
 			for i in steps:
 				var p: Vector2 = f * (r0 + i)
-				draw_rect(Rect2((p + n).round(), Vector2.ONE), Pal.STEEL)
-				draw_rect(Rect2((p - n).round(), Vector2.ONE), Pal.SLATE)
+				draw_rect(Rect2((p + n).round(), Vector2.ONE), ArtMission.HOLO if m.training else Pal.STEEL)
+				draw_rect(Rect2((p - n).round(), Vector2.ONE), ArtMission.HOLO_D if m.training else Pal.SLATE)
 				draw_rect(Rect2(p.round(), Vector2.ONE), Pal.SYNC.lerp(Pal.WHITE, 0.3))
 			draw_rect(Rect2((f * r1).round() - Vector2(1, 1), Vector2(2, 2)), Pal.WHITE)
