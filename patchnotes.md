@@ -1,5 +1,14 @@
 # Patch Notes
 
+## 2026-12-12 11:56 EST — `feature_academy_sim_training` (v0.90.0)
+
+Academy Sim Training: drills now look like the Academy's machine, and you can try them before your badge.
+
+- **Sim pod look:** every training drill runs on a dark neon grid with a radar sweep and a scan line, around a wireframe globe, with a boot-up wipe and a blinking SIM tag. Your shots are cyan, and your cannon is a hologram. Enemies are neon outlines only: drones are magenta, boulders orange, and enemy shots are outlined rings. Nothing blends into the grid. Real missions, arcade runs and bosses look the same as before.
+- **Train before the badge:** in the Orientation Hall the instructor offers the sim pods before issuance. Run as many calibration drills as you like (clears still pay credits and save), or proceed straight to the badge as before.
+- Rolls up `bugfix_training_sim_neon_look` (v0.89.36), `bugfix_orientation_optional_training` (v0.89.37) and `bugfix_training_neon_outline_enemies` (v0.89.38).
+- Checked on master: `training_block_1` and `training_combo_3` (sim look, outlined enemies), a levelcheck of `terra_virex_level_02` (WIN, 0 hits) and a runboss of `aegis_relay` (PASS, normal space). No script errors. The orientation pre-badge path was checked both ways in v0.89.37 and is unchanged since.
+
 ## 2026-12-12 08:45 EST — `bugfix_training_neon_outline_enemies` (v0.89.38)
 
 Training targets are neon outlines: magenta drones and orange boulders that stand out on the sim grid.
