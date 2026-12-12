@@ -700,7 +700,8 @@ func _refresh_sprite() -> void:
 	spr.modulate.a = 1.0
 	if is_asteroid:
 		# vis_kind is "asteroid" or a planet roster's hazard art
-		spr.texture = Art.hazard(vis_kind, d, _rock_v, posmod(int(_anim * _rock_spin), 16))
+		# a training drill draws its targets as neon outlines (ArtMission.NEON)
+		spr.texture = Art.hazard((ArtMission.NEON if m.training else "") + vis_kind, d, _rock_v, posmod(int(_anim * _rock_spin), 16))
 	else:
 		var k := vis_kind
 		var tk := _tell_k()
@@ -718,7 +719,7 @@ func _refresh_sprite() -> void:
 		if k == "spiral_drone" and _spiral_sign < 0:
 			# the sim rotor shows which way it turns
 			k = "spiral_drone_ccw"
-		spr.texture = Art.drone(k, d, _look(), int(_anim * 5.0) % 2)
+		spr.texture = Art.drone((ArtMission.NEON if m.training else "") + k, d, _look(), int(_anim * 5.0) % 2)
 
 
 func _tell_k() -> float:

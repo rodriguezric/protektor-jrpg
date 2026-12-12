@@ -3291,6 +3291,9 @@ class ShotLayer extends Node2D:
 		for e in m.seeders:
 			_draw_seeder(e, K)
 		for s in m.shots:
+			if m.training:
+				_draw_sim_shot(s, K)
+				continue
 			if str(s.get("style", "")) != "":
 				_draw_styled(s, K)
 				continue
@@ -3338,6 +3341,21 @@ class ShotLayer extends Node2D:
 			var at: Vector2 = (Vector2(e.to) * K).round()
 			draw_arc(at, 2.0 + 3.0 * (1.0 - h), 0.0, TAU, 12, Color(col, 0.5 + 0.5 * h), 1.0)
 			draw_rect(Rect2(at - Vector2(1, 1), Vector2(3, 3)), col.lerp(Pal.WHITE, h))
+
+	func _draw_sim_shot(s: Dictionary, K: float) -> void:
+		## A training drill's enemy shot: a neon ring, never a solid dot, like
+		## the drill's outlined targets (magenta; a tank's shot orange). Its
+		## trail is fading rings.
+		var p: Vector2 = (s.lp * K).round()
+		var col: Color = ArtMission.NEON_ROCK if s.kind == "tank" else ArtMission.NEON_DRONE
+		if Access.colour_assist():
+			col = Pal.LEMON
+		var r: float = maxf(2.0, s.r * K + 0.5)
+		for i in s.trail.size():
+			var q: Vector2 = (s.trail[i] * K).round()
+			draw_arc(q, maxf(1.0, r - 1.0 - i * 0.5), 0.0, TAU, 12, Color(col, 0.35 - i * 0.08), 1.0, false)
+		draw_arc(p, r, 0.0, TAU, 16, col, 1.0, false)
+		draw_rect(Rect2(p, Vector2.ONE), Color(col.lerp(Color.WHITE, 0.6), 0.9))
 
 	func _draw_styled(s: Dictionary, K: float) -> void:
 		## The Terra Virex shot styles (Mission.SHOT_STYLES). Colour assist
