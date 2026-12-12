@@ -1,5 +1,13 @@
 # Patch Notes
 
+## 2026-12-12 08:45 EST — `bugfix_training_neon_outline_enemies` (v0.89.38)
+
+Training targets are neon outlines: magenta drones and orange boulders that stand out on the sim grid.
+
+- **Sim pod drills:** every drone is drawn as a thin neon-magenta outline of its shape, with its bright leading edge still lit, so you can see which way it's heading. Boulders are orange outlines. Every shot an enemy fires is an outlined ring too (magenta, or orange for a tank's shot), with a trail of fading rings. Nothing on the enemy side blends into the cyan grid any more. Shapes, hitboxes, warnings and timings are unchanged. Planets that don't have their own enemies yet still show the solid holograms in real missions.
+- Code: art kinds prefixed `neon:` (`ArtMission.NEON`) in `ArtMission.drone()` and `hazard()` go through the new `neon_outline()` (silhouette edge in NEON_DRONE / NEON_ROCK, HOLO_EDGE pixels lit). `Threat._refresh_sprite()` asks for them when `m.training` is on. New `ShotLayer._draw_sim_shot()` draws every enemy shot in a drill as a ring (colour assist keeps its yellow).
+- Checked: 12 s and 22 s `training_combo_3` clips with the bot off (drones, a tank, circle shooters and their shots, and boulders all readable) and `glacien_ix_level_02` unchanged. No script errors.
+
 ## 2026-12-12 07:50 EST — `bugfix_orientation_optional_training` (v0.89.37)
 
 Orientation keeps its promise: you can try the sim pods before your badge is issued, and you can just as easily skip them.

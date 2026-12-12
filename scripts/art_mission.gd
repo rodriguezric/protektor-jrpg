@@ -147,6 +147,9 @@ const HOLO_ROCK_D := Color("7a5232")
 
 
 static func drone(kind: String, d: int, look: int, frame: int) -> PixBuf:
+	if kind.begins_with(NEON):
+		# the sim pod's drill drones: a neon outline only (Mission.training)
+		return neon_outline(drone(kind.trim_prefix(NEON), d, look, frame), NEON_DRONE)
 	## look: the heading the drone noses toward, in whole degrees (0 = right,
 	## 90 = down, ...), so it faces the planet exactly.
 	## The base kinds are the Academy sim pod's training holograms, and what
@@ -644,6 +647,8 @@ static func asteroid(d: int, v: int, frame: int) -> PixBuf:
 
 
 static func hazard(kind: String, d: int, v: int, frame: int) -> PixBuf:
+	if kind.begins_with(NEON):
+		return neon_outline(hazard(kind.trim_prefix(NEON), d, v, frame), NEON_ROCK)
 	## Blockable threats: one match arm per planet roster's hazard art kind;
 	## "rock" is the plain asteroid, "asteroid" (and anything unknown) the
 	## sim pod's boulder.
@@ -812,5 +817,39 @@ static func sim_grid(w: int, h: int) -> PixBuf:
 		for i in n:
 			var a := TAU * i / n
 			b.pset(int(floor(c.x + cos(a) * rr)), int(floor(c.y + sin(a) * rr)), SIM_RING)
+	return b
+
+
+## Training drills draw their targets as neon outlines on the sim grid:
+## magenta drones (clear of the grid's cyan) and orange boulders. Threat
+## asks for "neon:<kind>" when its mission is a drill.
+const NEON := "neon:"
+const NEON_DRONE := Color("ff4fd8")
+const NEON_ROCK := Color("ff9a2e")
+
+
+static func neon_outline(src: PixBuf, col: Color) -> PixBuf:
+	## Keeps only the silhouette's edge, in col, plus the bright leading-edge
+	## pixels (HOLO_EDGE) lit near white; the body is left empty.
+	var b := PixBuf.new(src.w, src.h)
+	var im := src.img
+	var lead := col.lerp(Color.WHITE, 0.6)
+	for y in src.h:
+		for x in src.w:
+			var p := im.get_pixel(x, y)
+			if p.a <= 0.5:
+				continue
+			var edge := false
+			for dv in [Vector2i(0, 1), Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, -1)]:
+				var nx: int = x + dv.x
+				var ny: int = y + dv.y
+				if nx < 0 or ny < 0 or nx >= src.w or ny >= src.h or im.get_pixel(nx, ny).a <= 0.5:
+					edge = true
+					break
+			var is_lead := absf(p.r - HOLO_EDGE.r) + absf(p.g - HOLO_EDGE.g) + absf(p.b - HOLO_EDGE.b) < 0.12
+			if is_lead:
+				b.img.set_pixel(x, y, lead)
+			elif edge:
+				b.img.set_pixel(x, y, col)
 	return b
 
