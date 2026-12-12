@@ -135,6 +135,8 @@ var vis_kind := "drone_basic"
 ## (far back, inside the hull) and grows and brightens as it drifts out
 ## along deploy_vel, untouchable and not yet advancing.
 var look := ""
+## What this planet calls it (its roster entry's name), "" for a base enemy.
+var enemy_name := ""
 var deploy_sec := 0.0
 var deploy_vel := Vector2.ZERO
 var _deploy_t := 0.0
@@ -666,7 +668,8 @@ func _refresh_sprite() -> void:
 	spr.scale = Vector2.ONE
 	spr.modulate.a = 1.0
 	if is_asteroid:
-		spr.texture = Art.asteroid(d, _rock_v, posmod(int(_anim * _rock_spin), 16))
+		# vis_kind is "asteroid" or a planet roster's hazard art
+		spr.texture = Art.hazard(vis_kind, d, _rock_v, posmod(int(_anim * _rock_spin), 16))
 	else:
 		spr.texture = Art.drone(vis_kind, d, _look(), int(_anim * 5.0) % 2)
 

@@ -308,6 +308,29 @@ static func enemy_configs() -> Dictionary:
 	return d
 
 
+static func enemy_rosters() -> Dictionary:
+	## data/enemy_rosters.json: planet_type -> base enemy id -> overrides
+	## (any enemies.json field, plus name and art).
+	if Engine.has_meta("pk_rosters"):
+		return Engine.get_meta("pk_rosters")
+	var f := FileAccess.open("res://data/enemy_rosters.json", FileAccess.READ)
+	var d = JSON.parse_string(f.get_as_text()) if f else {}
+	if typeof(d) != TYPE_DICTIONARY:
+		d = {}
+	Engine.set_meta("pk_rosters", d)
+	return d
+
+
+static func enemy_config(kind: String, planet: String) -> Dictionary:
+	## The base enemies.json entry for `kind` with `planet`'s roster entry on
+	## top. A planet without an entry for it gets the base unchanged.
+	var cfg: Dictionary = enemy_configs().get(kind, {}).duplicate()
+	var over = enemy_rosters().get(planet, {})
+	if typeof(over) == TYPE_DICTIONARY and typeof(over.get(kind)) == TYPE_DICTIONARY:
+		cfg.merge(over[kind], true)
+	return cfg
+
+
 # ----------------------------------------------------------------- build ---
 
 func _build() -> void:
@@ -1445,16 +1468,28 @@ func _spawn(e: Dictionary) -> void:
 	var th := Threat.new()
 	th.m = self
 	var kind := str(e.get("enemy_type", "")).strip_edges()
-	var cfg: Dictionary = enemy_configs().get(kind, {})
+	# this planet's version of it (data/enemy_rosters.json)
+	var cfg := enemy_config(kind, planet_type)
 	for k in cfg:
 		if k == "color":
 			var c: Array = cfg[k]
 			th.color = Color(c[0], c[1], c[2], c[3])
+		elif k == "art":
+			th.look = str(cfg[k])
+		elif k == "name":
+			th.enemy_name = str(cfg[k])
 		elif k in th:
 			th.set(k, cfg[k])
 	for k in ["move_speed", "sine_lateral_strength", "sine_wave_speed", "size", "max_hp", "hold_dist", "hold_sec", "release_at", "lunge_mult"]:
 		if e.has(k):
 			th.set(k, float(e[k]))
+	if e.has("move_speed"):
+		# level speeds are written against the base (build_levels.py RAMP);
+		# a roster that tunes the speed scales them by the same ratio
+		var base_speed := float(enemy_configs().get(kind, {}).get("move_speed", 0.0))
+		var tuned := float(cfg.get("move_speed", base_speed))
+		if base_speed > 0.0 and tuned != base_speed:
+			th.move_speed *= tuned / base_speed
 	for k in ["hold_style", "wake_on", "look"]:
 		if e.has(k):
 			th.set(k, str(e[k]))

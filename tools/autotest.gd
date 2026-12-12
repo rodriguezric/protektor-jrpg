@@ -2004,6 +2004,59 @@ func _levelcheck() -> void:
 		print(r)
 
 
+func _enemysheet(planet: String) -> void:
+	## One row per base enemy id: its planet name (or the base id) and, when
+	## a roster changes it, "<- base id"; then 16 cells: look octants 0-7 on
+	## frame 0, then 0-7 on frame 1 (hazards: their 16 tumble frames).
+	const CELL := 30
+	const LABEL_W := 96
+	var key: String = Data.PLANET_INFO.get(planet, {}).get("tex", "green_planet")
+	var kinds: Array = Mission.enemy_configs().keys()
+	var w := LABEL_W + CELL * 16
+	var h := 14 + CELL * kinds.size()
+	var vp := SubViewport.new()
+	vp.size = Vector2i(w, h)
+	vp.transparent_bg = false
+	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	add_child(vp)
+	var bg := TextureRect.new()
+	bg.texture = Art.space(w, h, key)
+	vp.add_child(bg)
+	var title := Art.shadow_label("%s  (%s)" % [planet.to_upper(), "data/enemies.json" if planet == "base" else "roster + base"], Pal.LEMON)
+	title.position = Vector2(4, 1)
+	vp.add_child(title)
+	var tuned := 0
+	for i in kinds.size():
+		var kind: String = kinds[i]
+		var cfg := Mission.enemy_config(kind, "" if planet == "base" else planet)
+		var rostered: bool = planet != "base" and Mission.enemy_rosters().get(planet, {}).has(kind)
+		tuned += int(rostered)
+		var y := 14 + i * CELL
+		var name_l := Art.shadow_label(str(cfg.get("name", kind)), Pal.WHITE if rostered else Pal.STONE)
+		name_l.position = Vector2(4, y + 4)
+		vp.add_child(name_l)
+		if rostered:
+			var base_l := Art.shadow_label("<- " + kind, Pal.SYNC)
+			base_l.position = Vector2(4, y + 15)
+			vp.add_child(base_l)
+		var rock := bool(cfg.get("is_asteroid", false))
+		var art := str(cfg.get("art", "asteroid" if rock else ("spiral_drone" if str(cfg.get("behavior_type", "")) == "spiral" else str(cfg.get("drone_type", kind)))))
+		var d := ArtMission.sprite_size("asteroid" if rock else art, float(cfg.get("size", 22.0)))
+		for c in 16:
+			var spr := Sprite2D.new()
+			spr.texture = Art.hazard(art, d, 0, c) if rock else Art.drone(art, d, c % 8, c / 8)
+			spr.position = Vector2(LABEL_W + c * CELL + CELL / 2, y + CELL / 2)
+			vp.add_child(spr)
+	await RenderingServer.frame_post_draw
+	await RenderingServer.frame_post_draw
+	var img := vp.get_texture().get_image()
+	img.resize(w * 3, h * 3, Image.INTERPOLATE_NEAREST)
+	var path := "%s/enemies_%s.png" % [out, planet]
+	img.save_png(path)
+	print("[enemysheet] %s: %d kinds, %d from the roster -> %s" % [planet, kinds.size(), tuned, path])
+	vp.queue_free()
+
+
 func _run(scenario: String) -> void:
 	print("autotest ", scenario, " -> ", out)
 	if scenario == "trailer":
@@ -2491,6 +2544,16 @@ func _run(scenario: String) -> void:
 			get_tree().quit()
 		"levelcheck":
 			await _levelcheck()
+			get_tree().quit()
+		"enemysheet":
+			# every enemy a planet's missions can spawn, through its roster
+			# (data/enemy_rosters.json), in all 8 look octants x 2 frames on
+			# the planet's nebula: PK_PLANET=<planet_type> | base | all
+			# (default all). Saves enemies_<planet>.png (3x) to PK_OUT.
+			var want := OS.get_environment("PK_PLANET")
+			var planets: Array = ["base"] + Data.PLANET_INFO.keys() if want in ["", "all"] else [want]
+			for p in planets:
+				await _enemysheet(str(p))
 			get_tree().quit()
 		"storypoint":
 			# ./run_story's story points, played hands-off: PK_STORY=<id>

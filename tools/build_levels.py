@@ -16,6 +16,12 @@ beatable with the standard kit; L1 ~90 s, L2 ~120 s (ends on a mini-boss),
 L3 ~150 s (ends on the planet boss); check with tools/level_report.py and the
 levelcheck autotest.
 
+Enemies: levels always name the shared base ids from data/enemies.json
+(drone_basic, charger_drone, asteroid, ...). Each planet's look and tuning
+for them lives in data/enemy_rosters.json and is applied when the mission
+spawns them; the move_speed written here is scaled by the roster's speed
+ratio, so RAMP still applies on top.
+
 Angles are compass degrees: 0 top, 90 right, 180 bottom, 270 left.
 
 Flow: build() compacts the clock so the arena is never quiet for long. Any

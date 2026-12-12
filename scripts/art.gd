@@ -70,6 +70,13 @@ func asteroid(d: int, v: int, frame: int) -> Texture2D:
 	return _cached("rock:%d:%d:%d" % [d, v, frame], func(): return ArtMission.asteroid(d, v, frame))
 
 
+func hazard(kind: String, d: int, v: int, frame: int) -> Texture2D:
+	## A blockable hazard: the base asteroid, or a planet roster's hazard art.
+	if kind == "asteroid":
+		return asteroid(d, v, frame)
+	return _cached("hazard:%s:%d:%d:%d" % [kind, d, v, frame], func(): return ArtMission.hazard(kind, d, v, frame))
+
+
 func boss(id: String, art: Dictionary, col: Color, d: int, look: int, frame: int, open: bool) -> Texture2D:
 	return _cached("boss:%s:%d:%d:%d:%d" % [id, d, look, frame, int(open)], func(): return ArtMission.boss(art, col, d, look, frame, open))
 
