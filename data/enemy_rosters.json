@@ -18,6 +18,12 @@
    "art": "virex_skimmer",
    "bank_art": "virex_skimmer_bank",
    "contrail": "9cf08c"
+  },
+  "circle_shooter_drone": {
+   "name": "Virex Gun Platform",
+   "art": "virex_gun_platform",
+   "tell_art": "virex_gun_platform_charge",
+   "recoil_art": "virex_gun_platform_recoil"
   }
  },
  "glacien_ix": {},
