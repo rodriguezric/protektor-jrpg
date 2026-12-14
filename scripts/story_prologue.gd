@@ -684,8 +684,6 @@ func trigger(id: String) -> void:
 			s.emote("mother", "heart", 0.8)
 			await s.say("", "You search the crowd for your parents. The stadium glare flattens every face into the same pale blur.")
 			await m.flash(Pal.WHITE, 0.8, 0.9)
-			s.hide("mother")
-			s.hide("father")
 		1:
 			Game.vars.parade_focus = "protektors"
 			await s.pan(Vector2i(22, 5), 0.9)
