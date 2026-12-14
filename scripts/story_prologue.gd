@@ -592,10 +592,30 @@ func _night() -> void:
 	await s.say("you", "What if I forget?", "sad")
 	s.emote("mother", "heart", 1.6)
 	await s.say("mother", "Then we'll remind you.", "smile")
+	await _scarf_gift()
 	await m.fade_out(1.6)
 	Sfx.stop_music(1.0)
 	await _departure()
 	await parade()
+
+
+func _scarf_gift() -> void:
+	## Mother's scarf: the one thing from home that goes to the Academy. You
+	## don't see it on you until the parade (Game.player_spec puts it on every
+	## outfit but the prologue's home clothes).
+	Game.story.scarf = true
+	await s.say("", "She takes something soft from her cardigan pocket and lays it on the quilt. A red scarf, folded small.")
+	Sfx.play("chime", 0.9, -10.0)
+	s.emote("sleeper", "!", 0.8)
+	await s.say("mother", ["I unpicked my old red sweater for the wool. The one you used to fall asleep on.", "Tomorrow they give you a uniform. This is from us."], "soft")
+	var r := await s.ask("What do you say?", ["Will they let me keep it?", "It's warm."])
+	if r == 0:
+		await s.say("you", "Will they let me keep it?", "worried")
+		await s.say("mother", "Wear it before anyone thinks to ask. People rarely take what you're already wearing.", "smile")
+	else:
+		await s.say("you", "It's warm.", "smile")
+		await s.say("mother", "It's supposed to be. I counted every stitch so you'd have something that wasn't counted for you.", "soft")
+	await s.say("mother", "When you forget, this is us, reminding you.", "gentle")
 
 
 # ---------------------------------------------------------------- parade ---
@@ -610,6 +630,7 @@ func parade() -> void:
 	s.w.set_tint(Color(1.05, 1.02, 0.95), 1.6)
 	s.w.show_area_name()
 	await s.say("", ["They line you up with the others.", "New uniforms. Too clean. Too big. The fabric smells sealed, like it came from a machine and not a person."])
+	await s.say("", "Except the red scarf wrapped twice at your collar. Your mother's. It smells like home.")
 	await s.scenes.barrier()
 	await s.say("~", "Take your place in the line.")
 	s.set_phase("parade")

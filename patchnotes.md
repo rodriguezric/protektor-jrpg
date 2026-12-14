@@ -1,5 +1,15 @@
 # Patch Notes
 
+## 2026-12-14 15:57 EST — `feature_mothers_scarf` (v0.91.0)
+
+Mother's scarf: your pilot finally looks like no one else on the plaza.
+
+- **The gift:** the night before the parade, after "Then we'll remind you," your mother lays a red scarf on your quilt. She knitted it from the wool of her old red sweater, the one you used to fall asleep on. Ask whether they'll let you keep it, or tell her it's warm, and she answers in her own way.
+- **First worn at the parade:** you leave Block 7 at dawn in your home clothes. At Helion Plaza it's on: "Except the red scarf wrapped twice at your collar. Your mother's. It smells like home." Talk to your mother at the barrier and she's glad you wore it.
+- **Never taken off:** from then on the scarf is part of every outfit (the parade uniform, the Academy jacket, and home clothes in later chapters) for all four looks. It's in dialog portraits and the pilot status screen too, so the face you talk as is the face you walk as. Facing down, its tail hangs down your chest. From behind, two tails hang down your back. From the side, they stream out behind you and flap with every step. No recruit, crowd member or neighbour wears one, so you can always pick yourself out of a crowd.
+- Code: `ArtPeople` draws `spec.scarf` (`spec.scarfc` to recolour it) in the new `_scarf()`, between the body and the head. `Game.player_spec()` adds it to every outfit except the prologue's home clothes and puts an `s` on the spec id so cached textures stay apart. In the prologue, the default outfit (dialog portraits) now follows the current map's outfit. New `StoryPrologue._scarf_gift()` (sets `Game.story.scarf`). There's a new line in `parade.mother` (tools/build_npc_talk.py), and a new `PK_TEST=scarf` scenario that renders the outfits and plays the night into the parade.
+- Checked with `PK_TEST=scarf`: no scarf at home or at dawn, a scarf at the parade and at the Academy for all four looks, the scarf on the parade portrait, and the scene runs from bedtime to the lineup. No script errors.
+
 ## 2026-12-12 11:56 EST — `feature_academy_sim_training` (v0.90.0)
 
 Academy Sim Training: drills now look like the Academy's machine, and you can try them before your badge.

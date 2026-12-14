@@ -4001,6 +4001,45 @@ func _run(scenario: String) -> void:
 				await wait(0.3)
 				await shot("nd_%03d" % i)
 			get_tree().quit()
+		"scarf":
+			# Mother's scarf: given at bedtime, first worn at the parade. A
+			# sheet of the player's spec through the story (home clothes,
+			# parade, academy), then the night scene played into the parade.
+			Game.new_game()
+			Game.player_name = "Ari"
+			Game.chapter = "prologue"
+			var sheet := Image.create_empty(4 * 3 * 34, 3 * 34, false, Image.FORMAT_RGBA8)
+			sheet.fill(Color("3a3548"))
+			var row := 0
+			for st in [["prologue", "home"], ["prologue", "parade"], ["hub", "academy"]]:
+				Game.chapter = st[0]
+				for lk in Data.LOOKS.size():
+					Game.look = lk
+					var sp: Dictionary = Game.player_spec(st[1])
+					for d in 3:
+						var img: Image = ArtPeople.render(sp, [0, 2, 1][d], 0).img
+						sheet.blend_rect(img, Rect2i(Vector2i.ZERO, img.get_size()), Vector2i((lk * 3 + d) * 34 + 1, row * 34 + 1))
+				print("[scarf] %s/%s scarf=%s id=%s" % [st[0], st[1], Game.player_spec(st[1]).get("scarf", false), Game.player_spec(st[1]).id])
+				row += 1
+			sheet.resize(sheet.get_width() * 3, sheet.get_height() * 3, Image.INTERPOLATE_NEAREST)
+			sheet.save_png(out + "/scarf_sheet.png")
+			Game.look = 0
+			Game.chapter = "prologue"
+			main.fade_rect.color.a = 0.0
+			main.load_map(Maps.home_up(), Vector2i(2, 4), 0)
+			await wait(0.3)
+			var go := func() -> void:
+				await main.story.prologue._night()
+			go.call()
+			for i in 140:
+				await wait(1.0)
+				await shot("scarf_%03d" % i)
+				var w = main.world
+				if w and w.marker and w.marker.visible and not w.busy and w.def.id == "parade":
+					print("[scarf] parade portrait scarf=%s" % Game.player_spec().get("scarf", false))
+					break
+			print("[scarf] story.scarf=%s" % Game.story.get("scarf", false))
+			get_tree().quit()
 		"academy":
 			Game.new_game()
 			Game.player_name = "Ari"
