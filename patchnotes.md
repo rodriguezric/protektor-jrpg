@@ -1,5 +1,12 @@
 # Patch Notes
 
+## 2026-12-14 16:14 EST — `bugfix_parade_parents_vanish` (v0.91.1)
+
+Your parents stay in the parade crowd.
+
+- **Look for parents:** at the parade, choosing to look for your parents no longer makes them vanish after the glare flash. Your mother and father stay in the crowd for the rest of the parade, all the way through boarding.
+- Code: removed the `s.hide("mother")` / `s.hide("father")` calls after the flash in `StoryPrologue.trigger("lineup")`.
+
 ## 2026-12-14 15:57 EST — `feature_mothers_scarf` (v0.91.0)
 
 Mother's scarf: your pilot finally looks like no one else on the plaza.
