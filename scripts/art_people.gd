@@ -10,6 +10,7 @@ class_name ArtPeople
 ## Action poses (side view, from the Sword Stories battle rig): ready, windup,
 ## strike, follow, with the item in spec.held ("paddle:red" / "paddle:blue")
 ## in the near hand at the pose's angle, the way a sword is held there.
+## spec.scarf: the protagonist's red scarf (spec.scarfc to recolour it).
 
 const W := 32
 const H := 32
@@ -184,6 +185,9 @@ static func render(s: Dictionary, dir: int, frame: int, mood: String = "", pose:
 			b.circ(lx, ly + 0.7, 1.2, skin)
 			b.circ(rx, ry + 0.7, 1.2, skin)
 
+	if s.get("scarf", false) and pose != "lie":
+		_scarf(b, s, frame, tx, ty, side, back)
+
 	# --- head --------------------------------------------------------------
 	b.scale_about(Vector2(hx, hy), HEAD_K)
 	b.ball(hx, hy, 6.4, 5.8, skin)
@@ -241,6 +245,35 @@ static func render(s: Dictionary, dir: int, frame: int, mood: String = "", pose:
 	if pose == "lie":
 		b.img.rotate_90(COUNTERCLOCKWISE)
 	return b
+
+
+## How far the scarf's tails lift (-) or dip (+) on each walk frame.
+const SCARF_FLAP := [0.0, -1.0, 0.0, 1.0, -0.5]
+
+
+static func _scarf(b: PixBuf, s: Dictionary, frame: int, tx: float, ty: float, side: bool, back: bool) -> void:
+	## The scarf your mother gave you the night before the parade: a thick
+	## wrap at the collar, below the big chibi head, with its tails down your
+	## chest (front), down your back (back) or streaming out behind you and
+	## flapping with the stride (side). Nobody else wears one.
+	var c: Color = s.get("scarfc", Pal.RED)
+	var d := Pal.shade(c)
+	var f: float = SCARF_FLAP[clampi(frame, 0, SCARF_FLAP.size() - 1)]
+	if side:
+		b.cap(tx - 2.5, ty - 2.6, tx - 8.0, ty - 1.5 + f, 1.0, d)
+		b.cap(tx - 2.5, ty - 2.2, tx - 6.5, ty + 0.5 - f * 0.5, 0.9, c)
+		b.ball(tx + 0.3, ty - 2.6, 4.6, 2.0, c)
+		b.rect(tx - 3.5, ty - 2.0, 7.5, 0.8, d)
+	elif back:
+		b.ball(tx, ty - 2.6, 5.0, 2.0, c)
+		b.rect(tx - 2.2 + f * 0.4, ty - 1.8, 2.0, 6.0, d)
+		b.rect(tx + 0.4 + f * 0.4, ty - 1.8, 2.0, 4.8, c)
+	else:
+		b.ball(tx, ty - 2.6, 5.0, 2.0, c)
+		b.rect(tx - 4.5, ty - 1.4, 9.0, 0.8, d)
+		b.rect(tx + 0.8, ty - 1.8, 2.4, 5.6, c)
+		b.rect(tx + 2.4, ty - 1.2, 0.8, 5.0, d)
+		b.rect(tx + 0.8, ty + 3.6, 2.4, 0.8, Pal.hi(c))
 
 
 static func _held(b: PixBuf, s: Dictionary, hand: Vector2, angle: float) -> void:

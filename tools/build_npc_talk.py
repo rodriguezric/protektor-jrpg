@@ -62,6 +62,7 @@ TALK = {
         ("...Please step back into the line.", ""))]},
     "parade.mother": {"speaker": "mother", "groups": [g([],
         ("We're right here. We'll stay right here.", "sad"),
+        ("You wore it. Good. Red is easy to find in a crowd.", "smile"),
         ("Go on. Stand with them. We can see you from here.", "smile"))]},
     "parade.father": {"speaker": "father", "groups": [g([],
         ("Stand up straight. Not for them. For you.", ""),

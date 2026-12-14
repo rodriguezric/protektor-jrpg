@@ -145,6 +145,17 @@ func player_spec(outfit: String = "") -> Dictionary:
 	s.voice = "child"
 	if outfit == "":
 		outfit = "home" if chapter == "prologue" else "academy"
+		# in the prologue, dress the portrait like the walker on the map
+		# (the parade uniform at the parade, home clothes at home)
+		if chapter == "prologue" and main != null and is_instance_valid(main.get("world")):
+			var worn := str(main.world.def.get("outfit", ""))
+			if worn != "":
+				outfit = worn
+	# Mother's scarf: given the night before the parade, first worn at it, and
+	# never taken off after (every outfit but the prologue's home clothes).
+	if outfit != "home" or chapter != "prologue":
+		s.scarf = true
+		s.id += "s"
 	if outfit == "home":
 		s.top = Pal.SAGE.lerp(Pal.TEAL, 0.3)
 		s.hood = true
