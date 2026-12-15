@@ -517,7 +517,8 @@ static func _brow(b: PixBuf, s: Dictionary, ex: int, ey: int, left: bool, mood: 
 	## still reads against skin.
 	# glasses frames sit where the brows go and read as brows themselves;
 	# only a startled lift shows above them
-	var framed: bool = s.get("glasses", false) or s.get("shades", false)
+	# (a monocle frames only the second eye)
+	var framed: bool = s.get("glasses", false) or s.get("shades", false) or (s.get("monocle", false) and not left)
 	if framed and mood != "shock":
 		return
 	var hair: Color = s.get("hair", Pal.BARK)
@@ -624,6 +625,14 @@ static func _face(b: PixBuf, s: Dictionary, dir: int, mood: String, hx: float, h
 			b.rect(ex - 1, ey + 3, 4, 1, fr)
 			b.rect(ex - 1, ey, 1, 3, fr)
 			b.rect(ex + 2, ey, 1, 3, fr)
+		if s.get("monocle", false) and i == 1:
+			# a monocle: a round gold rim (corners left off) round white glass
+			var rim := Pal.HONEY.lerp(Pal.LEMON, 0.35)
+			b.rect(ex, ey, 2, 3, Pal.WHITE)
+			b.rect(ex, ey - 1, 2, 1, rim)
+			b.rect(ex, ey + 3, 2, 1, rim)
+			b.rect(ex - 1, ey, 1, 3, rim)
+			b.rect(ex + 2, ey, 1, 3, rim)
 		if s.get("shades", false):
 			# dark sunglasses: lenses over the eyes with a glint
 			b.rect(ex - 1, ey, 4, 3, Pal.INK)
@@ -639,6 +648,13 @@ static func _face(b: PixBuf, s: Dictionary, dir: int, mood: String, hx: float, h
 		else:
 			b.rect(eyes[0] - 3, ey, 2, 1, fr)
 			b.rect(eyes[1] + 3, ey, 2, 1, fr)
+	if s.get("monocle", false) and dir != 1:
+		# the chain hangs from the rim's lower outer edge down the cheek
+		var chain := Pal.HONEY.lerp(Pal.INK2, 0.2)
+		var cx: int = eyes[1] + 2
+		b.pset(cx, ey + 4, chain)
+		b.pset(cx + 1, ey + 5, chain)
+		b.pset(cx + 1, ey + 6, chain)
 	if s.get("shades", false) and dir != 1:
 		b.rect(eyes[0] + 3, ey, eyes[1] - eyes[0] - 3, 1, Pal.INK)
 	if s.get("patch", false):

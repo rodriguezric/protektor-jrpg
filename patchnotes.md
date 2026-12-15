@@ -1,5 +1,13 @@
 # Patch Notes
 
+## 2026-12-15 11:11 EST — `feature_instructor_monocle` (v0.92.0)
+
+The Instructor wears a monocle now.
+
+- **Monocle:** the Instructor's glasses are gone. A single gold-rimmed monocle sits over the right eye, with a short gold chain hanging down the cheek, and the other eye and brow are bare. It shows on the field sprite facing down and sideways and in the dialogue portrait, in every mood. Mrs. Okafor and the TV weather forecaster keep their glasses.
+- Code: new `monocle` spec flag. `ArtPeople._face()` draws a round gold rim (a square rim with its corners left off) with white glass over the second eye, and a three-pixel chain from the rim's lower outer edge. `ArtPeople._brow()` hides the brow under the monocle only, unless the face is shocked. `Data.CAST.instructor` uses `monocle` in place of `glasses`.
+- Checked with `PK_TEST=glasses`: the Instructor's row shows the monocle front and side in every mood (with the brow raised above it on a shocked face) and nothing from behind. The other glasses wearers are unchanged. No script errors.
+
 ## 2026-12-15 10:57 EST — `bugfix_glasses_frame_only_top_bottom_lines` (v0.91.4)
 
 Glasses look like glasses now.

@@ -4051,7 +4051,7 @@ func _run(scenario: String) -> void:
 			print("[scarf] story.scarf=%s" % Game.story.get("scarf", false))
 			get_tree().quit()
 		"glasses":
-			# every glasses wearer (and the shades for comparison): down, side,
+			# every glasses wearer (the Instructor's monocle and the shades for comparison): down, side,
 			# up, in each mood, plus the down view zoomed like a portrait
 			var specs: Array = [Data.CAST.instructor, Data.CAST.okafor, TvShows.FORECASTER, TvSerial.BRICK]
 			var moods := ["", "smile", "sad", "angry", "shock", "+blink"]
