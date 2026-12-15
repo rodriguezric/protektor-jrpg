@@ -31,6 +31,8 @@ const ACTION := {
 	"strike": {"lean": 2.0, "crouch": 1.0, "legs": "lunge", "near": Vector2(8.0, -8.5), "far": Vector2(-1.0, -5.5), "wpn": -0.25},
 	"follow": {"lean": 2.0, "crouch": 1.0, "legs": "lunge", "near": Vector2(6.0, -4.0), "far": Vector2(-1.5, -6.0), "wpn": 0.7},
 }
+## Juno and Tomas's parade ribbon (the bracelet): brighter than Pal.BLUE.
+const RIBBON := Color("4f86d9")
 const PADDLE := {"red": Pal.RED, "blue": Pal.BLUE}
 
 
@@ -289,14 +291,20 @@ static func _scarf(b: PixBuf, s: Dictionary, frame: int, tx: float, ty: float, s
 
 static func _bracelet(b: PixBuf, s: Dictionary, x: float, y: float) -> void:
 	## The bracelet Juno braided from blue parade ribbon (Tomas held the
-	## string): a band round the wrist, just above the hand, with one bright
-	## knot. Nobody else wears one.
+	## string): a band round the wrist, just above the hand, a pixel wider
+	## than the arm on each side so it breaks the sleeve's outline, lit on
+	## top with one bright knot. A clear ribbon blue, brighter than the
+	## palette's muted BLUE so it reads on every sleeve and under the
+	## evening tint, and well away from the cyan SYNC badge. Nobody else
+	## wears one.
 	if not s.get("bracelet", false):
 		return
-	var c: Color = s.get("braceletc", Pal.BLUE)
-	b.rect(x - 1.5, y - 0.5, 3.0, 1.0, c)
-	b.pset(int(x - 1.5), int(y + 0.5), Pal.shade(c))
-	b.pset(int(x), int(y - 0.5), Pal.hi(c))
+	var c: Color = s.get("braceletc", RIBBON)
+	var x0 := int(round(x)) - 2
+	var y0 := int(round(y)) - 2
+	b.rect(x0, y0, 4, 1, c)
+	b.rect(x0, y0 + 1, 4, 1, c.lerp(Pal.INK, 0.3))
+	b.pset(x0 + 2, y0, c.lerp(Color.WHITE, 0.55))
 
 
 static func _held(b: PixBuf, s: Dictionary, hand: Vector2, angle: float) -> void:

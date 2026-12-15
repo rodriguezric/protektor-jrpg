@@ -1,5 +1,13 @@
 # Patch Notes
 
+## 2026-12-15 09:02 EST — `bugfix_bracelet_low_contrast` (v0.91.3)
+
+Juno and Tomas's bracelet is now easy to spot on your wrist.
+
+- **Brighter ribbon:** the bracelet is now a clear ribbon blue with a bright knot on top and a darker underside, a pixel wider than your arm on each side, so it stands out from your sleeve. It reads on the green home clothes, the cream parade and Academy uniforms, and under Block 7's evening light. It sits on the wrist just above the hand instead of over it, and it's still a different colour from the cyan sync badge.
+- Code: new `ArtPeople.RIBBON` (`#4f86d9`) is the default `braceletc`. `ArtPeople._bracelet()` now draws a 4x2 band (lit top row, shaded bottom row, a light knot pixel) one row higher.
+- Checked with `PK_TEST=bracelet`: the sheet shows the band clearly on all four looks, all three outfits, front, side and back, and on the paddle swing. In the Block 7 evening shot it stands out next to Juno and Tomas. No script errors.
+
 ## 2026-12-15 08:10 EST — `bugfix_bracelet_not_drawn_on_player` (v0.91.2)
 
 Juno and Tomas's bracelet now shows on your wrist.
