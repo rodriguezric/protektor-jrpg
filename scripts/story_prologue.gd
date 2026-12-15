@@ -418,6 +418,9 @@ func _friends_gift() -> void:
 	s.emote("juno", "heart", 1.4)
 	Sfx.play("chime", 1.2, -8.0)
 	await s.say("", "A bracelet braided from blue parade ribbon. Three knots: one for each of them, one for the block.")
+	# Juno ties it on: it's on your wrist from here
+	s.w.player.set_spec(Game.player_spec(str(s.w.def.get("outfit", ""))))
+	Sfx.play("paper", 1.3, -12.0)
 	var r := await s.ask("What do you say?", ["Thank you.", "I'll come back."])
 	if r == 0:
 		await s.say("you", "Thank you.", "smile")

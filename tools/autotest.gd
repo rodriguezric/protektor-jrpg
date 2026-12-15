@@ -4040,6 +4040,51 @@ func _run(scenario: String) -> void:
 					break
 			print("[scarf] story.scarf=%s" % Game.story.get("scarf", false))
 			get_tree().quit()
+		"bracelet":
+			# Juno and Tomas's ribbon bracelet: a sheet of the player's spec
+			# without it, then with it (home, parade, academy; every look;
+			# down / side / up, walk frames and a paddle pose), then the gift
+			# played on Block 7 with the field sprite before and after.
+			Game.new_game()
+			Game.player_name = "Ari"
+			var sheet := Image.create_empty(4 * 5 * 34, 6 * 34, false, Image.FORMAT_RGBA8)
+			sheet.fill(Color("3a3548"))
+			var row := 0
+			for has in [false, true]:
+				Game.story.bracelet = has
+				for st in [["prologue", "home"], ["prologue", "parade"], ["hub", "academy"]]:
+					Game.chapter = st[0]
+					for lk in Data.LOOKS.size():
+						Game.look = lk
+						var sp: Dictionary = Game.player_spec(st[1])
+						sp.held = "paddle:blue"
+						var cells := [[0, 0, "walk"], [2, 0, "walk"], [1, 0, "walk"], [2, 1, "walk"], [2, 4, "strike"]]
+						for k in cells.size():
+							var c: Array = cells[k]
+							var img: Image = ArtPeople.render(sp, c[0], c[1], "", c[2]).img
+							sheet.blend_rect(img, Rect2i(Vector2i.ZERO, img.get_size()), Vector2i((lk * 5 + k) * 34 + 1, row * 34 + 1))
+					print("[bracelet] has=%s %s/%s bracelet=%s id=%s" % [has, st[0], st[1], Game.player_spec(st[1]).get("bracelet", false), Game.player_spec(st[1]).id])
+					row += 1
+			sheet.resize(sheet.get_width() * 3, sheet.get_height() * 3, Image.INTERPOLATE_NEAREST)
+			sheet.save_png(out + "/bracelet_sheet.png")
+			Game.look = 0
+			Game.chapter = "prologue"
+			Game.story.bracelet = false
+			var pr: StoryPrologue = main.story.prologue
+			pr.evening = true
+			main.fade_rect.color.a = 0.0
+			main.load_map(Maps.block7("evening"), Vector2i(8, 10), 1)
+			await wait(0.5)
+			var w = main.world
+			print("[bracelet] before gift: sprite bracelet=%s" % w.player.spec.get("bracelet", false))
+			await shot("bracelet_before")
+			await main.story.talk(w.actor("tomas"))
+			await wait(0.3)
+			w.player.face(0)
+			await wait(0.2)
+			print("[bracelet] after gift: story=%s sprite bracelet=%s portrait bracelet=%s" % [Game.story.get("bracelet", false), w.player.spec.get("bracelet", false), Game.player_spec().get("bracelet", false)])
+			await shot("bracelet_after")
+			get_tree().quit()
 		"academy":
 			Game.new_game()
 			Game.player_name = "Ari"

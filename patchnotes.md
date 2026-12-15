@@ -1,5 +1,13 @@
 # Patch Notes
 
+## 2026-12-15 08:10 EST — `bugfix_bracelet_not_drawn_on_player` (v0.91.2)
+
+Juno and Tomas's bracelet now shows on your wrist.
+
+- **The bracelet:** take the gift from Juno and Tomas on Block 7 and the blue ribbon bracelet goes on your left wrist right away, with a soft rustle. It's a blue band with one bright knot, and you can see it facing down, sideways and from behind, and on the paddle swing. From then on it's on every outfit (home clothes, the parade uniform, the Academy jacket) for all four looks, in the field sprite, dialog portraits and pilot status. If you never talk to them, there's no bracelet.
+- Code: `Game.player_spec()` sets `spec.bracelet` once `Game.story.bracelet` is true and adds a `b` to the spec id so cached textures stay apart. New `ArtPeople._bracelet()` (`spec.braceletc` recolours it) draws the band on the left wrist in the front and back arms, the side-view near arm and the action-pose hand. `StoryPrologue._friends_gift()` refreshes the player's sprite when the bracelet is given. New `PK_TEST=bracelet` scenario: a sheet with and without the bracelet for every look and outfit, then the gift played on Block 7.
+- Checked with `PK_TEST=bracelet`: no bracelet before the gift or without the flag; after it, the bracelet is on the field sprite and in the portrait spec, and the sheet shows it on all looks, outfits and directions. No script errors.
+
 ## 2026-12-14 16:14 EST — `bugfix_parade_parents_vanish` (v0.91.1)
 
 Your parents stay in the parade crowd.

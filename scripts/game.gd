@@ -156,6 +156,11 @@ func player_spec(outfit: String = "") -> Dictionary:
 	if outfit != "home" or chapter != "prologue":
 		s.scarf = true
 		s.id += "s"
+	# Juno and Tomas's ribbon bracelet: on from the moment they give it to you
+	# on departure morning (home clothes included), never taken off after.
+	if bool(story.get("bracelet", false)):
+		s.bracelet = true
+		s.id += "b"
 	if outfit == "home":
 		s.top = Pal.SAGE.lerp(Pal.TEAL, 0.3)
 		s.hood = true
