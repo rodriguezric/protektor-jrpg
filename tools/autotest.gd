@@ -3915,6 +3915,16 @@ func _run(scenario: String) -> void:
 					w.player.position = w.tile_center(Vector2i(18, 9))
 					await hold("left", 0.4)
 			get_tree().quit()
+		"glassesscene":
+			# the Instructor's welcome in the orientation hall, a frame a second
+			Game.new_game()
+			Game.player_name = "Ari"
+			Game.chapter = "academy"
+			main.story.begin("academy")
+			for i in 30:
+				await wait(1.0)
+				await shot("glassesscene_%02d" % i)
+			get_tree().quit()
 		"hallexit":
 			# the recruits filing out of the orientation hall, a frame every 0.3 s
 			Game.new_game()
@@ -4039,6 +4049,27 @@ func _run(scenario: String) -> void:
 					print("[scarf] parade portrait scarf=%s" % Game.player_spec().get("scarf", false))
 					break
 			print("[scarf] story.scarf=%s" % Game.story.get("scarf", false))
+			get_tree().quit()
+		"glasses":
+			# every glasses wearer (and the shades for comparison): down, side,
+			# up, in each mood, plus the down view zoomed like a portrait
+			var specs: Array = [Data.CAST.instructor, Data.CAST.okafor, TvShows.FORECASTER, TvSerial.BRICK]
+			var moods := ["", "smile", "sad", "angry", "shock", "+blink"]
+			var sheet := Image.create_empty((3 + moods.size()) * 34, specs.size() * 34, false, Image.FORMAT_RGBA8)
+			sheet.fill(Color("3a3548"))
+			for r in specs.size():
+				var col := 0
+				for d in [0, 2, 1]:
+					var img: Image = ArtPeople.render(specs[r], d, 0, "").img
+					sheet.blend_rect(img, Rect2i(Vector2i.ZERO, img.get_size()), Vector2i(col * 34 + 1, r * 34 + 1))
+					col += 1
+				for m in moods:
+					var img: Image = ArtPeople.render(specs[r], 0, 0, m).img
+					sheet.blend_rect(img, Rect2i(Vector2i.ZERO, img.get_size()), Vector2i(col * 34 + 1, r * 34 + 1))
+					col += 1
+			sheet.resize(sheet.get_width() * 4, sheet.get_height() * 4, Image.INTERPOLATE_NEAREST)
+			sheet.save_png(out + "/glasses_sheet.png")
+			print("[glasses] sheet saved")
 			get_tree().quit()
 		"bracelet":
 			# Juno and Tomas's ribbon bracelet: a sheet of the player's spec

@@ -1,5 +1,13 @@
 # Patch Notes
 
+## 2026-12-15 10:57 EST — `bugfix_glasses_frame_only_top_bottom_lines` (v0.91.4)
+
+Glasses look like glasses now.
+
+- **Proper frames:** the Instructor, Mrs. Okafor and the TV weather forecaster used to have only a dark line over each eye and two dots under it. Now each lens is a square frame of solid white glass that hides the eyes behind it (a shocked face still shows its raised brows above the frame). A bridge runs over the nose, and the arms run back to the ears: both arms from the front, the far one from the side. This shows on the field sprite and in the dialogue portrait. The frame is dark on light skin and light steel on dark skin, so it never blends into the eye.
+- Code: `ArtPeople._face()` paints each 2x3 lens `Pal.WHITE` over the eye, whatever the mood, inside a square rim. The bridge and arms are drawn after the eye loop, next to the sunglasses bridge. The new `ArtPeople._frame_col()` picks the frame colour (a spec can set its own with `frame`). Back views and sunglasses are unchanged.
+- Checked with the new `PK_TEST=glasses` sheet (every glasses wearer front, side and back in every mood, with sunglasses for comparison) and with `PK_TEST=glassesscene` (the Instructor's welcome in the orientation hall, both sprite and portrait). No script errors.
+
 ## 2026-12-15 09:02 EST — `bugfix_bracelet_low_contrast` (v0.91.3)
 
 Juno and Tomas's bracelet is now easy to spot on your wrist.

@@ -533,6 +533,15 @@ static func _brow(b: PixBuf, s: Dictionary, ex: int, ey: int, left: bool, mood: 
 		b.pset(xs[i], ey + int(rows[i]), col)
 
 
+static func _frame_col(s: Dictionary, skin: Color) -> Color:
+	## Glasses frame colour: the spec's "frame", else a dark frame on light
+	## skin and a light steel one on dark skin, kept off the eyes' INK so the
+	## rim reads apart from the eye it surrounds.
+	if s.has("frame"):
+		return s.frame
+	return Pal.INK2.lerp(Pal.SLATE, 0.35) if skin.get_luminance() > 0.45 else Pal.STEEL.lerp(Pal.FROST, 0.2)
+
+
 ## Eyebrow types: straight, or arched (the outer tail a pixel lower).
 const BROW_TYPES := ["straight", "arched"]
 
@@ -577,6 +586,7 @@ static func _face(b: PixBuf, s: Dictionary, dir: int, mood: String, hx: float, h
 			b.pset(ex - 1, ey + 1, Pal.INK2)
 			b.pset(ex + 1, ey, Pal.SLATE)
 			continue
+		var glasses: bool = s.get("glasses", false)
 		match "closed" if blink else mood:
 			"closed":
 				b.rect(ex, ey + 2, 2, 1, Pal.INK)
@@ -606,14 +616,29 @@ static func _face(b: PixBuf, s: Dictionary, dir: int, mood: String, hx: float, h
 				b.pset(ex, ey, Pal.WHITE)
 				b.pset(ex + 1, ey + 2, iris)
 		_brow(b, s, ex, ey, i == 0, "closed" if blink and mood == "" else mood, skin)
-		if s.get("glasses", false):
-			b.rect(ex - 1, ey - 1, 4, 1, Pal.INK2)
-			b.pset(ex - 1, ey + 2, Pal.INK2)
-			b.pset(ex + 2, ey + 2, Pal.INK2)
+		if glasses:
+			# opaque white glass over the eye, in a square frame
+			var fr := _frame_col(s, skin)
+			b.rect(ex, ey, 2, 3, Pal.WHITE)
+			b.rect(ex - 1, ey - 1, 4, 1, fr)
+			b.rect(ex - 1, ey + 3, 4, 1, fr)
+			b.rect(ex - 1, ey, 1, 3, fr)
+			b.rect(ex + 2, ey, 1, 3, fr)
 		if s.get("shades", false):
 			# dark sunglasses: lenses over the eyes with a glint
 			b.rect(ex - 1, ey, 4, 3, Pal.INK)
 			b.pset(ex, ey, Pal.SLATE)
+	if s.get("glasses", false) and dir != 1:
+		# the bridge over the nose, and the arms running from the outer
+		# corners back to the ears: both from the front, the far one only
+		# in three-quarter
+		var fr := _frame_col(s, skin)
+		b.rect(eyes[0] + 3, ey, eyes[1] - eyes[0] - 4, 1, fr)
+		if side:
+			b.rect(eyes[0] - 4, ey, 3, 1, fr)
+		else:
+			b.rect(eyes[0] - 3, ey, 2, 1, fr)
+			b.rect(eyes[1] + 3, ey, 2, 1, fr)
 	if s.get("shades", false) and dir != 1:
 		b.rect(eyes[0] + 3, ey, eyes[1] - eyes[0] - 3, 1, Pal.INK)
 	if s.get("patch", false):
