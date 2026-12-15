@@ -15,7 +15,7 @@ static var CAST := {
 		"eye": Pal.WOOD, "top": Pal.TEAL, "hood": true, "hoodc": Pal.TEAL.lerp(Pal.PINE, 0.3), "jacket": JACKET.lerp(Pal.PEACH, 0.3), "bottom": Pal.SLATE.lerp(Pal.BLUE, 0.3),
 		"shoes": Pal.BARK, "badge": true, "voice": "boy2"},
 	"instructor": {"id": "instructor", "name": "Instructor", "skin": Pal.SKIN2.lerp(Pal.SKIN, 0.6), "hair": Pal.STONE.lerp(Pal.WHITE, 0.4), "style": "slick",
-		"glasses": true, "top": Pal.NAVY, "bottom": Pal.NAVY.lerp(Pal.INK, 0.3), "shoes": Pal.INK, "epaulettes": true, "sash": true, "belt": true,
+		"monocle": true, "top": Pal.NAVY, "bottom": Pal.NAVY.lerp(Pal.INK, 0.3), "shoes": Pal.INK, "epaulettes": true, "sash": true, "belt": true,
 		"adult": true, "voice": "adult_flat"},
 	"mother": {"id": "mother", "name": "Mother", "skin": Pal.SKIN2.lerp(Pal.SKIN, 0.5), "hair": Pal.INK2.lerp(Pal.PLUM, 0.3), "style": "curly",
 		"eye": Pal.WOOD, "top": Pal.PLUM.lerp(Pal.INK, 0.2), "floral": true, "skirt": true, "bottom": Pal.PLUM, "shoes": Pal.BARK, "adult": true, "voice": "woman"},
