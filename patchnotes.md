@@ -1,5 +1,14 @@
 # Patch Notes
 
+## 2026-12-15 18:28 EST — `bugfix_marker_step_in_front_of_prop` (v0.92.1)
+
+A marker on the step in front of a desk, bed or console now sits over the middle of it.
+
+- **Markers in front of props:** when the bobbing marker points at the tile just in front of a piece of furniture or equipment, it now sits centred over that whole prop, the same way it already sits between the two tiles of a door. Before, it sat over the one tile named, which could be a prop's corner. None of today's story markers or deploy-route markers is on such a step, so nothing you see moves yet. This makes sure future ones land right.
+- Code: `World.marker_x()` (`scripts/world.gd`) has a new step between props on the tile and door runs: a prop whose footprint is on the row just above the tile gives its sprite's centre (godot-jrpg-style 7b3). `prop_spans` entries now also keep their sprite.
+- New `PK_TEST=markers`: works out where each marker belongs from the map data and checks it against `marker_x` and the marker shown. It checks every story marker (home, upstairs, parade, the pod corridor, the launch wing), every hub building's deploy-route tile, and the step in front of every prop on those maps.
+- Checked with `PK_TEST=markers`: 24 markers and 166 steps in front of props, all centred, no script errors; the screenshots show the markers over the deploy terminal, the parade line and the shuttle. With the fix taken out, the same test fails 72 of the prop steps.
+
 ## 2026-12-15 11:11 EST — `feature_instructor_monocle` (v0.92.0)
 
 The Instructor wears a monocle now.
