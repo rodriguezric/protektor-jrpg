@@ -11,8 +11,9 @@ class_name Build
 ##   web, Android, Windows Desktop (site builds) ...... ""
 ##   Steam Windows, Steam Linux ....................... "steam"
 ##   Steam Windows Demo, Steam Linux Demo ............. "steam,demo"
-##   itch Windows, itch Linux, itch Web ............... "itch"
-##   itch Windows Demo, itch Linux Demo, itch Web Demo  "itch,demo"
+##   itch Windows, itch Linux, itch Web, itch Android . "itch"
+##   itch Windows Demo, itch Linux Demo, itch Web Demo,
+##   itch Android Demo ................................ "itch,demo"
 ##
 ## Custom tags only exist in exported builds, so editor and autotest runs can
 ## pretend with PK_DEMO=1 and PK_STORE=steam|itch. Those are read only in debug
