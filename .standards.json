@@ -1,16 +1,16 @@
 {
   "_about": "House standards this project was built to. Update with the standards-update skill.",
-  "stamped": "2026-12-06 07:55",
+  "stamped": "2026-12-15 11:09",
   "skills": {
-    "version": "1.14.0",
-    "commit": "f560038",
+    "version": "1.22.0",
+    "commit": "77bd158",
     "used": [
       "godot-jrpg-style"
     ]
   },
   "docs": {
-    "version": "1.5.1",
-    "commit": "c81e29d",
+    "version": "1.4.0",
+    "commit": "8262c36",
     "used": [
       "jrpg_mobile_controls",
       "jrpg_art_style"
