@@ -175,7 +175,7 @@ func _build_props() -> void:
 			var lp: Vector2 = pos + p.get("light_off", Vector2(0, -tex.get_height() * 0.6))
 			add_light(lp, p.get("lr", 18), p.light, p.get("pulse", 0.0))
 		var area: Rect2i = p.get("area", Rect2i(t.x, t.y, 1, 1) if not p.get("decal", false) and not p.get("wall", false) else Rect2i())
-		prop_spans.append({"tile": t, "area": area, "x": pos.x})
+		prop_spans.append({"tile": t, "area": area, "x": pos.x, "sprite": s})
 		for yy in range(area.position.y, area.end.y):
 			for xx in range(area.position.x, area.end.x):
 				solid[Vector2i(xx, yy)] = true
@@ -905,14 +905,19 @@ func marker_x(tile: Vector2i) -> float:
 	## Where the marker centres for whatever is at tile: the middle of the
 	## whole thing drawn there, not of the one tile named. A 2-wide door or
 	## exit gets the marker between its two tiles. In order: someone standing
-	## there, a prop whose footprint (or anchor) is that tile, a run of door
-	## or stair tiles along the row (at the tile or just above it), an exit
-	## rect; else the tile's centre.
+	## there, a prop whose footprint (or anchor) is that tile, then a prop
+	## whose footprint is on the row just above (the tile is the step in front
+	## of it), a run of door or stair tiles along the row (at the tile or just
+	## above it), an exit rect; else the tile's centre (godot-jrpg-style 7b3).
 	for a in npcs:
 		if is_instance_valid(a) and a.visible and Vector2i(floori(a.position.x / TILE), floori(a.position.y / TILE)) == tile:
 			return a.position.x
 	for p in prop_spans:
 		if (p.area as Rect2i).has_point(tile) or p.tile == tile:
+			return p.x
+	# the step in front of a prop (a desk, crate or console on the row above)
+	for p in prop_spans:
+		if (p.area as Rect2i).has_point(tile + Vector2i(0, -1)):
 			return p.x
 	# the door or stairs at tile, or the door just above it (a route
 	# marker on the step in front of a door in the top wall)

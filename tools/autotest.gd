@@ -1586,6 +1586,134 @@ func _reach_problems(name: String, w, starts: Array) -> Array:
 	return bad
 
 
+func _markers_test() -> void:
+	## PK_TEST=markers (godot-jrpg-style 7b3): every marker centres on the
+	## whole thing it marks. For each story show_marker tile and every hub
+	## building's route tile, the expected x is worked out here from the map
+	## (the person standing there; the prop sprite on the tile, then the one
+	## just above it; the door or stair run on the row or the row above; the
+	## exit rect; else the tile centre) and compared with World.marker_x and
+	## with the marker sprite show_marker places.
+	Game.new_game()
+	Game.player_name = "Ari"
+	main.fade_rect.color.a = 0.0
+	var pr = main.story.prologue
+	# [name, map, tile]
+	var marks := [
+		["home evening (prologue)", func(): pr.evening = true; return pr._house("home"), Vector2i(21, 2)],
+		["home_up evening (prologue)", func(): pr.evening = true; return pr._house("home_up"), Vector2i(2, 2)],
+		["parade (prologue)", func(): return Maps.parade(), Vector2i(17, 9)],
+		["corridor pods (academy)", func(): return Maps.corridor(), Vector2i(26, 3)],
+		["launch_wing (endings)", func(): return Maps.launch_wing(), Vector2i(23, 3)],
+	]
+	Game.chapter = "hub"
+	var ids := ["commons"]
+	ids.append_array(Building.PARENT.keys())
+	for id in ids:
+		var mp: Dictionary = main.story.wing.build(id)
+		if mp.get("route", null) is Vector2i:
+			marks.append(["%s route (hub)" % id, func(): return main.story.wing.build(id), mp.route])
+	var bad := []
+	var swept := {}
+	var fronts := 0
+	for m in marks:
+		pr.evening = false
+		var mp: Dictionary = m[1].call()
+		var t: Vector2i = m[2]
+		var w = main.load_map(mp, t + Vector2i(0, 2) if not mp.has("entry") else mp.entry[0], 1)
+		await wait(0.05)
+		var want: float = w.tile_center(t).x
+		var what := "tile"
+		var found := false
+		for a in w.npcs:
+			if is_instance_valid(a) and a.visible and Vector2i(floori(a.position.x / World.TILE), floori(a.position.y / World.TILE)) == t:
+				want = a.position.x
+				what = "person"
+				found = true
+				break
+		for front in [false, true]:
+			if found:
+				break
+			for ps in w.prop_spans:
+				var area: Rect2i = ps.area
+				if area.has_point(t + Vector2i(0, -1)) if front else (ps.tile == t or area.has_point(t)):
+					var sp: Sprite2D = ps.sprite
+					var l: float = sp.position.x + sp.offset.x
+					var tw: int = sp.texture.get_width()
+					want = l + tw * 0.5
+					what = "%sprop %dpx wide at x %d..%d" % ["step in front of " if front else "", tw, l, l + tw]
+					found = true
+					break
+		if not found:
+			for y in [t.y, t.y - 1]:
+				var ch: String = w.char_at(Vector2i(t.x, y))
+				if not "DdSvU".contains(ch):
+					continue
+				var x0 := t.x
+				while w.char_at(Vector2i(x0 - 1, y)) == ch:
+					x0 -= 1
+				var x1 := t.x
+				while w.char_at(Vector2i(x1 + 1, y)) == ch:
+					x1 += 1
+				want = (x0 + x1 + 1) * World.TILE * 0.5
+				what = "door/stair tiles %d..%d%s" % [x0, x1, " (row above)" if y != t.y else ""]
+				found = true
+				break
+		if not found:
+			for e in mp.get("exits", []):
+				var r: Rect2i = e.rect
+				if r.has_point(t):
+					want = (r.position.x * 2 + r.size.x) * World.TILE * 0.5
+					what = "exit %s" % r
+					break
+		var got: float = w.marker_x(t)
+		w.show_marker(t)
+		var shown: float = w.marker.position.x
+		# a prop sprite is placed a half pixel left of its true middle when
+		# its width is odd, so allow that half pixel
+		var ok := absf(got - want) <= 0.51 and absf(shown - want) <= 0.51
+		print("[markers] %s %s on %s at %s: x %.1f (want %.1f, tile centre %.1f)" % ["ok " if ok else "BAD", m[0], what, t, got, want, w.tile_center(t).x])
+		if not ok:
+			bad.append(m[0])
+		# every prop's step in front (the tile below its footprint's left
+		# column), wherever nothing else claims that tile first
+		if not swept.has(mp.id):
+			swept[mp.id] = true
+			for ps in w.prop_spans:
+				var area: Rect2i = ps.area
+				if area.size == Vector2i.ZERO:
+					continue
+				var f := Vector2i(area.position.x, area.end.y)
+				var claimed := false
+				for q in w.prop_spans:
+					if q.tile == f or (q.area as Rect2i).has_point(f):
+						claimed = true
+				for a in w.npcs:
+					if is_instance_valid(a) and a.visible and Vector2i(floori(a.position.x / World.TILE), floori(a.position.y / World.TILE)) == f:
+						claimed = true
+				if claimed:
+					continue
+				# the first prop above f in prop order is the one marker_x picks
+				var first: Dictionary = {}
+				for q in w.prop_spans:
+					if (q.area as Rect2i).has_point(f + Vector2i(0, -1)):
+						first = q
+						break
+				if first != ps:
+					continue
+				var sp: Sprite2D = ps.sprite
+				var c: float = sp.position.x + sp.offset.x + sp.texture.get_width() * 0.5
+				var fx: float = w.marker_x(f)
+				fronts += 1
+				if absf(fx - c) > 0.51:
+					bad.append("%s: step in front of prop at %s" % [mp.id, f])
+					print("[markers] BAD %s step in front of the %dpx prop at %s: x %.1f (want %.1f)" % [mp.id, sp.texture.get_width(), f, fx, c])
+		await wait(0.3)
+		await shot("markers_" + str(m[0]).get_slice(" ", 0))
+	pr.evening = false
+	print("[markers] %s: %d markers and %d steps in front of props, %d off-centre" % ["PASS" if bad.is_empty() else "FAIL", marks.size(), fronts, bad.size()])
+
+
 func _mapcheck() -> void:
 	## PK_TEST=mapcheck: every field map outside the hub building (that is
 	## buildcheck), in each of its variants, from where the story puts you.
@@ -4771,6 +4899,9 @@ func _run(scenario: String) -> void:
 			get_tree().quit()
 		"mapcheck":
 			await _mapcheck()
+			get_tree().quit()
+		"markers":
+			await _markers_test()
 			get_tree().quit()
 		"menutext":
 			Game.testing = true
