@@ -6,7 +6,7 @@ them with `tools/make_itch_assets.sh`. Uploading the builds is a separate step
 (`./export_itch --demo push`, card `itch_first_push`).
 
 Decided: the page is for the **free demo**. The full game will be **paid**
-and is **coming later, with no price announced**. Push only the three demo
+and is **coming later, with no price announced**. Push only the four demo
 channels to this page, never the full-game ones.
 
 ---
@@ -51,6 +51,7 @@ Set these up once `./export_itch --demo push` has created the channels
 | `html5-demo` | Tick **This file will be played in the browser**. |
 | `windows-demo` | Platform: Windows. Display name: `Protektor Demo (Windows)` |
 | `linux-demo` | Platform: Linux. Display name: `Protektor Demo (Linux)` |
+| `android-demo` | Platform: Android. Display name: `Protektor Demo (Android APK)` |
 
 ## Embed options (browser version)
 

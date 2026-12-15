@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Add a desktop export preset to export_presets.cfg if it isn't there.
-    python3 tools/ensure_preset.py "<preset name>" windows|linux|web
+"""Add an export preset to export_presets.cfg if it isn't there.
+    python3 tools/ensure_preset.py "<preset name>" windows|linux|web|android
 export_presets.cfg is gitignored, so the export scripts create what they need.
 New presets copy the settings this project uses (embedded pack, x86_64, icon,
 product name); tools/preset_features.sh then sets their tags and excludes,
@@ -14,6 +14,22 @@ text = open(path).read() if os.path.exists(path) else ""
 if re.search(r'^name="%s"$' % re.escape(name), text, re.M):
     sys.exit(0)
 n = len(re.findall(r"^\[preset\.\d+\]$", text, re.M))
+if platform == "android":
+    # Android presets carry ~200 SDK/package options, so copy the site build's
+    # "Android" preset (set up once in Project > Export) instead of writing them
+    blocks = re.split(r"(?m)^(?=\[preset\.\d+(?:\.options)?\]$)", text)
+    src = [i for i, b in enumerate(blocks) if re.search(r'^name="Android"$', b, re.M)]
+    if not src or src[0] + 1 >= len(blocks):
+        sys.exit('No "Android" preset in export_presets.cfg to copy: add one in Project > Export.')
+    main, opts = blocks[src[0]], blocks[src[0] + 1]
+    main = re.sub(r"^\[preset\.\d+\]", f"[preset.{n}]", main)
+    main = re.sub(r'(?m)^name=".*"$', f'name="{name}"', main)
+    main = re.sub(r"(?m)^runnable=.*$", "runnable=false", main)
+    main = re.sub(r'(?m)^export_path=".*"$', 'export_path=""', main)
+    opts = re.sub(r"^\[preset\.\d+\.options\]", f"[preset.{n}.options]", opts)
+    open(path, "a").write("\n" + main.rstrip("\n") + "\n\n" + opts.rstrip("\n") + "\n")
+    print("added preset", name)
+    sys.exit(0)
 plat = {"windows": "Windows Desktop", "linux": "Linux", "web": "Web"}[platform]
 head = f'''
 [preset.{n}]
