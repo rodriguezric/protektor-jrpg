@@ -11,6 +11,8 @@ class_name ArtPeople
 ## strike, follow, with the item in spec.held ("paddle:red" / "paddle:blue")
 ## in the near hand at the pose's angle, the way a sword is held there.
 ## spec.scarf: the protagonist's red scarf (spec.scarfc to recolour it).
+## spec.bracelet: the protagonist's blue ribbon bracelet, on one wrist
+## (spec.braceletc to recolour it).
 
 const W := 32
 const H := 32
@@ -184,6 +186,11 @@ static func render(s: Dictionary, dir: int, frame: int, mood: String = "", pose:
 			b.cap(cx + 3.8, by - 7 + bob, rx, ry, 1.2, sleeve)
 			b.circ(lx, ly + 0.7, 1.2, skin)
 			b.circ(rx, ry + 0.7, 1.2, skin)
+			# your left wrist: screen right facing you, screen left from behind
+			if back:
+				_bracelet(b, s, lx, ly - 0.3)
+			else:
+				_bracelet(b, s, rx, ry - 0.3)
 
 	if s.get("scarf", false) and pose != "lie":
 		_scarf(b, s, frame, tx, ty, side, back)
@@ -214,6 +221,8 @@ static func render(s: Dictionary, dir: int, frame: int, mood: String = "", pose:
 		var ns := Vector2(tx - 3.2 + (2.0 if act.near.x > 2.0 else 0.0), ty - 2.0)
 		var nh: Vector2 = Vector2(cx, by) + act.near + Vector2(lean * 0.5, bob)
 		b.cap(ns.x, ns.y, nh.x, nh.y, 1.2, sleeve)
+		var wrist: Vector2 = nh + (ns - nh).normalized() * 1.4
+		_bracelet(b, s, wrist.x, wrist.y)
 		_held(b, s, nh, act.wpn)
 		b.circ(nh.x, nh.y + 0.4, 1.2, skin)
 	elif side:
@@ -225,6 +234,8 @@ static func render(s: Dictionary, dir: int, frame: int, mood: String = "", pose:
 			hand_x = cx - 1.5
 		b.cap(cx - 3.2, by - 7 + bob, hand_x, hand_y, 1.2, sleeve)
 		b.circ(hand_x, hand_y + 0.7, 1.2, skin)
+		if not sit:
+			_bracelet(b, s, hand_x, hand_y - 0.3)
 		if sit:
 			b.circ(cx + 2.6, by - 3.6, 1.2, Pal.shade(skin))
 
@@ -274,6 +285,18 @@ static func _scarf(b: PixBuf, s: Dictionary, frame: int, tx: float, ty: float, s
 		b.rect(tx + 0.8, ty - 1.8, 2.4, 5.6, c)
 		b.rect(tx + 2.4, ty - 1.2, 0.8, 5.0, d)
 		b.rect(tx + 0.8, ty + 3.6, 2.4, 0.8, Pal.hi(c))
+
+
+static func _bracelet(b: PixBuf, s: Dictionary, x: float, y: float) -> void:
+	## The bracelet Juno braided from blue parade ribbon (Tomas held the
+	## string): a band round the wrist, just above the hand, with one bright
+	## knot. Nobody else wears one.
+	if not s.get("bracelet", false):
+		return
+	var c: Color = s.get("braceletc", Pal.BLUE)
+	b.rect(x - 1.5, y - 0.5, 3.0, 1.0, c)
+	b.pset(int(x - 1.5), int(y + 0.5), Pal.shade(c))
+	b.pset(int(x), int(y - 0.5), Pal.hi(c))
 
 
 static func _held(b: PixBuf, s: Dictionary, hand: Vector2, angle: float) -> void:
