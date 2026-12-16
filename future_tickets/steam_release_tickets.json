@@ -1,5 +1,5 @@
 {
-  "_about": "ktui cards exported from protektor-jrpg/kanban.sqlite3 on 2026-12-07 (all open Steam-release features). Re-import with: python3 future_tickets/import_tickets.py future_tickets/steam_release_tickets.json",
+  "_about": "ktui cards exported from protektor-jrpg/kanban.sqlite3 on 2026-12-07 (all open Steam-release features). Re-import with: python3 future_tickets/import_tickets.py future_tickets/steam_release_tickets.json (feature localization_framework moved to localization_tickets.json on 2026-12-16 and split into the l10n_* cards.)",
   "cards": [
     {
       "id": 1,
@@ -37,14 +37,6 @@
       "id": 6,
       "title": "feature steam_store_assets",
       "description": "Motivation: a Steam page cannot go live without the required graphics. Do: extend tools/make_branding.gd (which already renders the icon and boot splash from the game's art code) to output every Steam asset at its exact size: header capsule 920x430, small capsule 462x174, main capsule 1232x706, vertical capsule 748x896, page background 1438x810, library capsule 600x900, library hero 3840x1240 (no text), library logo 1280x720 transparent PNG, community icon 184x184, client icon (.ico) - all with the game title in a big logo treatment, the main characters and a mech/planet scene. Plus a screenshot tool: an autotest scenario that captures at least 10 1920x1080 (integer-scaled from 320x180) screenshots of the best moments (missions, boss, hub, stargazing, choices). Acceptance: tools/steam_assets/ output folder with all files at the right sizes, readable logo at small capsule size.",
-      "status": "todo",
-      "created_at": "2026-12-03T23:10:49Z",
-      "updated_at": "2026-12-03T23:10:49Z"
-    },
-    {
-      "id": 7,
-      "title": "feature localization_framework",
-      "description": "Motivation: non-English markets are a large share of Steam sales, and localized store pages rank better. Do: move all player-facing strings (dialog in story_*.gd, npc_talk, UI labels, achievements, data names) to translation files via tr() / CSV with stable keys; extend PixFont with accented Latin glyphs (at least FR, DE, ES, PT-BR, IT) and check line widths for the 320x180 layout; add a Language option. Start with English only extracted, plus a pseudo-locale (longer strings with accents) to test layout. Acceptance: the game plays fully from the translation file; pseudo-locale shows no overflow or missing glyphs. Files: all scripts with text, scripts/pixfont.gd, tools/build_*.py.",
       "status": "todo",
       "created_at": "2026-12-03T23:10:49Z",
       "updated_at": "2026-12-03T23:10:49Z"
