@@ -314,7 +314,7 @@ func pick_slot(mode: String) -> int:
         n = await s.run()
         if n == 0 or mode == "load" or Game.slot_info(n).is_empty():
             break
-        var c: int = await dialog.ask("Slot %d already holds %s. Overwrite it?" % [n, Game.slot_info(n).name], ["Keep it", "Overwrite"], "", {"sys": true, "voice": "system"})
+        var c: int = await dialog.ask(tr("Slot %d already holds %s. Overwrite it?") % [n, Game.slot_info(n).name], ["Keep it", "Overwrite"], "", {"sys": true, "voice": "system", "raw": true})
         if c == 1:
             break
     _new_stripped = false

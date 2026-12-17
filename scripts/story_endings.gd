@@ -143,12 +143,12 @@ func _full_sync() -> void:
 	c.animate_bg("chamber", 5, 3.0)
 	var kid := c.person(Game.player_spec(), Vector2(160, 128), 0, "hollow")
 	kid.modulate = Color(0.7, 1.0, 1.05, 0.9)
-	var pct := Art.shadow_label("SYNCHRONIZATION 0%", Pal.SYNC)
+	var pct: Label = Lang.raw(Art.shadow_label(tr("SYNCHRONIZATION %d%%") % 0, Pal.SYNC))
 	pct.position = Vector2(110, 20)
 	c.add_child(pct)
 	await m.fade_in(1.6)
 	var tw := c.create_tween()
-	tw.tween_method(func(v: float) -> void: pct.text = "SYNCHRONIZATION %d%%" % int(v), float(Game.sync_percent()), 100.0, 4.0)
+	tw.tween_method(func(v: float) -> void: pct.text = tr("SYNCHRONIZATION %d%%") % int(v), float(Game.sync_percent()), 100.0, 4.0)
 	await s.say("", "Synchronization reaches one hundred percent.")
 	await tw.finished
 	Sfx.play("sync", 0.8, -4.0)
@@ -156,7 +156,7 @@ func _full_sync() -> void:
 	var ct := c.create_tween()
 	ct.tween_property(kid, "modulate:a", 0.0, 2.5)
 	await s.say("", "Helion records a successful pilot cycle. Every protected world remains secure.")
-	pct.text = "SYNCHRONIZATION --"
+	pct.text = tr("SYNCHRONIZATION --")
 	var spec: Dictionary = Data.EXTRAS[Game.rng.randi() % Data.EXTRAS.size()].duplicate()
 	spec.id = "next_child"
 	spec.erase("badge")
@@ -246,7 +246,7 @@ func _end_card(c: Cinema) -> void:
 	c.add_child(sub)
 	c.create_tween().tween_property(t, "modulate:a", 1.0, 1.5)
 	await c.create_tween().tween_property(sub, "modulate:a", 1.0, 1.5).set_delay(0.8).finished
-	var seen := Art.label("Endings seen: %d" % _endings_seen(), Pal.TEXT_DIM)
+	var seen: Label = Lang.raw(Art.label(tr("Endings seen: %d") % _endings_seen(), Pal.TEXT_DIM))
 	seen.position = Vector2(160 - Art.text_width(seen.text) / 2.0, 112)
 	c.add_child(seen)
 	var press := Art.shadow_label("", Pal.TEXT)

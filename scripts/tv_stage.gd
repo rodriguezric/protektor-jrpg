@@ -44,10 +44,10 @@ func _init() -> void:
 	cap_box.z_index = 20
 	cap_box.visible = false
 	add_child(cap_box)
-	cap_name = Art.label("", Color("ffd36b"))
+	cap_name = Lang.raw(Art.label("", Color("ffd36b")))
 	cap_name.position = Vector2(2, 0)
 	cap_box.add_child(cap_name)
-	cap_text = Art.label("", Pal.WHITE)
+	cap_text = Lang.raw(Art.label("", Pal.WHITE))
 	cap_text.position = Vector2(2, 0)
 	cap_box.add_child(cap_text)
 	# the news ticker runs along the top
@@ -248,7 +248,10 @@ func say(who: String, text: String, hold: float = 1.4, col: Color = Color("ffd36
 	if cancelled:
 		return
 	cap_box.visible = true
-	var tag := (who + ":") if who != "" else ""
+	# translated before wrapping and typing (the typing time and the hold
+	# follow the translated text); the caption Labels are raw
+	text = tr(text)
+	var tag := (tr(who) + ":") if who != "" else ""
 	cap_name.text = tag
 	cap_name.add_theme_color_override("font_color", col)
 	var x0 := 2 + (Art.text_width(tag) + 3 if tag != "" else 0)

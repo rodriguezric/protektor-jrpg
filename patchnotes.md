@@ -1,5 +1,15 @@
 # Patch Notes
 
+## 2026-12-17 08:52 EST — `feature_l10n_dialog_strings` (v0.95.0)
+
+Story dialog, NPC talk, pilot comms and TV broadcasts are now ready for translation. Nothing changes in English.
+
+- **Translated where shown:** `Dialog.say/ask` translate each line before wrapping, so typing speed, page breaks and auto-advance timing follow the translated text. Story scripts keep their plain English. Speaker names are translated in `Story.speaker()` (the actor ids stay English). The player's name is never translated: the dialog's name and text Labels are `Lang.raw`. Pilot comms translate in `_comms` before wrapping. The comms name plate shows translated SYSTEM/HELION and pilot names. The TV caption band (`TvStage.say`) translates its line and speaker.
+- **Wrapped lines translate first:** thought lines get their ( ) after translation, and overheard lines use a new `Story.say_quoted()`, which translates and then adds the quotes. Lines whose text is already translated pass `{"raw": true}`.
+- **No more sentences built from fragments:** the dorm-door knock is two whole sentences, one picked by the condition. The sealed-door, pilot-roster, badge-warm, memorial-wall, save-overwrite, TV bulletin and "back after this" lines, and the ending's SYNCHRONIZATION counter and "Endings seen", are now `tr()` templates with the name or number filled in afterwards.
+- **Extraction:** `tools/l10n.py extract` now takes every text literal in the story and TV scripts (`story*.gd`, `tv_serial.gd`, `tv_shows.gd`, see STORY_SCRIPTS), so lines kept in local arrays, picked at run time and in title cards are found without markers. Ids, debug output and string tests are left out. Midas' breakdown lines, Hiro's late-game comms and the mission pause menu are marked `# l10n`. The building's stairwell and hall signs (`"text"` in building.gd) are extracted too. The catalog grew from 1,897 to 2,098 strings (zh_CN.po merged, `check` clean).
+- Checked under Pseudo: in the prologue, academy, Midas' breakdown comms, the residential wing and hub talk, a TV broadcast and the ending, every line of story, speaker name, comms and TV caption shows bracketed. The only plain text is the player's name and channel numbers. `pilotcomms` and `npctalk` print every data line with no errors. `lang` 13/13 and `padplay` 24/24 pass in English. **Not done:** CJK line breaking (dialog/comms/TV wrap only at spaces) and box sizes are for feature cjk_font_support. No translations are written yet (feature translation_pipeline).
+
 ## 2026-12-17 08:33 EST — `feature_l10n_ui_strings` (v0.94.0)
 
 Every screen outside the story is now ready for translation. Nothing changes in English.

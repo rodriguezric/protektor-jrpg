@@ -440,7 +440,7 @@ func _build_left() -> void:
 	var hd := Art.label("COMMS", Pal.TEXT_DIM)
 	hd.position = Vector2(5, 3)
 	cbox.add_child(hd)
-	comms_name = Art.label("", Pal.SYNC)
+	comms_name = Lang.raw(Art.label("", Pal.SYNC))  # names arrive translated
 	comms_name.position = Vector2(5, 15)
 	cbox.add_child(comms_name)
 	# the message window clips, and the text inside scrolls like a terminal
@@ -1216,7 +1216,7 @@ func _boss_intro(e: Dictionary) -> void:
 	var warn := Art.shadow_label("WARNING", Pal.BLOOD.lerp(Pal.WHITE, 0.2), 2)
 	warn.position = Vector2(88 - Art.text_width("WARNING", 2) / 2.0, 58)
 	overlay.add_child(warn)
-	var sub := Art.label(str(def.get("warning", "MASSIVE SIGNAL CONVERGING")), Pal.BLOOD.lerp(Pal.WHITE, 0.45))
+	var sub := Art.label(str(def.get("warning", "MASSIVE SIGNAL CONVERGING")), Pal.BLOOD.lerp(Pal.WHITE, 0.45))  # l10n
 	sub.position = Vector2(88 - Art.text_width(sub.text) / 2.0, 84)
 	overlay.add_child(sub)
 	_set_mood("shock", 6.0)
@@ -2289,7 +2289,9 @@ func _update_sync() -> void:
 
 
 func _comms(who: String, text: String, cps: float, hold: float, pilot: String = "", mood: String = "") -> void:
-	_comms_queue.append({"who": who, "text": text, "cps": cps, "hold": hold, "pilot": pilot, "mood": mood})
+	# translated here, before it is wrapped and typed (the type speed and the
+	# hold follow the translated text)
+	_comms_queue.append({"who": who, "text": tr(text), "cps": cps, "hold": hold, "pilot": pilot, "mood": mood})
 	if not _comms_busy:
 		_comms_pump()
 
@@ -2340,7 +2342,7 @@ var _pilot_scripted := false
 ## mission is frozen (_cutin) and his face shakes on the codec.
 var _breakdown_at := -1.0
 var _cutin := false
-const BREAKDOWN_LINES := [["I... I c-can't...", 8.0, 1.0], ["It's in my head. It won't stop. It won't-", 13.0, 0.7],
+const BREAKDOWN_LINES := [["I... I c-can't...", 8.0, 1.0], ["It's in my head. It won't stop. It won't-", 13.0, 0.7],  # l10n
 	["I.. I can't control it.. I can't...", 8.0, 1.6], ["Mom, I c-", 7.0, 0.15]]
 ## While true the comms pump leaves the pilot's face up when its queue runs out.
 var _keep_face := false
@@ -2649,7 +2651,7 @@ func _comms_pump() -> void:
 				await _portrait_swap(pilot, msg.mood)
 				if not is_inside_tree():
 					return
-		comms_name.text = msg.who
+		comms_name.text = tr("SYSTEM") if msg.who == "SYSTEM" else (tr("HELION") if msg.who == "HELION" else msg.who)
 		comms_name.add_theme_color_override("font_color", Pal.SYNC if msg.who == "SYSTEM" else PILOT_COLOR.get(pilot, Pal.LEMON))
 		var voice := "system" if msg.who == "SYSTEM" or pilot == BADGE else str(Data.CAST.get(pilot, {}).get("voice", "boy"))
 		# a message longer than the box is shown a page (box-full) at a time,
@@ -2796,7 +2798,7 @@ func _chatter(delta: float) -> void:
 	var w: String = who[randi() % who.size()]
 	var lines: Array = Data.COMMS[w]
 	if w == "hiro" and Game.relationship("hiro") >= 3:
-		lines = ["Target. Target. Target.", "...", "Faster."]
+		lines = ["Target. Target. Target.", "...", "Faster."]  # l10n
 	pilot_call(w, lines[randi() % lines.size()])
 
 
@@ -2914,7 +2916,7 @@ func _pause_menu() -> void:
 	var title := Art.shadow_label("PAUSED", Pal.SYNC, 2)
 	title.position = Vector2(160 - Art.text_width("PAUSED", 2) / 2.0, 50)
 	dim.add_child(title)
-	var opts := ["Resume", "Retreat (counts as failed)" if not arcade else "Abort mission"]
+	var opts := ["Resume", "Retreat (counts as failed)" if not arcade else "Abort mission"]  # l10n
 	if CrashGuard.can_quit():
 		opts.append("Quit game")
 	var m := Menu.make(dim, opts, Vector2(100, 84), Vector2(130, opts.size() * 10 + 7))

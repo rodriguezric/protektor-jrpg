@@ -238,7 +238,7 @@ func _run_channel(st: TvStage, id: String) -> void:
 		st.clear_set()
 		st.caption_off()
 		st.backdrop("testcard")
-		await st.say("", "%s - back after this." % TvShows.CHANNELS[idx].name if TvShows.CHANNELS[idx].id == id else "", 1.4)
+		await st.say("", tr("%s - back after this.") % tr(TvShows.CHANNELS[idx].name) if TvShows.CHANNELS[idx].id == id else "", 1.4)
 		if _gone(st):
 			break
 		st.caption_off()

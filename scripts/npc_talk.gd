@@ -107,7 +107,11 @@ static func say(s: Story, key: String, inst: String = "") -> bool:
 	if l.is_empty():
 		return false
 	if l[0] == "":
-		await s.say("", "\"%s\"" % l[1] if not l[1].begins_with("A ") and not l[1].begins_with("The ") and not l[1].begins_with("Someone") else l[1])
+		# narration ("A ...", "The ...") as it is, a remark in quotes
+		if l[1].begins_with("A ") or l[1].begins_with("The ") or l[1].begins_with("Someone"):
+			await s.say("", l[1])
+		else:
+			await s.say_quoted(l[1])
 	else:
 		await s.say(l[0], l[1], l[2])
 	return true

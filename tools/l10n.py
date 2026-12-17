@@ -44,7 +44,7 @@ closest old translation and marked fuzzy with the old English kept as
 so a string that comes back gets its translation back). Godot skips fuzzy
 entries, so a changed line shows in English until someone confirms it.
 """
-import difflib, glob, json, os, re, sys
+import difflib, fnmatch, glob, json, os, re, sys
 from collections import OrderedDict, defaultdict
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -62,7 +62,15 @@ DATA_FIELDS = {
 
 # Scripts whose whole text is scanned for the values of these dictionary keys
 # (map definitions: {"name": "Pilot Commons", ...} passed to helpers).
-SCRIPT_KEYS = {"scripts/maps.gd": {"name"}, "scripts/building.gd": {"name"}}
+SCRIPT_KEYS = {"scripts/maps.gd": {"name"}, "scripts/building.gd": {"name", "text"}}
+
+# Scripts that are all story: every text literal in them is shown (lines kept
+# in local arrays and picked at run time, title cards, TV scripts), so writers
+# never mark anything. Left out: ids (no capital letter and no space), and the
+# arguments of debug output and string tests (DEBUG_CALLS).
+STORY_SCRIPTS = ["scripts/story*.gd", "scripts/tv_serial.gd", "scripts/tv_shows.gd"]
+DEBUG_CALLS = {"print", "prints", "printerr", "print_debug", "push_warning", "push_error", "assert",
+               "dev_env", "begins_with", "ends_with", "contains", "find", "has", "trim_prefix", "trim_suffix"}
 
 # Screens' own text helpers (they make Labels): function name -> text args.
 LOCAL_SINKS = {"_text": [0], "_centered": [0], "_big": [0], "_banner": [0], "_name_card": [0, 1], "_say": [0, 1],
@@ -424,6 +432,21 @@ def scan_gd(cat, path, rel):
             add_all(arg(0), "menu entry")
         elif v == "draw_string":
             add_all(arg(2))
+
+    if any(fnmatch.fnmatch(rel, g) for g in STORY_SCRIPTS):
+        skip = set()
+        for i, (k, v, ln) in enumerate(toks):
+            if k == "id" and v in DEBUG_CALLS and i + 1 < n and toks[i + 1][1] == "(":
+                args, _ = split_args(toks, i + 1)
+                for a in args:
+                    skip.update(id(t) for t in a)
+        for j, t in enumerate(toks):
+            k, v, ln = t
+            if k != "str" or id(t) in skip or (j + 1 < n and toks[j + 1][1] == "."):
+                continue  # debug text, string tests, "abc".method()
+            if " " not in v and (len(v) < 2 or "_" in v or not re.search(r"[A-Z]", v)):
+                continue  # ids: env vars, tile chars, snake_case keys
+            cat.add(v, "%s:%d" % (rel, ln))
 
 
 def _walk_fields(o, fields, found):

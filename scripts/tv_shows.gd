@@ -118,7 +118,7 @@ static func _your_footage(st: TvStage) -> void:
 	var info: Dictionary = Data.PLANET_INFO.get(pkey, Data.PLANET_INFO["terra_virex"])
 	st.sprite("planet", Art.planet(info.tex, 30, 0), Vector2(72, 40))
 	var mech := st.sprite("mech", Art.prop("mech", 0), Vector2(72, 30), 0.35)
-	await st.say("CORVIN VALE", "A special bulletin! This week, over %s..." % info.name, 0.3)
+	await st.say("CORVIN VALE", Lang.t("A special bulletin! This week, over %s...") % Lang.t(info.name), 0.3)
 	# the shield arc, swinging wide before each block: your habit
 	var arc := Line2D.new()
 	arc.width = 2.0
@@ -231,7 +231,7 @@ static func weather(st: TvStage) -> void:
 	st.actor("fc", FORECASTER, Vector2(116, 66), 3, "smile")
 	await st.say("SUNNY ROLLINS", "Good evening! This week's planet:", 0.4, Color("8ad1ff"))
 	st.sting("title")
-	await st.say("SUNNY ROLLINS", "%s!" % info.name.to_upper(), 0.4, Color("8ad1ff"))
+	await st.say("SUNNY ROLLINS", "%s!" % Lang.t(info.name).to_upper(), 0.4, Color("8ad1ff"))
 	var lines: Array = PLANET_FORECASTS[key]
 	for i in lines.size():
 		if pl and not st.cancelled:
