@@ -4,7 +4,7 @@ extends Control
 ## vibration and how arrow minigames are played (swipe, buttons or both), and
 ## fullscreen (web) or a Display page (desktop: see Display), and a Controls
 ## page to rebind keys and pad buttons (see Controls), and Accessibility (see
-## Access).
+## Access), and the Language (see Lang).
 ## Left/Right change the selected row, Z cycles it (a second tap does the
 ## same by touch; tapping along a volume bar sets it), X or Back leaves.
 ## Changes apply at once and are saved to the settings file when the screen
@@ -59,7 +59,7 @@ func _init(p_page: String = "main") -> void:
 	elif page == "access":
 		rows = ["shake", "flashes", "run_toggle", "auto_advance", "colour_assist", "assist", "back"]
 	else:
-		rows = ["music", "sfx", "text"]
+		rows = ["music", "sfx", "text", "language"]
 		if Game.touch_active or OS.has_feature("mobile"):
 			rows.append("vibration")
 			rows.append("touch_arrows")
@@ -95,7 +95,7 @@ func _init(p_page: String = "main") -> void:
 
 
 func _label(id: String) -> String:
-	return {"music": "Music", "sfx": "Sound", "text": "Text speed", "vibration": "Vibration", "touch_arrows": "Arrow games", "fullscreen": "Fullscreen", "back": "Back",
+	return {"music": "Music", "sfx": "Sound", "text": "Text speed", "language": "Language", "vibration": "Vibration", "touch_arrows": "Arrow games", "fullscreen": "Fullscreen", "back": "Back",
 		"display": "Display...", "mode": "Display mode", "window": "Window size", "scaling": "Scaling", "borders": "Borders",
 		"vsync": "VSync", "fps": "Frame cap", "unfocused": "Unfocused",
 		"controls": "Controls...", "reset": "Reset to defaults", "access": "Accessibility...",
@@ -109,6 +109,8 @@ func _value(id: String) -> String:
 			return str(int(Game.settings[id]))
 		"text":
 			return str(Game.TEXT_SPEEDS[int(Game.settings.text)][0])
+		"language":
+			return Lang.display_name(str(Game.settings.language))
 		"vibration":
 			return "On" if bool(Game.settings.vibration) else "Off"
 		"touch_arrows":
@@ -198,6 +200,16 @@ func _change(id: String, step: int, wrap: bool) -> void:
 			if v == int(Game.settings.text):
 				return
 			Game.settings.text = v
+		"language":
+			var ls := Lang.choices()
+			var n := ls.size()
+			var cur := maxi(ls.find(str(Game.settings.language)), 0)
+			var v := cur + step
+			v = (v + n) % n if wrap else clampi(v, 0, n - 1)
+			if v == cur:
+				return
+			Game.settings.language = ls[v]
+			Lang.apply()
 		"vibration":
 			Game.settings.vibration = not bool(Game.settings.vibration)
 			if Game.settings.vibration and Game.touch_active:

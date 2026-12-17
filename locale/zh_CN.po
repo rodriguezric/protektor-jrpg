@@ -1,0 +1,11 @@
+# Protektor: Children of the Void, Simplified Chinese.
+# The msgids are the English source text. Don't edit entries here by hand for
+# now: tools/l10n.py (devtool l10n_tooling) will extract and merge them.
+msgid ""
+msgstr ""
+"Project-Id-Version: Protektor\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"

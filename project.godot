@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="Protektor: Children of the Void"
-config/version="0.92.1"
+config/version="0.93.0"
 run/main_scene="res://scenes/shell.tscn"
 config/features=PackedStringArray("4.6")
 run/flush_stdout_on_print=true
@@ -45,6 +45,19 @@ window/handheld/orientation=4
 [input_devices]
 
 pointing/emulate_mouse_from_touch=false
+
+[internationalization]
+
+locale/translations=PackedStringArray("res://locale/zh_CN.po")
+locale/fallback="en"
+pseudolocalization/replace_with_accents=false
+pseudolocalization/double_vowels=false
+pseudolocalization/fake_bidi=false
+pseudolocalization/override=false
+pseudolocalization/skip_placeholders=true
+pseudolocalization/expansion_ratio=0.35
+pseudolocalization/prefix="["
+pseudolocalization/suffix="]"
 
 [rendering]
 

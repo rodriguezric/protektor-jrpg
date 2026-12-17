@@ -437,13 +437,13 @@ func training() -> void:
         world.paused = true
     while true:
         await fade_out(0.35)
-        var tr := Training.new()
-        cine_layer.add_child(tr)
+        var drill := Training.new()
+        cine_layer.add_child(drill)
         Sfx.music("level_select", 1.0)
         await fade_in(0.35)
-        var pick: Dictionary = await tr.run()
+        var pick: Dictionary = await drill.run()
         await fade_out(0.35)
-        tr.queue_free()
+        drill.queue_free()
         if pick.is_empty():
             break
         var data := Training.build(pick.module, pick.tier)
