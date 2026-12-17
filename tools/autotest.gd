@@ -2713,6 +2713,54 @@ func _run(scenario: String) -> void:
 				await shot("%s_%02d" % [sid, i])
 			print("[storypoint] %s chapter=%s phase=%s map=%s" % [sid, Game.chapter, main.story.phase, main.world.def.id if main.world else "-"])
 			get_tree().quit()
+		"lang":
+			# feature l10n_runtime: the Options Language row switches the
+			# locale live (English, Chinese (S), and Pseudo in debug builds),
+			# Labels re-translate at once, and the choice is saved.
+			Game.settings.language = "en"
+			Lang.apply()
+			main.title()
+			await wait(7.0)
+			var o := OptionsScreen.new()
+			main.ui.add_child(o)
+			o.run()
+			await wait(0.4)
+			o.menu.index = o.rows.find("language")
+			o.menu._place_cursor()
+			var res := []
+			res.append(["row present", o.rows.has("language")])
+			res.append(["choices %s" % [Lang.choices()], Lang.choices() == ["en", "zh_CN", "pseudo"]])
+			res.append(["en locale %s" % TranslationServer.get_locale(), TranslationServer.get_locale() == "en"])
+			await shot("lang_en")
+			await tap("right", 0.4)
+			res.append(["right -> zh_CN (locale %s)" % TranslationServer.get_locale(), Game.settings.language == "zh_CN" and TranslationServer.get_locale() == "zh_CN"])
+			res.append(["zh_CN falls back to English: '%s'" % tr("Text speed"), tr("Text speed") == "Text speed"])
+			await shot("lang_zh")
+			await tap("right", 0.4)
+			res.append(["right -> pseudo, tr gives '%s'" % tr("Text speed"), Game.settings.language == "pseudo" and tr("Text speed").begins_with("[")])
+			res.append(["pseudo keeps %%s: '%s'" % tr("Deploying to %s"), tr("Deploying to %s").contains("%s")])
+			var first_w := func() -> float:
+				return (o.menu.get_children().filter(func(c): return c is Label and is_instance_valid(c) and not c.is_queued_for_deletion())[0] as Label).get_minimum_size().x
+			var shaped: float = first_w.call()
+			await shot("lang_pseudo")
+			await tap("right", 0.4)
+			res.append(["right stops at the end", Game.settings.language == "pseudo"])
+			await tap("left", 0.4)
+			await tap("left", 0.4)
+			res.append(["left back to en, label shrinks (%d -> %d)" % [shaped, first_w.call()], Game.settings.language == "en" and not tr("Text speed").begins_with("[") and first_w.call() < shaped])
+			Game.settings.language = "pseudo"
+			Game.save_settings()
+			Game.settings.language = ""
+			Game.load_settings()
+			res.append(["saved language reloads (%s)" % Game.settings.language, Game.settings.language == "pseudo" and TranslationServer.pseudolocalization_enabled])
+			Game.settings.language = "klingon"
+			Lang.clean_settings(Game.settings)
+			res.append(["unknown language -> OS (%s)" % Game.settings.language, Game.settings.language == Lang.detect()])
+			await wait(0.3)
+			await shot("lang_pseudo_reloaded")
+			for r in res:
+				print("[lang] %s %s" % ["PASS" if r[1] else "FAIL", r[0]])
+			get_tree().quit()
 		"title":
 			main.title()
 			await wait(2.5)

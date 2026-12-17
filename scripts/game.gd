@@ -695,11 +695,12 @@ func buzz(ms: int) -> void:
 ## how arrow minigames are played by touch (0 swipe, 1 buttons, 2 both), and
 ## fullscreen (see Fullscreen; -1 until first decided for this machine), plus
 ## the desktop display settings in Display.DEFAULTS, and changed key / button
-## bindings (Controls; {} = the defaults).
+## bindings (Controls; {} = the defaults), and the language (Lang; "" until
+## first picked from the OS).
 ## Kept in their own file, shared by every slot.
 const SETTINGS_PATH := "user://protektor_settings.json"
 const TEXT_SPEEDS := [["Slow", 28.0], ["Normal", 48.0], ["Fast", 96.0], ["Instant", 0.0]]
-var settings := {"music": 8, "sfx": 8, "text": 1, "vibration": true, "touch_arrows": 0, "fullscreen": -1, "bindings": {}}
+var settings := {"music": 8, "sfx": 8, "text": 1, "vibration": true, "touch_arrows": 0, "fullscreen": -1, "bindings": {}, "language": ""}
 const TOUCH_ARROWS := ["Swipe", "Buttons", "Both"]
 
 
@@ -719,6 +720,8 @@ func load_settings() -> void:
 	settings.fullscreen = bool(settings.fullscreen) if settings.fullscreen is bool else Fullscreen.default_on()
 	Display.clean_settings(settings)
 	Access.clean_settings(settings)
+	Lang.clean_settings(settings)
+	Lang.apply()
 	Sfx.apply_volumes(settings.music, settings.sfx)
 
 

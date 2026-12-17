@@ -717,11 +717,11 @@ func _after_step() -> void:
 		if (e.rect as Rect2i).has_point(t):
 			run(handler.exit.bind(e))
 			return
-	for tr in def.get("triggers", []):
-		if (tr.rect as Rect2i).has_point(t) and not fired.has(tr.id):
-			if tr.get("once", true):
-				fired[tr.id] = true
-			run(handler.trigger.bind(tr.id))
+	for trig in def.get("triggers", []):
+		if (trig.rect as Rect2i).has_point(t) and not fired.has(trig.id):
+			if trig.get("once", true):
+				fired[trig.id] = true
+			run(handler.trigger.bind(trig.id))
 			return
 
 

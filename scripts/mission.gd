@@ -1972,14 +1972,14 @@ const XF_ZOOM_IN := 0.45
 const XF_ZOOM_OUT := 0.45
 
 
-func begin_boss_transform(b: Boss, tr: Dictionary) -> void:
-	b.transform_begin(tr)
+func begin_boss_transform(b: Boss, xform: Dictionary) -> void:
+	b.transform_begin(xform)
 	if _dev_catching or not alive or finished or not running:
 		b.transform_end()
 		return
 	var calm := Access.shake_k() <= 0.0
-	var sec := clampf(float(tr.get("sec", 2.2)), 1.2, 2.5) * (0.6 if calm else 1.0)
-	_xf = {"b": b, "t": 0.0, "sec": sec, "zoom": 1.0 if calm else clampf(float(tr.get("zoom", 1.3)), 1.0, 1.4), "cap": null}
+	var sec := clampf(float(xform.get("sec", 2.2)), 1.2, 2.5) * (0.6 if calm else 1.0)
+	_xf = {"b": b, "t": 0.0, "sec": sec, "zoom": 1.0 if calm else clampf(float(xform.get("zoom", 1.3)), 1.0, 1.4), "cap": null}
 	for sh in shots:
 		fx.burst((Vector2(sh.lp) * K).round(), 4, [Pal.WHITE, Pal.STEEL], Vector2(10, 30), Vector2(0.1, 0.25))
 	shots.clear()
@@ -1992,7 +1992,7 @@ func begin_boss_transform(b: Boss, tr: Dictionary) -> void:
 	_arena_flash(Pal.WHITE, 0.2, 0.3)
 	Sfx.play("plate", 0.7, -3.0)
 	Sfx.play("thrust", 0.6, -10.0)
-	var cap := str(tr.get("caption", ""))
+	var cap := str(xform.get("caption", ""))
 	if cap != "":
 		var lab := Art.shadow_label(cap, Pal.GLOW.lerp(Pal.WHITE, 0.3))
 		lab.position = Vector2(roundf(ARENA.size.x / 2.0 - Art.text_width(cap) / 2.0), ARENA.size.y - 22)
@@ -2164,11 +2164,11 @@ func _check_all_destroyed() -> void:
 		return
 	var any := false
 	for e in triggers:
-		var tr = e.get("trigger", {})
-		if typeof(tr) != TYPE_DICTIONARY or str(tr.get("type", "")) != "all_enemies_destroyed":
+		var trig = e.get("trigger", {})
+		if typeof(trig) != TYPE_DICTIONARY or str(trig.get("type", "")) != "all_enemies_destroyed":
 			continue
 		var id := str(e.get("id", str(e.hash())))
-		if fired_triggers.has(id) and not bool(tr.get("repeat", false)):
+		if fired_triggers.has(id) and not bool(trig.get("repeat", false)):
 			continue
 		fired_triggers[id] = true
 		any = true

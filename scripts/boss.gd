@@ -1033,11 +1033,11 @@ const XF_PULL := 40.0
 var _xf_beat := 0
 
 
-func transform_begin(tr: Dictionary) -> void:
+func transform_begin(xform: Dictionary) -> void:
 	_xf_from = pose.duplicate()
 	_xf_to = pose.duplicate()
 	_xf_to.merge(phases[phase].get("pose", {}), true)
-	_xf_to.merge(tr.get("pose", {}), true)
+	_xf_to.merge(xform.get("pose", {}), true)
 	_xf_beat = 0
 	_xf_on = true
 	_ms = {}

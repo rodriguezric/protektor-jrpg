@@ -1,5 +1,15 @@
 # Patch Notes
 
+## 2026-12-16 20:41 EST — `feature_l10n_runtime` (v0.93.0)
+
+Options has a new Language setting, the first step toward a Simplified Chinese version.
+
+- **Language option:** Options now has a Language row below Text speed, with English and Chinese (S). Changing it takes effect at once and is saved. On first launch the game picks Chinese if your system language is Chinese, and English otherwise. There are no Chinese translations yet, so Chinese (S) still shows English everywhere. Text with no translation always falls back to English, so a half-finished translation never breaks the game. The name shows in English letters because the pixel font can't draw Chinese yet (feature cjk_font_support).
+- **Pseudo test language (debug builds only):** a third choice, Pseudo (test), wraps every translated string like `[_Text speed_]` and makes it a little longer. Text that shows without brackets never went through translation, and a clipped `]` means its box is too small. Release builds don't offer it, and a saved Pseudo setting falls back to the system language there.
+- Code: new `Lang` (`scripts/lang.gd`) handles the language list, picking a language from the OS, cleaning up the saved setting and applying it (`TranslationServer.set_locale`, plus Godot's built-in pseudolocalization for Pseudo, configured under `[internationalization]` in `project.godot`). This replaces the hand-made pseudo `.po` the card planned, so `tools/l10n.py` won't need a `pseudo` command. Debug runs can force a language with `PK_LANG=<en|zh_CN|pseudo>`. `locale/zh_CN.po` is registered with English as the fallback, and the English text is the gettext msgid. `Game.settings.language` is loaded and saved with the other settings, and `OptionsScreen` has the new row.
+- Renamed local variables called `tr`, which hid `Object.tr()`: `boss.gd` `transform_begin`, `main.gd` `training()`, `world.gd` triggers, and two in `mission.gd`. The card listed only the first two.
+- Checked with the new `PK_TEST=lang`: 11/11 checks pass (switching locale live, Labels re-translating in place, `%s` kept in pseudo, the setting saved and reloaded, an unknown language cleaned up). Screenshots of Options in English, Chinese (S) and Pseudo look right. `PK_TEST=padplay` passes 24/24, including the options row walk. Pseudo already shows a layout problem for feature l10n_ui_strings: the longer value "[_Pseudo (test)_]" runs into "[_Language_]", and number values such as volume get brackets too. That a release build hides Pseudo was checked by reading the code (`OS.is_debug_build()`), not on a release export.
+
 ## 2026-12-15 18:28 EST — `bugfix_marker_step_in_front_of_prop` (v0.92.1)
 
 A marker on the step in front of a desk, bed or console now sits over the middle of it.
