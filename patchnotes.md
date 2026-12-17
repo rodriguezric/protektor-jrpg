@@ -1,5 +1,16 @@
 # Patch Notes
 
+## 2026-12-17 11:23 EST — `feature_translation_pipeline` (v0.97.0)
+
+The game now has a full Simplified Chinese draft: choose 简体中文 in Options > Language. The translation was drafted with AI (Claude) from a glossary and a style guide, and native speakers haven't reviewed it yet.
+
+- **Chinese draft.** All 2,096 strings in `locale/zh_CN.po` are drafted. Every line carries a `# draft:` comment until a person reviews it, and the CJK font subset grows to 1,740 characters (107 KB).
+- **Glossary** (`docs/localization/glossary.csv`). Fixed Chinese and Korean terms for the pilots, planets, bosses, places, the Protektor, sync and integrity. A do-not-translate list covers the studio and store names and key names.
+- **Style guide** (`docs/localization/style.md`). Tone, a voice note per character (narrator, Pala, Hiro, Midas, the instructors, the parents, the TV shows), the gender-neutral player, and punctuation rules for Chinese and Korean.
+- **`tools/translate_draft.py <locale>`.** Drafts only the empty and fuzzy entries, batched by source file in order, with the translated lines of the same file sent as context. Each string carries its speaker, mood, width budget and glossary terms; fuzzy entries send their old translation as a hint. Each draft is checked, and a failure is sent back once. A draft that still fails is kept as fuzzy (the game shows English for it) with a `# draft-check:` note. The .po is saved after every batch, and the font subset is rebuilt at the end. Backends: the Anthropic SDK (`--backend api`) or the Claude Code CLI (`--backend claude`).
+- **`l10n.py check`** now also fails on a glossary term translated inconsistently and on English words left in a non-Latin translation (exceptions: `# glossary-ok` / `# english-ok`). New: `l10n.py glossary [-v]` lists where each term is used. `translate_draft.py` also turns away characters the pixel font lacks, and `--recheck` redrafts translations that fail today's checks.
+- The crash screen's version line is no longer picked up as text to translate (`crash_guard.gd`). The autotest `lang` scenario now checks that zh_CN is translated and that every character it uses has a glyph.
+
 ## 2026-12-17 09:54 EST — `feature_cjk_font_support` (v0.96.0)
 
 The game can now draw Chinese, Japanese and Korean: a pixel CJK font sits behind the hand-drawn PixFont, and text breaks between characters. English looks the same.

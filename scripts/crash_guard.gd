@@ -224,8 +224,9 @@ func _show_notice(where: String) -> void:
 	rim.position.y = box.size.y - 1
 	box.add_child(rim)
 	var report := "Details are in the browser console." if OS.has_feature("web") else "A report was saved in the logs folder."  # l10n
+	var ver := "v%s  %s  %s" % [ProjectSettings.get_setting("application/config/version", "?"), Build.describe(), where]  # l10n-ok: version and build ids
 	var lines := [["Something went wrong (the game carries on).", Pal.EMBER.lerp(Pal.WHITE, 0.3)], [report, Pal.TEXT],  # l10n
-		["v%s  %s  %s" % [ProjectSettings.get_setting("application/config/version", "?"), Build.describe(), where], Pal.TEXT_DIM]]
+		[ver, Pal.TEXT_DIM]]
 	for i in lines.size():
 		var l := Art.label(lines[i][0], lines[i][1])
 		l.mouse_filter = Control.MOUSE_FILTER_IGNORE

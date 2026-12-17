@@ -97,6 +97,21 @@ def parse_bdf(text, keep):
     return ascent, descent, glyphs
 
 
+def font_chars(locale):
+    """Every character the full font has for this locale's variant (None if
+    the locale doesn't use it), cached next to the download."""
+    v = LOCALE_VARIANT.get(locale)
+    if not v:
+        return None
+    cache = os.path.join(CACHE, "chars_%s_%s.txt" % (VERSION, v))
+    if not os.path.exists(cache):
+        z = fetch()
+        name = next(n for n in z.namelist() if n.endswith("-%s.bdf" % v))
+        cps = re.findall(r"^ENCODING (\d+)", z.read(name).decode("utf-8"), re.M)
+        open(cache, "w", encoding="utf-8").write("".join(chr(int(c)) for c in cps))
+    return set(open(cache, encoding="utf-8").read())
+
+
 def build(check=False):
     z = None
     stale = []

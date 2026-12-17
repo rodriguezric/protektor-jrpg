@@ -2740,7 +2740,11 @@ func _run(scenario: String) -> void:
 			await shot("lang_en")
 			await tap("right", 0.4)
 			res.append(["right -> zh_CN (locale %s)" % TranslationServer.get_locale(), Game.settings.language == "zh_CN" and TranslationServer.get_locale() == "zh_CN"])
-			res.append(["zh_CN falls back to English: '%s'" % tr("Text speed"), tr("Text speed") == "Text speed"])
+			# feature translation_pipeline: zh_CN is drafted, drawn by the CJK font
+			var zh := tr("Text speed")
+			res.append(["zh_CN is translated: '%s', with a glyph for every character" % zh, zh != "Text speed" and Art.is_cjk(zh.unicode_at(0))
+				and Art.font.fallbacks.size() > 0 and Array(zh.to_utf32_buffer().to_int32_array()).all(func(c): return c < 0x7F or (Art.font.fallbacks[0] as FontFile).has_char(c))])
+			res.append(["zh_CN leaves text outside the catalog: '%s'" % tr("Not a string in the game"), tr("Not a string in the game") == "Not a string in the game"])
 			await shot("lang_zh")
 			await tap("right", 0.4)
 			res.append(["right -> pseudo, tr gives '%s'" % tr("Text speed"), Game.settings.language == "pseudo" and tr("Text speed").begins_with("[")])

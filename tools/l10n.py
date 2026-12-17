@@ -6,7 +6,9 @@ Usage (from the project root):
     python3 tools/l10n.py extract            # write locale/messages.pot
     python3 tools/l10n.py update             # merge the .pot into every locale/*.po
     python3 tools/l10n.py stats [--areas]    # translated / fuzzy / missing per locale
-    python3 tools/l10n.py check [LOCALE...]  # placeholders, tags, width budgets; exit 1 on errors
+    python3 tools/l10n.py check [LOCALE...]  # placeholders, tags, width budgets, glyphs, glossary terms,
+                                             # English left behind; exit 1 on errors
+    python3 tools/l10n.py glossary [-v]      # where each glossary term is used
     python3 tools/l10n.py lint [--strict]    # code patterns that break translation (warnings), then stats
 
 Options: --locale-dir DIR (default locale/), --root DIR (default the project).
@@ -45,7 +47,7 @@ closest old translation and marked fuzzy with the old English kept as
 so a string that comes back gets its translation back). Godot skips fuzzy
 entries, so a changed line shows in English until someone confirms it.
 """
-import difflib, fnmatch, glob, json, os, re, sys
+import csv, difflib, fnmatch, glob, json, os, re, sys
 from collections import OrderedDict, defaultdict
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -791,8 +793,99 @@ def placeholders(s):
     return sorted(PRINTF.findall(s.replace("%%", ""))), sorted(BRACE.findall(s)), sorted(TAG.findall(s))
 
 
+# ------------------------------------------------------------- glossary ---
+# docs/localization/glossary.csv: en,kind,<locale>...,note. A row's locale
+# column is the fixed translation of the English term; kind "dnt" (do not
+# translate) means the term stays as written in every language.
+
+GLOSSARY = "docs/localization/glossary.csv"
+NON_LATIN = {"zh", "ja", "ko", "ru", "uk", "el", "th"}   # language codes whose script isn't Latin
+
+
+def load_glossary(root):
+    path = os.path.join(root, GLOSSARY)
+    if not os.path.exists(path):
+        return []
+    rows = list(csv.DictReader(open(path, encoding="utf-8")))
+    for r in rows:
+        r["en"] = r["en"].strip()
+        dnt = r.get("kind") == "dnt"
+        # dnt key names are case-sensitive (Space the key, not "space");
+        # translated terms match any case (PALA, Pala)
+        r["re"] = re.compile(r"(?<![A-Za-z])" + re.escape(r["en"]) + r"(?![A-Za-z])", 0 if dnt else re.I)
+    # longest first, so "Paragon Protektor" claims its words before "Protektor"
+    return sorted(rows, key=lambda r: -len(r["en"]))
+
+
+def glossary_terms(msgid, glossary):
+    """-> [row] whose English term is in msgid. A longer term masks the
+    shorter ones inside it."""
+    hits, text = [], msgid
+    for r in glossary:
+        if r["re"].search(text):
+            hits.append(r)
+            text = r["re"].sub(lambda m: "\0" * len(m.group(0)), text)
+    return hits
+
+
+def glossary_want(row, locale):
+    """The text a translation must contain for this term, or None (no fixed
+    translation for this locale yet)."""
+    if row.get("kind") == "dnt":
+        return row["en"]
+    return (row.get(locale) or "").strip() or None
+
+
+def glossary_problems(e, s, glossary, locale):
+    out = []
+    for r in glossary_terms(e["msgid"], glossary):
+        want = glossary_want(r, locale)
+        if want and want.lower() not in s.lower():
+            out.append("glossary: %r should be %r" % (r["en"], want))
+    return out
+
+
+def non_latin(locale):
+    return locale.split("_")[0] in NON_LATIN
+
+
+_LATIN_WORD = re.compile(r"[A-Za-z][A-Za-z'\-]*[A-Za-z]")
+
+
+def english_left(e, s, glossary, locale):
+    """Words of the English source still in the translation. Non-Latin
+    scripts: any Latin word of 2+ letters that isn't a placeholder, tag or
+    dnt term. Latin scripts: a sentence left identical to the English."""
+    if not non_latin(locale):
+        return ["English left untranslated"] if s == e["msgid"] and len(e["msgid"].split()) > 2 else []
+    keep = [r["en"] for r in glossary if r.get("kind") == "dnt"] + [
+        glossary_want(r, locale) or "" for r in glossary]
+    t = TAG.sub(" ", BRACE.sub(" ", PRINTF.sub(" ", s.replace("%%", ""))))
+    for k in sorted(filter(None, keep), key=len, reverse=True):
+        t = t.replace(k, " ")
+    words = [w for w in _LATIN_WORD.findall(t)]
+    return ["English left: %s" % " ".join(words)] if words else []
+
+
+def cmd_glossary(root, locale_dir, args):
+    """Where each glossary term is used, to review the list."""
+    glossary = load_glossary(root)
+    _, src = parse_po(os.path.join(locale_dir, "messages.pot"))
+    uses = defaultdict(list)
+    for e in src:
+        for r in glossary_terms(e["msgid"], glossary):
+            uses[r["en"]].append(e["msgid"])
+    for r in sorted(glossary, key=lambda r: r["en"].lower()):
+        ex = uses[r["en"]]
+        print("%-32s %-9s %4d  %s" % (r["en"], r.get("kind", ""), len(ex), po_quote(ex[0])[:70] if ex else "(unused)"))
+        if "-v" in args:
+            for m in ex[1:]:
+                print("%48s%s" % ("", po_quote(m)[:70]))
+
+
 def cmd_check(root, locale_dir, only):
     widths = pixfont_widths(root)
+    glossary = load_glossary(root)
     pot = os.path.join(locale_dir, "messages.pot")
     src_keys = {(e["ctx"], e["msgid"]) for e in parse_po(pot)[1]} if os.path.exists(pot) else None
     errors = 0
@@ -831,6 +924,14 @@ def cmd_check(root, locale_dir, only):
                         problems.append("%s: no glyph for %s in data/fonts/cjk_%s.json (run tools/subset_fonts.py): %s" % (where, "".join(lack), variant, po_quote(s)))
                 if e["width"] and text_width(s, widths) > e["width"]:
                     problems.append("%s: %dpx, over its %dpx budget: %s" % (where, text_width(s, widths), e["width"], po_quote(s)))
+                # a translator comment "glossary-ok" / "english-ok" accepts a
+                # deliberate exception (a pun, a name spelled out in English)
+                if "glossary-ok" not in e["comments"]:
+                    for p in glossary_problems(e, s, glossary, name):
+                        problems.append("%s: %s: %s -> %s" % (where, p, po_quote(e["msgid"]), po_quote(s)))
+                if "english-ok" not in e["comments"]:
+                    for p in english_left(e, s, glossary, name):
+                        problems.append("%s: %s: %s" % (where, p, po_quote(s)))
         for p in problems:
             print("%s: %s" % (name, p))
         print("check %s: %d problems%s" % (name, len(problems), ", %d entries not in messages.pot (run update)" % warns if warns else ""))
@@ -973,6 +1074,8 @@ def main(argv):
         cmd_stats(root, locale_dir, "--areas" in args)
     elif cmd == "lint":
         cmd_lint(root, locale_dir, "--strict" in args)
+    elif cmd == "glossary":
+        cmd_glossary(root, locale_dir, args)
     elif cmd == "check":
         cmd_check(root, locale_dir, [a for a in args if not a.startswith("-")])
     else:

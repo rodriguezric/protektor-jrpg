@@ -526,7 +526,7 @@ msgid "PALA"
 msgstr ""
 
 #: scripts/building.gd:59
-#: scripts/mission.gd:2438
+#: scripts/mission.gd:2441
 msgid "MIDAS"
 msgstr ""
 
@@ -708,7 +708,7 @@ msgid "INSERT CARTRIDGE"
 msgstr ""
 
 #: scripts/console_screen.gd:382
-#: scripts/mission.gd:2916
+#: scripts/mission.gd:2901
 msgid "PAUSED"
 msgstr ""
 
@@ -798,16 +798,8 @@ msgstr ""
 msgid "A report was saved in the logs folder."
 msgstr ""
 
-#: scripts/crash_guard.gd:227
+#: scripts/crash_guard.gd:228
 msgid "Something went wrong (the game carries on)."
-msgstr ""
-
-#: scripts/crash_guard.gd:228
-msgid "v%s  %s  %s"
-msgstr ""
-
-#: scripts/crash_guard.gd:228
-msgid "application/config/version"
 msgstr ""
 
 #: scripts/crash_guard.gd:170
@@ -1265,7 +1257,7 @@ msgstr ""
 
 #. menu entry
 #: scripts/display.gd:16
-#: scripts/mission.gd:2925
+#: scripts/mission.gd:2910
 msgid "Keep playing"
 msgstr ""
 
@@ -1551,81 +1543,81 @@ msgstr ""
 msgid "Service Route"
 msgstr ""
 
-#: scripts/mission.gd:1219
+#: scripts/mission.gd:1222
 msgid "MASSIVE SIGNAL CONVERGING"
 msgstr ""
 
-#: scripts/mission.gd:2345
+#: scripts/mission.gd:2348
 msgid "I... I c-can't..."
 msgstr ""
 
-#: scripts/mission.gd:2345
+#: scripts/mission.gd:2348
 msgid "It's in my head. It won't stop. It won't-"
 msgstr ""
 
-#: scripts/mission.gd:2346
+#: scripts/mission.gd:2349
 msgid "I.. I can't control it.. I can't..."
 msgstr ""
 
-#: scripts/mission.gd:2346
+#: scripts/mission.gd:2349
 msgid "Mom, I c-"
 msgstr ""
 
-#: scripts/mission.gd:2801
+#: scripts/mission.gd:2786
 msgid "Target. Target. Target."
 msgstr ""
 
-#: scripts/mission.gd:2801
+#: scripts/mission.gd:2786
 msgid "Faster."
 msgstr ""
 
-#: scripts/mission.gd:2919
+#: scripts/mission.gd:2904
 msgid "Resume"
 msgstr ""
 
-#: scripts/mission.gd:2919
+#: scripts/mission.gd:2904
 msgid "Retreat (counts as failed)"
 msgstr ""
 
-#: scripts/mission.gd:2919
+#: scripts/mission.gd:2904
 msgid "Abort mission"
 msgstr ""
 
-#: scripts/mission.gd:2985
-#: scripts/mission.gd:526
+#: scripts/mission.gd:2970
+#: scripts/mission.gd:529
 msgid "SCORE"
 msgstr ""
 
-#: scripts/mission.gd:2985
+#: scripts/mission.gd:2970
 msgid "DESTROYED"
 msgstr ""
 
-#: scripts/mission.gd:2985
+#: scripts/mission.gd:2970
 msgid "BLOCKED"
 msgstr ""
 
-#: scripts/mission.gd:2985
+#: scripts/mission.gd:2970
 msgid "BEST STREAK"
 msgstr ""
 
-#: scripts/mission.gd:2985
-#: scripts/mission.gd:496
+#: scripts/mission.gd:2970
+#: scripts/mission.gd:499
 msgid "INTEGRITY"
 msgstr ""
 
-#: scripts/mission.gd:2987
+#: scripts/mission.gd:2972
 msgid "CREDITS"
 msgstr ""
 
-#: scripts/mission.gd:3127
+#: scripts/mission.gd:3112
 msgid "Retry"
 msgstr ""
 
-#: scripts/mission.gd:3131
+#: scripts/mission.gd:3116
 msgid "Next"
 msgstr ""
 
-#: scripts/mission.gd:3133
+#: scripts/mission.gd:3118
 msgid "Star map"
 msgstr ""
 
@@ -1633,132 +1625,132 @@ msgstr ""
 msgid "COMMS"
 msgstr ""
 
-#: scripts/mission.gd:479
+#: scripts/mission.gd:482
 msgid "LEVEL %02d"
 msgstr ""
 
-#: scripts/mission.gd:539
+#: scripts/mission.gd:542
 msgid "SYNC"
 msgstr ""
 
-#: scripts/mission.gd:555
+#: scripts/mission.gd:558
 msgid "THREAT WAVES"
 msgstr ""
 
 #. control prompt: {name} is a button glyph, keep it as is
-#: scripts/mission.gd:569
+#: scripts/mission.gd:572
 msgid "{pause} pause"
 msgstr ""
 
-#: scripts/mission.gd:742
+#: scripts/mission.gd:745
 msgid "DEFENSE LEVEL %02d"
 msgstr ""
 
-#: scripts/mission.gd:811
+#: scripts/mission.gd:814
 msgid "SIMULATION"
 msgstr ""
 
-#: scripts/mission.gd:829
+#: scripts/mission.gd:832
 msgid "SIM"
 msgstr ""
 
-#: scripts/mission.gd:1216
+#: scripts/mission.gd:1219
 msgid "WARNING"
 msgstr ""
 
-#: scripts/mission.gd:1269
+#: scripts/mission.gd:1272
 msgid "PLANETARY THREAT"
 msgstr ""
 
-#: scripts/mission.gd:1279
-#: scripts/mission.gd:1487
+#: scripts/mission.gd:1282
+#: scripts/mission.gd:1490
 msgid "! WARNING !"
 msgstr ""
 
-#: scripts/mission.gd:1296
+#: scripts/mission.gd:1299
 msgid "ELITE THREAT"
 msgstr ""
 
-#: scripts/mission.gd:2127
+#: scripts/mission.gd:2130
 msgid "BLOCK x%d"
 msgstr ""
 
-#: scripts/mission.gd:2322
+#: scripts/mission.gd:2325
 msgid "Achievement unlocked: %s"
 msgstr ""
 
-#: scripts/mission.gd:2384
+#: scripts/mission.gd:2387
 msgid "PRIORITY SIGNAL"
 msgstr ""
 
-#: scripts/mission.gd:2426
-#: scripts/mission.gd:2441
+#: scripts/mission.gd:2429
+#: scripts/mission.gd:2444
 msgid "SIGNAL LOST"
 msgstr ""
 
-#: scripts/mission.gd:2546
+#: scripts/mission.gd:2549
 msgid "CH%d"
 msgstr ""
 
-#: scripts/mission.gd:2592
+#: scripts/mission.gd:2595
 msgid "UNLOCKED"
 msgstr ""
 
-#: scripts/mission.gd:2654
+#: scripts/mission.gd:2657
 msgid "SYSTEM"
 msgstr ""
 
-#: scripts/mission.gd:2654
+#: scripts/mission.gd:2657
 msgid "HELION"
 msgstr ""
 
-#: scripts/mission.gd:2878
+#: scripts/mission.gd:2863
 msgid "SKIPPING TO %s   %s"
 msgstr ""
 
-#: scripts/mission.gd:2900
+#: scripts/mission.gd:2885
 msgid "GOD"
 msgstr ""
 
 #. menu entry
-#: scripts/mission.gd:2925
+#: scripts/mission.gd:2910
 msgid "Quit game (this mission is lost)"
 msgstr ""
 
-#: scripts/mission.gd:2971
+#: scripts/mission.gd:2956
 msgid "SIMULATION CLEARED"
 msgstr ""
 
-#: scripts/mission.gd:2971
+#: scripts/mission.gd:2956
 msgid "THREATS NEUTRALIZED"
 msgstr ""
 
-#: scripts/mission.gd:3015
+#: scripts/mission.gd:3000
 #: scripts/pilot_status.gd:44
 msgid "SYNCHRONIZATION"
 msgstr ""
 
-#: scripts/mission.gd:3056
+#: scripts/mission.gd:3041
 msgid "NEW: %s"
 msgstr ""
 
-#: scripts/mission.gd:3103
+#: scripts/mission.gd:3088
 msgid "SIMULATION ENDED"
 msgstr ""
 
-#: scripts/mission.gd:3103
+#: scripts/mission.gd:3088
 msgid "SYNCHRONIZATION LOST"
 msgstr ""
 
-#: scripts/mission.gd:3106
+#: scripts/mission.gd:3091
 msgid "No credits awarded."
 msgstr ""
 
-#: scripts/mission.gd:3106
+#: scripts/mission.gd:3091
 msgid "Deployment failed."
 msgstr ""
 
-#: scripts/mission.gd:3106
+#: scripts/mission.gd:3091
 msgid "Mission failed."
 msgstr ""
 
