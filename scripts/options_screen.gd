@@ -25,7 +25,7 @@ var capturing := ""
 var capture_left := 0.0
 const CAPTURE_SECS := 5.0
 ## Accessibility page: one line under the list for the row you're on.
-const ACCESS_HELP := {
+const ACCESS_HELP := {  # l10n
 	"shake": "How hard the screen shakes on hits and impacts.",
 	"flashes": "Reduced: dimmer flashes, no HUD glitching.",
 	"run_toggle": "Toggle: press Run once to run, again to walk.",
@@ -94,7 +94,7 @@ func _init(p_page: String = "main") -> void:
 	_refresh()
 
 
-func _label(id: String) -> String:
+func _label(id: String) -> String:  # l10n
 	return {"music": "Music", "sfx": "Sound", "text": "Text speed", "language": "Language", "vibration": "Vibration", "touch_arrows": "Arrow games", "fullscreen": "Fullscreen", "back": "Back",
 		"display": "Display...", "mode": "Display mode", "window": "Window size", "scaling": "Scaling", "borders": "Borders",
 		"vsync": "VSync", "fps": "Frame cap", "unfocused": "Unfocused",
@@ -103,7 +103,8 @@ func _label(id: String) -> String:
 		"colour_assist": "Colour assist", "assist": "Assist mode"}.get(id, Controls.NAMES.get(id, id))
 
 
-func _value(id: String) -> String:
+func _value(id: String) -> String:  # l10n
+	## English; the menu's Labels translate it.
 	match id:
 		"music", "sfx":
 			return str(int(Game.settings[id]))
@@ -175,11 +176,11 @@ func _refresh() -> void:
 	for id in bars:
 		bars[id].size = Vector2(50.0 * int(Game.settings[id]) / 10.0, 4)
 	if capturing != "":
-		help.text = "Press a key or button for %s  (%d)" % [Controls.NAMES[capturing], ceili(capture_left)]
+		help.text = tr("Press a key or button for %s  (%d)") % [tr(Controls.NAMES[capturing]), ceili(capture_left)]
 	elif page == "controls":
 		help.text = Prompts.text("{accept} rebind   {cancel} back", "Tap a row, tap again to rebind")
 	elif page == "access":
-		help.text = ACCESS_HELP.get(rows[menu.index], "")
+		help.text = tr(ACCESS_HELP.get(rows[menu.index], ""))
 		help.position.x = floorf(160 - Art.text_width(help.text) / 2.0)
 	else:
 		help.text = Prompts.text("{leftright} change   {cancel} back", "Tap a row, tap again to change")

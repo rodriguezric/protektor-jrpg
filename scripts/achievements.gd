@@ -5,7 +5,7 @@ class_name Achievements
 const SHOT_TIERS := [10, 25, 50, 100, 250]
 const BLOCK_TIERS := [10, 25, 50, 100, 250]
 const ROMAN := ["I", "II", "III", "IV", "V"]
-const ENDING_NAMES := {
+const ENDING_NAMES := {  # l10n
 	"partial_pala": ["Somewhere Quiet", "Escape with Pala."],
 	"partial_parents": ["The Kitchen Light", "Go home with your parents."],
 	"full_synchronization": ["Ready for a New Child", "Reach full synchronization."],
@@ -15,14 +15,15 @@ const ENDING_NAMES := {
 
 ## Categories, in tab order.
 const CATS := ["combat", "worlds", "bosses", "story", "protektor", "games"]
-const CAT_NAMES := {"combat": "COMBAT", "worlds": "WORLDS", "bosses": "BOSSES", "story": "STORY", "protektor": "PROTEKTOR", "games": "GAMES"}
+const CAT_NAMES := {  # l10n
+	"combat": "COMBAT", "worlds": "WORLDS", "bosses": "BOSSES", "story": "STORY", "protektor": "PROTEKTOR", "games": "GAMES"}
 
 ## Starbox cartridges (ConsoleScreen.GAMES) and their achievements: each
 ## entry is [id suffix, name, description, stat, target, icon tier]. Stats
 ## are the best value ever reached in one run, kept as cg_<game>_<key>
 ## (cg_<game>_score is the best score).
 const CONSOLE_GAMES := ["protektor", "duel", "sword"]
-const GAME_ACH := {
+const GAME_ACH := {  # l10n
 	"protektor": [["s1k", "Rookie Robot", "Score 1,000 in Starbox PROTEKTOR.", "score", 1000, 0],
 		["s5k", "Ace Robot", "Score 5,000 in Starbox PROTEKTOR.", "score", 5000, 1],
 		["s20k", "Robot Legend", "Score 20,000 in Starbox PROTEKTOR.", "score", 20000, 2],
@@ -41,7 +42,7 @@ const GAME_ACH := {
 }
 
 ## Each planet's boss (data/bosses.json) and its achievement.
-const BOSSES := {
+const BOSSES := {  # l10n
 	"terra_virex": ["aegis_relay", "Relay Silenced"],
 	"glacien_ix": ["boreal_colossus", "Thaw"],
 	"ignara_prime": ["solar_crucible", "Heat Death"],
@@ -52,17 +53,19 @@ const BOSSES := {
 }
 
 
-static func defs() -> Array:
+static func defs() -> Array:  # l10n: name, desc
+	## Names and descriptions in the current language (Lang clears the cache
+	## when it changes).
 	if Engine.has_meta("pk_achievement_defs"):
 		return Engine.get_meta("pk_achievement_defs")
 	var d := []
 	for i in SHOT_TIERS.size():
 		d.append({"id": "aim_%d" % SHOT_TIERS[i], "cat": "combat", "icon": "aim", "tier": i,
-			"name": "Dead Eye " + ROMAN[i], "desc": "Land %d shots in a row without a miss." % SHOT_TIERS[i],
+			"name": Lang.t("Dead Eye %s") % ROMAN[i], "desc": Lang.t("Land %d shots in a row without a miss.") % SHOT_TIERS[i],
 			"stat": "best_shot_streak", "target": SHOT_TIERS[i]})
 	for i in BLOCK_TIERS.size():
 		d.append({"id": "block_%d" % BLOCK_TIERS[i], "cat": "combat", "icon": "block", "tier": i,
-			"name": "Bulwark " + ROMAN[i], "desc": "Block %d threats in a row without taking a hit." % BLOCK_TIERS[i],
+			"name": Lang.t("Bulwark %s") % ROMAN[i], "desc": Lang.t("Block %d threats in a row without taking a hit.") % BLOCK_TIERS[i],
 			"stat": "best_block_chain", "target": BLOCK_TIERS[i]})
 	d.append({"id": "flawless_1", "cat": "combat", "icon": "flawless", "tier": 0, "name": "Untouched",
 		"desc": "Clear a mission without taking damage."})
@@ -71,19 +74,23 @@ static func defs() -> Array:
 	d.append({"id": "flawless_10", "cat": "combat", "icon": "flawless", "tier": 2, "name": "Pristine Record",
 		"desc": "Clear 10 missions without taking damage.", "stat": "flawless_count", "target": 10})
 	for p in Data.PLANETS:
-		var nm: String = Data.PLANET_INFO[p].name
+		var nm := Lang.t(Data.PLANET_INFO[p].name)
 		if p != "terra_virex":
-			d.append({"id": "unlock_" + p, "cat": "worlds", "icon": "unlock", "planet": p, "name": "Coordinates: " + nm,
-				"desc": "Unlock %s on the star map." % nm})
-		d.append({"id": "clear_" + p, "cat": "worlds", "icon": "clear", "planet": p, "name": nm + " Secured",
-			"desc": "Clear all three levels of %s." % nm})
+			d.append({"id": "unlock_" + p, "cat": "worlds", "icon": "unlock", "planet": p, "name": Lang.t("Coordinates: %s") % nm,
+				"desc": Lang.t("Unlock %s on the star map.") % nm})
+		d.append({"id": "clear_" + p, "cat": "worlds", "icon": "clear", "planet": p, "name": Lang.t("%s Secured") % nm,
+			"desc": Lang.t("Clear all three levels of %s.") % nm})
 	for p in Data.PLANETS:
 		if not BOSSES.has(p):
 			continue
 		var bid: String = BOSSES[p][0]
-		var bname: String = str(Boss.defs().get(bid, {}).get("name", bid.to_upper())).capitalize().trim_prefix("The ")
+		var raw := str(Boss.defs().get(bid, {}).get("name", bid.to_upper()))
+		# English shows "THE AEGIS RELAY" as "Aegis Relay"; a translation as is
+		var bname := Lang.t(raw)
+		if bname == raw:
+			bname = raw.capitalize().trim_prefix("The ")
 		d.append({"id": "boss_" + bid, "cat": "bosses", "icon": "boss", "boss_id": bid, "name": BOSSES[p][1],
-			"desc": "Defeat the %s on %s." % [bname, Data.PLANET_INFO[p].name]})
+			"desc": Lang.t("Defeat the %s on %s.") % [bname, Lang.t(Data.PLANET_INFO[p].name)]})
 	d.append({"id": "all_bosses", "cat": "bosses", "icon": "all_bosses", "name": "Every Shield Broken",
 		"desc": "Defeat every planetary boss.", "stat": "bosses_defeated", "target": BOSSES.size()})
 	for e in ENDING_NAMES:
@@ -116,6 +123,9 @@ static func defs() -> Array:
 		for a in GAME_ACH[g]:
 			d.append({"id": "cg_%s_%s" % [g, a[0]], "cat": "games", "icon": "cg_" + g, "tier": int(a[5]), "name": a[1],
 				"desc": a[2], "stat": "cg_%s_%s" % [g, a[3]], "target": int(a[4])})
+	for a in d:
+		a.name = Lang.t(a.name)
+		a.desc = Lang.t(a.desc)
 	Engine.set_meta("pk_achievement_defs", d)
 	return d
 

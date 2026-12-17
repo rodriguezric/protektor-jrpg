@@ -25,7 +25,7 @@ const SCORES_KEPT := 5
 
 ## The cartridges, shelf order. A script that doesn't exist yet shows as an
 ## empty slot ("NO CARTRIDGE").
-const GAMES := [
+const GAMES := [  # l10n: name, sub
 	{"id": "protektor", "name": "PROTEKTOR", "sub": "Defend the planet!", "script": "res://scripts/cg_protektor.gd", "color": Color("5fd3e0")},
 	{"id": "duel", "name": "DUEL STRIDERS", "sub": "Grid duel champion", "script": "res://scripts/cg_duel.gd", "color": Color("f0b048")},
 	{"id": "sword", "name": "SWORD STORY", "sub": "A hero's blade", "script": "res://scripts/cg_sword.gd", "color": Color("8ad16a")},
@@ -259,7 +259,7 @@ func _show_shelf() -> void:
 		var have := ResourceLoader.exists(g.script)
 		var name_l := _text(g.name if have else "NO CARTRIDGE", Vector2(20, y), Pal.WHITE if have else Pal.TEXT_DIM)
 		var best := best_score(g.id)
-		var sub_l := _text(("HI %06d" % best) if have else "- empty slot -", Vector2(20, y + 8), Pal.TEXT_DIM)
+		var sub_l := _text((tr("HI %06d") % best) if have else "- empty slot -", Vector2(20, y + 8), Pal.TEXT_DIM)
 		_labels.append([name_l, sub_l, cart])
 	Prompts.watch(_centered("", 70, Pal.TEXT_DIM), "{accept} play   {cancel} power off", "Tap a game, tap again to play", SW / 2.0)
 	_mark_sel()
@@ -271,7 +271,7 @@ func _mark_sel() -> void:
 		var l: Label = _labels[i][0]
 		var c: Color = GAMES[i].color
 		l.add_theme_color_override("font_color", c.lerp(Pal.WHITE, 0.3) if on else (Pal.WHITE if ResourceLoader.exists(GAMES[i].script) else Pal.TEXT_DIM))
-		l.text = ("> " if on else "") + (GAMES[i].name if ResourceLoader.exists(GAMES[i].script) else "NO CARTRIDGE")
+		l.text = ("> " if on else "") + tr(GAMES[i].name if ResourceLoader.exists(GAMES[i].script) else "NO CARTRIDGE")
 		_labels[i][2].position.x = 6 + (2 if on else 0)
 
 
@@ -410,7 +410,7 @@ func _game_over(def: Dictionary, sc: int) -> bool:
 	Sfx.music("starbox_menu", 0.6)
 	_clear()
 	_centered("GAME OVER", 1, Color("ff7a6b"))
-	_centered("SCORE %06d" % sc, 10, Pal.WHITE)
+	_centered(tr("SCORE %06d") % sc, 10, Pal.WHITE)
 	var rows := scores(def.id)
 	var flash: Label = null
 	for i in SCORES_KEPT:

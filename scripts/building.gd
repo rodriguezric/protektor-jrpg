@@ -44,14 +44,16 @@ const ARRIVE := {
 }
 
 const ROOMS := ["rec", "mess", "archive", "gym", "observation", "memorial", "rooftop"]
-const ROOM_NAMES := {"rec": "Rec Room", "mess": "Mess Hall", "archive": "Archive", "gym": "Training Gym",
+const ROOM_NAMES := {  # l10n
+	"rec": "Rec Room", "mess": "Mess Hall", "archive": "Archive", "gym": "Training Gym",
 	"observation": "Observation Deck", "memorial": "Memorial Hall", "rooftop": "Rooftop Garden"}
 ## Rooms are sized by what they're for: a big mess hall, a narrow archive.
 const ROOM_SIZE := {"rec": Vector2i(16, 9), "mess": Vector2i(22, 10), "archive": Vector2i(12, 10), "gym": Vector2i(18, 9),
 	"observation": Vector2i(22, 8), "memorial": Vector2i(12, 9), "rooftop": Vector2i(18, 9)}
 const DORMS := ["you", "hiro", "pala", "midas", "wash"]
 
-const SIGN := {"concourse": "CONCOURSE", "ops": "OPERATIONS", "engineering": "ENGINEERING", "dorms": "DORMITORIES",
+const SIGN := {  # l10n
+	"concourse": "CONCOURSE", "ops": "OPERATIONS", "engineering": "ENGINEERING", "dorms": "DORMITORIES",
 	"room_rec": "REC ROOM", "room_mess": "MESS HALL", "room_gym": "GYM", "room_archive": "ARCHIVE",
 	"room_observation": "OBSERVATION", "room_memorial": "MEMORIAL", "room_rooftop": "ROOF",
 	"dorm_hiro": "HIRO", "dorm_pala": "PALA", "dorm_midas": "MIDAS", "dorm_wash": "WASHROOM"}
@@ -67,7 +69,7 @@ static func is_building(id: String) -> bool:
 	return id == "commons" or PARENT.has(id)
 
 
-static func name_of(id: String) -> String:
+static func name_of(id: String) -> String:  # l10n
 	match id:
 		"commons":
 			return "Pilot Commons"
@@ -90,7 +92,7 @@ static func name_of(id: String) -> String:
 	if id.begins_with("room_"):
 		return ROOM_NAMES.get(id.trim_prefix("room_"), "")
 	if id.begins_with("dorm_"):
-		return "%s's Room" % id.trim_prefix("dorm_").capitalize()
+		return Lang.t("%s's Room") % Lang.t(id.trim_prefix("dorm_").capitalize())
 	return ""
 
 

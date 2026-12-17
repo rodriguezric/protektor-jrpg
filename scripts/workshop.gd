@@ -89,7 +89,9 @@ func _process(delta: float) -> void:
 
 # ----------------------------------------------------------------- rows ---
 
-func _build_rows() -> Array:
+func _build_rows() -> Array:  # l10n: text, right
+	## Plain text and right-hand values are English (the menu's Labels
+	## translate them); formatted ones are translated here.
 	var out := []
 	var missions := Game.completed_count()
 	out.append({"kind": "header", "text": "-- PROTEKTOR --"})
@@ -97,10 +99,10 @@ func _build_rows() -> Array:
 		var u: Dictionary = Data.UPGRADES[id]
 		var lv := Game.upgrade_level(id)
 		var maxed: bool = lv >= int(u.max)
-		out.append({"kind": "upgrade", "id": id, "text": "%s %d/%d" % [u.name, lv, u.max],
+		out.append({"kind": "upgrade", "id": id, "text": "%s %d/%d" % [tr(u.name), lv, u.max],
 			"right": "MAX" if maxed else "%dc" % u.costs[lv], "cost": 0 if maxed else int(u.costs[lv]), "done": maxed})
 	var med: Dictionary = Data.UPGRADES.medicine
-	out.append({"kind": "medicine", "id": "medicine", "text": "%s x%d" % [med.name, int(Game.story.get("medicine", 0))], "right": "%dc" % med.cost, "cost": int(med.cost)})
+	out.append({"kind": "medicine", "id": "medicine", "text": "%s x%d" % [tr(med.name), int(Game.story.get("medicine", 0))], "right": "%dc" % med.cost, "cost": int(med.cost)})
 	if int(Game.story.get("medicine", 0)) > 0 and int(Game.story.missions_failed) > 0:
 		out.append({"kind": "use_med", "id": "medicine", "text": "  Take a stabilizer now", "right": "", "cost": 0})
 	out.append({"kind": "header", "text": "-- SPECIALS --"})
@@ -113,11 +115,11 @@ func _build_rows() -> Array:
 			var lv := Game.missile_level()
 			var maxed: bool = lv >= int(sp.max)
 			var cost: int = 0 if maxed else int(sp.costs[lv])
-			out.append({"kind": "special", "id": id, "text": "%s %d/%d" % [sp.name, lv, sp.max], "cost": cost, "locked": locked, "done": maxed,
-				"right": "MAX" if maxed else ("%d missions" % sp.missions if locked else "%dc" % cost)})
+			out.append({"kind": "special", "id": id, "text": "%s %d/%d" % [tr(sp.name), lv, sp.max], "cost": cost, "locked": locked, "done": maxed,
+				"right": "MAX" if maxed else (tr("%d missions") % sp.missions if locked else "%dc" % cost)})
 			continue
 		out.append({"kind": "special", "id": id, "text": sp.name, "cost": int(sp.cost), "locked": locked, "done": owned,
-			"right": "OWNED" if owned else ("%d missions" % sp.missions if locked else "%dc" % sp.cost)})
+			"right": "OWNED" if owned else (tr("%d missions") % sp.missions if locked else "%dc" % sp.cost)})
 	out.append({"kind": "header", "text": "-- WEAPON --"})
 	for id in ["basic", "wave", "beam", "auto"]:
 		var w: Dictionary = Data.WEAPONS[id]
@@ -125,11 +127,11 @@ func _build_rows() -> Array:
 		var locked: bool = missions < int(w.missions)
 		var right := ""
 		if Game.equipped_weapon() == id:
-			right = "EQUIPPED"
+			right = "EQUIPPED"  # l10n
 		elif owned:
-			right = "equip"
+			right = "equip"  # l10n
 		elif locked:
-			right = "%d missions" % w.missions
+			right = tr("%d missions") % w.missions
 		else:
 			right = "%dc" % w.cost
 		out.append({"kind": "weapon", "id": id, "text": w.name, "cost": int(w.cost), "locked": locked and not owned, "owned": owned, "right": right})
@@ -163,30 +165,30 @@ func _describe(i: int) -> void:
 			desc = u.desc
 			if r.id == "cooldown":
 				var lv := Game.upgrade_level("cooldown")
-				stat = "Cooldown %.2fs" % Data.FIRE_COOLDOWN[lv] + ("" if lv >= 3 else " -> %.2fs" % Data.FIRE_COOLDOWN[lv + 1])
+				stat = tr("Cooldown %.2fs") % Data.FIRE_COOLDOWN[lv] + ("" if lv >= 3 else " -> %.2fs" % Data.FIRE_COOLDOWN[lv + 1])
 			else:
-				stat = "Red cells %d" % Game.upgrade_level("armor") + ("" if Game.upgrade_level("armor") >= 3 else " -> %d" % (Game.upgrade_level("armor") + 1))
+				stat = tr("Red cells %d") % Game.upgrade_level("armor") + ("" if Game.upgrade_level("armor") >= 3 else " -> %d" % (Game.upgrade_level("armor") + 1))
 		"medicine", "use_med":
 			name = Data.UPGRADES.medicine.name
 			desc = Data.UPGRADES.medicine.desc
-			stat = "Failed deployments: %d/3" % int(Game.story.missions_failed)
+			stat = tr("Failed deployments: %d/3") % int(Game.story.missions_failed)
 		"special":
 			name = Data.SPECIALS[r.id].name
 			desc = Data.SPECIALS[r.id].desc
-			stat = "Needs %d missions (you have %d)" % [Data.SPECIALS[r.id].missions, Game.completed_count()] if r.locked else ""
+			stat = tr("Needs %d missions (you have %d)") % [Data.SPECIALS[r.id].missions, Game.completed_count()] if r.locked else ""
 			if r.id == "missile" and not r.locked:
 				var lv := Game.missile_level()
-				stat = "Missiles %d" % lv + ("" if lv >= 3 else " -> %d" % (lv + 1))
+				stat = tr("Missiles %d") % lv + ("" if lv >= 3 else " -> %d" % (lv + 1))
 		"weapon":
 			name = Data.WEAPONS[r.id].name
 			desc = Data.WEAPONS[r.id].desc
 			var st: Dictionary = Mission.WEAPON_STATS[r.id]
-			stat = "Damage %d  Max %d in flight" % [int(st.dmg), int(st.max)]
+			stat = tr("Damage %d  Max %d in flight") % [int(st.dmg), int(st.max)]
 			if r.locked:
-				stat = "Needs %d missions (you have %d)" % [Data.WEAPONS[r.id].missions, Game.completed_count()]
+				stat = tr("Needs %d missions (you have %d)") % [Data.WEAPONS[r.id].missions, Game.completed_count()]
 		"leave":
-			name = "Leave"
-			desc = "Step away from the terminal."
+			name = tr("Leave")
+			desc = tr("Step away from the terminal.")
 	d_name.text = name
 	d_desc.text = desc
 	d_stat.text = stat

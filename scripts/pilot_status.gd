@@ -33,14 +33,14 @@ func _init() -> void:
 	var nm := Art.label(Game.player_name, Pal.TEXT)
 	nm.position = Vector2(76, 8)
 	box.add_child(nm)
-	var st := Art.label("Stage: " + Game.stage_name(), Pal.SYNC)
+	var st := Art.label(tr("Stage: %s") % tr(Game.stage_name()), Pal.SYNC)
 	st.position = Vector2(76, 20)
 	box.add_child(st)
 	labels.append(st)
-	var ms := Art.label("Missions %d  Failed %d  %dc" % [Game.completed_count(), int(Game.story.missions_failed), Game.credits()], Pal.TEXT_DIM)
+	var ms := Art.label(tr("Missions %d  Failed %d  %dc") % [Game.completed_count(), int(Game.story.missions_failed), Game.credits()], Pal.TEXT_DIM)
 	ms.position = Vector2(76, 32)
 	box.add_child(ms)
-	var stats := [
+	var stats := [  # l10n
 		["SYNCHRONIZATION", sync, Pal.SYNC],
 		["EMOTIONAL STABILITY", clampi(100 - sync + Game.relationship("pala") * 6 + Game.home_contacts() * 6 + Game.relationship("midas") * 5, 4, 100), Pal.GLOW],
 		["PHYSICAL CONDITION", clampi(96 - Game.completed_count() * 3 - int(Game.story.missions_failed) * 6, 8, 100), Pal.LEMON],
@@ -70,7 +70,7 @@ func _init() -> void:
 	var bonds := Art.label("BONDS", Pal.TEXT_DIM)
 	bonds.position = Vector2(8, 124)
 	box.add_child(bonds)
-	var who := [["Hiro", "hiro"], ["Pala", "pala"], ["Midas", "midas"], ["Home", "home"]]
+	var who := [["Hiro", "hiro"], ["Pala", "pala"], ["Midas", "midas"], ["Home", "home"]]  # l10n
 	for i in who.size():
 		var x := 8 + i * 56
 		var l := Art.label(who[i][0], Pal.TEXT)
@@ -102,7 +102,7 @@ func _process(delta: float) -> void:
 			l.modulate.a = 0.4 if randf() < glitch * 0.05 else 1.0
 
 
-static func controls_lines() -> Array:
+static func controls_lines() -> Array:  # l10n
 	## The Controls page, for the way you're playing right now (Prompts).
 	var shield := "Your BACK raises the shield. Turn away from asteroids and enemy fire to block them. Drones must be shot."
 	match Prompts.scheme:
@@ -120,9 +120,9 @@ static func controls_lines() -> Array:
 
 
 func run() -> String:
-	var opts := ["Close", "Save", "Options", "Files", "Controls", "Title"]
+	var opts := ["Close", "Save", "Options", "Files", "Controls", "Title"]  # l10n
 	if CrashGuard.can_quit():
-		opts.append("Quit game")
+		opts.append("Quit game")  # l10n
 	var m := Menu.make(self, opts, Vector2(6, 6), Vector2(70, opts.size() * 10 + 7))
 	while true:
 		var r := await m.ask()

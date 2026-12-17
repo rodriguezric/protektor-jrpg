@@ -69,7 +69,7 @@ func _init() -> void:
 	sub.position = Vector2(floorf(LOGO_X + 86.0 - Art.text_width("CHILDREN OF THE VOID") / 2.0), 52)
 	sub.modulate.a = 0.0
 	add_child(sub)
-	var v := Art.label("v" + str(ProjectSettings.get_setting("application/config/version", "0.0.0")), Pal.TEXT_DIM)
+	var v: Label = Lang.raw(Art.label("v" + str(ProjectSettings.get_setting("application/config/version", "0.0.0")), Pal.TEXT_DIM))
 	v.position = Vector2(22, 168)
 	add_child(v)
 	if Demo.on():
@@ -335,16 +335,16 @@ func run() -> String:
 	create_tween().tween_property(sub, "modulate:a", 1.0, 0.6)
 	var opts := []
 	var has := Game.has_save()
-	opts.append({"text": "Continue", "enabled": has})
-	opts.append("New Game")
-	opts.append({"text": "Load Game", "enabled": Game.has_any_save()})
-	opts.append("Free Missions")
-	opts.append("Achievements")
+	opts.append({"text": "Continue", "enabled": has})  # l10n
+	opts.append("New Game")  # l10n
+	opts.append({"text": "Load Game", "enabled": Game.has_any_save()})  # l10n
+	opts.append("Free Missions")  # l10n
+	opts.append("Achievements")  # l10n
 	# no Starbox here: it's only played in the game, on the consoles by the
 	# TVs (your room at home, the rec room)
-	opts.append("Options")
+	opts.append("Options")  # l10n
 	if CrashGuard.can_quit():
-		opts.append("Quit")
+		opts.append("Quit")  # l10n
 	menu = Menu.make(self, opts, Vector2(22, 186), Vector2(84, opts.size() * 10 + 7))
 	menu.cancellable = false
 	menu.index = 0 if has else 1

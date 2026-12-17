@@ -116,7 +116,7 @@ func _draw_map() -> void:
 		for k in 14:
 			var a := k * TAU / 14.0 + t
 			drawer.draw_rect(Rect2((pos + Vector2(cos(a) * 16, 22 + sin(a) * 3)).round(), Vector2.ONE), Color(Pal.SYNC, 0.6))
-		var lbl: String = m.short
+		var lbl := tr(m.short)
 		drawer.draw_string(Art.font, (pos + Vector2(-Art.text_width(lbl) / 2.0, 36)).round(), lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, PixFont.SIZE, Pal.TEXT if i == sel else Pal.TEXT_DIM)
 		# tier pips: cleared / open / locked
 		var done := Game.training_level(id)
@@ -135,13 +135,13 @@ func _draw_map() -> void:
 func _update_info() -> void:
 	var id: String = Data.TRAINING_MODULES[sel]
 	var m: Dictionary = Data.TRAINING[id]
-	info_name.text = "%s  -  %s" % [m.short, m.name.to_upper()]
-	info_desc.text = m.desc
+	info_name.text = "%s  -  %s" % [tr(m.short), tr(m.name).to_upper()]
+	info_desc.text = tr(m.desc)
 	var done := Game.training_level(id)
 	var parts := []
 	for k in 3:
 		# the next uncleared tier pays double on its first clear, as the tier menu says
-		var tag := "cleared" if k < done else ("%dc x2" % m.rewards[k] if k == done else "locked")
+		var tag := tr("cleared") if k < done else ("%dc x2" % m.rewards[k] if k == done else tr("locked"))
 		parts.append("[%s %s]" % [ROMAN[k], tag])
 	info_tiers.text = "  ".join(parts)
 
@@ -180,12 +180,12 @@ func _pick_tier() -> int:
 	var done := Game.training_level(id)
 	var opts := []
 	for k in 3:
-		var right := "locked"
+		var right := tr("locked")
 		if k < done:
 			right = "%dc" % m.rewards[k]
 		elif k == done:
 			right = "%dc x2" % m.rewards[k]
-		opts.append({"text": "Tier " + ROMAN[k], "enabled": k <= done, "right": right})
+		opts.append({"text": tr("Tier %s") % ROMAN[k], "enabled": k <= done, "right": right})
 	var menu := Menu.make(self, opts, Vector2(118, 68), Vector2(96, 37))
 	menu.index = mini(done, 2)
 	menu.set_entries(opts)
@@ -215,7 +215,7 @@ static func build(module: String, tier: int) -> Dictionary:
 		"combo": [["asteroid_slow", "drone_basic"], ["asteroid", "drone_basic", "charger_drone", "drone_sine"],
 			["asteroid", "drone_basic", "charger_drone", "drone_tank", "drone_fast", "circle_shooter_drone"]],
 	}
-	var events := [{"id": "sim_start", "type": "fx_async_message", "time": 0.3, "text": "Simulation start.", "type_speed_cps": 30, "hold_sec": 1.2}]
+	var events := [{"id": "sim_start", "type": "fx_async_message", "time": 0.3, "text": "Simulation start.", "type_speed_cps": 30, "hold_sec": 1.2}]  # l10n: text
 	var t := 2.0
 	var n: int = counts[module][tier]
 	for i in n:
@@ -234,9 +234,10 @@ static func build(module: String, tier: int) -> Dictionary:
 			twin.enemy_type = "asteroid"
 			events.append(twin)
 		t += float(gaps[module][tier]) * rng.randf_range(0.85, 1.15)
-	events.append({"id": "sim_done", "type": "fx_async_message", "trigger": {"type": "all_enemies_destroyed", "repeat": false, "params": {}},
+	events.append({"id": "sim_done", "type": "fx_async_message",  # l10n: text
+		"trigger": {"type": "all_enemies_destroyed", "repeat": false, "params": {}},
 		"text": "Simulation complete.", "type_speed_cps": 30, "hold_sec": 1.5})
 	var m: Dictionary = Data.TRAINING[module]
 	return {"format_version": 1, "level_id": "training_%s_%d" % [module, tier + 1], "planet_type": "training", "level_index": tier + 1,
-		"header": {"planet_name": "%s %s" % [m.short, ROMAN[tier]], "planet_texture": m.tex, "music": {"file_path": "res://music/academy_battle.mp3"}},
+		"header": {"planet_name": "%s %s" % [Lang.t(m.short), ROMAN[tier]], "planet_texture": m.tex, "music": {"file_path": "res://music/academy_battle.mp3"}},
 		"events": events, "reward": reward(module, tier)}

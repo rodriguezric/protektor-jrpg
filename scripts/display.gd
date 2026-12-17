@@ -7,12 +7,13 @@ class_name Display
 ## rest on top. Web and phone builds don't show these (browsers and phones
 ## own the window).
 
-const MODES := ["Windowed", "Borderless", "Fullscreen"]
-const SCALINGS := ["Sharp", "Fill"]          # whole-number steps / fill the screen
-const BORDERS := ["Ink", "Black"]
+const MODES := ["Windowed", "Borderless", "Fullscreen"]  # l10n
+# Sharp: whole-number steps; Fill: fill the screen
+const SCALINGS := ["Sharp", "Fill"]  # l10n
+const BORDERS := ["Ink", "Black"]  # l10n
 const BORDER_COLORS := [Color(0.086, 0.075, 0.122), Color.BLACK]   # Pal.INK, black
 const FPS_CAPS := [0, 30, 60, 120, 144]      # 0 = no cap
-const UNFOCUSED := ["Keep playing", "Pause", "Pause + mute"]
+const UNFOCUSED := ["Keep playing", "Pause", "Pause + mute"]  # l10n
 
 ## Defaults for settings keys this file owns.
 const DEFAULTS := {"fs_kind": "borderless", "window_scale": 4, "scaling": 0, "borders": 0,

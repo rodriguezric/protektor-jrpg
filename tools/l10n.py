@@ -20,7 +20,11 @@ and fuzzy entries.
   GDScript (scripts/*.gd): string literals passed to tr/atr/tr_n and to the
   text sinks: Story/Dialog say() and ask(), tv_stage say/big_text/ticker_text,
   Art.label/shadow_label, Prompts.text/press, Art.press_prompt, Menu.make /
-  set_entries, draw_string, and `.text = ...` assignments. Inside an argument
+  set_entries, draw_string, and `.text = ...` assignments. A statement whose
+  first line ends in `# l10n` gives all its shown literals (a const list or
+  dict of labels); `# l10n: name, desc` gives only the values of those keys
+  (a table of records whose other fields are ids); on a `func` line it
+  covers the whole function body. Inside an argument
   it takes the literals that are shown, not the ones used as keys: it skips
   call arguments, subscripts, dictionary keys, ternary conditions and
   comparisons, strings with no letters, and snake_case ids. Text built at run
@@ -55,6 +59,14 @@ DATA_FIELDS = {
     "data/planet_types.json": {"display_name"},
     "data/missions/*.json": {"text", "message_text", "title", "planet_name"},
 }
+
+# Scripts whose whole text is scanned for the values of these dictionary keys
+# (map definitions: {"name": "Pilot Commons", ...} passed to helpers).
+SCRIPT_KEYS = {"scripts/maps.gd": {"name"}, "scripts/building.gd": {"name"}}
+
+# Screens' own text helpers (they make Labels): function name -> text args.
+LOCAL_SINKS = {"_text": [0], "_centered": [0], "_big": [0], "_banner": [0], "_name_card": [0, 1], "_say": [0, 1],
+               "show_area_name": [0]}
 
 # Width budgets (px) for sinks that draw a single line in a known box.
 ASK_OPTION_W = 280   # Dialog.ask: the choice box grows left from x=312
@@ -171,17 +183,22 @@ def split_args(toks, open_i):
 
 
 _CMP = {"==", "!=", "<", ">", "<=", ">=", "in"}
+# words before a bracket that make it a literal or a group, not a call or subscript
+_KEYWORDS = {"return", "in", "and", "or", "not", "if", "elif", "else", "match", "when", "await", "var", "const", "for", "while", "is", "as"}
 
 
-def shown_literals(expr):
-    """The string literals in an expression that end up on screen."""
+def shown_literals(expr, into_calls=False):
+    """The string literals in an expression that end up on screen. Call
+    arguments are skipped (keys, ids, art names), unless into_calls (a marked
+    statement such as `opts.append("Quit")  # l10n`)."""
     out, i, n = [], 0, len(expr)
     while i < n:
         k, v, ln = expr[i]
         if k == "op" and v in "([{":
             prev = expr[i - 1] if i else None
             # a call's arguments or a subscript: skip to the matching bracket
-            if v == "(" and prev and prev[0] == "id" or v == "[" and prev and (prev[0] in ("id", "str") or prev[1] in (")", "]")):
+            named = prev and prev[0] == "id" and prev[1] not in _KEYWORDS
+            if v == "(" and named and not into_calls or v == "[" and prev and (named or prev[0] == "str" or prev[1] in (")", "]")):
                 depth = 0
                 while i < n:
                     if expr[i][0] == "op" and expr[i][1] in "([{":
@@ -193,7 +210,10 @@ def shown_literals(expr):
                     i += 1
             i += 1
             continue
-        if k == "id" and v == "if":
+        if k == "nl":
+            i += 1
+            continue
+        if k == "id" and v == "if" and i and expr[i - 1][0] != "nl" and expr[i - 1][1] != ":":
             # ternary condition: skip to its 'else' at the same depth
             depth = 0
             while i < n and not (depth == 0 and expr[i][:2] == ("id", "else")):
@@ -261,9 +281,79 @@ class Catalog:
             e["width"] = width if e["width"] is None else min(e["width"], width)
 
 
+MARKER = re.compile(r"#\s*l10n(?::\s*([A-Za-z0-9_, ]+?))?\s*$")
+
+
+def marked_literals(toks, line, keys, end_line=None):
+    """Text of the statement that starts on `line` (marked `# l10n`), or of
+    the lines up to end_line (a marked func): every shown literal of its
+    value, or only the values of dictionary `keys`. Plain lowercase words
+    ("score", "wins") are ids in these tables, not text, and are left out."""
+    start = next((i for i, t in enumerate(toks) if t[2] >= line and t[0] != "nl"), None)
+    if start is None:
+        return []
+    stmt = []
+    for t in toks[start:]:
+        if end_line is None and t[0] == "nl":
+            break
+        if end_line is not None and t[2] > end_line:
+            break
+        stmt.append(t)
+    rhs = stmt
+    for j, t in enumerate(stmt):
+        if end_line is None and t[1] in ("=", ":=", "return"):
+            rhs = stmt[j + 1:]
+            break
+    found = _marked_values(rhs, keys)
+    return [(v, ln) for v, ln in found if not re.fullmatch(r"[a-z0-9]+", v)]
+
+
+def _marked_values(rhs, keys):
+    if not keys:
+        return shown_literals(rhs, into_calls=True)
+    out = []
+    for j, t in enumerate(rhs):
+        if t[0] == "str" and t[1] in keys and j + 1 < len(rhs) and rhs[j + 1][1] == ":":
+            depth, val = 0, []
+            for u in rhs[j + 2:]:
+                if u[0] == "op" and u[1] in "([{":
+                    depth += 1
+                elif u[0] == "op" and u[1] in ")]}":
+                    if depth == 0:
+                        break
+                    depth -= 1
+                elif u[1] == "," and depth == 0:
+                    break
+                val.append(u)
+            out += shown_literals(val)
+    return out
+
+
 def scan_gd(cat, path, rel):
-    toks = tokenize(open(path, encoding="utf-8").read())
+    src = open(path, encoding="utf-8").read()
+    toks = tokenize(src)
     n = len(toks)
+    if rel in SCRIPT_KEYS:
+        for s, l2 in _marked_values([t for t in toks if t[0] != "nl"], SCRIPT_KEYS[rel]):
+            if not re.fullmatch(r"[a-z0-9_]+", s):
+                cat.add(s, "%s:%d" % (rel, l2))
+    lines = src.split("\n")
+    for ln, text in enumerate(lines, 1):
+        m = MARKER.search(text)
+        if m:
+            keys = {k.strip() for k in (m.group(1) or "").split(",") if k.strip()}
+            end = None
+            if re.match(r"\s*(static\s+)?func\b", text):
+                # the whole body: up to the next line back at the func's indent
+                ind = len(text) - len(text.lstrip())
+                end = len(lines)
+                for k in range(ln, len(lines)):
+                    t = lines[k]
+                    if t.strip() and not t.strip().startswith("#") and len(t) - len(t.lstrip()) <= ind:
+                        end = k
+                        break
+            for s, l2 in marked_literals(toks, ln, keys, end):
+                cat.add(s, "%s:%d" % (rel, l2))
 
     def add_all(arg, note=None, width=None):
         for s, ln in shown_literals(arg or []):
@@ -286,7 +376,7 @@ def scan_gd(cat, path, rel):
         args, _ = split_args(toks, i + 1)
         arg = lambda j: args[j] if j < len(args) else None
         ref = "%s:%d" % (rel, ln)
-        if v in ("tr", "atr") and recv in ("", "TranslationServer"):
+        if (v in ("tr", "atr") and recv in ("", "TranslationServer")) or (v == "translate" and recv == "TranslationServer") or (v == "t" and recv == "Lang"):
             m = lit(arg(0) or [])
             if m is not None:
                 cat.add(m, ref, ctx=lit(arg(1) or []))
@@ -307,15 +397,27 @@ def scan_gd(cat, path, rel):
             note = speaker_note(arg(2))
             add_all(args[0], note + ", a question")
             add_all(arg(1), note + ", a choice", ASK_OPTION_W)
-        elif v in ("big_text", "ticker_text"):
+        elif v in ("big_text", "ticker_text", "freeze_frame"):
             add_all(arg(0), "TV broadcast " + v.replace("_", " "))
+        elif v in LOCAL_SINKS:
+            for j in LOCAL_SINKS[v]:
+                add_all(arg(j))
         elif v in ("label", "shadow_label") and recv == "Art":
             add_all(arg(0))
         elif v == "press_prompt" or (v in ("text", "press") and recv == "Prompts"):
             note = "control prompt: {name} is a button glyph, keep it as is"
-            add_all(arg(0), note)
             if v == "text":
+                add_all(arg(0), note)
                 add_all(arg(1), "touch prompt")
+            else:
+                add_all(arg(0), "follows \"Press [button]\" / \"Tap\"")
+        elif v in ("watch", "watch_press") and recv == "Prompts":
+            note = "control prompt: {name} is a button glyph, keep it as is"
+            if v == "watch":
+                add_all(arg(1), note)
+                add_all(arg(2), "touch prompt")
+            else:
+                add_all(arg(1), "follows \"Press [button]\" / \"Tap\"")
         elif v == "make" and recv == "Menu":
             add_all(arg(1), "menu entry")
         elif v == "set_entries":

@@ -54,7 +54,7 @@ func begin() -> void:
 
 
 func hud_text() -> String:
-	combo_l.text = "%d HIT" % combo if combo >= 3 else ""
+	combo_l.text = tr("%d HIT") % combo if combo >= 3 else ""
 	return "" if intro > 0.0 else "%06d" % score
 
 
@@ -90,7 +90,7 @@ func step(delta: float) -> void:
 	if foes.is_empty():
 		wave_t -= delta
 		if wave_t <= 0.9 and banner.text == "" and wave > 0:
-			_banner("WAVE %d CLEAR" % wave)
+			_banner(tr("WAVE %d CLEAR") % wave)
 		if wave_t <= 0.0:
 			_next_wave()
 
@@ -204,7 +204,7 @@ func _next_wave() -> void:
 		score += 100 * (wave - 1)
 	wave_t = 1.8
 	var boss := wave % 5 == 0
-	_banner("WAVE %d" % wave if not boss else "THE SLIME KING", Color("ffd36b") if not boss else Color("ff7a6b"))
+	_banner(tr("WAVE %d") % wave if not boss else "THE SLIME KING", Color("ffd36b") if not boss else Color("ff7a6b"))
 	var shown := banner.text
 	get_tree().create_timer(1.0, false).timeout.connect(func() -> void:
 		if is_inside_tree() and banner.text == shown:

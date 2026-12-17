@@ -4,6 +4,8 @@ extends Control
 ## pickers, and a live preview of your chibi walking in place.
 
 const ROWS := ["ABCDEFGHIJKLM", "NOPQRSTUVWXYZ", "abcdefghijklm", "nopqrstuvwxyz"]
+## ArtPeople.BROW_TYPES, as shown.
+const BROW_NAMES := {"straight": "Straight", "arched": "Arched"}  # l10n
 const MAXLEN := 8
 
 var name_text := ""
@@ -53,19 +55,19 @@ func _init() -> void:
 	var nl := Art.label("Name:", Pal.TEXT_DIM)
 	nl.position = Vector2(8, 5)
 	gb.add_child(nl)
-	name_l = Art.label("", Pal.LEMON)
-	name_l.position = Vector2(40, 5)
+	name_l = Lang.raw(Art.label("", Pal.LEMON))
+	name_l.position = Vector2(maxf(40, 12 + Art.text_width(tr("Name:"))), 5)
 	gb.add_child(name_l)
 	for r in ROWS.size():
 		var row := []
 		for c in ROWS[r].length():
-			var l := Art.label(ROWS[r][c], Pal.TEXT)
+			var l: Label = Lang.raw(Art.label(ROWS[r][c], Pal.TEXT))
 			l.position = Vector2(14 + c * 15, 24 + r * 15)
 			gb.add_child(l)
 			row.append(l)
 		grid.append(row)
 	# the bottom row: look, brows (labelled with the current type), Del, End
-	var extras := ["< Look >", _brow_text(), "Del", "End"]
+	var extras := ["< Look >", _brow_text(), "Del", "End"]  # l10n
 	var row := []
 	var x := 14.0
 	for i in extras.size():
@@ -90,7 +92,7 @@ func _process(delta: float) -> void:
 	var spec := Game.player_spec("home")
 	pic.texture = Art.portrait(spec, "", false, false, 2)
 	sprite.texture = Art.person(spec, 0, [0, 1, 0, 3][int(t * 6.0) % 4])
-	look_l.text = "Look %d/%d" % [Game.look + 1, Data.LOOKS.size()]
+	look_l.text = tr("Look %d/%d") % [Game.look + 1, Data.LOOKS.size()]
 	(grid[ROWS.size()][1] as Label).text = _brow_text()
 	name_l.text = name_text + ("_" if fmod(t, 0.8) < 0.4 and name_text.length() < MAXLEN else "")
 	var l: Label = grid[cy][cx]
@@ -135,7 +137,7 @@ func _change_brows(d: int) -> void:
 
 
 func _brow_text() -> String:
-	return "< %s >" % Game.brows.capitalize()
+	return "< %s >" % tr(BROW_NAMES.get(Game.brows, Game.brows.capitalize()))
 
 
 func run() -> void:

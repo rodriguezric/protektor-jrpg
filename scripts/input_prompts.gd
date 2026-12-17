@@ -102,10 +102,11 @@ func set_scheme_for_test(s: String, family: String = "xbox") -> void:
 func text(keys_text: String, touch_text: String = "") -> String:
 	## The prompt for the current scheme: touch_text when playing by touch (if
 	## given), otherwise keys_text with its {tokens} filled in for the keyboard
-	## or the pad in use.
+	## or the pad in use. Both are English and translated here, before the
+	## glyphs go in (a translation keeps the {tokens}).
 	if scheme == "touch" and touch_text != "":
-		return touch_text
-	var out := keys_text
+		return tr(touch_text)
+	var out := tr(keys_text)
 	var i := out.find("{")
 	while i >= 0:
 		var j := out.find("}", i)
@@ -119,10 +120,13 @@ func text(keys_text: String, touch_text: String = "") -> String:
 
 
 func press(rest: String = "") -> String:
-	## "Press [Z] ...", "Press (A) ...", or "Tap ..." by touch.
+	## "Press [Z] ...", "Press (A) ...", or "Tap ..." by touch. rest is an
+	## English phrase such as "to skip", translated on its own.
 	if scheme == "touch":
-		return "Tap " + (rest if rest != "" else "to continue")
-	return text("Press {accept}" + (" " + rest if rest != "" else ""))
+		return tr("Tap to continue") if rest == "" else tr("Tap %s") % tr(rest)
+	if rest == "":
+		return text(tr("Press {accept}"))
+	return text(tr("Press {accept} %s") % tr(rest))
 
 
 func token(tok: String) -> String:
@@ -223,13 +227,22 @@ func _g(id: String) -> String:
 func watch(label: Label, keys_text: String, touch_text: String = "", center_x: float = NAN) -> void:
 	## Set the label now and keep it right when the scheme changes. With
 	## center_x the label is re-centred on that x after each rewrite.
-	_watched.append([weakref(label), keys_text, touch_text, center_x])
+	## The text is English and is translated on each rewrite, so the label
+	## also follows a change of language.
+	_watched.append([weakref(label), keys_text, touch_text, center_x, null])
 	_apply(label, keys_text, touch_text, center_x)
 
 
 func watch_press(label: Label, rest: String = "", center_x: float = NAN) -> void:
-	## A "Press [accept] ..." / "Tap ..." line that follows the scheme.
-	watch(label, "Press {accept}" + (" " + rest if rest != "" else ""), "Tap " + (rest if rest != "" else "to continue"), center_x)
+	## A "Press [accept] ..." / "Tap ..." line (see press()) that follows the
+	## scheme and the language.
+	_watched.append([weakref(label), "", "", center_x, rest])
+	_apply(label, "", "", center_x, rest)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED:
+		_refresh_watched()
 
 
 func _refresh_watched() -> void:
@@ -239,11 +252,11 @@ func _refresh_watched() -> void:
 		if l == null or not is_instance_valid(l):
 			continue
 		keep.append(w)
-		_apply(l, w[1], w[2], w[3])
+		_apply(l, w[1], w[2], w[3], w[4])
 	_watched = keep
 
 
-func _apply(label: Label, keys_text: String, touch_text: String, center_x: float) -> void:
-	label.text = text(keys_text, touch_text)
+func _apply(label: Label, keys_text: String, touch_text: String, center_x: float, press_rest = null) -> void:
+	label.text = press(press_rest) if press_rest != null else text(keys_text, touch_text)
 	if not is_nan(center_x):
 		label.position.x = floorf(center_x - Art.text_width(label.text) / 2.0)

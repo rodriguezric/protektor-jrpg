@@ -593,7 +593,7 @@ func _show_toasts() -> void:
         ic.texture = Art.achievement(a, true)
         ic.position = Vector2(4, 3)
         box.add_child(ic)
-        var h := Art.label(str(a.get("header", "ACHIEVEMENT UNLOCKED")), Pal.TEXT_DIM)
+        var h := Art.label(str(a.get("header", tr("ACHIEVEMENT UNLOCKED"))), Pal.TEXT_DIM)
         h.position = Vector2(32, 3)
         box.add_child(h)
         var n := Art.label(a.name, Pal.LEMON)

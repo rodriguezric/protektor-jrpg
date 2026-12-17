@@ -22,8 +22,8 @@ class_name Access
 ## considered and left out: the 10 px pixel font at twice the size leaves
 ## room for one and a half lines in the 320x180 dialog box.
 
-const SHAKES := ["Off", "Low", "Full"]
-const FLASHES := ["Full", "Reduced"]
+const SHAKES := ["Off", "Low", "Full"]  # l10n
+const FLASHES := ["Full", "Reduced"]  # l10n
 const DEFAULTS := {"shake": 2, "flashes": 0, "run_toggle": false, "auto_advance": false,
 	"colour_assist": false, "assist": false}
 

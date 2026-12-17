@@ -173,4 +173,6 @@ func press_prompt(rest: String = "") -> String:
 
 
 func text_width(text: String, size_k: int = 1) -> int:
-	return int(font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, PixFont.SIZE * size_k).x)
+	## Measures the text as shown: translated, the way a Label shows its
+	## (English) text. Text that is already translated measures as is.
+	return int(font.get_string_size(tr(text), HORIZONTAL_ALIGNMENT_LEFT, -1, PixFont.SIZE * size_k).x)
