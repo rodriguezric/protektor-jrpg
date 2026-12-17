@@ -14,7 +14,7 @@ class_name Demo
 
 const PLANET := "terra_virex"
 const LEVELS := 3
-const FULL_GAME_HINT := "Available in the full game."
+const FULL_GAME_HINT := "Available in the full game."  # l10n
 
 
 static func on() -> bool:

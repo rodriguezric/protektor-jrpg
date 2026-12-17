@@ -170,7 +170,8 @@ static func notice_previous(parent: Node) -> void:
 	var head := Art.shadow_label("SORRY ABOUT THAT", Pal.EMBER, 2)
 	head.position = Vector2(160 - Art.text_width("SORRY ABOUT THAT", 2) / 2.0, 40)
 	layer.add_child(head)
-	var lines := ["The game closed unexpectedly last time.", "A report was saved in the game's logs folder.", "Progress up to your last save is safe."]
+	var lines := ["The game closed unexpectedly last time.",  # l10n
+		"A report was saved in the game's logs folder.", "Progress up to your last save is safe."]
 	for i in lines.size():
 		var l := Art.label(lines[i], Pal.TEXT)
 		l.position = Vector2(160 - Art.text_width(lines[i]) / 2.0, 68 + i * 11)
@@ -222,8 +223,8 @@ func _show_notice(where: String) -> void:
 	rim.size = Vector2(box.size.x, 1)
 	rim.position.y = box.size.y - 1
 	box.add_child(rim)
-	var report := "Details are in the browser console." if OS.has_feature("web") else "A report was saved in the logs folder."
-	var lines := [["Something went wrong (the game carries on).", Pal.EMBER.lerp(Pal.WHITE, 0.3)], [report, Pal.TEXT],
+	var report := "Details are in the browser console." if OS.has_feature("web") else "A report was saved in the logs folder."  # l10n
+	var lines := [["Something went wrong (the game carries on).", Pal.EMBER.lerp(Pal.WHITE, 0.3)], [report, Pal.TEXT],  # l10n
 		["v%s  %s  %s" % [ProjectSettings.get_setting("application/config/version", "?"), Build.describe(), where], Pal.TEXT_DIM]]
 	for i in lines.size():
 		var l := Art.label(lines[i][0], lines[i][1])

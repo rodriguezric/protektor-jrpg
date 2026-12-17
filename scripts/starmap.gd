@@ -181,8 +181,8 @@ func _update_info() -> void:
 	var info: Dictionary = Data.PLANET_INFO[p]
 	if not Demo.allows_planet(p) and (Game.seen.has(p) if arcade else Game.is_planet_unlocked(p)):
 		# a world the story has reached, kept for the full game
-		info_name.text = info.name.to_upper()
-		info_blurb.text = Demo.FULL_GAME_HINT
+		info_name.text = tr(info.name).to_upper()
+		info_blurb.text = tr(Demo.FULL_GAME_HINT)
 		info_levels.text = ""
 		info_tag.text = "FULL GAME"
 		return
@@ -192,14 +192,14 @@ func _update_info() -> void:
 		info_levels.text = ""
 		info_tag.text = ""
 		return
-	info_name.text = info.name.to_upper()
-	info_blurb.text = info.blurb
+	info_name.text = tr(info.name).to_upper()
+	info_blurb.text = tr(info.blurb)
 	var done := (int(Game.arcade.get(p, 0)) if arcade else Game.highest(p))
 	var parts := []
 	for l in 3:
-		parts.append(("[%02d done]" if done > l else ("[%02d]" if Game.is_level_unlocked(p, l + 1, arcade) else "[%02d locked]")) % (l + 1))
+		parts.append((tr("[%02d done]") if done > l else ("[%02d]" if Game.is_level_unlocked(p, l + 1, arcade) else tr("[%02d locked]"))) % (l + 1))
 	info_levels.text = "  ".join(parts)
-	var tags := ["DEFENSE REQUESTED", "URGENT", "UNSTABLE"]
+	var tags := ["DEFENSE REQUESTED", "URGENT", "UNSTABLE"]  # l10n
 	info_tag.text = "" if done >= 3 else tags[(p.length() + done) % 3]
 
 
@@ -251,10 +251,10 @@ func _pick_level(p: String) -> int:
 	var done := (int(Game.arcade.get(p, 0)) if arcade else Game.highest(p))
 	for l in 3:
 		var open := Game.is_level_unlocked(p, l + 1, arcade)
-		var label := "Level %02d" % (l + 1)
+		var label := tr("Level %02d") % (l + 1)
 		if l == 2:
-			label += " - " + str(Data.PLANET_INFO[p].boss)
-		opts.append({"text": label, "enabled": open, "right": "done" if done > l else ("" if open else "locked")})
+			label = tr("%s - %s") % [label, tr(Data.PLANET_INFO[p].boss)]
+		opts.append({"text": label, "enabled": open, "right": tr("done") if done > l else ("" if open else tr("locked"))})
 	# sized from its text, so a long boss name never runs into "locked"
 	var w := 0
 	for o in opts:

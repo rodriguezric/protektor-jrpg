@@ -5,7 +5,7 @@ class_name Data
 # Recruits wear the Academy's cream field jacket over their own hoodie.
 const JACKET := Color("bdb39b")
 
-static var CAST := {
+static var CAST := {  # l10n: name
 	"hiro": {"id": "hiro", "name": "Hiro", "skin": Pal.SKIN2.lerp(Pal.SKIN, 0.5), "hair": Pal.WHITE, "style": "hiro", "patch": true,
 		"eye": Pal.WOOD, "top": Pal.BLUE, "hood": true, "hoodc": Pal.BLUE, "jacket": Pal.FROST.lerp(Pal.STONE, 0.3), "bottom": Pal.INK2, "shoes": Pal.INK2,
 		"smile": true, "badge": true, "voice": "boy"},
@@ -45,7 +45,8 @@ static var CAST := {
 }
 
 ## The Commons' recruits, by name: [EXTRAS index, name, voice].
-const RECRUITS := {"nell": [1, "Nell", "girl"], "dov": [4, "Dov", "boy"], "sefa": [7, "Sefa", "girl"], "kit": [2, "Kit", "boy2"], "bram": [5, "Bram", "boy"]}
+const RECRUITS := {  # l10n
+	"nell": [1, "Nell", "girl"], "dov": [4, "Dov", "boy"], "sefa": [7, "Sefa", "girl"], "kit": [2, "Kit", "boy2"], "bram": [5, "Bram", "boy"]}
 const RECRUIT_ORDER := ["nell", "dov", "sefa", "kit", "bram"]
 
 ## Player looks, chosen on the naming screen.
@@ -79,7 +80,7 @@ static var CROWD := [
 
 const PLANETS := ["terra_virex", "glacien_ix", "ignara_prime", "tempestris", "viscera_nova", "umbra_vacua", "mechanon_ascens"]
 
-static var PLANET_INFO := {
+static var PLANET_INFO := {  # l10n: name, blurb, boss
 	"terra_virex": {"name": "Terra Virex", "tex": "green_planet", "blurb": "Baseline colony world. Asteroids and Virex drones.", "boss": "Aegis Relay", "pos": Vector2(56, 96)},
 	"glacien_ix": {"name": "Glacien IX", "tex": "cold_planet", "blurb": "Frozen silence. Danger that waits, then crowds.", "boss": "Boreal Colossus", "pos": Vector2(104, 52)},
 	"ignara_prime": {"name": "Ignara Prime", "tex": "hot_planet", "blurb": "Heat and overload. Turn faster than it burns.", "boss": "Solar Crucible", "pos": Vector2(126, 108)},
@@ -90,7 +91,7 @@ static var PLANET_INFO := {
 }
 
 ## Comms chatter from the other pilots during deployments (Scene 2.3).
-const COMMS := {
+const COMMS := {  # l10n
 	"hiro": ["This is incredible!", "Faster. Don't think.", "I barely had to turn.", "Keep up!", "Clean. Again."],
 	"pala": ["Steady. Don't rush.", "Breathe. Count it out.", "Watch your back side.", "It's louder in here today."],
 	"midas": ["I see it...", "Is anyone down there?", "I can do this. I can.", "I miss the ground."],
@@ -103,7 +104,7 @@ const COMMS := {
 
 const FIRE_COOLDOWN := [0.14, 0.12, 0.10, 0.08]
 
-static var UPGRADES := {
+static var UPGRADES := {  # l10n: name, desc
 	"cooldown": {"name": "Cannon Cycler", "max": 3, "costs": [40, 80, 130],
 		"desc": "Shortens the cooldown between shots."},
 	"armor": {"name": "Red Integrity", "max": 3, "costs": [50, 95, 150],
@@ -112,14 +113,14 @@ static var UPGRADES := {
 		"desc": "Clears one failed deployment from your record. Taken automatically after a failure."},
 }
 
-static var SPECIALS := {
+static var SPECIALS := {  # l10n: name, desc
 	"ext_shield": {"name": "Extended Shield", "cost": 300, "missions": 2,
 		"desc": "Projects the rear shield further from the planet, catching threats earlier."},
 	"missile": {"name": "Auto Missile", "cost": 450, "missions": 4, "max": 3, "costs": [450, 600, 800],
 		"desc": "Every few seconds homing missiles seek the nearest targets, one per level. Rocks shrug them off."},
 }
 
-static var WEAPONS := {
+static var WEAPONS := {  # l10n: name, desc
 	"basic": {"name": "Basic Shot", "cost": 0, "missions": 0, "desc": "The Protektor's standard beam bolt."},
 	"wave": {"name": "Wave Shot", "cost": 350, "missions": 3, "desc": "A wide crescent that is hard to miss."},
 	"auto": {"name": "Auto Shot", "cost": 400, "missions": 5, "desc": "Hold fire to keep shooting. Cannon Cycler sets how fast."},
@@ -135,7 +136,7 @@ static func mission_reward(planet: String, level: int) -> int:
 
 const TRAINING_MODULES := ["block", "shoot", "combo"]
 
-static var TRAINING := {
+static var TRAINING := {  # l10n: name, short, desc
 	"block": {"name": "Shield Discipline", "short": "BLOCKING", "desc": "Rocks only. Turn your back to them and let the shield take the hit.",
 		"rewards": [10, 16, 24], "pos": Vector2(76, 70), "tex": "cold_planet"},
 	"shoot": {"name": "Beam Accuracy", "short": "SHOOTING", "desc": "Drones only. Face them and fire before they reach the planet.",

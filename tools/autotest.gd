@@ -2713,6 +2713,12 @@ func _run(scenario: String) -> void:
 				await shot("%s_%02d" % [sid, i])
 			print("[storypoint] %s chapter=%s phase=%s map=%s" % [sid, Game.chapter, main.story.phase, main.world.def.id if main.world else "-"])
 			get_tree().quit()
+		"uiscreens":
+			# feature l10n_ui_strings: one shot of every non-story screen, for
+			# checking text under PK_LANG=catalog (in the catalog: <text>) or
+			# PK_LANG=pseudo. PK_SCREEN=<name> runs just that one.
+			await _uiscreens(OS.get_environment("PK_SCREEN"))
+			get_tree().quit()
 		"lang":
 			# feature l10n_runtime: the Options Language row switches the
 			# locale live (English, Chinese (S), and Pseudo in debug builds),
@@ -2729,7 +2735,7 @@ func _run(scenario: String) -> void:
 			o.menu._place_cursor()
 			var res := []
 			res.append(["row present", o.rows.has("language")])
-			res.append(["choices %s" % [Lang.choices()], Lang.choices() == ["en", "zh_CN", "pseudo"]])
+			res.append(["choices %s" % [Lang.choices()], Lang.choices() == ["en", "zh_CN", "pseudo", "catalog"]])
 			res.append(["en locale %s" % TranslationServer.get_locale(), TranslationServer.get_locale() == "en"])
 			await shot("lang_en")
 			await tap("right", 0.4)
@@ -2738,13 +2744,18 @@ func _run(scenario: String) -> void:
 			await shot("lang_zh")
 			await tap("right", 0.4)
 			res.append(["right -> pseudo, tr gives '%s'" % tr("Text speed"), Game.settings.language == "pseudo" and tr("Text speed").begins_with("[")])
-			res.append(["pseudo keeps %%s: '%s'" % tr("Deploying to %s"), tr("Deploying to %s").contains("%s")])
+			res.append(["pseudo keeps %%s: '%s'" % tr("Press a key or button for %s  (%d)"), tr("Press a key or button for %s  (%d)").contains("%s  (%d)")])
+			res.append(["pseudo leaves text outside the catalog: '%s'" % tr("Not a string in the game"), tr("Not a string in the game") == "Not a string in the game"])
 			var first_w := func() -> float:
 				return (o.menu.get_children().filter(func(c): return c is Label and is_instance_valid(c) and not c.is_queued_for_deletion())[0] as Label).get_minimum_size().x
 			var shaped: float = first_w.call()
 			await shot("lang_pseudo")
 			await tap("right", 0.4)
-			res.append(["right stops at the end", Game.settings.language == "pseudo"])
+			res.append(["right -> catalog, known '%s', unknown '%s'" % [tr("OPTIONS"), tr("Not a string in the game")], Game.settings.language == "catalog" and tr("OPTIONS") == "<OPTIONS>" and tr("Not a string in the game") == "Not a string in the game"])
+			await shot("lang_catalog")
+			await tap("right", 0.4)
+			res.append(["right stops at the end", Game.settings.language == "catalog"])
+			await tap("left", 0.4)
 			await tap("left", 0.4)
 			await tap("left", 0.4)
 			res.append(["left back to en, label shrinks (%d -> %d)" % [shaped, first_w.call()], Game.settings.language == "en" and not tr("Text speed").begins_with("[") and first_w.call() < shaped])
@@ -2752,7 +2763,7 @@ func _run(scenario: String) -> void:
 			Game.save_settings()
 			Game.settings.language = ""
 			Game.load_settings()
-			res.append(["saved language reloads (%s)" % Game.settings.language, Game.settings.language == "pseudo" and TranslationServer.pseudolocalization_enabled])
+			res.append(["saved language reloads (%s)" % Game.settings.language, Game.settings.language == "pseudo" and TranslationServer.get_locale() == "la"])
 			Game.settings.language = "klingon"
 			Lang.clean_settings(Game.settings)
 			res.append(["unknown language -> OS (%s)" % Game.settings.language, Game.settings.language == Lang.detect()])
@@ -6320,3 +6331,91 @@ func _deathcine() -> void:
 		if fin_at > 0.0 and el > fin_at + 2.0:
 			break
 	print("[deathcine] finished at %.1fs" % fin_at)
+
+
+# PK_TEST=uiscreens: every non-story screen, one shot each (feature
+# l10n_ui_strings). Run it under PK_LANG=catalog: text in the catalog shows as
+# <text>, so anything on screen without angle brackets can't be translated.
+func _uiscreens(only: String) -> void:
+	auto_talk = false
+	Game.testing = true
+	Game.new_game()
+	Game.player_name = "Ari"
+	Game.chapter = "hub"
+	for p in ["terra_virex", "glacien_ix"]:
+		Game.story.completed_levels[p] = 3
+	Game.story.last_mission = "glacien_ix_level_03"
+	var now := int(Time.get_unix_time_from_system())
+	for id in ["aim_10", "block_10", "unlock_glacien_ix", "clear_terra_virex"]:
+		Game.achieved[id] = now
+	var want := func(n: String) -> bool:
+		return only == "" or only == n
+	var show := func(node: Node, parent: Node, name: String, secs: float, run_args: Array = []) -> void:
+		parent.add_child(node)
+		if node.has_method("run"):
+			node.callv("run", run_args)
+		await wait(secs)
+		await shot("ui_" + name)
+		node.queue_free()
+		await wait(0.2)
+	if want.call("title"):
+		main.title()
+		await wait(7.0)
+		await shot("ui_title")
+		for c in main.cine_layer.get_children():
+			if c is TitleScreen:
+				c.queue_free()
+	main.fade_rect.color.a = 0.0
+	for page in ["main", "display", "controls", "access"]:
+		if want.call("options_" + page):
+			await show.call(OptionsScreen.new(page), main.ui, "options_" + page, 0.6)
+	if want.call("slots"):
+		var s := SlotScreen.new()
+		s.setup("load")
+		await show.call(s, main.cine_layer, "slots", 0.8)
+	if want.call("name_entry"):
+		await show.call(NameEntry.new(), main.cine_layer, "name_entry", 0.8)
+	if want.call("achievements"):
+		await show.call(AchievementsScreen.new(), main.cine_layer, "achievements", 1.0)
+	if want.call("starmap"):
+		var sm := StarMap.new()
+		main.cine_layer.add_child(sm)
+		sm.setup(false, false)
+		sm.run()
+		await wait(1.5)
+		await shot("ui_starmap")
+		sm.queue_free()
+	if want.call("training"):
+		await show.call(Training.new(), main.cine_layer, "training", 1.0)
+	if want.call("demo_end"):
+		await show.call(DemoEnd.new(), main.cine_layer, "demo_end", 2.0)
+	if want.call("escape"):
+		await show.call(Escape.new(), main.cine_layer, "escape", 4.0)
+	for kind in ["pingpong", "cards", "drill"]:
+		if want.call("hubgame") or want.call("hubgame_" + kind):
+			var g := HubGame.new()
+			g.auto = true
+			await show.call(g, main.ui, "hubgame_" + kind, 3.0, [kind, Data.EXTRAS[2]])
+	main.load_map(Maps.commons(), Vector2i(6, 12), 1)
+	await wait(0.6)
+	if want.call("field_menu"):
+		await show.call(PilotStatus.new(), main.ui, "field_menu", 0.8)
+	if want.call("workshop"):
+		await show.call(Workshop.new(), main.ui, "workshop", 0.8)
+	if want.call("propaganda"):
+		for id in ["poster", "toy", "news", "cartridge"]:
+			Propaganda.find(id)
+		await show.call(PropagandaScreen.new(), main.ui, "propaganda", 0.8)
+	if want.call("console"):
+		await show.call(ConsoleScreen.new(), main.ui, "console", 3.4)
+	if want.call("tv"):
+		await show.call(TvScreen.new(), main.ui, "tv", 6.0, [0])
+	if want.call("mission") or want.call("victory"):
+		main.start_mission("terra_virex_level_01", false, false)
+		await wait(4.0)
+		await shot("ui_mission")
+		var m: Mission = main.mission_layer.get_child(main.mission_layer.get_child_count() - 1)
+		m.score = 1234
+		m._begin_victory()
+		await wait(4.5)
+		await shot("ui_victory")

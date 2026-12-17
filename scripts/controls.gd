@@ -12,7 +12,8 @@ class_name Controls
 ## (or button) gets your old one in its place.
 
 const ACTIONS := ["accept", "cancel", "run", "pause", "up", "down", "left", "right"]
-const NAMES := {"accept": "Confirm / fire", "cancel": "Back / menu", "run": "Run", "pause": "Pause",
+const NAMES := {  # l10n
+	"accept": "Confirm / fire", "cancel": "Back / menu", "run": "Run", "pause": "Pause",
 	"up": "Up", "down": "Down", "left": "Left", "right": "Right"}
 
 const DEFAULT_KEYS := {

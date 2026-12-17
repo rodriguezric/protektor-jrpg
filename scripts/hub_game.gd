@@ -16,12 +16,15 @@ extends Control
 ## or both). Game.touch_running is set only while a round is live, so the
 ## READY card and the result take an ordinary tap.
 
-const TITLES := {"pingpong": "PING-PONG", "cards": "HIGH - LOW", "drill": "SYNC-REFLEX DRILL"}
+const TITLES := {  # l10n
+	"pingpong": "PING-PONG", "cards": "HIGH - LOW", "drill": "SYNC-REFLEX DRILL"}
 ## Keys / pad wording, with Prompts tokens.
-const HELP := {"pingpong": "{accept} when the ball reaches your paddle", "cards": "{up} higher   {down} lower", "drill": "Press the direction that lights up"}
+const HELP := {  # l10n
+	"pingpong": "{accept} when the ball reaches your paddle", "cards": "{up} higher   {down} lower", "drill": "Press the direction that lights up"}
 ## Touch layout per game, and the touch wording of its help line.
 const TOUCH := {"pingpong": "tap", "cards": "ud", "drill": "arrows"}
-const TOUCH_KEYS := {"pingpong": "Tap anywhere when the ring turns gold", "cards": "UP: higher   DOWN: lower",
+const TOUCH_KEYS := {  # l10n
+	"pingpong": "Tap anywhere when the ring turns gold", "cards": "UP: higher   DOWN: lower",
 	"drill": ["Swipe the way the arrow points", "Tap the arrow that lights up", "Swipe or tap the arrow"]}
 const SUITS := ["S", "H", "D", "C"]
 const RANKS := ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"]
@@ -113,13 +116,13 @@ func run(p_kind: String, opp: Dictionary = {}) -> Dictionary:
 			score = await _drill()
 	Game.touch_running = false
 	var res := record(kind, score)
-	var shown := ("%d ms" % score) if kind == "drill" else str(score)
+	var shown := (tr("%d ms") % score) if kind == "drill" else str(score)
 	if score <= 0 and kind == "drill":
 		shown = "--"
-	_big(("NEW BEST!  " if res.new_best else "") + shown, Pal.LEMON if res.new_best else Pal.WHITE)
+	_big((tr("NEW BEST!  %s") % shown) if res.new_best else shown, Pal.LEMON if res.new_best else Pal.WHITE)
 	if res.new_best:
 		Sfx.play("levelup", 1.1, -6.0)
-	info_l.text = "Best: %s" % (("%d ms" % res.best) if kind == "drill" else str(res.best))
+	info_l.text = tr("Best: %s") % ((tr("%d ms") % res.best) if kind == "drill" else str(res.best))
 	await _pause(1.6)
 	Game.touch_layout = ""
 	return res
@@ -128,7 +131,7 @@ func run(p_kind: String, opp: Dictionary = {}) -> Dictionary:
 func _help() -> String:
 	## The help line, in touch words while playing by touch.
 	if not Prompts.is_touch():
-		return Prompts.text(HELP[kind] + "   {cancel} quit")
+		return Prompts.text(tr("%s   {cancel} quit") % tr(HELP[kind]))
 	var k = TOUCH_KEYS[kind]
 	return k[int(Game.settings.get("touch_arrows", 0))] if k is Array else str(k)
 
@@ -320,7 +323,7 @@ func _pingpong() -> int:
 				rally += 1
 				pop_t = 0.25
 				ball_speed = minf(270.0, ball_speed + (8.0 if perfect else 5.0))
-				verdict = "PERFECT" if perfect else "GOOD"
+				verdict = "PERFECT" if perfect else "GOOD"  # l10n
 				verdict_t = 0.5
 				stop_t = 0.07 if perfect else 0.035
 				shake_t = 0.1 if perfect else 0.0
@@ -333,7 +336,7 @@ func _pingpong() -> int:
 				if rally % 10 == 0:
 					Sfx.play("chime", 1.0 + mini(rally, 40) * 0.01, -8.0)
 			else:
-				verdict = "EARLY" if ttc > 0.0 and ball_dir < 0 else ("LATE" if ball_dir < 0 else "WAIT")
+				verdict = "EARLY" if ttc > 0.0 and ball_dir < 0 else ("LATE" if ball_dir < 0 else "WAIT")  # l10n
 				verdict_t = 0.5
 				lock = 0.35
 				Sfx.play("whoosh", 1.4, -12.0)
@@ -346,7 +349,7 @@ func _pingpong() -> int:
 		if ball_dir < 0 and ttc < -win - 0.02:
 			missed = true
 			ball_vh = 30.0
-			verdict = "MISS"
+			verdict = "MISS"  # l10n
 			verdict_t = 1.2
 			my_mood = "sad"
 			mood_t = 2.0
@@ -459,7 +462,7 @@ func _draw_pong() -> void:
 	b.draw_rect(sb.grow(1), Pal.deep(Pal.WOOD))
 	b.draw_rect(sb, Pal.INK2)
 	b.draw_rect(Rect2(sb.position, Vector2(sb.size.x, 1)), Pal.hi(Pal.INK2))
-	b.draw_string(Art.font, Vector2(160 - Art.text_width("RALLY") / 2.0, 30), "RALLY", HORIZONTAL_ALIGNMENT_LEFT, -1, PixFont.SIZE, Pal.TEXT_DIM)
+	b.draw_string(Art.font, Vector2(160 - Art.text_width("RALLY") / 2.0, 30), tr("RALLY"), HORIZONTAL_ALIGNMENT_LEFT, -1, PixFont.SIZE, Pal.TEXT_DIM)
 	var rs := str(rally)
 	var rcol := Pal.LEMON.lerp(Pal.WHITE, 1.0 - pop) if pop > 0.0 else Pal.SYNC
 	b.draw_string(Art.font, Vector2(160 - Art.text_width(rs, 2) / 2.0, 47 - round(pop * 3.0)), rs, HORIZONTAL_ALIGNMENT_LEFT, -1, PixFont.SIZE * 2, rcol)
@@ -502,7 +505,7 @@ func _draw_pong() -> void:
 	if verdict_t > 0.0:
 		var col := Pal.LEMON if verdict == "PERFECT" else (Pal.GLOW if verdict == "GOOD" else Pal.ROSE)
 		var vy := 82.0 - minf(0.12, maxf(0.0, 0.5 - verdict_t)) * 40.0
-		b.draw_string(Art.font, Vector2(PADDLE_X + 6 - Art.text_width(verdict) / 2.0, vy), verdict, HORIZONTAL_ALIGNMENT_LEFT, -1, PixFont.SIZE, col)
+		b.draw_string(Art.font, Vector2(PADDLE_X + 6 - Art.text_width(verdict) / 2.0, vy), tr(verdict), HORIZONTAL_ALIGNMENT_LEFT, -1, PixFont.SIZE, col)
 
 
 func _draw_rec_room(b: Node2D) -> void:
@@ -628,10 +631,10 @@ func _draw_cards() -> void:
 	for k in 4:
 		b.draw_rect(Rect2(220 + k, 56 - k, 40, 62), Pal.NAVY.lerp(Pal.RED, 0.3))
 		b.draw_rect(Rect2(222 + k, 58 - k, 36, 58), Pal.NAVY)
-	var s := "STREAK %d" % streak
+	var s := tr("STREAK %d") % streak
 	b.draw_string(Art.font, Vector2(160 - Art.text_width(s) / 2.0, 44), s, HORIZONTAL_ALIGNMENT_LEFT, -1, PixFont.SIZE, Pal.WHITE)
-	b.draw_string(Art.font, Vector2(60, 80), "UP: higher", HORIZONTAL_ALIGNMENT_LEFT, -1, PixFont.SIZE, Pal.GLOW)
-	b.draw_string(Art.font, Vector2(60, 100), "DOWN: lower", HORIZONTAL_ALIGNMENT_LEFT, -1, PixFont.SIZE, Pal.ROSE)
+	b.draw_string(Art.font, Vector2(60, 80), tr("UP: higher"), HORIZONTAL_ALIGNMENT_LEFT, -1, PixFont.SIZE, Pal.GLOW)
+	b.draw_string(Art.font, Vector2(60, 100), tr("DOWN: lower"), HORIZONTAL_ALIGNMENT_LEFT, -1, PixFont.SIZE, Pal.ROSE)
 
 
 func _draw_drill() -> void:
@@ -650,5 +653,5 @@ func _draw_drill() -> void:
 	var s := "%d / 10" % times.size()
 	b.draw_string(Art.font, Vector2(160 - Art.text_width(s) / 2.0, 44), s, HORIZONTAL_ALIGNMENT_LEFT, -1, PixFont.SIZE, Pal.WHITE)
 	if not times.is_empty():
-		var last := "%d ms" % int(times[-1])
+		var last := tr("%d ms") % int(times[-1])
 		b.draw_string(Art.font, Vector2(240, 100), last, HORIZONTAL_ALIGNMENT_LEFT, -1, PixFont.SIZE, Pal.TEXT_DIM)

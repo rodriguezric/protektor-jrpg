@@ -4,9 +4,12 @@ extends Control
 ## resume; mode "new" allows any, and the title asks before overwriting.
 ## run() returns the slot number, or 0 when cancelled.
 
-const CHAPTERS := {"prologue": "Prologue: Home", "academy": "Chapter 1: The Academy", "briefing": "Chapter 2: First Deployment",
+const CHAPTERS := {  # l10n
+	"prologue": "Prologue: Home", "academy": "Chapter 1: The Academy", "briefing": "Chapter 2: First Deployment",
 	"hub": "Chapter 2: The Commons", "done": "Story complete"}
 
+## The chapter alone, for "<chapter> - <where you saved>".
+const CHAPTER_SHORT := {"prologue": "Prologue", "academy": "Chapter 1", "briefing": "Chapter 2", "hub": "Chapter 2"}  # l10n
 var mode := "load"
 var sel := 0
 var t := 0.0
@@ -81,18 +84,18 @@ func _card(n: int, info: Dictionary) -> Control:
 	pic.texture = Art.portrait(spec, "", false, false, 2)
 	pic.position = Vector2(28, -1)
 	c.add_child(pic)
-	var nm := Art.label(info.name, Pal.TEXT)
+	var nm: Label = Lang.raw(Art.label(info.name, Pal.TEXT))
 	nm.position = Vector2(80, 4)
 	c.add_child(nm)
-	var chap: String = CHAPTERS.get(info.chapter, info.chapter)
+	var chap := tr(CHAPTERS.get(info.chapter, info.chapter))
 	if str(info.get("where", "")) != "" and info.chapter != "done":
-		chap = "%s - %s" % [chap.get_slice(":", 0), info.where]
+		chap = tr("%s - %s") % [tr(CHAPTER_SHORT.get(info.chapter, info.chapter)), tr(info.where)]
 	var ch := Art.label(chap, Pal.SYNC)
 	ch.position = Vector2(80, 16)
 	c.add_child(ch)
-	var stats := "Missions %d   Credits %d" % [info.missions, info.credits]
+	var stats := tr("Missions %d   Credits %d") % [info.missions, info.credits]
 	if info.stripped:
-		stats += "   STRIPPED"
+		stats += "   " + tr("STRIPPED")
 	var st := Art.label(stats, Pal.TEXT_DIM)
 	st.position = Vector2(80, 28)
 	c.add_child(st)

@@ -8,7 +8,7 @@ class_name Propaganda
 ## Finds live in the profile, so the collection carries across playthroughs.
 
 ## id -> [title, where it's found, what it says]
-const PIECES := {
+const PIECES := {  # l10n
 	"poster": ["STEEL THAT NEVER SLEEPS", "Block 7 noticeboard",
 		"A chrome robot strides over a green planet. No cockpit, no pilot, no face. Just the slogan, and the Helion seal."],
 	"flyer": ["COULD YOUR CHILD BE CHOSEN?", "A bin in Block 7",
@@ -64,6 +64,6 @@ static func find(id: String) -> bool:
 	Game.profile.propaganda = all
 	Game.save_profile()
 	if Game.main and Game.main.has_method("toast_achievement"):
-		Game.main.toast_achievement({"id": "prop_" + id, "icon": "propaganda", "name": PIECES[id][0], "header": "FILED  %d / %d" % [count(), ORDER.size()]})
+		Game.main.toast_achievement({"id": "prop_" + id, "icon": "propaganda", "name": Lang.t(PIECES[id][0]), "header": Lang.t("FILED  %d / %d") % [count(), ORDER.size()]})
 	Achievements.check()
 	return true

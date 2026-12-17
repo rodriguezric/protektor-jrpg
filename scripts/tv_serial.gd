@@ -6,7 +6,8 @@ class_name TvSerial
 ## after the finale it reruns from the top. Progress is kept in the profile
 ## and the full run earns Must-See TV.
 
-const EPISODES := ["A Love in Orbit", "The Slap Heard Round the Grid", "Who Is Brick Steele?", "Two Bricks, One Heart",
+const EPISODES := [  # l10n
+	"A Love in Orbit", "The Slap Heard Round the Grid", "Who Is Brick Steele?", "Two Bricks, One Heart",
 	"I Object!", "Hearts Forever?"]
 
 ## What "Previously on..." replays for each episode (from the one before).
@@ -49,8 +50,8 @@ static func next_episode() -> int:
 static func play(st: TvStage) -> void:
 	var ep := next_episode()
 	var rerun := int(Game.profile.get("tv_serial_ep", 0)) >= EPISODES.size()
-	await st.title("HEARTS OF THE", "SHIELD GRID", PINK, 1.2)
-	await st.title("EPISODE %d" % (ep + 1), EPISODES[ep] + (" (RERUN)" if rerun else ""), PINK, 1.4)
+	await st.title(Lang.t("HEARTS OF THE"), Lang.t("SHIELD GRID"), PINK, 1.2)
+	await st.title(Lang.t("EPISODE %d") % (ep + 1), Lang.t("%s (RERUN)") % Lang.t(EPISODES[ep]) if rerun else Lang.t(EPISODES[ep]), PINK, 1.4)
 	if not RECAPS[ep].is_empty():
 		st.backdrop("black")
 		await st.say("", "Previously on HEARTS OF THE SHIELD GRID...", 0.4, PINK)

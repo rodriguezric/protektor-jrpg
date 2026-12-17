@@ -470,13 +470,13 @@ func _build_right() -> void:
 	ps.set_meta("spin", true)
 	pb.add_child(ps)
 	var nm := Label.new()
-	var words := str(header.get("planet_name", info.get("name", planet_type))).to_upper().split(" ")
+	var words := tr(str(header.get("planet_name", info.get("name", planet_type)))).to_upper().split(" ")
 	nm.text = "\n".join(words)
 	nm.position = Vector2(20, 3)
 	nm.add_theme_constant_override("line_spacing", -2)
 	nm.add_theme_color_override("font_color", Pal.TEXT)
 	pb.add_child(nm)
-	var lv := Art.label("LEVEL %02d" % level_index, Pal.SYNC)
+	var lv := Art.label(tr("LEVEL %02d") % level_index, Pal.SYNC)
 	lv.position = Vector2(4, 22)
 	pb.add_child(lv)
 	var widest := 0
@@ -735,11 +735,11 @@ func _intro() -> void:
 		await tf.finished
 		flash.queue_free()
 	_intro_warp.queue_free()
-	var name_l := Art.shadow_label(str(header.get("planet_name", planet_type)).to_upper(), Pal.TEXT, 2)
+	var name_l := Art.shadow_label(tr(str(header.get("planet_name", planet_type))).to_upper(), Pal.TEXT, 2)
 	overlay.add_child(name_l)
 	name_l.position = Vector2(88 - Art.text_width(name_l.text, 2) / 2.0, 14)
 	name_l.modulate.a = 0.0
-	var sub := Art.shadow_label("DEFENSE LEVEL %02d" % level_index, Pal.SYNC)
+	var sub := Art.shadow_label(tr("DEFENSE LEVEL %02d") % level_index, Pal.SYNC)
 	overlay.add_child(sub)
 	sub.position = Vector2(88 - Art.text_width(sub.text) / 2.0, 36)
 	sub.modulate.a = 0.0
@@ -1266,7 +1266,7 @@ func _boss_intro(e: Dictionary) -> void:
 	Sfx.play("heavy_door", 0.7, -6.0)
 	fx.ring(b.position, 4, b.d + 30, 0.6, Pal.WHITE, 2.0, 1.0)
 	Sfx.music(str(def.get("music", "boss_theme")), 0.4)
-	_name_card(b.title, str(def.get("subtitle", "PLANETARY THREAT")), 2)
+	_name_card(b.title, str(def.get("subtitle", tr("PLANETARY THREAT"))), 2)
 	await _staged_wait(1.2)
 
 
@@ -1293,7 +1293,7 @@ func _mini_intro(e: Dictionary) -> void:
 	freeze = maxf(freeze, 0.12)
 	Sfx.play("heavy_door", 1.0, -8.0)
 	Sfx.music_volume(Sfx.MUSIC_DB - 4.0, 0.8)
-	_name_card(b.title, str(def.get("subtitle", "ELITE THREAT")), 1)
+	_name_card(b.title, str(def.get("subtitle", tr("ELITE THREAT"))), 1)
 
 
 func _name_card(title: String, subtitle: String, size_k: int) -> void:
@@ -2124,7 +2124,7 @@ func _on_defeated(value: int, was_blocked: bool, p: Vector2) -> void:
 		best_streak = maxi(best_streak, streak)
 		if streak >= 2:
 			Sfx.play("combo", 1.0 + minf(streak, 10) * 0.05, -9.0)
-			streak_label.text = "BLOCK x%d" % streak
+			streak_label.text = tr("BLOCK x%d") % streak
 			streak_label.scale = Vector2(1.4, 1.4)
 			create_tween().tween_property(streak_label, "scale", Vector2.ONE, 0.2).set_trans(Tween.TRANS_BACK)
 		if streak >= 3:
@@ -2302,7 +2302,7 @@ func pilot_call(pilot: String, text: String, mood: String = "", cps: float = 30.
 	if not Data.CAST.has(pilot):
 		_comms("SYSTEM", text, cps, hold)
 		return
-	_comms(str(Data.CAST[pilot].name).to_upper(), text, cps, hold, pilot, mood)
+	_comms(tr(Data.CAST[pilot].name).to_upper(), text, cps, hold, pilot, mood)
 
 
 ## An achievement announced on the comms: its badge stands in for a face in
@@ -2317,9 +2317,9 @@ func announce_achievement(a: Dictionary) -> bool:
 	## covers nothing, so the usual card shows then).
 	if finished or not is_inside_tree() or comms_name == null:
 		return false
-	var text := "Achievement unlocked: %s" % a.name
+	var text := tr("Achievement unlocked: %s") % a.name
 	if a.has("header"):
-		text = "%s: %s" % [str(a.header).capitalize(), a.name]
+		text = tr("%s: %s") % [str(a.header).capitalize(), a.name]
 	_comms_queue.append({"who": "HELION", "text": text, "cps": 40.0, "hold": 2.6, "pilot": BADGE, "mood": "", "badge": a})
 	if not _comms_busy:
 		_comms_pump()
@@ -2980,9 +2980,9 @@ func _begin_victory() -> void:
 	panel.pivot_offset = panel.size / 2.0
 	overlay.add_child(panel)
 	await create_tween().tween_property(panel, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).finished
-	var rows := [["SCORE", score], ["DESTROYED", defeated_n], ["BLOCKED", blocks], ["BEST STREAK", best_streak], ["INTEGRITY", "%d/%d" % [int(hp), int(MAX_HP)]]]
+	var rows := [["SCORE", score], ["DESTROYED", defeated_n], ["BLOCKED", blocks], ["BEST STREAK", best_streak], ["INTEGRITY", "%d/%d" % [int(hp), int(MAX_HP)]]]  # l10n
 	if credits_earned > 0:
-		rows.append(["CREDITS", credits_earned])
+		rows.append(["CREDITS", credits_earned])  # l10n
 	var sy := 5 + rows.size() * 11
 	for i in rows.size():
 		var l := Art.label(rows[i][0], Pal.TEXT_DIM)
@@ -3051,7 +3051,7 @@ func _begin_victory() -> void:
 		create_tween().tween_property(up, "scale", Vector2.ONE, 0.2).set_trans(Tween.TRANS_BACK)
 	var y := sy + 25
 	for p in unlocks:
-		var u := Art.label("NEW: " + str(Data.PLANET_INFO[p].name), Pal.GLOW)
+		var u := Art.label(tr("NEW: %s") % tr(Data.PLANET_INFO[p].name), Pal.GLOW)
 		u.position = Vector2(6, y)
 		panel.add_child(u)
 		Sfx.play("chime", 1.0, -6.0)
@@ -3122,13 +3122,13 @@ func _arcade_menu(parent: Control, cx: float, y: float, won: bool) -> String:
 	## Free Missions: what to do next, right on the result screen. Returns
 	## "retry", "next" (only offered on a win with the next level open) or "map".
 	var keys := ["retry"]
-	var opts: Array = [{"text": "Retry"}]
+	var opts: Array = [{"text": "Retry"}]  # l10n
 	if won:
 		var open := level_index < Game.LEVELS and Game.is_level_unlocked(planet_type, level_index + 1, true)
 		keys.append("next")
-		opts.append({"text": "Next", "enabled": open})
+		opts.append({"text": "Next", "enabled": open})  # l10n
 	keys.append("map")
-	opts.append({"text": "Star map"})
+	opts.append({"text": "Star map"})  # l10n
 	var col := 56
 	var w := col * keys.size() + 8
 	var m := Menu.make(parent, opts, Vector2(roundf(cx - w / 2.0), y), Vector2(w, 17), keys.size())

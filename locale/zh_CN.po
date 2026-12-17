@@ -12,16 +12,597 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
+#: scripts/access.gd:25
+#: scripts/options_screen.gd:116
+#: scripts/options_screen.gd:121
+#: scripts/options_screen.gd:132
+#: scripts/options_screen.gd:135
+#: scripts/options_screen.gd:148
+msgid "Off"
+msgstr ""
+
+#: scripts/access.gd:25
+msgid "Low"
+msgstr ""
+
+#: scripts/access.gd:25
+#: scripts/access.gd:26
+msgid "Full"
+msgstr ""
+
+#: scripts/access.gd:26
+msgid "Reduced"
+msgstr ""
+
+#: scripts/achievements.gd:9
+msgid "Somewhere Quiet"
+msgstr ""
+
+#: scripts/achievements.gd:9
+msgid "Escape with Pala."
+msgstr ""
+
+#: scripts/achievements.gd:10
+msgid "The Kitchen Light"
+msgstr ""
+
+#: scripts/achievements.gd:10
+msgid "Go home with your parents."
+msgstr ""
+
+#: scripts/achievements.gd:11
+msgid "Ready for a New Child"
+msgstr ""
+
+#: scripts/achievements.gd:11
+msgid "Reach full synchronization."
+msgstr ""
+
+#: scripts/achievements.gd:12
+msgid "They Came Anyway"
+msgstr ""
+
+#: scripts/achievements.gd:12
+msgid "Reach full synchronization with your parents waiting."
+msgstr ""
+
+#: scripts/achievements.gd:13
+msgid "Beyond the Academy"
+msgstr ""
+
+#: scripts/achievements.gd:13
+msgid "Ascend."
+msgstr ""
+
+#: scripts/achievements.gd:19
+msgid "COMBAT"
+msgstr ""
+
+#: scripts/achievements.gd:19
+msgid "WORLDS"
+msgstr ""
+
+#: scripts/achievements.gd:19
+msgid "BOSSES"
+msgstr ""
+
+#: scripts/achievements.gd:19
+msgid "STORY"
+msgstr ""
+
+#: scripts/achievements.gd:19
+#: scripts/console_screen.gd:29
+msgid "PROTEKTOR"
+msgstr ""
+
+#: scripts/achievements.gd:19
+msgid "GAMES"
+msgstr ""
+
+#: scripts/achievements.gd:27
+msgid "Rookie Robot"
+msgstr ""
+
+#: scripts/achievements.gd:27
+msgid "Score 1,000 in Starbox PROTEKTOR."
+msgstr ""
+
+#: scripts/achievements.gd:28
+msgid "Ace Robot"
+msgstr ""
+
+#: scripts/achievements.gd:28
+msgid "Score 5,000 in Starbox PROTEKTOR."
+msgstr ""
+
+#: scripts/achievements.gd:29
+msgid "Robot Legend"
+msgstr ""
+
+#: scripts/achievements.gd:29
+msgid "Score 20,000 in Starbox PROTEKTOR."
+msgstr ""
+
+#: scripts/achievements.gd:30
+msgid "Three-Minute Hero"
+msgstr ""
+
+#: scripts/achievements.gd:30
+msgid "Survive 3 minutes in Starbox PROTEKTOR."
+msgstr ""
+
+#: scripts/achievements.gd:31
+msgid "Unbreakable Bot"
+msgstr ""
+
+#: scripts/achievements.gd:31
+msgid "Block 50 in a row in Starbox PROTEKTOR."
+msgstr ""
+
+#: scripts/achievements.gd:32
+msgid "Rookie Strider"
+msgstr ""
+
+#: scripts/achievements.gd:32
+msgid "Beat 3 opponents in Starbox DUEL STRIDERS."
+msgstr ""
+
+#: scripts/achievements.gd:33
+msgid "Grid Champion"
+msgstr ""
+
+#: scripts/achievements.gd:33
+msgid "Beat 10 opponents in Starbox DUEL STRIDERS."
+msgstr ""
+
+#: scripts/achievements.gd:34
+msgid "Legend of the Grid"
+msgstr ""
+
+#: scripts/achievements.gd:34
+msgid "Beat 25 opponents in Starbox DUEL STRIDERS."
+msgstr ""
+
+#: scripts/achievements.gd:35
+msgid "Not a Scratch"
+msgstr ""
+
+#: scripts/achievements.gd:35
+msgid "Win a DUEL STRIDERS round without taking a hit."
+msgstr ""
+
+#: scripts/achievements.gd:36
+msgid "Buster Purist"
+msgstr ""
+
+#: scripts/achievements.gd:36
+msgid "Win a DUEL STRIDERS round with the buster alone."
+msgstr ""
+
+#: scripts/achievements.gd:37
+msgid "Squire"
+msgstr ""
+
+#: scripts/achievements.gd:37
+msgid "Clear wave 5 in Starbox SWORD STORY."
+msgstr ""
+
+#: scripts/achievements.gd:38
+msgid "Knight of the Meadow"
+msgstr ""
+
+#: scripts/achievements.gd:38
+msgid "Clear wave 10 in Starbox SWORD STORY."
+msgstr ""
+
+#: scripts/achievements.gd:39
+msgid "Hero of the Story"
+msgstr ""
+
+#: scripts/achievements.gd:39
+msgid "Clear wave 20 in Starbox SWORD STORY."
+msgstr ""
+
+#: scripts/achievements.gd:40
+msgid "Flawless Blade"
+msgstr ""
+
+#: scripts/achievements.gd:40
+msgid "Beat the Slime King without taking a hit."
+msgstr ""
+
+#: scripts/achievements.gd:41
+msgid "Blade Dancer"
+msgstr ""
+
+#: scripts/achievements.gd:41
+msgid "Land a 30-hit combo in SWORD STORY."
+msgstr ""
+
+#: scripts/achievements.gd:46
+msgid "Relay Silenced"
+msgstr ""
+
+#: scripts/achievements.gd:47
+msgid "Thaw"
+msgstr ""
+
+#: scripts/achievements.gd:48
+msgid "Heat Death"
+msgstr ""
+
+#: scripts/achievements.gd:49
+msgid "Eye of the Storm"
+msgstr ""
+
+#: scripts/achievements.gd:50
+msgid "Still Heart"
+msgstr ""
+
+#: scripts/achievements.gd:51
+msgid "Unobserved"
+msgstr ""
+
+#: scripts/achievements.gd:52
+msgid "Imperfect"
+msgstr ""
+
+#: scripts/achievements.gd:70
+msgid "Untouched"
+msgstr ""
+
+#: scripts/achievements.gd:71
+msgid "Clear a mission without taking damage."
+msgstr ""
+
+#: scripts/achievements.gd:72
+msgid "Untouchable"
+msgstr ""
+
+#: scripts/achievements.gd:73
+msgid "Clear a level 3 mission without taking damage."
+msgstr ""
+
+#: scripts/achievements.gd:74
+msgid "Pristine Record"
+msgstr ""
+
+#: scripts/achievements.gd:75
+msgid "Clear 10 missions without taking damage."
+msgstr ""
+
+#: scripts/achievements.gd:94
+msgid "Every Shield Broken"
+msgstr ""
+
+#: scripts/achievements.gd:95
+msgid "Defeat every planetary boss."
+msgstr ""
+
+#: scripts/achievements.gd:98
+msgid "Every Version of You"
+msgstr ""
+
+#: scripts/achievements.gd:99
+msgid "See all five endings."
+msgstr ""
+
+#: scripts/achievements.gd:100
+msgid "Read Between the Lines"
+msgstr ""
+
+#: scripts/achievements.gd:101
+msgid "File every piece of Protektor propaganda."
+msgstr ""
+
+#: scripts/achievements.gd:102
+msgid "As They Made You"
+msgstr ""
+
+#: scripts/achievements.gd:103
+msgid "Reach an ending without buying a single upgrade."
+msgstr ""
+
+#: scripts/achievements.gd:104
+msgid "Top of the Class"
+msgstr ""
+
+#: scripts/achievements.gd:105
+msgid "Clear every training module at every tier."
+msgstr ""
+
+#: scripts/achievements.gd:106
+msgid "Fully Outfitted"
+msgstr ""
+
+#: scripts/achievements.gd:107
+msgid "Own every upgrade, special and weapon."
+msgstr ""
+
+#: scripts/achievements.gd:108
+msgid "Player One"
+msgstr ""
+
+#: scripts/achievements.gd:109
+msgid "Play a game on the Starbox."
+msgstr ""
+
+#: scripts/achievements.gd:110
+msgid "Cartridge Collector"
+msgstr ""
+
+#: scripts/achievements.gd:111
+msgid "Play all three Starbox games."
+msgstr ""
+
+#: scripts/achievements.gd:112
+msgid "Name on Every Board"
+msgstr ""
+
+#: scripts/achievements.gd:113
+msgid "Set a high score in every Starbox game."
+msgstr ""
+
+#: scripts/achievements.gd:114
+msgid "Must-See TV"
+msgstr ""
+
+#: scripts/achievements.gd:115
+msgid "Watch every episode of Hearts of the Shield Grid."
+msgstr ""
+
+#: scripts/achievements.gd:116
+msgid "Table Tennis Ace"
+msgstr ""
+
+#: scripts/achievements.gd:117
+msgid "Keep a ping-pong rally going for 20 hits in the rec room."
+msgstr ""
+
+#: scripts/achievements.gd:118
+msgid "Card Shark"
+msgstr ""
+
+#: scripts/achievements.gd:119
+msgid "Guess 7 cards in a row at high-low."
+msgstr ""
+
+#: scripts/achievements.gd:120
+msgid "Too Fast to Feel"
+msgstr ""
+
+#: scripts/achievements.gd:121
+msgid "Average under 300 ms in the sync-reflex drill."
+msgstr ""
+
+#: scripts/achievements.gd:64
+msgid "Dead Eye %s"
+msgstr ""
+
+#: scripts/achievements.gd:64
+msgid "Land %d shots in a row without a miss."
+msgstr ""
+
+#: scripts/achievements.gd:68
+msgid "Bulwark %s"
+msgstr ""
+
+#: scripts/achievements.gd:68
+msgid "Block %d threats in a row without taking a hit."
+msgstr ""
+
+#: scripts/achievements.gd:79
+msgid "Coordinates: %s"
+msgstr ""
+
+#: scripts/achievements.gd:80
+msgid "Unlock %s on the star map."
+msgstr ""
+
+#: scripts/achievements.gd:81
+msgid "%s Secured"
+msgstr ""
+
+#: scripts/achievements.gd:82
+msgid "Clear all three levels of %s."
+msgstr ""
+
+#: scripts/achievements.gd:93
+msgid "Defeat the %s on %s."
+msgstr ""
+
 #: scripts/achievements_screen.gd:46
 msgid "ACHIEVEMENTS"
 msgstr ""
 
-#: scripts/cg_duel.gd:131
+#: scripts/achievements_screen.gd:68
+msgid "ALL"
+msgstr ""
+
+#: scripts/achievements_screen.gd:150
+msgid "Unlocked %s"
+msgstr ""
+
+#: scripts/achievements_screen.gd:153
+msgid "Progress %d / %d"
+msgstr ""
+
+#: scripts/achievements_screen.gd:153
+msgid "Locked"
+msgstr ""
+
+#: scripts/building.gd:247
+#: scripts/building.gd:75
+msgid "Pilot Commons"
+msgstr ""
+
+#: scripts/building.gd:48
+msgid "Rec Room"
+msgstr ""
+
+#: scripts/building.gd:48
+msgid "Mess Hall"
+msgstr ""
+
+#: scripts/building.gd:48
+msgid "Archive"
+msgstr ""
+
+#: scripts/building.gd:48
+msgid "Training Gym"
+msgstr ""
+
+#: scripts/building.gd:49
+msgid "Observation Deck"
+msgstr ""
+
+#: scripts/building.gd:49
+msgid "Memorial Hall"
+msgstr ""
+
+#: scripts/building.gd:49
+msgid "Rooftop Garden"
+msgstr ""
+
+#: scripts/building.gd:56
+msgid "CONCOURSE"
+msgstr ""
+
+#: scripts/building.gd:56
+msgid "OPERATIONS"
+msgstr ""
+
+#: scripts/building.gd:56
+msgid "ENGINEERING"
+msgstr ""
+
+#: scripts/building.gd:56
+msgid "DORMITORIES"
+msgstr ""
+
+#: scripts/building.gd:57
+msgid "REC ROOM"
+msgstr ""
+
+#: scripts/building.gd:57
+msgid "MESS HALL"
+msgstr ""
+
+#: scripts/building.gd:57
+msgid "GYM"
+msgstr ""
+
+#: scripts/building.gd:57
+msgid "ARCHIVE"
+msgstr ""
+
+#: scripts/building.gd:58
+msgid "OBSERVATION"
+msgstr ""
+
+#: scripts/building.gd:58
+msgid "MEMORIAL"
+msgstr ""
+
+#: scripts/building.gd:58
+msgid "ROOF"
+msgstr ""
+
+#: scripts/building.gd:59
+msgid "HIRO"
+msgstr ""
+
+#: scripts/building.gd:59
+msgid "PALA"
+msgstr ""
+
+#: scripts/building.gd:59
+#: scripts/mission.gd:2436
+msgid "MIDAS"
+msgstr ""
+
+#: scripts/building.gd:59
+msgid "WASHROOM"
+msgstr ""
+
+#: scripts/building.gd:77
+msgid "Operations"
+msgstr ""
+
+#: scripts/building.gd:79
+msgid "Main Concourse"
+msgstr ""
+
+#: scripts/building.gd:81
+msgid "Engineering Bay"
+msgstr ""
+
+#: scripts/building.gd:83
+msgid "Dormitories"
+msgstr ""
+
+#: scripts/building.gd:85
+msgid "Lower Deck"
+msgstr ""
+
+#: scripts/building.gd:87
+msgid "Upper Deck"
+msgstr ""
+
+#: scripts/building.gd:89
+msgid "Your Room"
+msgstr ""
+
+#: scripts/building.gd:91
+msgid "Washroom"
+msgstr ""
+
+#: scripts/building.gd:95
+msgid "%s's Room"
+msgstr ""
+
+#: scripts/cg_duel.gd:21
+msgid "WIDE SWORD"
+msgstr ""
+
+#: scripts/cg_duel.gd:21
+msgid "BOMB"
+msgstr ""
+
+#: scripts/cg_duel.gd:21
+msgid "GUARD"
+msgstr ""
+
+#: scripts/cg_duel.gd:93
+msgid "VS %s"
+msgstr ""
+
+#: scripts/cg_duel.gd:93
+msgid "OPPONENT %d"
+msgstr ""
+
+#: scripts/cg_duel.gd:109
+msgid "FIGHT!"
+msgstr ""
+
+#: scripts/cg_duel.gd:137
 msgid "B:%s"
 msgstr ""
 
-#: scripts/cg_duel.gd:131
+#: scripts/cg_duel.gd:137
 msgid "B:%s %.1f"
+msgstr ""
+
+#: scripts/cg_duel.gd:290
+msgid "K.O.!"
+msgstr ""
+
+#: scripts/cg_duel.gd:313
+msgid "DEFEATED"
+msgstr ""
+
+#: scripts/cg_duel.gd:313
+msgid "%d opponents beaten"
 msgstr ""
 
 #: scripts/cg_protektor.gd:82
@@ -29,6 +610,7 @@ msgid "x%d"
 msgstr ""
 
 #: scripts/cg_sword.gd:46
+#: scripts/console_screen.gd:31
 msgid "SWORD STORY"
 msgstr ""
 
@@ -36,8 +618,83 @@ msgstr ""
 msgid "%d HIT"
 msgstr ""
 
-#: scripts/console_screen.gd:274
+#: scripts/cg_sword.gd:93
+msgid "WAVE %d CLEAR"
+msgstr ""
+
+#: scripts/cg_sword.gd:170
+msgid "KING DEFEATED!"
+msgstr ""
+
+#: scripts/cg_sword.gd:207
+msgid "THE SLIME KING"
+msgstr ""
+
+#: scripts/cg_sword.gd:207
+msgid "WAVE %d"
+msgstr ""
+
+#: scripts/cg_sword.gd:329
+#: scripts/story_endings.gd:239
+msgid "THE END"
+msgstr ""
+
+#: scripts/console_screen.gd:29
+msgid "Defend the planet!"
+msgstr ""
+
+#: scripts/console_screen.gd:30
+msgid "DUEL STRIDERS"
+msgstr ""
+
+#: scripts/console_screen.gd:30
+msgid "Grid duel champion"
+msgstr ""
+
+#: scripts/console_screen.gd:31
+msgid "A hero's blade"
+msgstr ""
+
+#: scripts/console_screen.gd:192
+msgid "STARBOX"
+msgstr ""
+
+#: scripts/console_screen.gd:198
+msgid "Helion Toys (c)"
+msgstr ""
+
+#: scripts/console_screen.gd:199
+msgid "Licensed Protektor product"
+msgstr ""
+
+#: scripts/console_screen.gd:245
+msgid "- SELECT GAME -"
+msgstr ""
+
+#: scripts/console_screen.gd:260
 msgid "NO CARTRIDGE"
+msgstr ""
+
+#: scripts/console_screen.gd:262
+msgid "- empty slot -"
+msgstr ""
+
+#: scripts/console_screen.gd:262
+msgid "HI %06d"
+msgstr ""
+
+#. control prompt: {name} is a button glyph, keep it as is
+#: scripts/console_screen.gd:264
+msgid "{accept} play   {cancel} power off"
+msgstr ""
+
+#. touch prompt
+#: scripts/console_screen.gd:264
+msgid "Tap a game, tap again to play"
+msgstr ""
+
+#: scripts/console_screen.gd:330
+msgid "INSERT CARTRIDGE"
 msgstr ""
 
 #: scripts/console_screen.gd:382
@@ -45,13 +702,510 @@ msgstr ""
 msgid "PAUSED"
 msgstr ""
 
+#. control prompt: {name} is a button glyph, keep it as is
+#: scripts/console_screen.gd:387
+msgid "{accept} resume  {cancel} quit"
+msgstr ""
+
+#. touch prompt
+#: scripts/console_screen.gd:387
+msgid "Tap: resume   B: quit"
+msgstr ""
+
+#: scripts/console_screen.gd:412
+msgid "GAME OVER"
+msgstr ""
+
+#: scripts/console_screen.gd:413
+msgid "SCORE %06d"
+msgstr ""
+
+#: scripts/console_screen.gd:426
+msgid "NEW HIGH SCORE!"
+msgstr ""
+
+#. control prompt: {name} is a button glyph, keep it as is
+#: scripts/console_screen.gd:427
+msgid "{accept} again   {cancel} shelf"
+msgstr ""
+
+#. touch prompt
+#: scripts/console_screen.gd:427
+msgid "Tap: again   B: shelf"
+msgstr ""
+
+#: scripts/controls.gd:16
+msgid "Confirm / fire"
+msgstr ""
+
+#: scripts/controls.gd:16
+msgid "Back / menu"
+msgstr ""
+
+#: scripts/controls.gd:16
+#: scripts/options_screen.gd:102
+msgid "Run"
+msgstr ""
+
+#: scripts/controls.gd:16
+#: scripts/display.gd:16
+msgid "Pause"
+msgstr ""
+
+#: scripts/controls.gd:17
+msgid "Up"
+msgstr ""
+
+#: scripts/controls.gd:17
+msgid "Down"
+msgstr ""
+
+#: scripts/controls.gd:17
+msgid "Left"
+msgstr ""
+
+#: scripts/controls.gd:17
+msgid "Right"
+msgstr ""
+
+#: scripts/crash_guard.gd:173
+msgid "The game closed unexpectedly last time."
+msgstr ""
+
+#: scripts/crash_guard.gd:174
+msgid "A report was saved in the game's logs folder."
+msgstr ""
+
+#: scripts/crash_guard.gd:174
+msgid "Progress up to your last save is safe."
+msgstr ""
+
+#: scripts/crash_guard.gd:226
+msgid "Details are in the browser console."
+msgstr ""
+
+#: scripts/crash_guard.gd:226
+msgid "A report was saved in the logs folder."
+msgstr ""
+
+#: scripts/crash_guard.gd:227
+msgid "Something went wrong (the game carries on)."
+msgstr ""
+
+#: scripts/crash_guard.gd:228
+msgid "v%s  %s  %s"
+msgstr ""
+
+#: scripts/crash_guard.gd:228
+msgid "application/config/version"
+msgstr ""
+
 #: scripts/crash_guard.gd:170
 msgid "SORRY ABOUT THAT"
 msgstr ""
 
 #. menu entry
-#: scripts/crash_guard.gd:178
+#: scripts/crash_guard.gd:179
+#: scripts/title_screen.gd:338
 msgid "Continue"
+msgstr ""
+
+#: scripts/data.gd:9
+#: scripts/pilot_status.gd:73
+msgid "Hiro"
+msgstr ""
+
+#: scripts/data.gd:12
+#: scripts/pilot_status.gd:73
+msgid "Pala"
+msgstr ""
+
+#: scripts/data.gd:14
+#: scripts/pilot_status.gd:73
+msgid "Midas"
+msgstr ""
+
+#: scripts/data.gd:17
+msgid "Instructor"
+msgstr ""
+
+#: scripts/data.gd:20
+msgid "Mother"
+msgstr ""
+
+#: scripts/data.gd:22
+msgid "Father"
+msgstr ""
+
+#: scripts/data.gd:24
+msgid "Officer"
+msgstr ""
+
+#: scripts/data.gd:26
+msgid "Announcer"
+msgstr ""
+
+#: scripts/data.gd:29
+msgid "Mrs. Okafor"
+msgstr ""
+
+#: scripts/data.gd:31
+msgid "Mr. Hale"
+msgstr ""
+
+#: scripts/data.gd:33
+msgid "Benno"
+msgstr ""
+
+#: scripts/data.gd:35
+msgid "Tomas"
+msgstr ""
+
+#: scripts/data.gd:37
+msgid "Juno"
+msgstr ""
+
+#: scripts/data.gd:39
+msgid "Mike"
+msgstr ""
+
+#: scripts/data.gd:41
+msgid "Wren"
+msgstr ""
+
+#: scripts/data.gd:43
+msgid "Medic"
+msgstr ""
+
+#: scripts/data.gd:49
+msgid "Nell"
+msgstr ""
+
+#: scripts/data.gd:49
+msgid "Dov"
+msgstr ""
+
+#: scripts/data.gd:49
+msgid "Sefa"
+msgstr ""
+
+#: scripts/data.gd:49
+msgid "Kit"
+msgstr ""
+
+#: scripts/data.gd:49
+msgid "Bram"
+msgstr ""
+
+#: scripts/data.gd:84
+#: data/planet_types.json
+#: data/missions/terra_virex_level_01.json
+#: data/missions/terra_virex_level_02.json
+#: data/missions/terra_virex_level_03.json
+msgid "Terra Virex"
+msgstr ""
+
+#: scripts/data.gd:84
+msgid "Baseline colony world. Asteroids and Virex drones."
+msgstr ""
+
+#: scripts/data.gd:84
+msgid "Aegis Relay"
+msgstr ""
+
+#: scripts/data.gd:85
+#: data/planet_types.json
+#: data/missions/glacien_ix_level_01.json
+#: data/missions/glacien_ix_level_02.json
+#: data/missions/glacien_ix_level_03.json
+msgid "Glacien IX"
+msgstr ""
+
+#: scripts/data.gd:85
+msgid "Frozen silence. Danger that waits, then crowds."
+msgstr ""
+
+#: scripts/data.gd:85
+msgid "Boreal Colossus"
+msgstr ""
+
+#: scripts/data.gd:86
+#: data/planet_types.json
+#: data/missions/ignara_prime_level_01.json
+#: data/missions/ignara_prime_level_02.json
+#: data/missions/ignara_prime_level_03.json
+msgid "Ignara Prime"
+msgstr ""
+
+#: scripts/data.gd:86
+msgid "Heat and overload. Turn faster than it burns."
+msgstr ""
+
+#: scripts/data.gd:86
+msgid "Solar Crucible"
+msgstr ""
+
+#: scripts/data.gd:87
+#: data/planet_types.json
+#: data/missions/tempestris_level_01.json
+#: data/missions/tempestris_level_02.json
+#: data/missions/tempestris_level_03.json
+msgid "Tempestris"
+msgstr ""
+
+#: scripts/data.gd:87
+msgid "Storm chaos with a hidden structure."
+msgstr ""
+
+#: scripts/data.gd:87
+msgid "The Cyclarch"
+msgstr ""
+
+#: scripts/data.gd:88
+#: data/planet_types.json
+#: data/missions/viscera_nova_level_01.json
+#: data/missions/viscera_nova_level_02.json
+#: data/missions/viscera_nova_level_03.json
+msgid "Viscera Nova"
+msgstr ""
+
+#: scripts/data.gd:88
+msgid "A living planet. Read what it intends."
+msgstr ""
+
+#: scripts/data.gd:88
+msgid "Gestalt Heart"
+msgstr ""
+
+#: scripts/data.gd:89
+#: data/planet_types.json
+#: data/missions/umbra_vacua_level_01.json
+#: data/missions/umbra_vacua_level_02.json
+#: data/missions/umbra_vacua_level_03.json
+msgid "Umbra Vacua"
+msgstr ""
+
+#: scripts/data.gd:89
+msgid "Void and restraint. It punishes panic."
+msgstr ""
+
+#: scripts/data.gd:89
+#: data/missions/umbra_vacua_level_03.json
+msgid "The Observer"
+msgstr ""
+
+#: scripts/data.gd:90
+#: data/planet_types.json
+#: data/missions/mechanon_ascens_level_01.json
+#: data/missions/mechanon_ascens_level_02.json
+#: data/missions/mechanon_ascens_level_03.json
+msgid "Mechanon Ascens"
+msgstr ""
+
+#: scripts/data.gd:90
+msgid "Machine perfection. Break your own rhythm."
+msgstr ""
+
+#: scripts/data.gd:90
+msgid "Paragon Protektor"
+msgstr ""
+
+#: scripts/data.gd:95
+msgid "This is incredible!"
+msgstr ""
+
+#: scripts/data.gd:95
+msgid "Faster. Don't think."
+msgstr ""
+
+#: scripts/data.gd:95
+msgid "I barely had to turn."
+msgstr ""
+
+#: scripts/data.gd:95
+msgid "Keep up!"
+msgstr ""
+
+#: scripts/data.gd:95
+msgid "Clean. Again."
+msgstr ""
+
+#: scripts/data.gd:96
+msgid "Steady. Don't rush."
+msgstr ""
+
+#: scripts/data.gd:96
+msgid "Breathe. Count it out."
+msgstr ""
+
+#: scripts/data.gd:96
+msgid "Watch your back side."
+msgstr ""
+
+#: scripts/data.gd:96
+msgid "It's louder in here today."
+msgstr ""
+
+#: scripts/data.gd:97
+msgid "I see it..."
+msgstr ""
+
+#: scripts/data.gd:97
+msgid "Is anyone down there?"
+msgstr ""
+
+#: scripts/data.gd:97
+msgid "I can do this. I can."
+msgstr ""
+
+#: scripts/data.gd:97
+msgid "I miss the ground."
+msgstr ""
+
+#: scripts/data.gd:108
+msgid "Cannon Cycler"
+msgstr ""
+
+#: scripts/data.gd:109
+msgid "Shortens the cooldown between shots."
+msgstr ""
+
+#: scripts/data.gd:110
+msgid "Red Integrity"
+msgstr ""
+
+#: scripts/data.gd:111
+msgid "An extra plate of red integrity, spent before your own."
+msgstr ""
+
+#: scripts/data.gd:112
+msgid "Neural Stabilizer"
+msgstr ""
+
+#: scripts/data.gd:113
+msgid "Clears one failed deployment from your record. Taken automatically after a failure."
+msgstr ""
+
+#: scripts/data.gd:117
+msgid "Extended Shield"
+msgstr ""
+
+#: scripts/data.gd:118
+msgid "Projects the rear shield further from the planet, catching threats earlier."
+msgstr ""
+
+#: scripts/data.gd:119
+msgid "Auto Missile"
+msgstr ""
+
+#: scripts/data.gd:120
+msgid "Every few seconds homing missiles seek the nearest targets, one per level. Rocks shrug them off."
+msgstr ""
+
+#: scripts/data.gd:124
+msgid "Basic Shot"
+msgstr ""
+
+#: scripts/data.gd:124
+msgid "The Protektor's standard beam bolt."
+msgstr ""
+
+#: scripts/data.gd:125
+msgid "Wave Shot"
+msgstr ""
+
+#: scripts/data.gd:125
+msgid "A wide crescent that is hard to miss."
+msgstr ""
+
+#: scripts/data.gd:126
+msgid "Auto Shot"
+msgstr ""
+
+#: scripts/data.gd:126
+msgid "Hold fire to keep shooting. Cannon Cycler sets how fast."
+msgstr ""
+
+#: scripts/data.gd:127
+msgid "Beam Shot"
+msgstr ""
+
+#: scripts/data.gd:127
+msgid "A lasting lance you can sweep. Pierces everything for 3 damage, but recharges slowly."
+msgstr ""
+
+#: scripts/data.gd:140
+msgid "Shield Discipline"
+msgstr ""
+
+#: scripts/data.gd:140
+msgid "BLOCKING"
+msgstr ""
+
+#: scripts/data.gd:140
+msgid "Rocks only. Turn your back to them and let the shield take the hit."
+msgstr ""
+
+#: scripts/data.gd:142
+msgid "Beam Accuracy"
+msgstr ""
+
+#: scripts/data.gd:142
+msgid "SHOOTING"
+msgstr ""
+
+#: scripts/data.gd:142
+msgid "Drones only. Face them and fire before they reach the planet."
+msgstr ""
+
+#: scripts/data.gd:144
+msgid "Full Orientation"
+msgstr ""
+
+#: scripts/data.gd:144
+msgid "COMBINED"
+msgstr ""
+
+#: scripts/data.gd:144
+msgid "Both at once. Block what you can't shoot, shoot what you can't block."
+msgstr ""
+
+#: scripts/demo.gd:17
+msgid "Available in the full game."
+msgstr ""
+
+#: scripts/demo_end.gd:100
+msgid "The full game: seven worlds, seven bosses,"
+msgstr ""
+
+#: scripts/demo_end.gd:100
+msgid "every pilot's story, and more than one ending."
+msgstr ""
+
+#: scripts/demo_end.gd:101
+msgid "Demo saves stay in this browser."
+msgstr ""
+
+#: scripts/demo_end.gd:101
+msgid "Your save carries over to the full game."
+msgstr ""
+
+#: scripts/demo_end.gd:111
+msgid "Back to title"
+msgstr ""
+
+#: scripts/demo_end.gd:143
+#: scripts/demo_end.gd:146
+#: scripts/demo_end.gd:151
+msgid "Wishlist on Steam"
+msgstr ""
+
+#: scripts/demo_end.gd:148
+msgid "Follow on itch.io"
+msgstr ""
+
+#: scripts/demo_end.gd:153
+msgid "Visit the website"
 msgstr ""
 
 #: scripts/demo_end.gd:44
@@ -70,12 +1224,61 @@ msgstr ""
 msgid "the Protektor: Children of the Void demo"
 msgstr ""
 
+#: scripts/display.gd:10
+msgid "Windowed"
+msgstr ""
+
+#: scripts/display.gd:10
+msgid "Borderless"
+msgstr ""
+
+#: scripts/display.gd:10
+#: scripts/options_screen.gd:98
+msgid "Fullscreen"
+msgstr ""
+
+#: scripts/display.gd:12
+msgid "Sharp"
+msgstr ""
+
+#: scripts/display.gd:12
+msgid "Fill"
+msgstr ""
+
+#: scripts/display.gd:13
+msgid "Ink"
+msgstr ""
+
+#: scripts/display.gd:13
+msgid "Black"
+msgstr ""
+
+#. menu entry
+#: scripts/display.gd:16
+#: scripts/mission.gd:2923
+msgid "Keep playing"
+msgstr ""
+
+#: scripts/display.gd:16
+msgid "Pause + mute"
+msgstr ""
+
 #: scripts/escape.gd:49
 msgid "HULL"
 msgstr ""
 
 #: scripts/escape.gd:67
 msgid "ESCAPE"
+msgstr ""
+
+#. control prompt: {name} is a button glyph, keep it as is
+#: scripts/escape.gd:72
+msgid "{move} steer. Don't stop."
+msgstr ""
+
+#. touch prompt
+#: scripts/escape.gd:72
+msgid "Steer with the stick. Don't stop."
 msgstr ""
 
 #: scripts/escape.gd:81
@@ -90,29 +1293,174 @@ msgstr ""
 msgid "Fullscreen (F11)"
 msgstr ""
 
-#: scripts/hub_game.gd:122
-msgid "Best: %s"
+#: scripts/game.gd:219
+msgid "Familiarity"
 msgstr ""
 
-#: scripts/hub_game.gd:122
+#: scripts/game.gd:221
+msgid "Addiction"
+msgstr ""
+
+#: scripts/game.gd:223
+msgid "Desensitization"
+msgstr ""
+
+#: scripts/game.gd:224
+msgid "Vegetation"
+msgstr ""
+
+#: scripts/game.gd:704
+msgid "Slow"
+msgstr ""
+
+#: scripts/game.gd:704
+msgid "Normal"
+msgstr ""
+
+#: scripts/game.gd:704
+msgid "Fast"
+msgstr ""
+
+#: scripts/game.gd:704
+msgid "Instant"
+msgstr ""
+
+#: scripts/game.gd:706
+msgid "Swipe"
+msgstr ""
+
+#: scripts/game.gd:706
+msgid "Buttons"
+msgstr ""
+
+#: scripts/game.gd:706
+msgid "Both"
+msgstr ""
+
+#: scripts/hub_game.gd:20
+msgid "PING-PONG"
+msgstr ""
+
+#: scripts/hub_game.gd:20
+msgid "HIGH - LOW"
+msgstr ""
+
+#: scripts/hub_game.gd:20
+msgid "SYNC-REFLEX DRILL"
+msgstr ""
+
+#: scripts/hub_game.gd:23
+msgid "{accept} when the ball reaches your paddle"
+msgstr ""
+
+#: scripts/hub_game.gd:23
+msgid "{up} higher   {down} lower"
+msgstr ""
+
+#: scripts/hub_game.gd:23
+msgid "Press the direction that lights up"
+msgstr ""
+
+#: scripts/hub_game.gd:27
+msgid "Tap anywhere when the ring turns gold"
+msgstr ""
+
+#: scripts/hub_game.gd:27
+msgid "UP: higher   DOWN: lower"
+msgstr ""
+
+#: scripts/hub_game.gd:28
+msgid "Swipe the way the arrow points"
+msgstr ""
+
+#: scripts/hub_game.gd:28
+msgid "Tap the arrow that lights up"
+msgstr ""
+
+#: scripts/hub_game.gd:28
+msgid "Swipe or tap the arrow"
+msgstr ""
+
+#: scripts/hub_game.gd:326
+msgid "PERFECT"
+msgstr ""
+
+#: scripts/hub_game.gd:326
+msgid "GOOD"
+msgstr ""
+
+#: scripts/hub_game.gd:339
+msgid "EARLY"
+msgstr ""
+
+#: scripts/hub_game.gd:339
+msgid "LATE"
+msgstr ""
+
+#: scripts/hub_game.gd:339
+msgid "WAIT"
+msgstr ""
+
+#: scripts/hub_game.gd:352
+msgid "MISS"
+msgstr ""
+
+#: scripts/hub_game.gd:104
+msgid "READY?"
+msgstr ""
+
+#: scripts/hub_game.gd:119
+#: scripts/hub_game.gd:125
+#: scripts/hub_game.gd:656
 msgid "%d ms"
 msgstr ""
 
-#. control prompt: {name} is a button glyph, keep it as is
-#: scripts/hub_game.gd:131
-msgid "   {cancel} quit"
+#: scripts/hub_game.gd:122
+msgid "NEW BEST!  %s"
 msgstr ""
 
-#: scripts/hub_game.gd:462
+#: scripts/hub_game.gd:125
+msgid "Best: %s"
+msgstr ""
+
+#: scripts/hub_game.gd:134
+msgid "%s   {cancel} quit"
+msgstr ""
+
+#: scripts/hub_game.gd:390
+msgid "WRONG"
+msgstr ""
+
+#: scripts/hub_game.gd:465
 msgid "RALLY"
 msgstr ""
 
-#: scripts/hub_game.gd:633
+#: scripts/hub_game.gd:634
+msgid "STREAK %d"
+msgstr ""
+
+#: scripts/hub_game.gd:636
 msgid "UP: higher"
 msgstr ""
 
-#: scripts/hub_game.gd:634
+#: scripts/hub_game.gd:637
 msgid "DOWN: lower"
+msgstr ""
+
+#: scripts/input_prompts.gd:126
+msgid "Tap to continue"
+msgstr ""
+
+#: scripts/input_prompts.gd:126
+msgid "Tap %s"
+msgstr ""
+
+#: scripts/input_prompts.gd:128
+msgid "Press {accept}"
+msgstr ""
+
+#: scripts/input_prompts.gd:129
+msgid "Press {accept} %s"
 msgstr ""
 
 #. speaker: narrator, a question
@@ -149,6 +1497,89 @@ msgstr ""
 msgid "Start stripped"
 msgstr ""
 
+#: scripts/main.gd:596
+msgid "ACHIEVEMENT UNLOCKED"
+msgstr ""
+
+#: scripts/maps.gd:65
+msgid "Home, Block 7"
+msgstr ""
+
+#: scripts/maps.gd:155
+msgid "Home, Upstairs"
+msgstr ""
+
+#: scripts/maps.gd:219
+msgid "Block 7"
+msgstr ""
+
+#: scripts/maps.gd:280
+#: scripts/propaganda.gd:26
+msgid "Helion Plaza"
+msgstr ""
+
+#: scripts/maps.gd:323
+msgid "Orientation Hall"
+msgstr ""
+
+#: scripts/maps.gd:354
+msgid "Pairing Wing"
+msgstr ""
+
+#: scripts/maps.gd:392
+msgid "Briefing Hall"
+msgstr ""
+
+#: scripts/maps.gd:418
+msgid "Staging Room"
+msgstr ""
+
+#: scripts/maps.gd:447
+msgid "Recovery Bay"
+msgstr ""
+
+#: scripts/maps.gd:486
+msgid "Service Route"
+msgstr ""
+
+#: scripts/mission.gd:2983
+#: scripts/mission.gd:526
+msgid "SCORE"
+msgstr ""
+
+#: scripts/mission.gd:2983
+msgid "DESTROYED"
+msgstr ""
+
+#: scripts/mission.gd:2983
+msgid "BLOCKED"
+msgstr ""
+
+#: scripts/mission.gd:2983
+msgid "BEST STREAK"
+msgstr ""
+
+#: scripts/mission.gd:2983
+#: scripts/mission.gd:496
+msgid "INTEGRITY"
+msgstr ""
+
+#: scripts/mission.gd:2985
+msgid "CREDITS"
+msgstr ""
+
+#: scripts/mission.gd:3125
+msgid "Retry"
+msgstr ""
+
+#: scripts/mission.gd:3129
+msgid "Next"
+msgstr ""
+
+#: scripts/mission.gd:3131
+msgid "Star map"
+msgstr ""
+
 #: scripts/mission.gd:440
 msgid "COMMS"
 msgstr ""
@@ -157,20 +1588,17 @@ msgstr ""
 msgid "LEVEL %02d"
 msgstr ""
 
-#: scripts/mission.gd:496
-msgid "INTEGRITY"
-msgstr ""
-
-#: scripts/mission.gd:526
-msgid "SCORE"
-msgstr ""
-
 #: scripts/mission.gd:539
 msgid "SYNC"
 msgstr ""
 
 #: scripts/mission.gd:555
 msgid "THREAT WAVES"
+msgstr ""
+
+#. control prompt: {name} is a button glyph, keep it as is
+#: scripts/mission.gd:569
+msgid "{pause} pause"
 msgstr ""
 
 #: scripts/mission.gd:742
@@ -189,13 +1617,25 @@ msgstr ""
 msgid "WARNING"
 msgstr ""
 
+#: scripts/mission.gd:1269
+msgid "PLANETARY THREAT"
+msgstr ""
+
 #: scripts/mission.gd:1279
 #: scripts/mission.gd:1487
 msgid "! WARNING !"
 msgstr ""
 
+#: scripts/mission.gd:1296
+msgid "ELITE THREAT"
+msgstr ""
+
 #: scripts/mission.gd:2127
 msgid "BLOCK x%d"
+msgstr ""
+
+#: scripts/mission.gd:2320
+msgid "Achievement unlocked: %s"
 msgstr ""
 
 #: scripts/mission.gd:2382
@@ -205,10 +1645,6 @@ msgstr ""
 #: scripts/mission.gd:2424
 #: scripts/mission.gd:2439
 msgid "SIGNAL LOST"
-msgstr ""
-
-#: scripts/mission.gd:2436
-msgid "MIDAS"
 msgstr ""
 
 #: scripts/mission.gd:2544
@@ -229,11 +1665,6 @@ msgstr ""
 
 #. menu entry
 #: scripts/mission.gd:2923
-msgid "Keep playing"
-msgstr ""
-
-#. menu entry
-#: scripts/mission.gd:2923
 msgid "Quit game (this mission is lost)"
 msgstr ""
 
@@ -246,11 +1677,12 @@ msgid "THREATS NEUTRALIZED"
 msgstr ""
 
 #: scripts/mission.gd:3013
+#: scripts/pilot_status.gd:44
 msgid "SYNCHRONIZATION"
 msgstr ""
 
 #: scripts/mission.gd:3054
-msgid "NEW: "
+msgid "NEW: %s"
 msgstr ""
 
 #: scripts/mission.gd:3101
@@ -265,26 +1697,190 @@ msgstr ""
 msgid "No credits awarded."
 msgstr ""
 
-#: scripts/name_entry.gd:33
+#: scripts/mission.gd:3104
+msgid "Deployment failed."
+msgstr ""
+
+#: scripts/mission.gd:3104
+msgid "Mission failed."
+msgstr ""
+
+#: scripts/name_entry.gd:8
+msgid "Straight"
+msgstr ""
+
+#: scripts/name_entry.gd:8
+msgid "Arched"
+msgstr ""
+
+#: scripts/name_entry.gd:70
+msgid "< Look >"
+msgstr ""
+
+#: scripts/name_entry.gd:70
+msgid "Del"
+msgstr ""
+
+#: scripts/name_entry.gd:70
+msgid "End"
+msgstr ""
+
+#: scripts/name_entry.gd:35
 msgid "HELION COMMAND  -  PILOT REGISTRY"
 msgstr ""
 
-#: scripts/name_entry.gd:53
+#: scripts/name_entry.gd:55
+#: scripts/name_entry.gd:59
 msgid "Name:"
 msgstr ""
 
 #. control prompt: {name} is a button glyph, keep it as is
-#: scripts/name_entry.gd:89
+#: scripts/name_entry.gd:91
 msgid "{accept} type  {cancel} erase  {pause} end  {leftright} Look/Brows"
 msgstr ""
 
 #. touch prompt
-#: scripts/name_entry.gd:89
+#: scripts/name_entry.gd:91
 msgid "Tap letters to type   B erase"
 msgstr ""
 
-#: scripts/name_entry.gd:93
+#: scripts/name_entry.gd:95
 msgid "Look %d/%d"
+msgstr ""
+
+#: scripts/options_screen.gd:29
+msgid "How hard the screen shakes on hits and impacts."
+msgstr ""
+
+#: scripts/options_screen.gd:30
+msgid "Reduced: dimmer flashes, no HUD glitching."
+msgstr ""
+
+#: scripts/options_screen.gd:31
+msgid "Toggle: press Run once to run, again to walk."
+msgstr ""
+
+#: scripts/options_screen.gd:32
+msgid "Text moves on by itself. Choices still wait."
+msgstr ""
+
+#: scripts/options_screen.gd:33
+msgid "Bright yellow enemy shots, orange armor cells."
+msgstr ""
+
+#: scripts/options_screen.gd:34
+msgid "Half damage, slower threats. No combat medals."
+msgstr ""
+
+#: scripts/options_screen.gd:98
+msgid "Music"
+msgstr ""
+
+#: scripts/options_screen.gd:98
+msgid "Sound"
+msgstr ""
+
+#: scripts/options_screen.gd:98
+msgid "Text speed"
+msgstr ""
+
+#: scripts/options_screen.gd:98
+msgid "Language"
+msgstr ""
+
+#: scripts/options_screen.gd:98
+msgid "Vibration"
+msgstr ""
+
+#: scripts/options_screen.gd:98
+msgid "Arrow games"
+msgstr ""
+
+#: scripts/options_screen.gd:98
+msgid "Back"
+msgstr ""
+
+#: scripts/options_screen.gd:99
+msgid "Display..."
+msgstr ""
+
+#: scripts/options_screen.gd:99
+msgid "Display mode"
+msgstr ""
+
+#: scripts/options_screen.gd:99
+msgid "Window size"
+msgstr ""
+
+#: scripts/options_screen.gd:99
+msgid "Scaling"
+msgstr ""
+
+#: scripts/options_screen.gd:99
+msgid "Borders"
+msgstr ""
+
+#: scripts/options_screen.gd:100
+msgid "VSync"
+msgstr ""
+
+#: scripts/options_screen.gd:100
+msgid "Frame cap"
+msgstr ""
+
+#: scripts/options_screen.gd:100
+msgid "Unfocused"
+msgstr ""
+
+#: scripts/options_screen.gd:101
+msgid "Controls..."
+msgstr ""
+
+#: scripts/options_screen.gd:101
+msgid "Reset to defaults"
+msgstr ""
+
+#: scripts/options_screen.gd:101
+msgid "Accessibility..."
+msgstr ""
+
+#: scripts/options_screen.gd:102
+msgid "Screen shake"
+msgstr ""
+
+#: scripts/options_screen.gd:102
+msgid "Flashes"
+msgstr ""
+
+#: scripts/options_screen.gd:102
+msgid "Auto-advance text"
+msgstr ""
+
+#: scripts/options_screen.gd:103
+msgid "Colour assist"
+msgstr ""
+
+#: scripts/options_screen.gd:103
+msgid "Assist mode"
+msgstr ""
+
+#: scripts/options_screen.gd:116
+#: scripts/options_screen.gd:121
+#: scripts/options_screen.gd:132
+#: scripts/options_screen.gd:148
+msgid "On"
+msgstr ""
+
+#: scripts/options_screen.gd:126
+msgid "%dx  %dx%d"
+msgstr ""
+
+#: scripts/options_screen.gd:146
+msgid "Toggle"
+msgstr ""
+
+#: scripts/options_screen.gd:146
+msgid "Hold"
 msgstr ""
 
 #: scripts/options_screen.gd:52
@@ -303,40 +1899,60 @@ msgstr ""
 msgid "OPTIONS: ACCESSIBILITY"
 msgstr ""
 
-#: scripts/options_screen.gd:178
+#: scripts/options_screen.gd:179
 msgid "Press a key or button for %s  (%d)"
 msgstr ""
 
 #. control prompt: {name} is a button glyph, keep it as is
-#: scripts/options_screen.gd:180
+#: scripts/options_screen.gd:181
 msgid "{accept} rebind   {cancel} back"
 msgstr ""
 
 #. touch prompt
-#: scripts/options_screen.gd:180
+#: scripts/options_screen.gd:181
 msgid "Tap a row, tap again to rebind"
 msgstr ""
 
 #. control prompt: {name} is a button glyph, keep it as is
-#: scripts/options_screen.gd:185
+#: scripts/options_screen.gd:186
 msgid "{leftright} change   {cancel} back"
 msgstr ""
 
 #. touch prompt
-#: scripts/options_screen.gd:185
+#: scripts/options_screen.gd:186
 msgid "Tap a row, tap again to change"
 msgstr ""
 
-#: scripts/pilot_status.gd:36
-msgid "Stage: "
+#: scripts/pilot_status.gd:45
+msgid "EMOTIONAL STABILITY"
 msgstr ""
 
-#: scripts/pilot_status.gd:40
-msgid "Missions %d  Failed %d  %dc"
+#: scripts/pilot_status.gd:46
+msgid "PHYSICAL CONDITION"
 msgstr ""
 
-#: scripts/pilot_status.gd:70
-msgid "BONDS"
+#: scripts/pilot_status.gd:47
+msgid "NEURAL FATIGUE"
+msgstr ""
+
+#: scripts/pilot_status.gd:73
+msgid "Home"
+msgstr ""
+
+#: scripts/pilot_status.gd:107
+msgid "Your BACK raises the shield. Turn away from asteroids and enemy fire to block them. Drones must be shot."
+msgstr ""
+
+#: scripts/pilot_status.gd:110
+msgid "The stick on the left walks (push far to run). Tap to talk and confirm; tap a choice, then tap it again."
+msgstr ""
+
+#: scripts/pilot_status.gd:111
+msgid "In a deployment the stick on the left aims. Tap anywhere else to fire, and hold to keep firing."
+msgstr ""
+
+#: scripts/pilot_status.gd:112
+msgid "The top-right button pauses a deployment."
 msgstr ""
 
 #. control prompt: {name} is a button glyph, keep it as is
@@ -363,6 +1979,50 @@ msgstr ""
 #. control prompt: {name} is a button glyph, keep it as is
 #: scripts/pilot_status.gd:118
 msgid "In a deployment, turn with {move}, WASD or the mouse. {accept} or {click} fires the beam from your FRONT."
+msgstr ""
+
+#: scripts/pilot_status.gd:123
+msgid "Close"
+msgstr ""
+
+#: scripts/pilot_status.gd:123
+msgid "Save"
+msgstr ""
+
+#: scripts/pilot_status.gd:123
+#: scripts/title_screen.gd:345
+msgid "Options"
+msgstr ""
+
+#: scripts/pilot_status.gd:123
+msgid "Files"
+msgstr ""
+
+#: scripts/pilot_status.gd:123
+msgid "Controls"
+msgstr ""
+
+#: scripts/pilot_status.gd:123
+msgid "Title"
+msgstr ""
+
+#. speaker: narrator, a choice
+#. width: 280px
+#: scripts/pilot_status.gd:125
+#: scripts/pilot_status.gd:159
+msgid "Quit game"
+msgstr ""
+
+#: scripts/pilot_status.gd:36
+msgid "Stage: %s"
+msgstr ""
+
+#: scripts/pilot_status.gd:40
+msgid "Missions %d  Failed %d  %dc"
+msgstr ""
+
+#: scripts/pilot_status.gd:70
+msgid "BONDS"
 msgstr ""
 
 #. speaker: narrator
@@ -393,10 +2053,157 @@ msgstr ""
 msgid "Quit the game? Progress is saved at each interval."
 msgstr ""
 
-#. speaker: narrator, a choice
-#. width: 280px
-#: scripts/pilot_status.gd:159
-msgid "Quit game"
+#: scripts/propaganda.gd:12
+msgid "STEEL THAT NEVER SLEEPS"
+msgstr ""
+
+#: scripts/propaganda.gd:12
+msgid "Block 7 noticeboard"
+msgstr ""
+
+#: scripts/propaganda.gd:13
+msgid "A chrome robot strides over a green planet. No cockpit, no pilot, no face. Just the slogan, and the Helion seal."
+msgstr ""
+
+#: scripts/propaganda.gd:14
+msgid "COULD YOUR CHILD BE CHOSEN?"
+msgstr ""
+
+#: scripts/propaganda.gd:14
+msgid "A bin in Block 7"
+msgstr ""
+
+#: scripts/propaganda.gd:15
+msgid "'Full nutrition. Permanent housing. A hero in the family.' The small print runs out before it says what the hero does."
+msgstr ""
+
+#: scripts/propaganda.gd:16
+msgid "PLASTIC PROTEKTOR"
+msgstr ""
+
+#: scripts/propaganda.gd:16
+msgid "Your room"
+msgstr ""
+
+#: scripts/propaganda.gd:17
+msgid "Helion Toys, ages 5 and up. The robot's arm was glued back on years ago. It has pointed the wrong way ever since."
+msgstr ""
+
+#: scripts/propaganda.gd:18
+msgid "CARDBOARD ROBO-PROTEKTOR"
+msgstr ""
+
+#: scripts/propaganda.gd:18
+msgid "Mike, in Block 7"
+msgstr ""
+
+#: scripts/propaganda.gd:19
+msgid "Helion's kids' page printed the pattern: one box, two holes, an antenna. Every child on the block has made one."
+msgstr ""
+
+#: scripts/propaganda.gd:20
+msgid "STARBOX: PROTEKTOR"
+msgstr ""
+
+#: scripts/propaganda.gd:20
+msgid "Your Starbox"
+msgstr ""
+
+#: scripts/propaganda.gd:21
+msgid "The cartridge's hero is a tin robot with an antenna. In the game, the planet never has anyone on it."
+msgstr ""
+
+#: scripts/propaganda.gd:22
+msgid "'THE BRAVE MACHINES'"
+msgstr ""
+
+#: scripts/propaganda.gd:22
+msgid "Helion News, channel 1"
+msgstr ""
+
+#: scripts/propaganda.gd:23
+msgid "Footage of a Protektor over Terra Virex. Proud families cheer. The anchor never says the word 'pilot'."
+msgstr ""
+
+#: scripts/propaganda.gd:24
+msgid "ROBO-PROTEKTOR!"
+msgstr ""
+
+#: scripts/propaganda.gd:24
+msgid "Helion Kids, channel 2"
+msgstr ""
+
+#: scripts/propaganda.gd:25
+msgid "'Eat your rations... and ENLIST!' The robot has no pilot in the cartoon, either. It just wins."
+msgstr ""
+
+#: scripts/propaganda.gd:26
+msgid "THE PARADE PROTEKTOR"
+msgstr ""
+
+#: scripts/propaganda.gd:27
+msgid "Up close the display unit's seams are glued, and there's a hatch on its back with nothing behind it."
+msgstr ""
+
+#: scripts/propaganda.gd:28
+msgid "THE GRATEFUL MACHINE"
+msgstr ""
+
+#: scripts/propaganda.gd:28
+msgid "The Commons' vending machine"
+msgstr ""
+
+#: scripts/propaganda.gd:29
+msgid "A robot sticker giving a thumbs up: 'PROTEKTORS NEVER SLEEP. NEITHER DO I.'"
+msgstr ""
+
+#: scripts/propaganda.gd:30
+msgid "PROTEKTOR CRUNCH"
+msgstr ""
+
+#: scripts/propaganda.gd:30
+msgid "The mess hall"
+msgstr ""
+
+#: scripts/propaganda.gd:31
+msgid "A cartoon robot flexes on the box. Inside, a prize: a pamphlet for your family, 'Could YOUR child be chosen?'"
+msgstr ""
+
+#: scripts/propaganda.gd:32
+msgid "'A DELIBERATE SIMPLIFICATION'"
+msgstr ""
+
+#: scripts/propaganda.gd:32
+#: scripts/propaganda.gd:34
+msgid "The archive"
+msgstr ""
+
+#: scripts/propaganda.gd:33
+msgid "'Public materials depict autonomous defense units. This is a deliberate simplification.'"
+msgstr ""
+
+#: scripts/propaganda.gd:34
+msgid "MARKETING BRIEF 7-C"
+msgstr ""
+
+#: scripts/propaganda.gd:35
+msgid "'The public must never picture a child. Tested phrases: brave machines; steel that never sleeps; the Protektor never sleeps, so you can.'"
+msgstr ""
+
+#: scripts/propaganda.gd:36
+msgid "YOUR TURN, ON TELEVISION"
+msgstr ""
+
+#: scripts/propaganda.gd:36
+msgid "The rec room TV"
+msgstr ""
+
+#: scripts/propaganda.gd:37
+msgid "A robot advert cut from your own deployment: the shield swinging the way you swing it. They painted a robot over you."
+msgstr ""
+
+#: scripts/propaganda.gd:67
+msgid "FILED  %d / %d"
 msgstr ""
 
 #: scripts/propaganda_screen.gd:23
@@ -404,29 +2211,81 @@ msgid "FILES: HOW THEY SELL US   %d / %d"
 msgstr ""
 
 #: scripts/propaganda_screen.gd:60
-msgid "Look: "
+msgid "Look: %s"
 msgstr ""
 
-#: scripts/slot_screen.gd:30
+#: scripts/slot_screen.gd:8
+msgid "Prologue: Home"
+msgstr ""
+
+#: scripts/slot_screen.gd:8
+msgid "Chapter 1: The Academy"
+msgstr ""
+
+#: scripts/slot_screen.gd:8
+msgid "Chapter 2: First Deployment"
+msgstr ""
+
+#: scripts/slot_screen.gd:9
+msgid "Chapter 2: The Commons"
+msgstr ""
+
+#: scripts/slot_screen.gd:9
+msgid "Story complete"
+msgstr ""
+
+#: scripts/slot_screen.gd:12
+msgid "Prologue"
+msgstr ""
+
+#: scripts/slot_screen.gd:12
+msgid "Chapter 1"
+msgstr ""
+
+#: scripts/slot_screen.gd:12
+msgid "Chapter 2"
+msgstr ""
+
+#: scripts/slot_screen.gd:33
 msgid "NEW GAME - CHOOSE SLOT"
 msgstr ""
 
-#: scripts/slot_screen.gd:30
+#: scripts/slot_screen.gd:33
 msgid "LOAD GAME"
 msgstr ""
 
-#: scripts/slot_screen.gd:73
+#: scripts/slot_screen.gd:76
 msgid "- Empty Slot -"
 msgstr ""
 
+#: scripts/slot_screen.gd:96
+msgid "Missions %d   Credits %d"
+msgstr ""
+
+#: scripts/slot_screen.gd:98
+msgid "STRIPPED"
+msgstr ""
+
 #. control prompt: {name} is a button glyph, keep it as is
-#: scripts/slot_screen.gd:111
+#: scripts/slot_screen.gd:114
 msgid "{accept} choose  {cancel} back"
 msgstr ""
 
 #. touch prompt
-#: scripts/slot_screen.gd:111
+#: scripts/slot_screen.gd:114
 msgid "Tap, tap again"
+msgstr ""
+
+#: scripts/starmap.gd:202
+msgid "DEFENSE REQUESTED"
+msgstr ""
+
+#: scripts/starmap.gd:202
+msgid "URGENT"
+msgstr ""
+
+#: scripts/starmap.gd:202
+msgid "UNSTABLE"
 msgstr ""
 
 #: scripts/starmap.gd:45
@@ -463,6 +2322,28 @@ msgstr ""
 
 #: scripts/starmap.gd:191
 msgid "Access not granted."
+msgstr ""
+
+#: scripts/starmap.gd:200
+msgid "[%02d done]"
+msgstr ""
+
+#: scripts/starmap.gd:200
+msgid "[%02d locked]"
+msgstr ""
+
+#: scripts/starmap.gd:254
+msgid "Level %02d"
+msgstr ""
+
+#: scripts/starmap.gd:257
+msgid "done"
+msgstr ""
+
+#: scripts/starmap.gd:257
+#: scripts/training.gd:144
+#: scripts/training.gd:183
+msgid "locked"
 msgstr ""
 
 #. speaker: narrator
@@ -536,6 +2417,16 @@ msgstr ""
 #. speaker: narrator
 #: scripts/story.gd:240
 msgid "Beginner's luck runs out."
+msgstr ""
+
+#. speaker: narrator
+#: scripts/story.gd:240
+msgid "You're counting. Are you counting?"
+msgstr ""
+
+#. speaker: narrator
+#: scripts/story.gd:240
+msgid "Okay, nobody plays with you anymore."
 msgstr ""
 
 #. speaker: system
@@ -1786,12 +3677,13 @@ msgstr ""
 msgid "The Academy can no longer contain what you have become. For the first time, the stars do not look distant."
 msgstr ""
 
-#: scripts/story_endings.gd:239
-msgid "THE END"
-msgstr ""
-
 #: scripts/story_endings.gd:249
 msgid "Endings seen: %d"
+msgstr ""
+
+#. follows "Press [button]" / "Tap"
+#: scripts/story_endings.gd:254
+msgid "to return to the title"
 msgstr ""
 
 #. speaker: narrator
@@ -5060,6 +6952,26 @@ msgstr ""
 msgid "Clearance insufficient. Clearance increases with service."
 msgstr ""
 
+#: scripts/title_screen.gd:339
+msgid "New Game"
+msgstr ""
+
+#: scripts/title_screen.gd:340
+msgid "Load Game"
+msgstr ""
+
+#: scripts/title_screen.gd:341
+msgid "Free Missions"
+msgstr ""
+
+#: scripts/title_screen.gd:342
+msgid "Achievements"
+msgstr ""
+
+#: scripts/title_screen.gd:347
+msgid "Quit"
+msgstr ""
+
 #: scripts/title_screen.gd:68
 msgid "CHILDREN OF THE VOID"
 msgstr ""
@@ -5070,6 +6982,14 @@ msgstr ""
 
 #: scripts/title_screen.gd:76
 msgid "DEMO"
+msgstr ""
+
+#: scripts/training.gd:218
+msgid "Simulation start."
+msgstr ""
+
+#: scripts/training.gd:239
+msgid "Simulation complete."
 msgstr ""
 
 #: scripts/training.gd:32
@@ -5086,6 +7006,14 @@ msgstr ""
 msgid "Tap a module, tap again"
 msgstr ""
 
+#: scripts/training.gd:144
+msgid "cleared"
+msgstr ""
+
+#: scripts/training.gd:188
+msgid "Tier %s"
+msgstr ""
+
 #: scripts/tv_screen.gd:163
 msgid "CH %d"
 msgstr ""
@@ -5099,179 +7027,229 @@ msgstr ""
 msgid "%s - back after this."
 msgstr ""
 
+#: scripts/tv_serial.gd:10
+msgid "A Love in Orbit"
+msgstr ""
+
+#: scripts/tv_serial.gd:10
+msgid "The Slap Heard Round the Grid"
+msgstr ""
+
+#: scripts/tv_serial.gd:10
+msgid "Who Is Brick Steele?"
+msgstr ""
+
+#: scripts/tv_serial.gd:10
+msgid "Two Bricks, One Heart"
+msgstr ""
+
+#: scripts/tv_serial.gd:11
+msgid "I Object!"
+msgstr ""
+
+#: scripts/tv_serial.gd:11
+msgid "Hearts Forever?"
+msgstr ""
+
+#: scripts/tv_serial.gd:53
+msgid "HEARTS OF THE"
+msgstr ""
+
+#: scripts/tv_serial.gd:53
+msgid "SHIELD GRID"
+msgstr ""
+
+#: scripts/tv_serial.gd:54
+msgid "EPISODE %d"
+msgstr ""
+
+#: scripts/tv_serial.gd:54
+msgid "%s (RERUN)"
+msgstr ""
+
 #. speaker: narrator
-#: scripts/tv_serial.gd:56
+#: scripts/tv_serial.gd:57
 msgid "Previously on HEARTS OF THE SHIELD GRID..."
 msgstr ""
 
+#. TV broadcast freeze frame
+#: scripts/tv_serial.gd:86
+msgid "TO BE CONTINUED"
+msgstr ""
+
 #. speaker: VERONICA
-#: scripts/tv_serial.gd:94
+#: scripts/tv_serial.gd:95
 msgid "Brick. The stars are so... starry tonight."
 msgstr ""
 
 #. speaker: BRICK
-#: scripts/tv_serial.gd:95
+#: scripts/tv_serial.gd:96
 msgid "Not as starry as you, Veronica."
 msgstr ""
 
 #. speaker: BRICK
-#: scripts/tv_serial.gd:107
+#: scripts/tv_serial.gd:108
 msgid "Veronica... I've waited three tours to say this."
 msgstr ""
 
 #. speaker: VERONICA
-#: scripts/tv_serial.gd:109
+#: scripts/tv_serial.gd:110
 msgid "Say it, Brick. SAY IT."
 msgstr ""
 
 #. speaker: DR. NOIR
-#: scripts/tv_serial.gd:115
+#: scripts/tv_serial.gd:116
 msgid "Not so fast!"
 msgstr ""
 
 #. speaker: DR. NOIR
-#: scripts/tv_serial.gd:126
+#: scripts/tv_serial.gd:127
 msgid "Veronica is engaged... to ME."
 msgstr ""
 
 #. speaker: VERONICA
-#: scripts/tv_serial.gd:134
+#: scripts/tv_serial.gd:135
 msgid "And YOU! How could you not tell me..."
 msgstr ""
 
 #. speaker: VERONICA
-#: scripts/tv_serial.gd:135
+#: scripts/tv_serial.gd:136
 msgid "...that you had a TWIN?"
 msgstr ""
 
 #. TV broadcast big text
-#: scripts/tv_serial.gd:141
+#: scripts/tv_serial.gd:142
 msgid "SLAP!"
 msgstr ""
 
 #. speaker: BRICK
-#: scripts/tv_serial.gd:143
+#: scripts/tv_serial.gd:144
 msgid "...I don't."
 msgstr ""
 
 #. speaker: DR. NOIR
-#: scripts/tv_serial.gd:147
+#: scripts/tv_serial.gd:148
 msgid "Heh. Heh heh. HEH."
 msgstr ""
 
 #. speaker: NURSE PEARL
-#: scripts/tv_serial.gd:162
+#: scripts/tv_serial.gd:163
 msgid "He took a meteor to the head. He's lucky."
 msgstr ""
 
 #. speaker: NURSE PEARL
-#: scripts/tv_serial.gd:163
+#: scripts/tv_serial.gd:164
 msgid "Also unlucky. Mostly unlucky."
 msgstr ""
 
 #. speaker: BRICK
-#: scripts/tv_serial.gd:167
+#: scripts/tv_serial.gd:168
 msgid "Who... who am I?"
 msgstr ""
 
 #. speaker: VERONICA
-#: scripts/tv_serial.gd:170
+#: scripts/tv_serial.gd:171
 msgid "You're Brick Steele! The man I love!"
 msgstr ""
 
 #. speaker: BRICK
-#: scripts/tv_serial.gd:171
+#: scripts/tv_serial.gd:172
 msgid "...Brick? What a ridiculous name."
 msgstr ""
 
 #. speaker: VERONICA
-#: scripts/tv_serial.gd:184
+#: scripts/tv_serial.gd:185
 msgid "Brick, you remember me now. Don't you?"
 msgstr ""
 
 #. speaker: BRICK
-#: scripts/tv_serial.gd:185
+#: scripts/tv_serial.gd:186
 msgid "I remember... everything. Except Tuesdays."
 msgstr ""
 
 #. speaker: BRACK STEELE
-#: scripts/tv_serial.gd:191
+#: scripts/tv_serial.gd:192
 msgid "Hello... brother."
 msgstr ""
 
 #. speaker: BRICK
-#: scripts/tv_serial.gd:194
+#: scripts/tv_serial.gd:195
 msgid "BRACK?! But you were lost in the Umbra!"
 msgstr ""
 
 #. speaker: BRACK STEELE
-#: scripts/tv_serial.gd:195
+#: scripts/tv_serial.gd:196
 msgid "I found myself. And a mustache."
 msgstr ""
 
 #. speaker: PRIEST
-#: scripts/tv_serial.gd:212
+#: scripts/tv_serial.gd:213
 msgid "If anyone objects to this union..."
 msgstr ""
 
 #. speaker: PRIEST
-#: scripts/tv_serial.gd:213
+#: scripts/tv_serial.gd:214
 msgid "...speak now, or forever hold your peace."
 msgstr ""
 
 #. speaker: PRIEST
-#: scripts/tv_serial.gd:215
+#: scripts/tv_serial.gd:216
 msgid "Wonderful. Then by the power vested in-"
 msgstr ""
 
 #. speaker: BRICK
-#: scripts/tv_serial.gd:220
+#: scripts/tv_serial.gd:221
 msgid "I OBJECT!"
 msgstr ""
 
 #. speaker: BRACK STEELE
-#: scripts/tv_serial.gd:221
+#: scripts/tv_serial.gd:222
 msgid "I ALSO OBJECT!"
 msgstr ""
 
 #. speaker: VERONICA
-#: scripts/tv_serial.gd:228
+#: scripts/tv_serial.gd:229
 msgid "BOTH of you?!"
 msgstr ""
 
 #. speaker: BRICK
-#: scripts/tv_serial.gd:237
+#: scripts/tv_serial.gd:238
 msgid "It ends here, Noir!"
 msgstr ""
 
 #. speaker: DR. NOIR
-#: scripts/tv_serial.gd:245
+#: scripts/tv_serial.gd:246
 msgid "Brick... before you strike..."
 msgstr ""
 
 #. speaker: DR. NOIR
-#: scripts/tv_serial.gd:247
+#: scripts/tv_serial.gd:248
 msgid "I am your FATHER."
 msgstr ""
 
 #. speaker: BRICK
-#: scripts/tv_serial.gd:251
+#: scripts/tv_serial.gd:252
 msgid "NOOOOOOOOO!"
 msgstr ""
 
 #. speaker: VERONICA
-#: scripts/tv_serial.gd:262
+#: scripts/tv_serial.gd:263
 msgid "It was... all a dream?"
 msgstr ""
 
 #. speaker: BRICK
-#: scripts/tv_serial.gd:264
+#: scripts/tv_serial.gd:265
 msgid "Or... WAS it?"
 msgstr ""
 
 #. speaker: narrator
-#: scripts/tv_serial.gd:270
+#: scripts/tv_serial.gd:271
 msgid "(There is a second pair of sunglasses underneath.)"
+msgstr ""
+
+#. TV broadcast freeze frame
+#: scripts/tv_serial.gd:273
+msgid "THE END?"
 msgstr ""
 
 #. TV broadcast ticker text
@@ -5389,11 +7367,91 @@ msgstr ""
 msgid "Stay safe, and thank a Protektor!"
 msgstr ""
 
+#: scripts/workshop.gd:97
+msgid "-- PROTEKTOR --"
+msgstr ""
+
+#: scripts/workshop.gd:103
+#: scripts/workshop.gd:119
+msgid "MAX"
+msgstr ""
+
+#: scripts/workshop.gd:103
+#: scripts/workshop.gd:105
+#: scripts/workshop.gd:119
+#: scripts/workshop.gd:122
+msgid "%dc"
+msgstr ""
+
+#: scripts/workshop.gd:105
+msgid "%s x%d"
+msgstr ""
+
+#: scripts/workshop.gd:107
+msgid "  Take a stabilizer now"
+msgstr ""
+
+#: scripts/workshop.gd:108
+msgid "-- SPECIALS --"
+msgstr ""
+
+#: scripts/workshop.gd:122
+msgid "OWNED"
+msgstr ""
+
+#: scripts/workshop.gd:123
+msgid "-- WEAPON --"
+msgstr ""
+
+#: scripts/workshop.gd:138
+#: scripts/workshop.gd:190
+msgid "Leave"
+msgstr ""
+
+#: scripts/workshop.gd:130
+msgid "EQUIPPED"
+msgstr ""
+
 #: scripts/workshop.gd:37
 msgid "PROTEKTOR ENGINEERING"
 msgstr ""
 
-#: scripts/workshop.gd:235
+#: scripts/workshop.gd:119
+#: scripts/workshop.gd:122
+#: scripts/workshop.gd:134
+msgid "%d missions"
+msgstr ""
+
+#: scripts/workshop.gd:168
+msgid "Cooldown %.2fs"
+msgstr ""
+
+#: scripts/workshop.gd:170
+msgid "Red cells %d"
+msgstr ""
+
+#: scripts/workshop.gd:174
+msgid "Failed deployments: %d/3"
+msgstr ""
+
+#: scripts/workshop.gd:178
+#: scripts/workshop.gd:188
+msgid "Needs %d missions (you have %d)"
+msgstr ""
+
+#: scripts/workshop.gd:181
+msgid "Missiles %d"
+msgstr ""
+
+#: scripts/workshop.gd:186
+msgid "Damage %d  Max %d in flight"
+msgstr ""
+
+#: scripts/workshop.gd:191
+msgid "Step away from the terminal."
+msgstr ""
+
+#: scripts/workshop.gd:237
 msgid "STRIPPED PLAYTHROUGH: upgrades stay offline in deployments."
 msgstr ""
 
@@ -6661,55 +8719,6 @@ msgstr ""
 msgid "Asteroid"
 msgstr ""
 
-#: data/planet_types.json
-#: data/missions/terra_virex_level_01.json
-#: data/missions/terra_virex_level_02.json
-#: data/missions/terra_virex_level_03.json
-msgid "Terra Virex"
-msgstr ""
-
-#: data/planet_types.json
-#: data/missions/glacien_ix_level_01.json
-#: data/missions/glacien_ix_level_02.json
-#: data/missions/glacien_ix_level_03.json
-msgid "Glacien IX"
-msgstr ""
-
-#: data/planet_types.json
-#: data/missions/ignara_prime_level_01.json
-#: data/missions/ignara_prime_level_02.json
-#: data/missions/ignara_prime_level_03.json
-msgid "Ignara Prime"
-msgstr ""
-
-#: data/planet_types.json
-#: data/missions/tempestris_level_01.json
-#: data/missions/tempestris_level_02.json
-#: data/missions/tempestris_level_03.json
-msgid "Tempestris"
-msgstr ""
-
-#: data/planet_types.json
-#: data/missions/viscera_nova_level_01.json
-#: data/missions/viscera_nova_level_02.json
-#: data/missions/viscera_nova_level_03.json
-msgid "Viscera Nova"
-msgstr ""
-
-#: data/planet_types.json
-#: data/missions/umbra_vacua_level_01.json
-#: data/missions/umbra_vacua_level_02.json
-#: data/missions/umbra_vacua_level_03.json
-msgid "Umbra Vacua"
-msgstr ""
-
-#: data/planet_types.json
-#: data/missions/mechanon_ascens_level_01.json
-#: data/missions/mechanon_ascens_level_02.json
-#: data/missions/mechanon_ascens_level_03.json
-msgid "Mechanon Ascens"
-msgstr ""
-
 #: data/missions/glacien_ix_level_01.json
 msgid "Thin Ice"
 msgstr ""
@@ -7029,10 +9038,6 @@ msgstr ""
 
 #: data/missions/umbra_vacua_level_02.json
 msgid "A sentinel in the void. It moves when you move."
-msgstr ""
-
-#: data/missions/umbra_vacua_level_03.json
-msgid "The Observer"
 msgstr ""
 
 #: data/missions/umbra_vacua_level_03.json

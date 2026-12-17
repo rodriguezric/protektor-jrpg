@@ -65,7 +65,7 @@ func _init() -> void:
 	pb.add_child(bar_fill)
 	var x := 8.0
 	for k in tabs:
-		var nm: String = "ALL" if k == "all" else Achievements.CAT_NAMES[k]
+		var nm := tr("ALL") if k == "all" else tr(Achievements.CAT_NAMES[k])
 		var l := Art.label(nm, Pal.TEXT_DIM)
 		l.position = Vector2(x, 24)
 		add_child(l)
@@ -123,6 +123,7 @@ func _fill() -> void:
 	scroll_to = 0.0
 	var total := Achievements.defs().size()
 	var have := Game.achieved.size()
+	Lang.raw(count_l)
 	count_l.text = "%d / %d" % [have, total]
 	bar_fill.size.x = 140.0 * have / maxf(1.0, total)
 	_describe()
@@ -146,10 +147,10 @@ func _describe() -> void:
 	var info := ""
 	if have:
 		var dt := Time.get_datetime_dict_from_unix_time(int(Game.achieved[a.id]))
-		info = "Unlocked %04d-%02d-%02d" % [dt.year, dt.month, dt.day]
+		info = tr("Unlocked %s") % ("%04d-%02d-%02d" % [dt.year, dt.month, dt.day])
 	else:
 		var pr := Achievements.progress(a)
-		info = "Progress %d / %d" % [pr[0], pr[1]] if not pr.is_empty() else "Locked"
+		info = tr("Progress %d / %d") % [pr[0], pr[1]] if not pr.is_empty() else tr("Locked")
 	d_info.text = info
 
 

@@ -66,10 +66,10 @@ func _slide(p: String) -> void:
 	pic.texture = ArtMission.planet(str(info.tex), 72, 0).tex()
 	pic.position = Vector2(-36, 52)
 	group.add_child(pic)
-	var nm := Art.shadow_label(str(info.name).to_upper(), Pal.TEXT, 2)
+	var nm := Art.shadow_label(tr(info.name).to_upper(), Pal.TEXT, 2)
 	nm.position = Vector2(-Art.text_width(nm.text, 2) / 2.0, 132)
 	group.add_child(nm)
-	var boss := Art.label("Held by %s" % info.boss, Pal.BLOOD.lerp(Pal.WHITE, 0.3))
+	var boss := Art.label(tr("Held by %s") % tr(info.boss), Pal.BLOOD.lerp(Pal.WHITE, 0.3))
 	boss.position = Vector2(-Art.text_width(boss.text) / 2.0, 156)
 	group.add_child(boss)
 	Sfx.play("whoosh", 0.9, -12.0)
@@ -96,7 +96,8 @@ func _card() -> void:
 	var sub := Art.label("the Protektor: Children of the Void demo", Pal.TEXT_DIM)
 	sub.position = Vector2(160 - Art.text_width(sub.text) / 2.0, 44)
 	add_child(sub)
-	var lines := ["The full game: seven worlds, seven bosses,", "every pilot's story, and more than one ending.",
+	var lines := [  # l10n
+		"The full game: seven worlds, seven bosses,", "every pilot's story, and more than one ending.",
 		"Demo saves stay in this browser." if OS.has_feature("web") else "Your save carries over to the full game."]
 	for i in lines.size():
 		var l := Art.label(lines[i], Pal.TEXT if i < 2 else Pal.LEMON)
@@ -107,7 +108,7 @@ func _card() -> void:
 	for b in buttons():
 		opts.append(b[0])
 		urls.append(b[1])
-	opts.append("Back to title")
+	opts.append("Back to title")  # l10n
 	var w := 0
 	for o in opts:
 		w = maxi(w, Art.text_width(o))
@@ -139,15 +140,15 @@ static func buttons() -> Array:
 	match Build.store():
 		"steam":
 			if steam != "":
-				out.append(["Wishlist on Steam", steam])
+				out.append(["Wishlist on Steam", steam])  # l10n
 		"itch":
 			if steam != "":
-				out.append(["Wishlist on Steam", steam])
+				out.append(["Wishlist on Steam", steam])  # l10n
 			if itch != "":
-				out.append(["Follow on itch.io", itch])
+				out.append(["Follow on itch.io", itch])  # l10n
 		_:
 			if steam != "":
-				out.append(["Wishlist on Steam", steam])
+				out.append(["Wishlist on Steam", steam])  # l10n
 			if site != "":
-				out.append(["Visit the website", site])
+				out.append(["Visit the website", site])  # l10n
 	return out

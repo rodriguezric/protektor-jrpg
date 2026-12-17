@@ -18,7 +18,7 @@ const GY := 30
 const PW := 20
 const PH := 12
 const NAMES := ["SPARK", "BOLT", "HEX", "VOLT", "GRIM", "NOVA", "RUST", "ECHO", "FANG", "ZERO"]
-const CARDS := [["WIDE SWORD", 3.0], ["BOMB", 4.0], ["GUARD", 5.0]]
+const CARDS := [["WIDE SWORD", 3.0], ["BOMB", 4.0], ["GUARD", 5.0]]  # l10n
 
 var auto := false
 
@@ -66,6 +66,10 @@ func hud_text() -> String:
 	return "%06d" % score
 
 
+## The intro's "VS <name>" banner is up (it turns into FIGHT!).
+var _vs_up := false
+
+
 func _say(big: String, small: String = "") -> void:
 	banner.text = big
 	banner.position = Vector2(floorf(W / 2.0 - Art.text_width(big) / 2.0), 10)
@@ -86,7 +90,8 @@ func _new_foe() -> void:
 	round_t = 0.0
 	hit_this_round = false
 	cards_used = false
-	_say("VS %s" % NAMES[(foe - 1) % NAMES.size()], "OPPONENT %d" % foe)
+	_say(tr("VS %s") % NAMES[(foe - 1) % NAMES.size()], tr("OPPONENT %d") % foe)
+	_vs_up = true
 	Sfx.play("chime", 1.0 + foe * 0.03, -10.0)
 
 
@@ -99,7 +104,8 @@ func step(delta: float) -> void:
 	_tick_fx(delta)
 	match phase:
 		"intro":
-			if phase_t <= 0.4 and banner.text.begins_with("VS"):
+			if phase_t <= 0.4 and _vs_up:
+				_vs_up = false
 				_say("FIGHT!")
 				Sfx.play("confirm")
 			if phase_t <= 0.0:
@@ -128,7 +134,7 @@ func step(delta: float) -> void:
 	_tick_shots(delta)
 	_tick_marks(delta)
 	var c: Array = CARDS[hand]
-	card_l.text = "B:%s" % c[0] if card_cd[hand] <= 0.0 else "B:%s %.1f" % [c[0], card_cd[hand]]
+	card_l.text = "B:%s" % tr(c[0]) if card_cd[hand] <= 0.0 else "B:%s %.1f" % [tr(c[0]), card_cd[hand]]
 
 
 # -------------------------------------------------------------- player ---
@@ -304,7 +310,7 @@ func _hurt_player(n: int) -> void:
 		hp = 0
 		phase = "lose"
 		phase_t = 1.8
-		_say("DEFEATED", "%d opponents beaten" % (foe - 1))
+		_say("DEFEATED", tr("%d opponents beaten") % (foe - 1))
 
 
 # ------------------------------------------------------------------ bot ---

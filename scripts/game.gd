@@ -212,7 +212,8 @@ func sync_percent() -> int:
 	return clampi(v, 3, 99)
 
 
-func stage_name() -> String:
+func stage_name() -> String:  # l10n
+	## English: Labels translate it, or tr() where it is drawn.
 	var p := sync_percent()
 	if p < 30:
 		return "Familiarity"
@@ -699,9 +700,10 @@ func buzz(ms: int) -> void:
 ## first picked from the OS).
 ## Kept in their own file, shared by every slot.
 const SETTINGS_PATH := "user://protektor_settings.json"
-const TEXT_SPEEDS := [["Slow", 28.0], ["Normal", 48.0], ["Fast", 96.0], ["Instant", 0.0]]
+const TEXT_SPEEDS := [  # l10n
+	["Slow", 28.0], ["Normal", 48.0], ["Fast", 96.0], ["Instant", 0.0]]
 var settings := {"music": 8, "sfx": 8, "text": 1, "vibration": true, "touch_arrows": 0, "fullscreen": -1, "bindings": {}, "language": ""}
-const TOUCH_ARROWS := ["Swipe", "Buttons", "Both"]
+const TOUCH_ARROWS := ["Swipe", "Buttons", "Both"]  # l10n
 
 
 func load_settings() -> void:

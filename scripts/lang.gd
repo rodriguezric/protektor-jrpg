@@ -11,22 +11,35 @@ class_name Lang
 ##   en      English (the source)
 ##   zh_CN   Simplified Chinese, the first target language. Its name shows as
 ##           "Chinese (S)" until the CJK font lands (PixFont is ASCII only).
-##   pseudo  debug builds only: Godot's pseudolocalization (settings under
-##           internationalization/pseudolocalization in project.godot) wraps
-##           every translated string as [_like this_], a little longer, in
-##           ASCII so PixFont can draw it. Text shown without brackets never
-##           went through translation; a clipped "]" means the box is too small.
+##   The two test languages are debug builds only, and need
+##   locale/messages.pot (editor and debug runs from the project). Both are
+##   built from it at run time: every string tools/l10n.py extract found is
+##   "translated", anything else shows as it is.
+##   pseudo  each string as [like this~~~], about 35% longer, in ASCII so
+##           PixFont can draw it: a clipped "]" means the box is too small for
+##           a longer language. (Godot's own pseudolocalization isn't used: it
+##           wraps every string that passes a Label, catalog or not, so text
+##           translated in code and again by its Label came out wrapped twice.)
+##   catalog each string as <like this>, its own length. Text on screen without
+##           the brackets isn't in the catalog, so it can't be translated: text
+##           built at run time, or a literal extract can't see.
 ##
 ## The first launch picks the language from the OS (any zh_* -> zh_CN, else
 ## en). PK_LANG=<id> overrides it for a debug run without touching settings.
 
 const LANGS := ["en", "zh_CN"]
-const NAMES := {"en": "English", "zh_CN": "Chinese (S)", "pseudo": "Pseudo (test)"}
+const NAMES := {"en": "English", "zh_CN": "Chinese (S)", "pseudo": "Pseudo (test)", "catalog": "Catalog (test)"}
+const POT := "res://locale/messages.pot"
+## locale codes the test languages run under (never real targets of this game)
+const TEST_LOCALES := {"pseudo": "la", "catalog": "eo"}
+static var _tests := {}
 
 
 static func choices() -> Array:
 	## The languages the Options row cycles through.
-	return LANGS + (["pseudo"] if OS.is_debug_build() else [])
+	if not OS.is_debug_build():
+		return LANGS
+	return LANGS + (["pseudo", "catalog"] if FileAccess.file_exists(POT) else [])
 
 
 static func detect() -> String:
@@ -47,6 +60,20 @@ static func current() -> String:
 	return str(Game.settings.get("language", "en"))
 
 
+static func t(text: String, ctx: String = "") -> String:
+	## tr() for static functions and classes that aren't Objects. Extracted
+	## like tr(): pass a literal (or mark the table it comes from # l10n).
+	return String(TranslationServer.translate(text, ctx))
+
+
+static func raw(c: Node) -> Node:
+	## A Label (or other Control) showing a name, a number or other text that
+	## is never translated: it must not match a msgid by accident (a pilot
+	## named "Stay") or get pseudo brackets.
+	c.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	return c
+
+
 static func display_name(id: String) -> String:
 	return NAMES.get(id, id)
 
@@ -54,9 +81,38 @@ static func display_name(id: String) -> String:
 static func apply() -> void:
 	## Switches the locale; Labels on screen re-translate themselves at once.
 	var id := current()
-	var pseudo := id == "pseudo"
-	if TranslationServer.pseudolocalization_enabled != pseudo:
-		TranslationServer.pseudolocalization_enabled = pseudo
-		TranslationServer.reload_pseudolocalization()
-	TranslationServer.set_locale("en" if pseudo else id)
+	if TEST_LOCALES.has(id):
+		_load_test(id)
+		TranslationServer.set_locale(TEST_LOCALES[id])
+	else:
+		TranslationServer.set_locale(id)
+	# text built with Lang.t() and cached
+	for key in ["pk_achievement_defs"]:
+		if Engine.has_meta(key):
+			Engine.remove_meta(key)
 	print("[lang] %s (locale %s)" % [id, TranslationServer.get_locale()])
+
+
+static func _load_test(id: String) -> void:
+	## Builds a test language from the .pot (see above).
+	if _tests.has(id):
+		return
+	var test_tr := Translation.new()
+	test_tr.locale = TEST_LOCALES[id]
+	var ctx := ""
+	for line in FileAccess.get_file_as_string(POT).split("\n"):
+		if line.begins_with("msgctxt "):
+			ctx = line.substr(9, line.length() - 10).c_unescape()
+		elif line.begins_with("msgid "):
+			var msg := line.substr(7, line.length() - 8).c_unescape()
+			if msg != "":
+				test_tr.add_message(msg, _test_text(id, msg), ctx)
+			ctx = ""
+	_tests[id] = test_tr
+	TranslationServer.add_translation(test_tr)
+
+
+static func _test_text(id: String, msg: String) -> String:
+	if id == "catalog":
+		return "<" + msg + ">"
+	return "[" + msg + "~".repeat(ceili(msg.length() * 0.35)) + "]"

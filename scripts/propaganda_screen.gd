@@ -20,7 +20,7 @@ func _init() -> void:
 	tb.position = Vector2(6, 4)
 	tb.size = Vector2(308, 16)
 	add_child(tb)
-	var title := Art.label("FILES: HOW THEY SELL US   %d / %d" % [Propaganda.count(), Propaganda.ORDER.size()], Pal.SYNC)
+	var title := Art.label(tr("FILES: HOW THEY SELL US   %d / %d") % [Propaganda.count(), Propaganda.ORDER.size()], Pal.SYNC)
 	title.position = Vector2(5, 3)
 	tb.add_child(title)
 	var opts := []
@@ -57,7 +57,7 @@ func _show(i: int) -> void:
 		text_l.text = p[2]
 	else:
 		name_l.text = "? ? ?"
-		where_l.text = "Look: " + p[1]
+		where_l.text = tr("Look: %s") % tr(p[1])
 		text_l.text = ""
 
 
