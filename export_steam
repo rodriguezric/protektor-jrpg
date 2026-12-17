@@ -20,6 +20,8 @@
 # signing and notarization).
 # Needs the Windows and Linux export templates for this Godot version.
 cd "$(dirname "$0")"
+# the CJK fallback font, subset to the characters in locale/*.po
+python3 tools/subset_fonts.py || exit 1
 # keep the editor from importing anything that lands in exports/
 mkdir -p exports && touch exports/.gdignore
 mode=release

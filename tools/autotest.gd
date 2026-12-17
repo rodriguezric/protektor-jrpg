@@ -2735,7 +2735,7 @@ func _run(scenario: String) -> void:
 			o.menu._place_cursor()
 			var res := []
 			res.append(["row present", o.rows.has("language")])
-			res.append(["choices %s" % [Lang.choices()], Lang.choices() == ["en", "zh_CN", "pseudo", "catalog"]])
+			res.append(["choices %s" % [Lang.choices()], Lang.choices() == ["en", "zh_CN", "pseudo", "catalog", "cjk", "hangul"]])
 			res.append(["en locale %s" % TranslationServer.get_locale(), TranslationServer.get_locale() == "en"])
 			await shot("lang_en")
 			await tap("right", 0.4)
@@ -2754,10 +2754,20 @@ func _run(scenario: String) -> void:
 			res.append(["right -> catalog, known '%s', unknown '%s'" % [tr("OPTIONS"), tr("Not a string in the game")], Game.settings.language == "catalog" and tr("OPTIONS") == "<OPTIONS>" and tr("Not a string in the game") == "Not a string in the game"])
 			await shot("lang_catalog")
 			await tap("right", 0.4)
-			res.append(["right stops at the end", Game.settings.language == "catalog"])
-			await tap("left", 0.4)
-			await tap("left", 0.4)
-			await tap("left", 0.4)
+			var opt := tr("OPTIONS")
+			res.append(["right -> cjk, OPTIONS as hanzi '%s' with a CJK font (%d fallbacks)" % [opt, Art.font.fallbacks.size()],
+				Game.settings.language == "cjk" and opt != "OPTIONS" and Art.is_cjk(opt.unicode_at(0)) and Art.font.fallbacks.size() > 0
+				and (Art.font.fallbacks[0] as FontFile).has_char(opt.unicode_at(0))])
+			var wrapped := Art.wrap("一二三四五六七八九十。一二三四五", Art.raw_width("一二三四五六七八九十"))
+			res.append(["CJK wraps between characters, 。 stays on its line: %s" % [wrapped], wrapped.size() == 2 and wrapped[0] == "一二三四五六七八九" and wrapped[1].begins_with("十。")])
+			await shot("lang_cjk")
+			await tap("right", 0.4)
+			res.append(["right -> hangul '%s'" % tr("OPTIONS"), Game.settings.language == "hangul" and tr("OPTIONS").unicode_at(0) >= 0xAC00])
+			await shot("lang_hangul")
+			await tap("right", 0.4)
+			res.append(["right stops at the end", Game.settings.language == "hangul"])
+			for k in 5:
+				await tap("left", 0.4)
 			res.append(["left back to en, label shrinks (%d -> %d)" % [shaped, first_w.call()], Game.settings.language == "en" and not tr("Text speed").begins_with("[") and first_w.call() < shaped])
 			Game.settings.language = "pseudo"
 			Game.save_settings()

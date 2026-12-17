@@ -9,9 +9,10 @@ class_name Lang
 ## through tr() where it is drawn.
 ##
 ##   en      English (the source)
-##   zh_CN   Simplified Chinese, the first target language. Its name shows as
-##           "Chinese (S)" until the CJK font lands (PixFont is ASCII only).
-##   The two test languages are debug builds only, and need
+##   zh_CN   Simplified Chinese, the first target language.
+##   Languages are named in their own script. CJK text is drawn by the
+##   fallback font behind PixFont (PixFont.build_cjk, set up in apply()).
+##   The test languages are debug builds only, and need
 ##   locale/messages.pot (editor and debug runs from the project). Both are
 ##   built from it at run time: every string tools/l10n.py extract found is
 ##   "translated", anything else shows as it is.
@@ -23,15 +24,21 @@ class_name Lang
 ##   catalog each string as <like this>, its own length. Text on screen without
 ##           the brackets isn't in the catalog, so it can't be translated: text
 ##           built at run time, or a literal extract can't see.
+##   cjk     each string as common hanzi, about as wide as Chinese would be:
+##           no spaces, full-width punctuation, placeholders kept. Checks the
+##           CJK font (no tofu boxes), line breaking between characters and
+##           the 10px line in every box.
+##   hangul  each string as hangul syllables between spaces, like Korean.
 ##
 ## The first launch picks the language from the OS (any zh_* -> zh_CN, else
 ## en). PK_LANG=<id> overrides it for a debug run without touching settings.
 
 const LANGS := ["en", "zh_CN"]
-const NAMES := {"en": "English", "zh_CN": "Chinese (S)", "pseudo": "Pseudo (test)", "catalog": "Catalog (test)"}
+const NAMES := {"en": "English", "zh_CN": "简体中文", "pseudo": "Pseudo (test)", "catalog": "Catalog (test)",
+	"cjk": "CJK (test)", "hangul": "Hangul (test)"}
 const POT := "res://locale/messages.pot"
 ## locale codes the test languages run under (never real targets of this game)
-const TEST_LOCALES := {"pseudo": "la", "catalog": "eo"}
+const TEST_LOCALES := {"pseudo": "la", "catalog": "eo", "cjk": "ia", "hangul": "vo"}
 static var _tests := {}
 
 
@@ -39,7 +46,7 @@ static func choices() -> Array:
 	## The languages the Options row cycles through.
 	if not OS.is_debug_build():
 		return LANGS
-	return LANGS + (["pseudo", "catalog"] if FileAccess.file_exists(POT) else [])
+	return LANGS + (["pseudo", "catalog", "cjk", "hangul"] if FileAccess.file_exists(POT) else [])
 
 
 static func detect() -> String:
@@ -86,6 +93,10 @@ static func apply() -> void:
 		TranslationServer.set_locale(TEST_LOCALES[id])
 	else:
 		TranslationServer.set_locale(id)
+	# CJK glyphs come from the fallback font (also for the language names in
+	# Options, whatever the language)
+	if Art.font:
+		Art.font.fallbacks = PixFont.cjk_fallbacks(id)
 	# text built with Lang.t() and cached
 	for key in ["pk_achievement_defs"]:
 		if Engine.has_meta(key):
@@ -115,4 +126,42 @@ static func _load_test(id: String) -> void:
 static func _test_text(id: String, msg: String) -> String:
 	if id == "catalog":
 		return "<" + msg + ">"
+	if id == "cjk" or id == "hangul":
+		return _cjk_text(msg, id == "hangul")
 	return "[" + msg + "~".repeat(ceili(msg.length() * 0.35)) + "]"
+
+
+const _CJK_PUNCT := {".": "。", ",": "，", "!": "！", "?": "？", ":": "：", ";": "；", "(": "（", ")": "）"}
+static var _keep_re: RegEx
+
+
+static func _cjk_text(msg: String, hangul: bool) -> String:
+	## A word becomes about half its length in hanzi (Chinese is about as wide
+	## as English in a 10px CJK font next to a 5px Latin one), or syllables
+	## between spaces for hangul. Placeholders, {glyphs}, [tags], digits and
+	## line breaks stay; punctuation goes full-width for hanzi.
+	var data := PixFont.cjk_data()
+	var pool: String = data.get("test_hangul" if hangul else "test_hanzi", "")
+	if pool == "":
+		return msg
+	if _keep_re == null:
+		_keep_re = RegEx.create_from_string("%%|%[-+ 0#]*\\d*(?:\\.\\d+)?[sdifxXc]|\\{[A-Za-z0-9_]*\\}|\\[/?[a-z_]+(?:=[^\\]]*)?\\]|\\.\\.\\.|[A-Za-z]+(?:'[A-Za-z]+)*|\\d+|\\s+|.")
+	var out := ""
+	for m in _keep_re.search_all(msg):
+		var t := m.get_string()
+		var c := t.unicode_at(0)
+		if (c >= 65 and c <= 90) or (c >= 97 and c <= 122):
+			var n := maxi(1, ceili(t.length() / (2.5 if hangul else 2.0)))
+			var h := t.to_lower().hash()
+			for k in n:
+				out += pool[absi(h + k * 7919) % pool.length()]
+		elif t.strip_edges() == "" and t != "\n" and not t.contains("\n"):
+			if hangul:
+				out += " "
+		elif t == "...":
+			out += "..." if hangul else "…"
+		elif not hangul and _CJK_PUNCT.has(t):
+			out += _CJK_PUNCT[t]
+		else:
+			out += t
+	return out

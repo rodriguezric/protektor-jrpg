@@ -167,21 +167,11 @@ func _set_portrait(opts: Dictionary) -> void:
 
 
 func paginate(line: String) -> Array:
-	## Word-wraps into pages of LINES lines that fit TEXT_W.
+	## Wraps (Art.wrap: words, or between CJK characters) into pages of
+	## LINES lines that fit TEXT_W.
 	var pages := []
 	for para in line.split("\n"):
-		var words := para.split(" ", false)
-		var lines := []
-		var cur := ""
-		for w in words:
-			var trial := w if cur == "" else cur + " " + w
-			if Art.text_width(trial) > TEXT_W and cur != "":
-				lines.append(cur)
-				cur = w
-			else:
-				cur = trial
-		if cur != "":
-			lines.append(cur)
+		var lines := Array(Art.wrap(para, TEXT_W))
 		for i in range(0, lines.size(), LINES):
 			pages.append("\n".join(lines.slice(i, i + LINES)))
 	return pages
@@ -267,11 +257,11 @@ func _type(line: String, voice: String, auto: bool) -> void:
 				count += 1
 				if count % 2 == 1:
 					Sfx.voice(voice, count)
-			if ch in ".!?" and n < line.length() and line[n] in " \n":
+			if (ch in ".!?" and n < line.length() and line[n] in " \n") or ch in "。！？":
 				hold = 0.16
 				t = n
 				break
-			if ch in ",;:" or ch == "—":
+			if ch in ",;:" or ch in "，、；：" or ch == "—":
 				hold = 0.07
 				t = n
 				break

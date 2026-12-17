@@ -1,5 +1,17 @@
 # Patch Notes
 
+## 2026-12-17 09:54 EST — `feature_cjk_font_support` (v0.96.0)
+
+The game can now draw Chinese, Japanese and Korean: a pixel CJK font sits behind the hand-drawn PixFont, and text breaks between characters. English looks the same.
+
+- **CJK font:** CJK text is drawn in Fusion Pixel Font 10px by TakWolf (SIL OFL 1.1). Latin text stays in PixFont. Its hanzi and hangul are 9×9 on PixFont's 10px line, so every menu, list and box keeps its spacing. No antialiasing, integer scaling only, like PixFont. The language list names Chinese in its own script (简体中文).
+- **Line breaking:** all text wrapped in code now goes through one `Art.wrap()`: dialog pages, mission comms, TV captions and achievement cards. It breaks at spaces or between any two CJK characters, and keeps closing punctuation (。，！？）) off the start of a line and opening punctuation off the end of one. The dialog typewriter pauses on 。！？ and ，、；： like it does on . and ,. Lines packed tighter than 10px (achievement card names, the mission planet name) use full spacing for CJK. A CJK planet name wraps inside its HUD box instead of splitting at spaces.
+- **Small exports:** new `tools/subset_fonts.py` keeps only the characters the game uses: the CJK translations in `locale/*.po`, CJK punctuation, the language names and the test languages' characters. It writes `data/fonts/cjk_<variant>.json` with the copyright and full licence inside. It runs in every export script. Today the font adds 20 KB; a full Chinese translation (~3,500 characters) would add about 250 KB. `l10n.py check` now reports any translated character missing from the font (it would show as a box).
+- **New test languages (debug only):** **CJK (test)** turns every string into common hanzi about as wide as Chinese, with no spaces and full-width punctuation. **Hangul (test)** turns it into syllables between spaces. Use them to check the font, line breaking and box sizes.
+- Code: `PixFont.build_cjk()` / `cjk_fallbacks()`; `Lang.apply()` sets `Art.font.fallbacks`; `Art.wrap()`, `Art.raw_width()`, `Art.is_cjk()`, `Art.has_cjk()`. `docs/localization/README.md` gains a fonts and line-breaking section, and `data/fonts/README.md` credits the font.
+- Checked under CJK: 22 UI screens, the prologue, Midas' breakdown comms, a TV broadcast and the residential wing. There were no boxes, wrapping happens between characters, no line starts with 。, and no list loses its 10px rows. The same 22 UI screens were also checked under Hangul. `lang` 16/16 (now with the CJK font, wrapping and both test languages) and `padplay` 24/24 pass. English screens are unchanged.
+- **Not done:** the 12px size the card suggested. Its 11px glyphs don't fit the game's 10px rows, so every list and menu would need re-spacing. The 10px font is the same family's UI size. If dialog should get bigger text later, the dialog box alone could use the 12px font. Rows look tight with hangul (a 1px gap, as with hanzi). Korean isn't a target language yet. There is no in-game credits screen to name the font on; the credit lives in `data/fonts/README.md` and inside the font file.
+
 ## 2026-12-17 08:52 EST — `feature_l10n_dialog_strings` (v0.95.0)
 
 Story dialog, NPC talk, pilot comms and TV broadcasts are now ready for translation. Nothing changes in English.

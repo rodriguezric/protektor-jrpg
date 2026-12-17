@@ -293,7 +293,7 @@ class AchievementCard extends Control:
 		name_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		name_l.clip_text = true
 		name_l.add_theme_color_override("font_color", Pal.LEMON if have else Pal.TEXT_DIM)
-		name_l.add_theme_constant_override("line_spacing", -2)
+		name_l.add_theme_constant_override("line_spacing", 0 if Art.has_cjk(name_l.text) else -2)
 		add_child(name_l)
 		if not have:
 			var lock := TextureRect.new()
@@ -303,17 +303,9 @@ class AchievementCard extends Control:
 
 	static func _wrap(text: String, width: float) -> String:
 		## Two lines at most, broken between words to fit the card.
-		var lines := [""]
-		for w in text.split(" "):
-			var cur: String = lines[-1]
-			var trial := w if cur == "" else cur + " " + w
-			if Art.text_width(trial) <= width or cur == "":
-				lines[-1] = trial
-			elif lines.size() < 2:
-				lines.append(w)
-			else:
-				lines[-1] = cur + "..."
-				break
+		var lines := Art.wrap(text, width)
+		if lines.size() > 2:
+			lines = PackedStringArray([lines[0], lines[1] + ("…" if Art.is_cjk(lines[1].unicode_at(lines[1].length() - 1)) else "...")])
 		return "\n".join(lines)
 
 	func pop() -> void:

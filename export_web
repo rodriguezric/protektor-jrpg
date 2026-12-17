@@ -4,6 +4,8 @@
 # Site build: the preset carries no edition/store tags (see scripts/build.gd for
 # the preset matrix); the tags are reset on every build.
 cd "$(dirname "$0")"
+# the CJK fallback font, subset to the characters in locale/*.po
+python3 tools/subset_fonts.py || exit 1
 if ! tools/preset_features.sh "web" ""; then
 	echo "No \"web\" preset in export_presets.cfg: add one in Project > Export." >&2
 	exit 1

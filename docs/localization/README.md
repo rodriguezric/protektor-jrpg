@@ -29,6 +29,19 @@ Simplified Chinese (`zh_CN`).
 
   Each entry carries its speaker and, where the box is fixed, a width budget.
 
+## Fonts and line breaking
+
+- PixFont draws ASCII. CJK characters come from the fallback font behind it:
+  Fusion Pixel Font 10px (SIL OFL 1.1), subset into `data/fonts/` by
+  `tools/subset_fonts.py` (see `data/fonts/README.md`). Its hanzi are 9x9 and
+  sit on PixFont's 10px line, so no layout changes its line pitch for Chinese.
+- **Wrap with `Art.wrap(text, width)`**, never with `split(" ")`. It breaks at
+  spaces, or between any two CJK characters. Closing punctuation (。，！）)
+  never starts a line, and opening punctuation never ends one. Autowrap
+  Labels already break CJK correctly.
+- Measure translated text with `Art.raw_width()`. `Art.text_width()`
+  translates first, for English text.
+
 ## Rules for new code
 
 1. **Never assemble a sentence.** No `"Hi " + name`, no `"%s's door. " + clause`.
@@ -80,6 +93,10 @@ Simplified Chinese (`zh_CN`).
     without brackets can't be translated.
   - **Pseudo** shows each string as `[text~~~]`, about 35% longer. A clipped
     `]` means the box is too small for a longer language.
+  - **CJK** shows each string as hanzi about as wide as Chinese, with no
+    spaces and full-width punctuation. **Hangul** shows syllables between
+    spaces. Use these to check the font (no tofu boxes), line breaking and
+    box sizes.
 - `PK_TEST=uiscreens` films 25 UI screens. Run it under either test language.
 
 ## A translation pass
@@ -90,7 +107,8 @@ Don't regenerate the catalog on every feature. When it's time to translate:
 python3 tools/l10n.py extract   # English from code and data -> locale/messages.pot
 python3 tools/l10n.py update    # merge into every locale/*.po
 # ... fill the empty and fuzzy entries (feature translation_pipeline drafts them) ...
-python3 tools/l10n.py check     # placeholders, tags, width budgets
+python3 tools/subset_fonts.py   # add the new characters to the CJK font
+python3 tools/l10n.py check     # placeholders, tags, width budgets, missing glyphs
 python3 tools/l10n.py stats --areas
 ```
 
