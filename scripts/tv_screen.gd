@@ -160,7 +160,7 @@ func _tune() -> void:
 	## Flip: a burst of static and the channel number, then the show.
 	_drop_stage()
 	var ch: Dictionary = TvShows.CHANNELS[idx]
-	osd.text = "CH %d" % ch.ch
+	osd.text = "CH %d" % ch.ch  # l10n-ok: a channel number
 	_osd_t = 1.6
 	noise.visible = true
 	Sfx.play("static", randf_range(0.9, 1.3), -14.0)

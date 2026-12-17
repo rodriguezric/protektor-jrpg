@@ -79,7 +79,7 @@ func begin() -> void:
 func hud_text() -> String:
 	var mult := mini(5, 1 + chain / 5)
 	if mult_l:
-		mult_l.text = "x%d" % mult if mult > 1 and dying < 0.0 else ""
+		mult_l.text = "x%d" % mult if mult > 1 and dying < 0.0 else ""  # l10n-ok: a multiplier
 	return "" if intro > 0.0 else "%06d" % score
 
 

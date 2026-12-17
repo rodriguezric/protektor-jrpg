@@ -7,6 +7,7 @@ Usage (from the project root):
     python3 tools/l10n.py update             # merge the .pot into every locale/*.po
     python3 tools/l10n.py stats [--areas]    # translated / fuzzy / missing per locale
     python3 tools/l10n.py check [LOCALE...]  # placeholders, tags, width budgets; exit 1 on errors
+    python3 tools/l10n.py lint [--strict]    # code patterns that break translation (warnings), then stats
 
 Options: --locale-dir DIR (default locale/), --root DIR (default the project).
 
@@ -825,6 +826,116 @@ def cmd_check(root, locale_dir, only):
     sys.exit(1 if errors else 0)
 
 
+# ------------------------------------------------------------------ lint ---
+
+LINT_OK = re.compile(r"#\s*l10n-ok\b")
+# calls whose arguments aren't shown text (looked inside only for tr())
+_TR_CALLS = {"tr", "atr", "tr_n", "atr_n"}
+
+
+def _sink_args(toks, i, v, recv, args):
+    """The argument token lists of a text sink call (as extract sees them)."""
+    arg = lambda j: args[j] if j < len(args) else None
+    if v == "say" and recv != "NpcTalk" and args:
+        return [args[0]] if args[0] and args[0][0][1] == "[" else [arg(1)]
+    if v == "ask":
+        return [arg(0), arg(1)]
+    if v in ("big_text", "ticker_text", "freeze_frame"):
+        return [arg(0)]
+    if v in LOCAL_SINKS:
+        return [arg(j) for j in LOCAL_SINKS[v]]
+    if v in ("label", "shadow_label") and recv == "Art":
+        return [arg(0)]
+    if v == "press_prompt" or (v in ("text", "press") and recv == "Prompts"):
+        return [arg(0), arg(1)] if v == "text" else [arg(0)]
+    if v in ("watch", "watch_press") and recv == "Prompts":
+        return [arg(1), arg(2)] if v == "watch" else [arg(1)]
+    if v == "make" and recv == "Menu":
+        return [arg(1)]
+    if v == "set_entries":
+        return [arg(0)]
+    if v == "draw_string":
+        return [arg(2)]
+    return []
+
+
+def _bare_literals(expr):
+    """(index, token) of the text literals in an expression that are not
+    inside a call's arguments (a tr("..."), a Color("..."), a lookup)."""
+    out, depth_call, stack = [], 0, []
+    for i, t in enumerate(expr):
+        k, v, _ = t
+        if k == "op" and v in "([{":
+            prev = expr[i - 1] if i else None
+            call = v == "(" and prev is not None and prev[0] == "id" and prev[1] not in _KEYWORDS
+            sub = v == "[" and prev is not None and (prev[0] in ("id", "str") or prev[1] in (")", "]")) and (prev[0] != "id" or prev[1] not in _KEYWORDS)
+            stack.append(call or sub)
+            depth_call += call or sub
+        elif k == "op" and v in ")]}":
+            if stack:
+                depth_call -= stack.pop()
+        elif k == "str" and depth_call == 0 and is_text(v):
+            out.append((i, t))
+    return out
+
+
+def _lint_expr(expr, ref_line, rel, out, draw=False):
+    if not expr:
+        return
+    for i, (k, v, ln) in _bare_literals(expr):
+        prev = expr[i - 1][1] if i else ""
+        nxt = expr[i + 1][1] if i + 1 < len(expr) else ""
+        short = v if len(v) <= 40 else v[:37] + "..."
+        if prev == "+" or nxt == "+":
+            out.append((rel, ln, "concat", "text joined with + (%r): write one whole template, tr(\"... %%s ...\") %% [value]" % short))
+        elif nxt == "%":
+            out.append((rel, ln, "format", "%r is formatted before it is translated, so it never matches: tr(%r) %% ..." % (short, short)))
+        elif draw:
+            out.append((rel, ln, "draw", "draw_string doesn't translate: draw tr(%r)" % short))
+
+
+def lint_gd(path, rel):
+    src = open(path, encoding="utf-8").read()
+    lines = src.split("\n")
+    toks = tokenize(src)
+    n, out = len(toks), []
+    for i, (k, v, ln) in enumerate(toks):
+        if k == "id" and v == "text" and i and toks[i - 1][1] == "." and i + 1 < n and toks[i + 1][1] == "=":
+            j, expr = i + 2, []
+            while j < n and toks[j][0] != "nl":
+                expr.append(toks[j])
+                j += 1
+            _lint_expr(expr, ln, rel, out)
+            continue
+        if k != "id" or i + 1 >= n or toks[i + 1][1] != "(":
+            continue
+        recv = toks[i - 2][1] if i >= 2 and toks[i - 1][1] == "." else ""
+        args, _ = split_args(toks, i + 1)
+        if (v in _TR_CALLS and recv in ("", "TranslationServer")) or (v == "t" and recv == "Lang") or (v == "translate" and recv == "TranslationServer"):
+            a0 = args[0] if args else []
+            if any(t[0] == "op" and t[1] in ("+", "%") for t in a0) and any(t[0] == "str" and is_text(t[1]) for t in a0):
+                out.append((rel, ln, "tr-built", "%s() of a built string never matches a msgid: translate the template, then fill it in" % v))
+            continue
+        for a in _sink_args(toks, i, v, recv, args):
+            _lint_expr(a, ln, rel, out, draw=(v == "draw_string"))
+    return [o for o in out if not LINT_OK.search(lines[o[1] - 1] if o[1] - 1 < len(lines) else "")]
+
+
+def cmd_lint(root, locale_dir, strict):
+    found = []
+    for p in sorted(glob.glob(os.path.join(root, "scripts/*.gd"))):
+        rel = os.path.relpath(p, root)
+        if rel not in SKIP_SCRIPTS:
+            found += lint_gd(p, rel)
+    for rel, ln, kind, msg in sorted(set(found)):
+        print("%s:%d: [%s] %s" % (rel, ln, kind, msg))
+    print("lint: %d warning%s%s" % (len(found), "" if len(found) == 1 else "s",
+          "" if found else " (silence one that is fine with '# l10n-ok' on its line)"))
+    cmd_stats(root, locale_dir, False)
+    if strict and found:
+        sys.exit(1)
+
+
 def main(argv):
     root, locale_dir, rest = ROOT, None, []
     i = 0
@@ -848,6 +959,8 @@ def main(argv):
         cmd_update(root, locale_dir)
     elif cmd == "stats":
         cmd_stats(root, locale_dir, "--areas" in args)
+    elif cmd == "lint":
+        cmd_lint(root, locale_dir, "--strict" in args)
     elif cmd == "check":
         cmd_check(root, locale_dir, [a for a in args if not a.startswith("-")])
     else:
