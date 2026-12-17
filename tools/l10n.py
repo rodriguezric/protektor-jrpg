@@ -796,12 +796,20 @@ def cmd_check(root, locale_dir, only):
     pot = os.path.join(locale_dir, "messages.pot")
     src_keys = {(e["ctx"], e["msgid"]) for e in parse_po(pot)[1]} if os.path.exists(pot) else None
     errors = 0
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import subset_fonts
     for path in locales(locale_dir):
         name = os.path.basename(path)[:-3]
         if only and name not in only:
             continue
         _, ents = parse_po(path)
         problems, warns = [], 0
+        # CJK text is drawn by the subset font: a character it lacks is a box
+        glyphs = None
+        variant = subset_fonts.LOCALE_VARIANT.get(name)
+        if variant:
+            fp = os.path.join(root, "data", "fonts", "cjk_%s.json" % variant)
+            glyphs = set(json.load(open(fp, encoding="utf-8"))["glyphs"]) if os.path.exists(fp) else set()
         for e in ents:
             if e["obsolete"]:
                 continue
@@ -817,6 +825,10 @@ def cmd_check(root, locale_dir, only):
                 want = placeholders(srcs[0])
                 if placeholders(s) != want and not any(placeholders(x) == placeholders(s) for x in srcs):
                     problems.append("%s: placeholders/tags differ: %s -> %s" % (where, po_quote(e["msgid"]), po_quote(s)))
+                if glyphs is not None:
+                    lack = sorted({c for c in s if ord(c) > 0x7E and str(ord(c)) not in glyphs})
+                    if lack:
+                        problems.append("%s: no glyph for %s in data/fonts/cjk_%s.json (run tools/subset_fonts.py): %s" % (where, "".join(lack), variant, po_quote(s)))
                 if e["width"] and text_width(s, widths) > e["width"]:
                     problems.append("%s: %dpx, over its %dpx budget: %s" % (where, text_width(s, widths), e["width"], po_quote(s)))
         for p in problems:

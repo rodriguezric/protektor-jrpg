@@ -380,16 +380,4 @@ func _notes(pitches: Array, gap: float, db: float) -> void:
 
 
 func _wrap(text: String, width: float = W - 4) -> PackedStringArray:
-	var out := PackedStringArray()
-	var cur := ""
-	for word in text.split(" ", false):
-		var trial := word if cur == "" else cur + " " + word
-		if Art.text_width(trial) <= width:
-			cur = trial
-		else:
-			if cur != "":
-				out.append(cur)
-			cur = word
-	if cur != "":
-		out.append(cur)
-	return out
+	return Art.wrap(text, width)

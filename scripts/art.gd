@@ -176,3 +176,88 @@ func text_width(text: String, size_k: int = 1) -> int:
 	## Measures the text as shown: translated, the way a Label shows its
 	## (English) text. Text that is already translated measures as is.
 	return int(font.get_string_size(tr(text), HORIZONTAL_ALIGNMENT_LEFT, -1, PixFont.SIZE * size_k).x)
+
+
+func raw_width(text: String, size_k: int = 1) -> int:
+	## Measures text exactly as given (already translated: a wrapped line).
+	return int(font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, PixFont.SIZE * size_k).x)
+
+
+## No line may start with these (closing punctuation), or end with these
+## (opening): they stay with the character next to them.
+const NO_START := "。，、；：？！）》」』】〕〉”’…—～·%.,;:?!)]}"
+const NO_END := "（《「『【〔〈“‘([{"
+
+
+static func is_cjk(c: int) -> bool:
+	## Han, kana, CJK punctuation, full-width forms: a line may break between
+	## any two of these. Hangul breaks at spaces, like Latin text.
+	return (c >= 0x2E80 and c <= 0x9FFF) or (c >= 0xF900 and c <= 0xFAFF) or (c >= 0xFF00 and c <= 0xFFEF) or (c >= 0x20000 and c <= 0x2FFFF)
+
+
+static func has_cjk(text: String) -> bool:
+	## CJK glyphs are 9px tall: lines packed tighter than 10px (line_spacing
+	## below 0, made for 7px capitals) would overlap.
+	for ch in text:
+		if is_cjk(ch.unicode_at(0)) or (ch.unicode_at(0) >= 0xAC00 and ch.unicode_at(0) <= 0xD7AF):
+			return true
+	return false
+
+
+func wrap(text: String, width: float, reserve: String = "", size_k: int = 1) -> PackedStringArray:
+	## The lines of one paragraph (no "\n") wrapped to width px: between words
+	## at spaces, between any two CJK characters, and inside a word only when
+	## it is wider than a line. Closing punctuation never starts a line and
+	## opening punctuation never ends one. reserve: room kept at the end of
+	## every line (a typing cursor). Measures as given: translate first.
+	# units: [text, space before]
+	var units := []
+	var word := ""
+	var space := false
+	var word_space := false
+	for ch in text:
+		var c := ch.unicode_at(0)
+		if ch == " " or c == 0x3000:
+			if word != "":
+				units.append([word, word_space])
+				word = ""
+			space = true
+		elif is_cjk(c):
+			if word != "":
+				units.append([word, word_space])
+				word = ""
+			units.append([ch, space])
+			space = false
+		else:
+			if word == "":
+				word_space = space
+				space = false
+			word += ch
+	if word != "":
+		units.append([word, word_space])
+	# keep punctuation with its neighbour
+	var merged := []
+	for u in units:
+		if not merged.is_empty() and not u[1] and (NO_START.contains(u[0][0]) or NO_END.contains(merged[-1][0][-1])):
+			merged[-1][0] += u[0]
+		else:
+			merged.append(u)
+	var out := PackedStringArray()
+	var cur := ""
+	for u in merged:
+		var trial: String = u[0] if cur == "" else cur + (" " if u[1] else "") + u[0]
+		if raw_width(trial + reserve, size_k) <= width:
+			cur = trial
+			continue
+		if cur != "":
+			out.append(cur)
+			cur = ""
+		# a unit wider than a line breaks where it must
+		for ch in u[0]:
+			if cur != "" and raw_width(cur + ch + reserve, size_k) > width and not NO_START.contains(ch):
+				out.append(cur)
+				cur = ""
+			cur += ch
+	if cur != "":
+		out.append(cur)
+	return out

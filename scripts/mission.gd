@@ -470,10 +470,13 @@ func _build_right() -> void:
 	ps.set_meta("spin", true)
 	pb.add_child(ps)
 	var nm := Label.new()
-	var words := tr(str(header.get("planet_name", info.get("name", planet_type)))).to_upper().split(" ")
+	var pname := tr(str(header.get("planet_name", info.get("name", planet_type)))).to_upper()
+	# a word a line (TERRA / VIREX); CJK names have no spaces, so wrap them to
+	# the room right of the planet
+	var words := Art.wrap(pname, pb.size.x - 22) if Art.has_cjk(pname) else pname.split(" ")
 	nm.text = "\n".join(words)
 	nm.position = Vector2(20, 3)
-	nm.add_theme_constant_override("line_spacing", -2)
+	nm.add_theme_constant_override("line_spacing", 0 if Art.has_cjk(nm.text) else -2)
 	nm.add_theme_color_override("font_color", Pal.TEXT)
 	pb.add_child(nm)
 	var lv := Art.label(tr("LEVEL %02d") % level_index, Pal.SYNC)
@@ -2722,27 +2725,9 @@ func _comms_pump() -> void:
 
 
 func _comms_wrap(text: String) -> PackedStringArray:
-	## Word-wrap to the pane in the pixel font; words wider than a line break
-	## where they must.
-	var out := PackedStringArray()
-	var cur := ""
-	for word in text.split(" ", false):
-		var trial := word if cur == "" else cur + " " + word
-		# leave room for the cursor at the end of the line
-		if Art.text_width(trial + "_") <= COMMS_W:
-			cur = trial
-			continue
-		if cur != "":
-			out.append(cur)
-		cur = ""
-		for ch in word:
-			if Art.text_width(cur + ch + "_") > COMMS_W and cur != "":
-				out.append(cur)
-				cur = ""
-			cur += ch
-	if cur != "":
-		out.append(cur)
-	return out
+	## Wrap to the pane (Art.wrap: words, or between CJK characters), leaving
+	## room for the cursor at the end of the line.
+	return Art.wrap(text, COMMS_W, "_")
 
 
 func _comms_pages(lines: PackedStringArray) -> Array:
