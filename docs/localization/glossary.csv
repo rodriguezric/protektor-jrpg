@@ -1,0 +1,68 @@
+en,kind,zh_CN,ko,note
+Protektor: Children of the Void,title,守护者：虚空之子,프로텍터: 공허의 아이들,The game's title. The logo art stays English; text that names the game uses this.
+BAYERIAN,dnt,,,Studio name. Never translated or transliterated.
+Steam,dnt,,,Store name.
+itch.io,dnt,,,Store name.
+F11,dnt,,,Key name. Key and button names stay as printed on the device.
+WASD,dnt,,,Key name.
+Pala,character,帕拉,팔라,Pilot. A friend of the player; quiet and watchful.
+Hiro,character,希罗,히로,Pilot. The squad's top scorer; competitive.
+Midas,character,迈达斯,마이더스,Pilot. Youngest-feeling of the three; anxious and kind.
+Sefa,character,赛法,세파,Pilot.
+Kit,character,基特,키트,Recruit.
+Juno,character,朱诺,주노,The player's childhood friend at home.
+Mike,character,迈克,마이크,A boy from home (Block 7).
+Dov,character,多夫,도브,Recruit.
+Nell,character,内尔,넬,Recruit.
+Wren,character,雷恩,렌,Recruit.
+Bram,character,布拉姆,브램,Recruit.
+Tomas,character,托马斯,토마스,Recruit.
+Okafor,character,奥卡福,오카포,"Mrs. Okafor, the neighbour at home (奥卡福太太 / 오카포 부인)."
+Veronica,character,维罗妮卡,베로니카,TV soap character.
+Brick Steele,character,布里克·斯蒂尔,브릭 스틸,TV soap character.
+Brick,character,布里克,브릭,TV soap character (Brick Steele) and his short name.
+Corvin Vale,character,科尔文·维尔,코빈 베일,TV character.
+Dr. Noir,character,诺尔博士,누아르 박사,TV character.
+Chef Dilly,character,迪利大厨,딜리 셰프,TV cooking show host.
+Sunny Rollins,character,桑尼·罗林斯,서니 롤린스,TV character.
+Nurse Pearl,character,珀尔护士,펄 간호사,TV character.
+Slime Lord,character,史莱姆领主,슬라임 로드,TV cartoon villain.
+Protektor,mech,守护者,프로텍터,"The giant mech the children pilot. Also the general word for one of them (""your Protektor"")."
+Paragon Protektor,boss,典范守护者,패러곤 프로텍터,Final boss.
+Paragon,boss,典范,패러곤,Short for the Paragon Protektor.
+Terra Virex,planet,泰拉·维雷克斯,테라 바이렉스,Planet 1.
+Glacien IX,planet,格拉辛九号,글라시엔 IX,Planet 2 (ice).
+Ignara Prime,planet,伊格纳拉主星,이그나라 프라임,Planet 3 (fire).
+Tempestris,planet,坦佩斯特里斯,템페스트리스,Planet 4 (storm).
+Viscera Nova,planet,维塞拉新星,비세라 노바,Planet 5 (organic).
+Umbra Vacua,planet,安布拉·瓦库亚,움브라 바쿠아,Planet 6 (void).
+Mechanon Ascens,planet,梅卡农·阿森斯,메카논 아센스,Planet 7 (machine).
+Helion,faction,赫利昂,헬리온,The government / corporation that runs the program. Appears in names like Helion Plaza and Helion Toys.
+Academy,place,学院,아카데미,The pilot academy where the children live and train.
+Pilot Commons,place,驾驶员休息区,파일럿 라운지,The pilots' shared lounge.
+Commons,place,休息区,라운지,Short for the Pilot Commons.
+Starbox,item,星盒,스타박스,A home game console brand (in-world).
+Nutri-Loaf,item,营养糕,뉴트리 로프,The canteen food.
+Aegis Relay,boss,神盾中继站,이지스 릴레이,Terra Virex boss.
+Relay Sentinel,boss,中继哨兵,릴레이 센티넬,Mini-boss.
+Frost Sentinel,boss,冰霜哨兵,프로스트 센티넬,Mini-boss.
+Boreal Colossus,boss,北境巨像,보레알 콜로서스,Glacien IX boss.
+Flare Carrier,boss,耀斑母舰,플레어 캐리어,Mini-boss.
+Solar Crucible,boss,太阳熔炉,솔라 크루시블,Ignara Prime boss.
+Crucible,boss,熔炉,크루시블,Short for the Solar Crucible.
+Storm Eye,boss,风暴之眼,스톰 아이,Mini-boss.
+Cyclarch,boss,旋暴君,사이클라크,Tempestris boss (The Cyclarch).
+Pulse Node,boss,脉冲节点,펄스 노드,Mini-boss.
+Gestalt Heart,boss,格式塔之心,게슈탈트 하트,Viscera Nova boss.
+Void Sentinel,boss,虚空哨兵,보이드 센티넬,Mini-boss.
+Observer,boss,观察者,옵저버,Umbra Vacua boss (The Observer).
+Mirror Twins,boss,镜像双子,미러 트윈스,Mechanon Ascens boss pair.
+Void,term,虚空,공허,"The dark between worlds; as in ""Children of the Void""."
+synchronization,term,同步,동기화,"How deeply a pilot is linked to the Protektor. Shown as a percentage. ""SYNC"" is the short form."
+sync,term,同步,동기화,Short form of synchronization (HUD label SYNC).
+integrity,term,完整度,내구도,The Protektor's health (HUD label INTEGRITY).
+deployment,term,出击,출격,A mission sortie.
+sim pod,term,模拟舱,시뮬레이션 포드,Training simulator capsule.
+badge,term,徽章,배지,"The neural interface badge the pilots wear (""This badge is your interface."")."
+Achievements,ui,成就,업적,Menu and screen name.
+Options,ui,选项,옵션,Menu name.

@@ -106,9 +106,8 @@ Don't regenerate the catalog on every feature. When it's time to translate:
 ```sh
 python3 tools/l10n.py extract   # English from code and data -> locale/messages.pot
 python3 tools/l10n.py update    # merge into every locale/*.po
-# ... fill the empty and fuzzy entries (feature translation_pipeline drafts them) ...
-python3 tools/subset_fonts.py   # add the new characters to the CJK font
-python3 tools/l10n.py check     # placeholders, tags, width budgets, missing glyphs
+python3 tools/translate_draft.py zh_CN   # draft the empty and fuzzy entries (and rebuild the CJK font subset)
+python3 tools/l10n.py check     # placeholders, tags, width budgets, missing glyphs, glossary, English left
 python3 tools/l10n.py stats --areas
 ```
 
@@ -120,3 +119,48 @@ python3 tools/l10n.py stats --areas
   confirms it.
 - Strings no longer used are kept as obsolete `#~` entries, so they come back
   if the text returns.
+
+## Drafting with Claude
+
+`tools/translate_draft.py <locale>` fills only the entries that need work,
+the empty ones and the fuzzy ones, so a pass costs only what changed:
+
+- **Batches by screen and conversation.** Strings go out grouped by source
+  file in source order (about 40 at a time). The already translated lines of
+  the same file go along as context, so a scene keeps one voice.
+- **Every request carries** [style.md](style.md) (tone, character voices,
+  per-language rules) and [glossary.csv](glossary.csv). Each string also
+  carries its speaker, mood and width budget from the extract comments, and
+  the glossary terms it contains. A fuzzy entry sends its old English and old
+  translation as a hint.
+- **Every draft is checked** the way `l10n.py check` checks it. A failure is
+  sent back once with the problems listed. If it still fails, it is written
+  but marked fuzzy, so the game shows English for that string, the
+  `# draft-check:` comment says why, and the next run tries it again.
+- **Drafts carry `# draft: <model> <date>`.** Delete that comment once a
+  person has reviewed the line, so you can always tell reviewed text from
+  machine text (`grep -c "^# draft:" locale/zh_CN.po`).
+- **Backends.** `--backend api` uses the Anthropic Python SDK
+  (`pip install anthropic`, then `ant auth login` or `ANTHROPIC_API_KEY`).
+  `--backend claude` uses the Claude Code CLI (`claude -p`) on its own login.
+  `auto` picks the SDK when it is installed. Other options: `--dry-run` shows
+  the batches, `--max-batches N --only 'scripts/story_home*'` runs a trial,
+  and `--jobs N` sets how many requests run at once.
+
+The glossary (`en,kind,<locale>...,note`) fixes one translation per term per
+language: characters, planets, bosses, the Protektor, sync and so on.
+`kind` `dnt` means the term stays in English in every language (studio and
+store names, key names). Longer terms win over the words inside them
+("Paragon Protektor" before "Protektor"). `python3 tools/l10n.py glossary
+[-v]` shows where each term is used. To add a language, add a column.
+
+`l10n.py check` enforces the glossary:
+
+- When the English contains a term, the translation must contain its fixed
+  form.
+- In a non-Latin locale, no English word may be left in the translation
+  except placeholders, tags and `dnt` terms. In a Latin-script locale, a
+  sentence identical to its English counts as untranslated.
+
+A deliberate exception (a pun, an English word on a sign) is accepted with a
+translator comment line `# glossary-ok` or `# english-ok` on that entry.
