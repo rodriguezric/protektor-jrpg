@@ -2543,7 +2543,7 @@ func _codec_show(pilot: String) -> void:
 		return
 	var col: Color = PILOT_COLOR.get(pilot, Pal.SYNC)
 	codec_fx.material.set_shader_parameter("tint", col.lerp(Pal.SYNC, 0.35))
-	codec_label.text = "CH%d" % int(PILOT_CHANNEL.get(pilot, 0))
+	codec_label.text = "CH%d" % int(PILOT_CHANNEL.get(pilot, 0))  # l10n-ok: a channel number
 	codec_label.add_theme_color_override("font_color", col)
 
 
@@ -2875,7 +2875,7 @@ func _dev_catch_up(target: float) -> void:
 				th.die(false)
 		if at_boss or Time.get_ticks_msec() - started > 60000:
 			break
-		lab.text = "SKIPPING TO %s   %s" % [DevPanel.clock(target), DevPanel.clock(level_t)]
+		lab.text = "SKIPPING TO %s   %s" % [DevPanel.clock(target), DevPanel.clock(level_t)]  # l10n-ok: dev skip only
 		lab.position = Vector2(160 - Art.text_width(lab.text) / 2.0, 86)
 		await get_tree().process_frame
 	print("[run_mission] caught up to %s in %.1f s" % [DevPanel.clock(level_t), (Time.get_ticks_msec() - started) / 1000.0])

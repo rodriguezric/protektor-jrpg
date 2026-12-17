@@ -134,7 +134,7 @@ func step(delta: float) -> void:
 	_tick_shots(delta)
 	_tick_marks(delta)
 	var c: Array = CARDS[hand]
-	card_l.text = "B:%s" % tr(c[0]) if card_cd[hand] <= 0.0 else "B:%s %.1f" % [tr(c[0]), card_cd[hand]]
+	card_l.text = "B:%s" % tr(c[0]) if card_cd[hand] <= 0.0 else "B:%s %.1f" % [tr(c[0]), card_cd[hand]]  # l10n-ok: B is the button
 
 
 # -------------------------------------------------------------- player ---

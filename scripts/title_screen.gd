@@ -69,7 +69,7 @@ func _init() -> void:
 	sub.position = Vector2(floorf(LOGO_X + 86.0 - Art.text_width("CHILDREN OF THE VOID") / 2.0), 52)
 	sub.modulate.a = 0.0
 	add_child(sub)
-	var v: Label = Lang.raw(Art.label("v" + str(ProjectSettings.get_setting("application/config/version", "0.0.0")), Pal.TEXT_DIM))
+	var v: Label = Lang.raw(Art.label("v" + str(ProjectSettings.get_setting("application/config/version", "0.0.0")), Pal.TEXT_DIM))  # l10n-ok: the version
 	v.position = Vector2(22, 168)
 	add_child(v)
 	if Demo.on():
