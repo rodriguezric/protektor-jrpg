@@ -171,7 +171,7 @@ func talk(n: Actor) -> void:
 			]
 			var idx := int(str(n.info.get("id", "rec0")).trim_prefix("rec")) % lines.size()
 			var ln: Array = lines[idx]
-			await s.say("", "\"%s\"" % ln[Game.completed_count() % ln.size()])
+			await s.say_quoted(ln[Game.completed_count() % ln.size()])
 
 
 func _close(choice: String) -> void:
@@ -752,7 +752,7 @@ func examine(ev: Dictionary) -> void:
 			if n == 0:
 				await s.say("", "PILOT ROSTER. Every name in this intake, in neat rows. Yours is near the middle.")
 			else:
-				await s.say("", ["PILOT ROSTER. %d of the names have a thin red line through them." % n, "Beside each line, one word: TRANSFERRED."])
+				await s.say("", [tr("PILOT ROSTER. %d of the names have a thin red line through them.") % n, tr("Beside each line, one word: TRANSFERRED.")], "", {"raw": true})
 				if Game.midas_dead():
 					await s.say("", "Midas's name is one of them. The line through it is very straight.")
 		"memorial":
@@ -878,7 +878,7 @@ func demo_end(fresh: bool = true) -> void:
 			s.a("pala").emote("...")
 			await s.say("pala", ["Did you see the readout before it cut out? It wasn't attacking the planet.", "It was listening. For us."], "anxious")
 			await s.say("pala", "Six more worlds on the board. And somebody already decided which of us comes back.", "sad")
-		await s.say("", "Your badge is warm. Synchronization: %d%%." % Game.sync_percent())
+		await s.say("", tr("Your badge is warm. Synchronization: %d%%.") % Game.sync_percent(), "", {"raw": true})
 		await m.fade_out(1.0)
 	var d := DemoEnd.new()
 	m.cine_layer.add_child(d)

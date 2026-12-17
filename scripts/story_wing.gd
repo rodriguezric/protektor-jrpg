@@ -118,7 +118,7 @@ func go(to: String) -> void:
 	var from := str(s.w.def.id)
 	if to.begins_with("room_") and not unlocked(to.trim_prefix("room_")):
 		Sfx.play("cancel", 0.8, -6.0)
-		await s.say("", ["%s. The door is sealed." % Building.name_of(to).to_upper(), unlock_hint(to.trim_prefix("room_"))])
+		await s.say("", [tr("%s. The door is sealed.") % tr(Building.name_of(to)).to_upper(), tr(unlock_hint(to.trim_prefix("room_")))], "", {"raw": true})
 		return
 	if to in ["dorm_hiro", "dorm_pala", "dorm_midas"] and not await _knock(to.trim_prefix("dorm_")):
 		return
@@ -180,7 +180,12 @@ func _knock(who: String) -> bool:
 			await s.say("", "On the other side, someone is breathing very quietly.")
 	else:
 		Sfx.play("knock", 1.0, -6.0)
-		await s.say("", "You knock on %s's door. Nobody answers. %s" % [nm, "They're probably in the Commons." if who != "pala" or not bool(Game.story.pala_unavailable) else "Nobody has answered for a while."])
+		# two whole sentences, one picked by the condition (never a sentence
+		# assembled from a chosen clause): each translates as a unit
+		var knock := "You knock on %s's door. Nobody answers. They're probably in the Commons."
+		if who == "pala" and bool(Game.story.pala_unavailable):
+			knock = "You knock on %s's door. Nobody answers. Nobody has answered for a while."
+		await s.say("", tr(knock) % tr(nm), "", {"raw": true})
 	return await s.ask("Go in?", ["Peek inside", "Leave it"]) == 0
 
 
@@ -542,7 +547,7 @@ func talk(n: Actor) -> void:
 				"I OBJECT. I object to how good that episode was.",
 				"'Or WAS it?' I haven't slept. Two pairs of sunglasses. TWO.",
 			]
-			await s.say("", "\"%s\"" % lines[mini(ep, lines.size() - 1)])
+			await s.say_quoted(lines[mini(ep, lines.size() - 1)])
 		"paddler":
 			await s.hub_minigame("pingpong")
 		"dealer":
@@ -553,7 +558,7 @@ func talk(n: Actor) -> void:
 				["Nutri-Loaf again. Three ways, all sliced.", "Somebody's sitting where Midas used to sit. Nobody told them." if Game.midas_dead() else "Midas saves his bread for later. Every time."],
 			]
 			var ln: Array = g[0 if id == "gossip0" else 1]
-			await s.say("", "\"%s\"" % ln[Game.completed_count() % ln.size()])
+			await s.say_quoted(ln[Game.completed_count() % ln.size()])
 		"away_hiro":
 			var hr := Game.relationship("hiro")
 			if hr < 3:
@@ -584,7 +589,7 @@ func talk(n: Actor) -> void:
 				"The mess hall has pudding on deployment days. You can tell it's a deployment day because there's pudding.",
 				"The stairs go up and down. That's it. That's the whole building. I've checked."]
 			n.face_toward(s.w.player.position)
-			await s.say("", "\"%s\"" % dk[Game.completed_count() % dk.size()])
+			await s.say_quoted(dk[Game.completed_count() % dk.size()])
 		"pala", "midas":
 			await s.say(id, "...", "")
 		_:
@@ -989,7 +994,7 @@ func _names() -> void:
 	var n := mini(12, Game.completed_count() / 2 + (2 if Game.midas_dead() else 0))
 	var lines := ["The wall of names, engraved small. LISE HALE is here. A. DELACROIX is here, near the top, the letters worn soft by fingers."]
 	if n > 0:
-		lines.append("%d names from your intake have been added. The engraving on them is very fresh." % n)
+		lines.append(tr("%d names from your intake have been added. The engraving on them is very fresh.") % n)
 	if Game.midas_dead():
 		lines.append("MIDAS. Someone has tucked a little tin rocket into the gap beside it.")
 	await s.say("", lines)

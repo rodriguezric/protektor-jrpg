@@ -436,6 +436,24 @@ msgstr ""
 msgid "Pilot Commons"
 msgstr ""
 
+#: scripts/building.gd:314
+msgid "LOWER DECK"
+msgstr ""
+
+#: scripts/building.gd:314
+msgid "UPPER DECK"
+msgstr ""
+
+#: scripts/building.gd:342
+msgid "LAUNCH CRADLES"
+msgstr ""
+
+#: scripts/building.gd:452
+#: scripts/building.gd:475
+#: scripts/building.gd:56
+msgid "CONCOURSE"
+msgstr ""
+
 #: scripts/building.gd:48
 msgid "Rec Room"
 msgstr ""
@@ -462,10 +480,6 @@ msgstr ""
 
 #: scripts/building.gd:49
 msgid "Rooftop Garden"
-msgstr ""
-
-#: scripts/building.gd:56
-msgid "CONCOURSE"
 msgstr ""
 
 #: scripts/building.gd:56
@@ -517,7 +531,7 @@ msgid "PALA"
 msgstr ""
 
 #: scripts/building.gd:59
-#: scripts/mission.gd:2436
+#: scripts/mission.gd:2438
 msgid "MIDAS"
 msgstr ""
 
@@ -636,6 +650,7 @@ msgstr ""
 
 #: scripts/cg_sword.gd:329
 #: scripts/story_endings.gd:239
+#: scripts/story_endings.gd:240
 msgid "THE END"
 msgstr ""
 
@@ -698,7 +713,7 @@ msgid "INSERT CARTRIDGE"
 msgstr ""
 
 #: scripts/console_screen.gd:382
-#: scripts/mission.gd:2914
+#: scripts/mission.gd:2916
 msgid "PAUSED"
 msgstr ""
 
@@ -1255,7 +1270,7 @@ msgstr ""
 
 #. menu entry
 #: scripts/display.gd:16
-#: scripts/mission.gd:2923
+#: scripts/mission.gd:2925
 msgid "Keep playing"
 msgstr ""
 
@@ -1463,11 +1478,6 @@ msgstr ""
 msgid "Press {accept} %s"
 msgstr ""
 
-#. speaker: narrator, a question
-#: scripts/main.gd:317
-msgid "Slot %d already holds %s. Overwrite it?"
-msgstr ""
-
 #. speaker: narrator, a choice
 #. width: 280px
 #: scripts/main.gd:317
@@ -1478,6 +1488,10 @@ msgstr ""
 #. width: 280px
 #: scripts/main.gd:317
 msgid "Overwrite"
+msgstr ""
+
+#: scripts/main.gd:317
+msgid "Slot %d already holds %s. Overwrite it?"
 msgstr ""
 
 #. speaker: narrator, a question
@@ -1542,41 +1556,81 @@ msgstr ""
 msgid "Service Route"
 msgstr ""
 
-#: scripts/mission.gd:2983
+#: scripts/mission.gd:1219
+msgid "MASSIVE SIGNAL CONVERGING"
+msgstr ""
+
+#: scripts/mission.gd:2345
+msgid "I... I c-can't..."
+msgstr ""
+
+#: scripts/mission.gd:2345
+msgid "It's in my head. It won't stop. It won't-"
+msgstr ""
+
+#: scripts/mission.gd:2346
+msgid "I.. I can't control it.. I can't..."
+msgstr ""
+
+#: scripts/mission.gd:2346
+msgid "Mom, I c-"
+msgstr ""
+
+#: scripts/mission.gd:2801
+msgid "Target. Target. Target."
+msgstr ""
+
+#: scripts/mission.gd:2801
+msgid "Faster."
+msgstr ""
+
+#: scripts/mission.gd:2919
+msgid "Resume"
+msgstr ""
+
+#: scripts/mission.gd:2919
+msgid "Retreat (counts as failed)"
+msgstr ""
+
+#: scripts/mission.gd:2919
+msgid "Abort mission"
+msgstr ""
+
+#: scripts/mission.gd:2985
 #: scripts/mission.gd:526
 msgid "SCORE"
 msgstr ""
 
-#: scripts/mission.gd:2983
+#: scripts/mission.gd:2985
 msgid "DESTROYED"
 msgstr ""
 
-#: scripts/mission.gd:2983
+#: scripts/mission.gd:2985
 msgid "BLOCKED"
 msgstr ""
 
-#: scripts/mission.gd:2983
+#: scripts/mission.gd:2985
 msgid "BEST STREAK"
 msgstr ""
 
-#: scripts/mission.gd:2983
+#: scripts/mission.gd:2985
 #: scripts/mission.gd:496
 msgid "INTEGRITY"
 msgstr ""
 
-#: scripts/mission.gd:2985
+#: scripts/mission.gd:2987
 msgid "CREDITS"
 msgstr ""
 
-#: scripts/mission.gd:3125
+#: scripts/mission.gd:3127
 msgid "Retry"
 msgstr ""
 
-#: scripts/mission.gd:3129
+#: scripts/mission.gd:3131
 msgid "Next"
 msgstr ""
 
-#: scripts/mission.gd:3131
+#: scripts/mission.gd:3133
 msgid "Star map"
 msgstr ""
 
@@ -1634,74 +1688,82 @@ msgstr ""
 msgid "BLOCK x%d"
 msgstr ""
 
-#: scripts/mission.gd:2320
+#: scripts/mission.gd:2322
 msgid "Achievement unlocked: %s"
 msgstr ""
 
-#: scripts/mission.gd:2382
+#: scripts/mission.gd:2384
 msgid "PRIORITY SIGNAL"
 msgstr ""
 
-#: scripts/mission.gd:2424
-#: scripts/mission.gd:2439
+#: scripts/mission.gd:2426
+#: scripts/mission.gd:2441
 msgid "SIGNAL LOST"
 msgstr ""
 
-#: scripts/mission.gd:2544
+#: scripts/mission.gd:2546
 msgid "CH%d"
 msgstr ""
 
-#: scripts/mission.gd:2590
+#: scripts/mission.gd:2592
 msgid "UNLOCKED"
 msgstr ""
 
-#: scripts/mission.gd:2876
+#: scripts/mission.gd:2654
+msgid "SYSTEM"
+msgstr ""
+
+#: scripts/mission.gd:2654
+msgid "HELION"
+msgstr ""
+
+#: scripts/mission.gd:2878
 msgid "SKIPPING TO %s   %s"
 msgstr ""
 
-#: scripts/mission.gd:2898
+#: scripts/mission.gd:2900
 msgid "GOD"
 msgstr ""
 
 #. menu entry
-#: scripts/mission.gd:2923
+#: scripts/mission.gd:2925
 msgid "Quit game (this mission is lost)"
 msgstr ""
 
-#: scripts/mission.gd:2969
+#: scripts/mission.gd:2971
 msgid "SIMULATION CLEARED"
 msgstr ""
 
-#: scripts/mission.gd:2969
+#: scripts/mission.gd:2971
 msgid "THREATS NEUTRALIZED"
 msgstr ""
 
-#: scripts/mission.gd:3013
+#: scripts/mission.gd:3015
 #: scripts/pilot_status.gd:44
 msgid "SYNCHRONIZATION"
 msgstr ""
 
-#: scripts/mission.gd:3054
+#: scripts/mission.gd:3056
 msgid "NEW: %s"
 msgstr ""
 
-#: scripts/mission.gd:3101
+#: scripts/mission.gd:3103
 msgid "SIMULATION ENDED"
 msgstr ""
 
-#: scripts/mission.gd:3101
+#: scripts/mission.gd:3103
 msgid "SYNCHRONIZATION LOST"
 msgstr ""
 
-#: scripts/mission.gd:3104
+#: scripts/mission.gd:3106
 msgid "No credits awarded."
 msgstr ""
 
-#: scripts/mission.gd:3104
+#: scripts/mission.gd:3106
 msgid "Deployment failed."
 msgstr ""
 
-#: scripts/mission.gd:3104
+#: scripts/mission.gd:3106
 msgid "Mission failed."
 msgstr ""
 
@@ -2054,6 +2116,7 @@ msgid "Quit the game? Progress is saved at each interval."
 msgstr ""
 
 #: scripts/propaganda.gd:12
+#: scripts/story_wing.gd:907
 msgid "STEEL THAT NEVER SLEEPS"
 msgstr ""
 
@@ -2126,6 +2189,9 @@ msgid "Footage of a Protektor over Terra Virex. Proud families cheer. The anchor
 msgstr ""
 
 #: scripts/propaganda.gd:24
+#: scripts/tv_shows.gd:7
+#: scripts/tv_shows.gd:152
+#: scripts/tv_shows.gd:183
 msgid "ROBO-PROTEKTOR!"
 msgstr ""
 
@@ -2183,6 +2249,8 @@ msgid "'Public materials depict autonomous defense units. This is a deliberate s
 msgstr ""
 
 #: scripts/propaganda.gd:34
+#: scripts/story_wing.gd:957
+#: scripts/story_wing.gd:986
 msgid "MARKETING BRIEF 7-C"
 msgstr ""
 
@@ -2395,7 +2463,7 @@ msgstr ""
 #: scripts/story_hub.gd:746
 #: scripts/story_hub.gd:765
 #: scripts/story_prologue.gd:532
-#: scripts/story_wing.gd:648
+#: scripts/story_wing.gd:653
 msgid "Not now"
 msgstr ""
 
@@ -2412,21 +2480,6 @@ msgstr ""
 #. speaker: narrator
 #: scripts/story.gd:237
 msgid "They stare at the ball, then at you. \"Where did THAT come from?\""
-msgstr ""
-
-#. speaker: narrator
-#: scripts/story.gd:240
-msgid "Beginner's luck runs out."
-msgstr ""
-
-#. speaker: narrator
-#: scripts/story.gd:240
-msgid "You're counting. Are you counting?"
-msgstr ""
-
-#. speaker: narrator
-#: scripts/story.gd:240
-msgid "Okay, nobody plays with you anymore."
 msgstr ""
 
 #. speaker: system
@@ -2452,6 +2505,38 @@ msgstr ""
 #. speaker: narrator
 #: scripts/story.gd:256
 msgid "You come away 5 credits richer."
+msgstr ""
+
+#: scripts/story.gd:291
+msgid "System"
+msgstr ""
+
+#: scripts/story.gd:291
+msgid "System (distant)"
+msgstr ""
+
+#: scripts/story.gd:291
+msgid "System (close)"
+msgstr ""
+
+#: scripts/story.gd:294
+msgid "Parent"
+msgstr ""
+
+#: scripts/story.gd:296
+msgid "Voice (distant)"
+msgstr ""
+
+#: scripts/story.gd:240
+msgid "Beginner's luck runs out."
+msgstr ""
+
+#: scripts/story.gd:240
+msgid "You're counting. Are you counting?"
+msgstr ""
+
+#: scripts/story.gd:240
+msgid "Okay, nobody plays with you anymore."
 msgstr ""
 
 #. speaker: narrator
@@ -3556,9 +3641,6 @@ msgid "Go! Go!"
 msgstr ""
 
 #: scripts/story_endings.gd:146
-msgid "SYNCHRONIZATION 0%"
-msgstr ""
-
 #: scripts/story_endings.gd:151
 msgid "SYNCHRONIZATION %d%%"
 msgstr ""
@@ -3689,6 +3771,54 @@ msgstr ""
 #. speaker: narrator
 #: scripts/story_endings.gd:280
 msgid "Crates. Cold air. The hum of engines somewhere ahead."
+msgstr ""
+
+#: scripts/story_endings.gd:104
+msgid "A supply shuttle carries you beyond Helion space."
+msgstr ""
+
+#: scripts/story_endings.gd:104
+msgid "Far from the Academy, quiet no longer feels like an order."
+msgstr ""
+
+#: scripts/story_endings.gd:105
+msgid "You do not know whether the life ahead will be safe. Only that it will be yours."
+msgstr ""
+
+#: scripts/story_endings.gd:107
+msgid "Your parents are waiting beyond the Academy perimeter."
+msgstr ""
+
+#: scripts/story_endings.gd:107
+msgid "A supply shuttle carries the three of you beyond Helion space."
+msgstr ""
+
+#: scripts/story_endings.gd:108
+msgid "For the first time in years, their voices are beside you instead of coming through a monitored channel."
+msgstr ""
+
+#: scripts/story_endings.gd:109
+msgid "Survival begins somewhere beyond the Academy's reach. Whatever comes next, you face it together."
+msgstr ""
+
+#: scripts/story_endings.gd:232
+msgid "Partial Synchronization - With Pala"
+msgstr ""
+
+#: scripts/story_endings.gd:232
+msgid "Partial Synchronization - With Parents"
+msgstr ""
+
+#: scripts/story_endings.gd:233
+msgid "Full Synchronization"
+msgstr ""
+
+#: scripts/story_endings.gd:233
+msgid "Full Synchronization - With Parents"
+msgstr ""
+
+#: scripts/story_endings.gd:233
+msgid "Ascended"
 msgstr ""
 
 #. speaker: system
@@ -4675,12 +4805,10 @@ msgstr ""
 msgid "PILOT ROSTER. Every name in this intake, in neat rows. Yours is near the middle."
 msgstr ""
 
-#. speaker: narrator
 #: scripts/story_hub.gd:755
 msgid "PILOT ROSTER. %d of the names have a thin red line through them."
 msgstr ""
 
-#. speaker: narrator
 #: scripts/story_hub.gd:755
 msgid "Beside each line, one word: TRANSFERRED."
 msgstr ""
@@ -4712,14 +4840,14 @@ msgstr ""
 
 #. speaker: system, a question
 #: scripts/story_hub.gd:765
-#: scripts/story_wing.gd:648
+#: scripts/story_wing.gd:653
 msgid "Run a training module? Clears pay a few credits."
 msgstr ""
 
 #. speaker: system, a choice
 #. width: 280px
 #: scripts/story_hub.gd:765
-#: scripts/story_wing.gd:648
+#: scripts/story_wing.gd:653
 msgid "Train"
 msgstr ""
 
@@ -4862,9 +4990,80 @@ msgstr ""
 msgid "Six more worlds on the board. And somebody already decided which of us comes back."
 msgstr ""
 
-#. speaker: narrator
 #: scripts/story_hub.gd:881
 msgid "Your badge is warm. Synchronization: %d%%."
+msgstr ""
+
+#. speaker: kit, mood: smile, NPC talk commons.kit
+#: scripts/story_hub.gd:165
+#: data/npc_talk.json:commons.kit
+msgid "Did you see the leaderboard? Nobody's beaten Hiro's turn speed."
+msgstr ""
+
+#: scripts/story_hub.gd:165
+msgid "I sleep better after a deployment. Is that weird?"
+msgstr ""
+
+#: scripts/story_hub.gd:166
+msgid "My roommate transferred. That's what they said. Transferred."
+msgstr ""
+
+#: scripts/story_hub.gd:166
+msgid "The food's better than at home. That's something."
+msgstr ""
+
+#: scripts/story_hub.gd:167
+msgid "They took Midas's name off the board this morning. Nobody said anything."
+msgstr ""
+
+#: scripts/story_hub.gd:167
+msgid "You're from the same intake as Midas, right? He's nice."
+msgstr ""
+
+#: scripts/story_hub.gd:168
+msgid "Don't sit in the sim pods too long. You get... sticky."
+msgstr ""
+
+#: scripts/story_hub.gd:169
+msgid "I counted. There are fewer of us at dinner every week."
+msgstr ""
+
+#: scripts/story_hub.gd:169
+msgid "They say we're the best intake in years."
+msgstr ""
+
+#. speaker: sefa, mood: sad, NPC talk commons.sefa
+#: scripts/story_hub.gd:170
+#: data/npc_talk.json:commons.sefa
+msgid "I don't remember my sister's voice anymore. I mean, I do. I just can't hear it."
+msgstr ""
+
+#: scripts/story_hub.gd:170
+msgid "Synchronization's at forty for me. Is that good?"
+msgstr ""
+
+#: scripts/story_hub.gd:439
+msgid "Mom"
+msgstr ""
+
+#: scripts/story_hub.gd:900
+msgid "Your badge pulses. You touch it before anyone tells you to."
+msgstr ""
+
+#: scripts/story_hub.gd:900
+msgid "The badge is warm before you even reach for it."
+msgstr ""
+
+#: scripts/story_hub.gd:900
+msgid "Contact. Release. The room is gone."
+msgstr ""
+
+#: scripts/story_hub.gd:901
+msgid "You don't hear the countdown anymore. You never needed it."
+msgstr ""
+
+#: scripts/story_hub.gd:901
+msgid "Somewhere, a body stays behind in a chair."
 msgstr ""
 
 #. speaker: narrator
@@ -5299,8 +5498,8 @@ msgstr ""
 #. width: 280px
 #: scripts/story_prologue.gd:343
 #: scripts/story_wing.gd:170
-#: scripts/story_wing.gd:184
-#: scripts/story_wing.gd:816
+#: scripts/story_wing.gd:189
+#: scripts/story_wing.gd:821
 msgid "Leave it"
 msgstr ""
 
@@ -5349,6 +5548,7 @@ msgstr ""
 
 #. speaker: tomas, mood: sad
 #: scripts/story_prologue.gd:433
+#: scripts/story_prologue.gd:368
 msgid "They didn't pick me. I keep checking whether I'm relieved or jealous. It changes every minute."
 msgstr ""
 
@@ -5704,6 +5904,138 @@ msgstr ""
 #. speaker: announcer
 #: scripts/story_prologue.gd:736
 msgid "Welcome... to the Academy."
+msgstr ""
+
+#: scripts/story_prologue.gd:329
+msgid "Forty percent. They say it like it's a harvest."
+msgstr ""
+
+#: scripts/story_prologue.gd:330
+msgid "You used to stand on the couch for that one and punch the air."
+msgstr ""
+
+#: scripts/story_prologue.gd:331
+msgid "Three ways. I've made that loaf four ways for years. Nobody noticed."
+msgstr ""
+
+#: scripts/story_prologue.gd:332
+msgid "They never forecast the weather here. Only out there."
+msgstr ""
+
+#: scripts/story_prologue.gd:333
+msgid "Don't tell me what happens. I'm two episodes behind."
+msgstr ""
+
+#: scripts/story_prologue.gd:334
+msgid "That channel's been dead since before you were born. Turn it off, would you?"
+msgstr ""
+
+#: scripts/story_prologue.gd:359
+msgid "Ah. Block 7's chosen one."
+msgstr ""
+
+#: scripts/story_prologue.gd:359
+msgid "Twelve years ago they took the Delacroix boy. Same letter. Same smile printed on the envelope."
+msgstr ""
+
+#: scripts/story_prologue.gd:360
+msgid "He waved from the transport. Everyone said how proud he looked. I only remember how small."
+msgstr ""
+
+#: scripts/story_prologue.gd:361
+msgid "Come back and tell me if they still smile on the envelopes."
+msgstr ""
+
+#: scripts/story_prologue.gd:362
+msgid "My Lise went up six years ago."
+msgstr ""
+
+#: scripts/story_prologue.gd:362
+msgid "They send a form letter every spring. Same words. Same signature. 'Your daughter's contribution is valued.'"
+msgstr ""
+
+#: scripts/story_prologue.gd:363
+msgid "I keep the letters in a shoebox. I tell myself one spring the handwriting will change."
+msgstr ""
+
+#: scripts/story_prologue.gd:364
+msgid "If you see her up there... no. Never mind. Get some sleep, kid."
+msgstr ""
+
+#: scripts/story_prologue.gd:365
+msgid "Extra ration chit, for the family of a recruit. Congratulations? I never know what to say."
+msgstr ""
+
+#: scripts/story_prologue.gd:366
+msgid "Your mother came by for the good tea today. First time in a year. I gave her the tin for free."
+msgstr ""
+
+#: scripts/story_prologue.gd:367
+msgid "Kiosk closes at eight. Same as always. The world could end and the kiosk would close at eight."
+msgstr ""
+
+#: scripts/story_prologue.gd:369
+msgid "Bet you get a real Protektor. Bet it's enormous."
+msgstr ""
+
+#: scripts/story_prologue.gd:370
+msgid "...Don't forget us, okay? That's all."
+msgstr ""
+
+#: scripts/story_prologue.gd:371
+msgid "Wear it. Even if they make you take everything else off."
+msgstr ""
+
+#: scripts/story_prologue.gd:372
+msgid "I'm going to watch the news every night. If they show your face I'll wave at the screen like an idiot."
+msgstr ""
+
+#: scripts/story_prologue.gd:373
+msgid "Go home. Before I say something embarrassing."
+msgstr ""
+
+#: scripts/story_prologue.gd:374
+msgid "When I'm big they'll pick me too. I've been practising my robot voice. BEEP. BOOP."
+msgstr ""
+
+#: scripts/story_prologue.gd:375
+msgid "Robots don't get scared. That's why they're robots."
+msgstr ""
+
+#: scripts/story_prologue.gd:376
+msgid "I'm always the slime. Mike says slimes don't get letters."
+msgstr ""
+
+#: scripts/story_prologue.gd:377
+msgid "My mama says the robots are lucky. I don't think robots can be lucky."
+msgstr ""
+
+#: scripts/story_prologue.gd:494
+msgid "Keep your head down. Write, if they let you."
+msgstr ""
+
+#: scripts/story_prologue.gd:495
+msgid "For the road. Don't tell your mother it was free."
+msgstr ""
+
+#: scripts/story_prologue.gd:496
+msgid "Don't forget us!"
+msgstr ""
+
+#: scripts/story_prologue.gd:497
+msgid "Wear it!"
+msgstr ""
+
+#: scripts/story_prologue.gd:497
+msgid "Bye! BYE!"
+msgstr ""
+
+#: scripts/story_prologue.gd:498
+msgid "BEEP BOOP! Good luck, robot!"
+msgstr ""
+
+#: scripts/story_prologue.gd:499
+msgid "Come back and tell me if they still smile."
 msgstr ""
 
 #. speaker: narrator
@@ -6147,7 +6479,6 @@ msgstr ""
 msgid "Ma'am. Behind the line, please."
 msgstr ""
 
-#. speaker: narrator
 #: scripts/story_wing.gd:121
 msgid "%s. The door is sealed."
 msgstr ""
@@ -6159,7 +6490,7 @@ msgstr ""
 
 #. speaker: narrator, a question
 #: scripts/story_wing.gd:170
-#: scripts/story_wing.gd:184
+#: scripts/story_wing.gd:189
 msgid "Go in?"
 msgstr ""
 
@@ -6199,757 +6530,1067 @@ msgstr ""
 msgid "On the other side, someone is breathing very quietly."
 msgstr ""
 
-#. speaker: narrator
-#: scripts/story_wing.gd:183
-msgid "You knock on %s's door. Nobody answers. %s"
-msgstr ""
-
-#. speaker: narrator
-#: scripts/story_wing.gd:183
-msgid "They're probably in the Commons."
-msgstr ""
-
-#. speaker: narrator
-#: scripts/story_wing.gd:183
-msgid "Nobody has answered for a while."
-msgstr ""
-
 #. speaker: narrator, a choice
 #. width: 280px
-#: scripts/story_wing.gd:184
+#: scripts/story_wing.gd:189
 msgid "Peek inside"
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:192
+#: scripts/story_wing.gd:197
 msgid "Operations. The deploy terminal waits in the middle of the room, lit like an altar."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:192
+#: scripts/story_wing.gd:197
 msgid "The comm booth for calls home is in the corner. Nobody uses the benches."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:194
+#: scripts/story_wing.gd:199
 msgid "The main concourse. Everything else in the building comes off it."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:194
+#: scripts/story_wing.gd:199
 msgid "There's a directory on the wall, for when you forget where you are."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:196
+#: scripts/story_wing.gd:201
 msgid "The Engineering Bay. It smells of solder. The big door at the back hums and doesn't open."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:198
+#: scripts/story_wing.gd:203
 msgid "The dormitories. A row of doors with nameplates, a laundry basket nobody empties."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:198
+#: scripts/story_wing.gd:203
 msgid "Lights-out has not been called."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:200
+#: scripts/story_wing.gd:205
 msgid "Your room. It's the size of your bed and a half. Somebody has already made the bed the regulation way."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:202
+#: scripts/story_wing.gd:207
 msgid "The lower deck: the rec room, the mess hall and the gym. You can hear a ping-pong ball from the stairs."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:204
+#: scripts/story_wing.gd:209
 msgid "The upper deck. Carpet up here, and long windows. People talk quieter without being told to."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:204
+#: scripts/story_wing.gd:209
 msgid "Some doors are sealed. The plaques say the seals lift 'with seniority.'"
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:206
+#: scripts/story_wing.gd:211
 msgid "The rec room. Someone has stacked the cushions into a fort and someone else has knocked it over."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:208
+#: scripts/story_wing.gd:213
 msgid "The mess hall smells of warm metal and Nutri-Loaf."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:210
+#: scripts/story_wing.gd:215
 msgid "The archive: binders, terminals, and a quiet that sounds expensive."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:212
+#: scripts/story_wing.gd:217
 msgid "The training gym. The sim pods hum even when nobody is in them."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:216
+#: scripts/story_wing.gd:221
 msgid "The memorial hall. Nobody calls it that out loud."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:216
+#: scripts/story_wing.gd:221
 msgid "There is a wall of names, and someone keeps the candles lit."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:226
+#: scripts/story_wing.gd:231
 msgid "The whole wall is window. The stars here are close enough to be rude."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:228
+#: scripts/story_wing.gd:233
 msgid "You stand at the glass for a while, alone. It is the quietest place in the Academy."
 msgstr ""
 
 #. speaker: pala, mood: smile
-#: scripts/story_wing.gd:241
+#: scripts/story_wing.gd:246
 msgid "You found it. I come here when the dorm gets too loud. Or too quiet."
 msgstr ""
 
 #. speaker: pala
-#: scripts/story_wing.gd:245
+#: scripts/story_wing.gd:250
 msgid "When I first got here I made up my own constellations. Want to see?"
 msgstr ""
 
 #. speaker: the player, mood: smile
-#: scripts/story_wing.gd:268
+#: scripts/story_wing.gd:273
 msgid "They're good."
 msgstr ""
 
 #. speaker: pala, mood: smile
-#: scripts/story_wing.gd:269
+#: scripts/story_wing.gd:274
 msgid "They're terrible. That's why I like them. Nobody here can tell me they're wrong."
 msgstr ""
 
 #. speaker: pala, mood: smile
-#: scripts/story_wing.gd:276
+#: scripts/story_wing.gd:281
 msgid "Next time you have to make one up. Those are the rules."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:507
+#: scripts/story_wing.gd:512
 msgid "The rooftop garden. Real dirt in steel boxes, and over it a sky with nothing between you and it."
 msgstr ""
 
 #. speaker: midas, mood: smile
-#: scripts/story_wing.gd:512
+#: scripts/story_wing.gd:517
 msgid "Oh. Hi. I didn't think anyone else came up here."
 msgstr ""
 
 #. speaker: midas, mood: sad
-#: scripts/story_wing.gd:513
+#: scripts/story_wing.gd:518
 msgid "Mom grew these on our windowsill. They never get this red up here. I think they're homesick too."
 msgstr ""
 
 #. speaker: midas, mood: smile
-#: scripts/story_wing.gd:515
+#: scripts/story_wing.gd:520
 msgid "You can have one, if you want. Don't tell the mess hall."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:523
+#: scripts/story_wing.gd:528
 msgid "One planter has a paper tag in careful handwriting: MIDAS - TOMATOES - PLEASE DON'T PICK YET."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:523
+#: scripts/story_wing.gd:528
 msgid "Nobody has watered it."
 msgstr ""
 
 #. speaker: midas, mood: sad
-#: scripts/story_wing.gd:577
+#: scripts/story_wing.gd:582
 msgid "I'm okay. I'm just going to lie here a minute. Maybe two."
 msgstr ""
 
 #. speaker: midas, mood: smile
-#: scripts/story_wing.gd:579
+#: scripts/story_wing.gd:584
 msgid "I'm writing to Mom. I've crossed out 'I'm fine' four times. It keeps getting less true."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:581
+#: scripts/story_wing.gd:586
 msgid "\"Don't look at me. I'm eating slowly so it lasts longer.\""
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:617
+#: scripts/story_wing.gd:622
 msgid "A Starbox, bolted to the shelf. Someone has scratched HIRO WAS HERE into the cartridge slot."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:625
+#: scripts/story_wing.gd:630
 msgid "Today: Nutri-Loaf. A card on the counter reads THREE WAYS. All three are sliced."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:627
+#: scripts/story_wing.gd:632
 msgid "PROTEKTOR CRUNCH. A cartoon robot flexes on the box."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:627
+#: scripts/story_wing.gd:632
 msgid "The prize inside is a pamphlet for your family: 'Could YOUR child be chosen?'"
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:631
+#: scripts/story_wing.gd:636
 msgid "WATER (BLUE). WATER (CLEAR). The blue one tastes like the clear one, but bluer."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:633
+#: scripts/story_wing.gd:638
 msgid "CALORIE ALLOWANCE BY SYNCHRONIZATION TIER. The higher the tier, the smaller the number."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:633
+#: scripts/story_wing.gd:638
 msgid "A footnote: 'Higher-tier pilots report reduced appetite.'"
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:638
+#: scripts/story_wing.gd:643
 msgid "Binders of deployment logs, all the same thickness. The spines are labelled by planet, not by pilot."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:640
+#: scripts/story_wing.gd:645
 msgid "A cabinet: MEDICAL / TRANSFER RECORDS. The lock is newer than the cabinet."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:643
+#: scripts/story_wing.gd:648
 msgid "A stack of printouts hidden behind the crate, in Pala's handwriting down every margin:"
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:643
+#: scripts/story_wing.gd:648
 msgid "'same threshold. same threshold. same.'"
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:645
+#: scripts/story_wing.gd:650
 msgid "An empty crate, stencilled FRAGILE."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:652
+#: scripts/story_wing.gd:657
 msgid "You run until your legs ache. The screen counts your steps and calls them DEPLOYMENT READINESS."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:662
+#: scripts/story_wing.gd:667
 msgid "The bag swings back. Someone wrote a name on it in marker, then scratched the name out."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:666
+#: scripts/story_wing.gd:671
 msgid "FASTEST TURN TIMES, THIS INTAKE: 1. HIRO 0.12s. 2. HIRO 0.12s. 3. HIRO 0.13s. 4. HIRO 0.13s."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:666
+#: scripts/story_wing.gd:671
 msgid "Your name is ninth. Under it, in pen: 'not bad'."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:669
+#: scripts/story_wing.gd:674
 msgid "Out there, far off, a green dot: Terra Virex. Somewhere near it, the blue haze of the shield grid over home."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:671
+#: scripts/story_wing.gd:676
 msgid "Through the telescope: a convoy of transports, nose to tail, heading out. Each one the size of a fingernail."
 msgstr ""
 
 #. speaker: narrator, a question
-#: scripts/story_wing.gd:677
+#: scripts/story_wing.gd:682
 msgid "Light a candle?"
 msgstr ""
 
 #. speaker: narrator, a choice
 #. width: 280px
-#: scripts/story_wing.gd:677
+#: scripts/story_wing.gd:682
 msgid "Light one"
 msgstr ""
 
 #. speaker: narrator, a choice
 #. width: 280px
-#: scripts/story_wing.gd:677
-#: scripts/story_wing.gd:695
+#: scripts/story_wing.gd:682
+#: scripts/story_wing.gd:700
 msgid "Leave them"
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:681
+#: scripts/story_wing.gd:686
 msgid "You light one. Nobody sees. That seems to be the point."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:683
+#: scripts/story_wing.gd:688
 msgid "Ration candles in paper cups. The duty log says nobody keeps them lit. Somebody does."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:691
+#: scripts/story_wing.gd:696
 msgid "Hydroponic greens. The only things in the Academy that grow without being told to."
 msgstr ""
 
 #. speaker: narrator, a question
-#: scripts/story_wing.gd:695
+#: scripts/story_wing.gd:700
 msgid "Water Midas' tomatoes?"
 msgstr ""
 
 #. speaker: narrator, a choice
 #. width: 280px
-#: scripts/story_wing.gd:695
+#: scripts/story_wing.gd:700
 msgid "Water them"
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:702
+#: scripts/story_wing.gd:707
 msgid "You water them. They don't look any different. You decide to come back anyway."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:704
+#: scripts/story_wing.gd:709
 msgid "MIDAS - TOMATOES - PLEASE DON'T PICK YET."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:706
+#: scripts/story_wing.gd:711
 msgid "Midas' tomatoes. Small, stubborn, nearly red."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:708
+#: scripts/story_wing.gd:713
 msgid "Open sky, for once. Somewhere far below, the shield grid hums."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:722
+#: scripts/story_wing.gd:727
 msgid "BUILDING DIRECTORY. This level: PILOT COMMONS, OPERATIONS, ENGINEERING BAY, DORMITORIES."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:723
+#: scripts/story_wing.gd:728
 msgid "LOWER DECK (stairs, west): REC ROOM, MESS HALL, TRAINING GYM."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:724
+#: scripts/story_wing.gd:729
 msgid "UPPER DECK (stairs, east): ARCHIVE, OBSERVATION DECK, MEMORIAL HALL, ROOF ACCESS."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:725
+#: scripts/story_wing.gd:730
 msgid "Someone has added, very small, by the Commons: 'you are here (unfortunately)'."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:727
+#: scripts/story_wing.gd:732
 msgid "Board games with pieces missing, and a stack of Academy readers. Every reader ends with a robot saving a city."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:729
+#: scripts/story_wing.gd:734
 msgid "A table covered in ration-chit IOUs from a card game that has been going on for weeks."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:731
+#: scripts/story_wing.gd:736
 msgid "The concourse window looks down into the launch yard. The cradles are covered with tarps. Nobody is out there."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:733
+#: scripts/story_wing.gd:738
 msgid "From up here you can see the shield grid's glow over the horizon, like a city that's always just out of sight."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:736
+#: scripts/story_wing.gd:741
 msgid "A vending machine that only sells PROTEKTOR CRUNCH bars. Six of the eight slots are empty."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:738
+#: scripts/story_wing.gd:743
 msgid "PING-PONG LADDER. Names on magnets, moved up and down all week."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:738
+#: scripts/story_wing.gd:743
 msgid "Half the magnets have been taken off. The gaps haven't been closed up."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:741
+#: scripts/story_wing.gd:746
 msgid "Through the glass: the launch cradles in a long row, each with a chair at its heart and cables down into the floor."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:743
+#: scripts/story_wing.gd:748
 msgid "A hologram of the defense roster. The planets turn slowly. None of them shows a population."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:745
+#: scripts/story_wing.gd:750
 msgid "DEPLOYMENT LOG. Your number, your planets, your times."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:745
+#: scripts/story_wing.gd:750
 msgid "There's a column for SYNC %. There isn't a column for anything else."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:750
+#: scripts/story_wing.gd:755
 msgid "Shelves of parts in labelled bins: SHIELD COILS. THRUSTER CAPS. NEURAL LEADS (CHILD)."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:752
+#: scripts/story_wing.gd:757
 msgid "DIAGNOSTICS. Every Protektor in the program, listed as a percentage."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:752
+#: scripts/story_wing.gd:757
 msgid "Yours is green. A few near the bottom are grey, with no number at all."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:754
+#: scripts/story_wing.gd:759
 msgid "A crate stencilled RETURNED UNITS. It's sealed, and lighter than it looks."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:757
+#: scripts/story_wing.gd:762
 msgid "LAUNCH CRADLES. AUTHORISED PERSONNEL ONLY."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:757
+#: scripts/story_wing.gd:762
 msgid "The door is warm to the touch. Behind it, something hums in a long, even row."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:760
+#: scripts/story_wing.gd:765
 msgid "LIGHTS-OUT 21:00. WAKE 05:30. Under it, in pencil, somebody has added NAPS: NEVER."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:762
+#: scripts/story_wing.gd:767
 msgid "A laundry basket full of identical grey shirts. You can only tell which is yours by the name tape."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:764
+#: scripts/story_wing.gd:769
 msgid "The dorm window looks across at the next wing over. In one of its windows, a kid is looking back at you."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:767
+#: scripts/story_wing.gd:772
 msgid "Your bunk. You haven't slept in it much lately. You don't seem to need to."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:769
+#: scripts/story_wing.gd:774
 msgid "Your bunk. The blanket is folded the regulation way. You don't remember learning the regulation way."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:774
+#: scripts/story_wing.gd:779
 msgid "Your notes from the calls home, in your own handwriting: 'kitchen light', 'they leave it on',"
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:774
+#: scripts/story_wing.gd:779
 msgid "'call again'. That one's underlined."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:776
+#: scripts/story_wing.gd:781
 msgid "Academy stationery. You've started a letter home three times. Each one begins 'Training is going well.'"
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:778
+#: scripts/story_wing.gd:783
 msgid "Your locker. A drawing is taped inside the door. You don't remember putting it there, but it is yours."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:781
+#: scripts/story_wing.gd:786
 msgid "Hiro's bunk. It hasn't been slept in. The blanket is still perfect."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:783
+#: scripts/story_wing.gd:788
 msgid "Hiro's bunk, made so tight a coin would bounce. He bounced one, once, to prove it."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:786
+#: scripts/story_wing.gd:791
 msgid "Turn times pinned in rows, each faster than the last. There used to be doodles in the margins. They've been torn off."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:788
+#: scripts/story_wing.gd:793
 msgid "Hiro's turn times, printed and pinned up in rows. In the margin, a doodle of two stick pilots racing. One has your hair."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:790
+#: scripts/story_wing.gd:795
 msgid "Wrist tape, two left shoes, and the wrapper from a contraband sweet, folded into a tiny star."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:793
+#: scripts/story_wing.gd:798
 msgid "A punchbag hung from a ceiling hook. Room inspection has written it up four times."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:795
+#: scripts/story_wing.gd:800
 msgid "Pala's bunk. There's a pen mark on the pillow, and a torch under it."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:798
+#: scripts/story_wing.gd:803
 msgid "Pala's star charts, in pencil. You know these: the Kitchen Chair, the Cup, and a dog."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:800
+#: scripts/story_wing.gd:805
 msgid "Star charts in pencil. None of the shapes match any constellation you know."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:802
+#: scripts/story_wing.gd:807
 msgid "A desk lamp angled at the floor, not the desk. Easier to read under the blanket that way."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:805
+#: scripts/story_wing.gd:810
 msgid "The shelf is empty. The binder labels are still stuck to it: RECOVERY. TRANSFERS. THRESHOLDS."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:807
+#: scripts/story_wing.gd:812
 msgid "Binders in Pala's handwriting: RECOVERY. TRANSFERS. THRESHOLDS. The last one is empty."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:810
+#: scripts/story_wing.gd:815
 msgid "The bunk has been stripped to the frame. Whatever was tucked into it is gone."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:812
+#: scripts/story_wing.gd:817
 msgid "Midas' bunk. A photo is tucked into the frame: a woman in a kitchen, laughing, out of focus."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:815
+#: scripts/story_wing.gd:820
 msgid "The desk has been cleared, but not well. At the back of the drawer, under a bread roll in a napkin:"
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:815
+#: scripts/story_wing.gd:820
 msgid "a folded letter. MOM, on the front, in Midas' round handwriting. It was never posted."
 msgstr ""
 
 #. speaker: narrator, a question
-#: scripts/story_wing.gd:816
+#: scripts/story_wing.gd:821
 msgid "Take the letter?"
 msgstr ""
 
 #. speaker: narrator, a choice
 #. width: 280px
-#: scripts/story_wing.gd:816
+#: scripts/story_wing.gd:821
 msgid "Take it"
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:819
+#: scripts/story_wing.gd:824
 msgid "You put it in your jacket, next to your badge. The comm booth in Operations still has a post slot."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:821
+#: scripts/story_wing.gd:826
 msgid "The desk has been cleared. Whoever cleared it missed a bread roll in a napkin at the back of the drawer. For later."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:823
+#: scripts/story_wing.gd:828
 msgid "A bread roll wrapped in a napkin, 'for later'. A tin rocket with the paint worn off its nose. A blue cup, not chipped yet."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:825
+#: scripts/story_wing.gd:830
 msgid "A tomato seedling in a ration tin. A paper tag: MIDAS. A second, smaller one: PLEASE DON'T PICK YET."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:827
+#: scripts/story_wing.gd:832
 msgid "A crate: PERSONAL EFFECTS - MIDAS - HOLD FOR TRANSFER."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:827
+#: scripts/story_wing.gd:832
 msgid "It doesn't say where to."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:831
+#: scripts/story_wing.gd:836
 msgid "The tap runs at exactly the right temperature. It has never been any other temperature."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:833
+#: scripts/story_wing.gd:838
 msgid "Showers on a ninety-second timer. Someone has scratched a tally of how often they've run out mid-rinse."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:856
+#: scripts/story_wing.gd:861
 msgid "You feed Midas' letter into the post slot."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:856
+#: scripts/story_wing.gd:861
 msgid "It's the right address. It's the wrong week. You post it anyway."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:859
+#: scripts/story_wing.gd:864
 msgid "You feed Midas' letter into the post slot. MOM, in round letters, disappears into the wall."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:859
+#: scripts/story_wing.gd:864
 msgid "Your record is good. They won't read yours as hard."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:869
+#: scripts/story_wing.gd:874
 msgid "Midas' letter is on your desk where you left it. MOM, on the front. You never posted it."
 msgstr ""
 
 #. speaker: narrator, a question
-#: scripts/story_wing.gd:870
+#: scripts/story_wing.gd:875
 msgid "Read it?"
 msgstr ""
 
 #. speaker: narrator, a choice
 #. width: 280px
-#: scripts/story_wing.gd:870
+#: scripts/story_wing.gd:875
 msgid "Read it"
 msgstr ""
 
 #. speaker: narrator, a choice
 #. width: 280px
-#: scripts/story_wing.gd:870
+#: scripts/story_wing.gd:875
 msgid "Don't"
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:872
+#: scripts/story_wing.gd:877
 msgid "The comm booth in Operations still has a post slot."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:876
+#: scripts/story_wing.gd:881
 msgid "His mother's letter, folded back into its envelope. You keep it face down, so the name doesn't look at you."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:880
+#: scripts/story_wing.gd:885
 msgid "A letter on your desk, forwarded from Records. Addressed to MIDAS, from his mother."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:881
+#: scripts/story_wing.gd:886
 msgid "The envelope has been opened and taped shut again. It came to you because yours was the only other name on his contact list."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:882
+#: scripts/story_wing.gd:887
 msgid "My darling. Your letter came. I laughed at the bread."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:883
+#: scripts/story_wing.gd:888
 msgid "I put the blue cup on the windowsill, so it can see the sky where you are."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:884
+#: scripts/story_wing.gd:889
 msgid "You don't have to be brave for me. Come home and be ordinary. Love, Mom."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:888
+#: scripts/story_wing.gd:893
 msgid "Nothing has come back from the letter you posted for Midas. You didn't expect it to. You check anyway."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:916
+#: scripts/story_wing.gd:921
 msgid "There was never a robot."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:916
+#: scripts/story_wing.gd:921
 msgid "There was always a child in a chair, somewhere a camera never went."
 msgstr ""
 
 #. speaker: thought (the player)
-#: scripts/story_wing.gd:919
+#: scripts/story_wing.gd:924
 msgid "Every poster. Every cartoon. Every toy."
 msgstr ""
 
 #. speaker: thought (the player)
-#: scripts/story_wing.gd:919
+#: scripts/story_wing.gd:924
 msgid "They were pictures of us, with the children painted out."
 msgstr ""
 
 #. speaker: thought (the player)
-#: scripts/story_wing.gd:927
+#: scripts/story_wing.gd:932
 msgid "That was my turn. The way I swing the shield wide before a block."
 msgstr ""
 
 #. speaker: thought (the player)
-#: scripts/story_wing.gd:927
+#: scripts/story_wing.gd:932
 msgid "They painted a robot over me."
 msgstr ""
 
 #. speaker: narrator
-#: scripts/story_wing.gd:931
+#: scripts/story_wing.gd:936
 msgid "\"Wasn't that robot AMAZING?\" says the recruit on the couch. \"I want to be just like it.\""
 msgstr ""
 
 #. speaker: thought (the player)
-#: scripts/story_wing.gd:932
+#: scripts/story_wing.gd:937
 msgid "...You were. You are."
 msgstr ""
 
 #. speaker: system, a question
-#: scripts/story_wing.gd:968
+#: scripts/story_wing.gd:973
 msgid "ARCHIVE TERMINAL"
 msgstr ""
 
 #. speaker: system
-#: scripts/story_wing.gd:972
+#: scripts/story_wing.gd:977
 msgid "Clearance insufficient. Clearance increases with service."
+msgstr ""
+
+#: scripts/story_wing.gd:997
+msgid "%d names from your intake have been added. The engraving on them is very fresh."
+msgstr ""
+
+#: scripts/story_wing.gd:42
+msgid "Opens after two deployments."
+msgstr ""
+
+#: scripts/story_wing.gd:44
+msgid "Opens after three deployments."
+msgstr ""
+
+#: scripts/story_wing.gd:46
+msgid "Opens after four deployments."
+msgstr ""
+
+#: scripts/story_wing.gd:48
+msgid "Opens after five deployments."
+msgstr ""
+
+#: scripts/story_wing.gd:185
+msgid "You knock on %s's door. Nobody answers. They're probably in the Commons."
+msgstr ""
+
+#: scripts/story_wing.gd:187
+msgid "You knock on %s's door. Nobody answers. Nobody has answered for a while."
+msgstr ""
+
+#: scripts/story_wing.gd:291
+msgid "The Kitchen Chair."
+msgstr ""
+
+#: scripts/story_wing.gd:291
+msgid "THE KITCHEN CHAIR"
+msgstr ""
+
+#: scripts/story_wing.gd:294
+msgid "Start with the bright one at the top and go straight down. That's the back."
+msgstr ""
+
+#: scripts/story_wing.gd:296
+msgid "Across, that's the seat. Then two legs."
+msgstr ""
+
+#: scripts/story_wing.gd:298
+msgid "It's the chair in our kitchen. One leg's shorter, so it rocks when you sit on it."
+msgstr ""
+
+#: scripts/story_wing.gd:300
+msgid "The Cup My Brother Broke."
+msgstr ""
+
+#: scripts/story_wing.gd:300
+msgid "THE CUP MY BROTHER BROKE"
+msgstr ""
+
+#: scripts/story_wing.gd:303
+msgid "This one's a cup. The rim goes across the top..."
+msgstr ""
+
+#: scripts/story_wing.gd:304
+msgid "...down to the bottom, and there's the handle."
+msgstr ""
+
+#: scripts/story_wing.gd:306
+msgid "See the little one off on its own? That's the bit that broke off."
+msgstr ""
+
+#: scripts/story_wing.gd:307
+msgid "My brother broke it. He said the cup did it."
+msgstr ""
+
+#: scripts/story_wing.gd:309
+msgid "And that one's just a dog. Every sky needs a dog."
+msgstr ""
+
+#: scripts/story_wing.gd:309
+msgid "JUST A DOG"
+msgstr ""
+
+#: scripts/story_wing.gd:312
+msgid "Last one. Nose, head, and an ear sticking up."
+msgstr ""
+
+#: scripts/story_wing.gd:314
+msgid "Then along the back to the tail."
+msgstr ""
+
+#: scripts/story_wing.gd:316
+msgid "And legs. It's wagging. You can't tell, but it is."
+msgstr ""
+
+#: scripts/story_wing.gd:542
+msgid "Do you watch HEARTS OF THE SHIELD GRID? Channel four. It's the only real thing on."
+msgstr ""
+
+#: scripts/story_wing.gd:543
+msgid "Episode one! When he takes the sunglasses off! I screamed into a pillow."
+msgstr ""
+
+#: scripts/story_wing.gd:544
+msgid "The SLAP. I felt that slap in my soul."
+msgstr ""
+
+#: scripts/story_wing.gd:545
+msgid "AMNESIA. Classic. He'll remember. They always remember."
+msgstr ""
+
+#: scripts/story_wing.gd:546
+msgid "An evil TWIN with a MUSTACHE. I knew it. I've known it since episode one."
+msgstr ""
+
+#: scripts/story_wing.gd:547
+msgid "I OBJECT. I object to how good that episode was."
+msgstr ""
+
+#: scripts/story_wing.gd:548
+msgid "'Or WAS it?' I haven't slept. Two pairs of sunglasses. TWO."
+msgstr ""
+
+#: scripts/story_wing.gd:557
+msgid "Is it true the top tier eats less? Like they forget to?"
+msgstr ""
+
+#: scripts/story_wing.gd:557
+msgid "I heard the Paragon was a pilot once. Before."
+msgstr ""
+
+#: scripts/story_wing.gd:558
+msgid "Nutri-Loaf again. Three ways, all sliced."
+msgstr ""
+
+#: scripts/story_wing.gd:558
+msgid "Somebody's sitting where Midas used to sit. Nobody told them."
+msgstr ""
+
+#: scripts/story_wing.gd:558
+msgid "Midas saves his bread for later. Every time."
+msgstr ""
+
+#: scripts/story_wing.gd:566
+msgid "Ten more. Then ten more. You want in? No? Your loss."
+msgstr ""
+
+#: scripts/story_wing.gd:567
+msgid "When I'm not linked my hands don't know what to do with themselves. So: this."
+msgstr ""
+
+#: scripts/story_wing.gd:568
+msgid "Shh. I'm counting."
+msgstr ""
+
+#: scripts/story_wing.gd:568
+msgid "Deployment window opens in forty-one minutes."
+msgstr ""
+
+#: scripts/story_wing.gd:572
+msgid "Channel four. Don't tell anyone I watch it. Don't tell anyone it's good."
+msgstr ""
+
+#: scripts/story_wing.gd:575
+msgid "Sit. Act bored. The camera in the corner likes bored."
+msgstr ""
+
+#: scripts/story_wing.gd:577
+msgid "Close the door behind you. ...Thanks."
+msgstr ""
+
+#: scripts/story_wing.gd:577
+msgid "Not tonight. Tonight I'm packing light."
+msgstr ""
+
+#: scripts/story_wing.gd:588
+msgid "You're going to the gym? Nobody goes to the gym. Hiro goes to the gym."
+msgstr ""
+
+#: scripts/story_wing.gd:589
+msgid "The mess hall has pudding on deployment days. You can tell it's a deployment day because there's pudding."
+msgstr ""
+
+#: scripts/story_wing.gd:590
+msgid "The stairs go up and down. That's it. That's the whole building. I've checked."
+msgstr ""
+
+#: scripts/story_wing.gd:690
+msgid "A guestbook nobody was told about. 'Kit, I still have your cards.' 'Sol: the vending machine misses you.'"
+msgstr ""
+
+#: scripts/story_wing.gd:692
+msgid "The newest page, in neat small letters: 'Midas. Your tomatoes are coming up. -P'"
+msgstr ""
+
+#: scripts/story_wing.gd:834
+msgid "Your face. It takes a second, every time now, to be sure it's yours."
+msgstr ""
+
+#: scripts/story_wing.gd:835
+msgid "Your face. Tired, but yours. The badge glows faintly through your collar."
+msgstr ""
+
+#: scripts/story_wing.gd:849
+msgid "Mom. They feed us well. Three ways, all sliced."
+msgstr ""
+
+#: scripts/story_wing.gd:850
+msgid "I'm saving bread for when I come home, so don't buy any. Don't throw out the blue cup even though it's chipped."
+msgstr ""
+
+#: scripts/story_wing.gd:851
+msgid "I'm okay. I'm being brave. I don't want to be brave anymore. Love, M."
+msgstr ""
+
+#: scripts/story_wing.gd:907
+msgid "BRAVE MACHINES"
+msgstr ""
+
+#: scripts/story_wing.gd:908
+msgid "AGES 5 AND UP"
+msgstr ""
+
+#: scripts/story_wing.gd:908
+msgid "DEFEND THE PLANET!"
+msgstr ""
+
+#: scripts/story_wing.gd:947
+msgid "HELION DEFENSE: A HISTORY"
+msgstr ""
+
+#: scripts/story_wing.gd:947
+msgid "Helion Defense was chartered after the First Breach, when three colony worlds went dark in a single cycle."
+msgstr ""
+
+#: scripts/story_wing.gd:948
+msgid "Crewed fleets proved too slow. The Protektor Initiative replaced them within a decade."
+msgstr ""
+
+#: scripts/story_wing.gd:949
+#: scripts/story_wing.gd:984
+msgid "THE PROTEKTOR INITIATIVE"
+msgstr ""
+
+#: scripts/story_wing.gd:949
+msgid "Pilots are selected between the ages of ten and thirteen, when neural plasticity peaks."
+msgstr ""
+
+#: scripts/story_wing.gd:950
+msgid "Public materials depict autonomous defense units. This is a deliberate simplification."
+msgstr ""
+
+#: scripts/story_wing.gd:951
+msgid "PLANETARY DEFENSE ROSTER"
+msgstr ""
+
+#: scripts/story_wing.gd:951
+msgid "Seven worlds under active defense. Population figures: CLASSIFIED."
+msgstr ""
+
+#: scripts/story_wing.gd:952
+msgid "A note in the margin of the printout: 'they never tell us how many people'."
+msgstr ""
+
+#: scripts/story_wing.gd:953
+msgid "PILOT RECORD: LISE HALE"
+msgstr ""
+
+#: scripts/story_wing.gd:953
+msgid "Intake 31. Peak synchronization: 92%. Status: TRANSFERRED."
+msgstr ""
+
+#: scripts/story_wing.gd:954
+msgid "Family correspondence: automated, annual. Template 4-B."
+msgstr ""
+
+#: scripts/story_wing.gd:955
+msgid "PILOT RECORD: A. DELACROIX"
+msgstr ""
+
+#: scripts/story_wing.gd:955
+msgid "Intake 19. Peak synchronization: 96%. Status: TRANSFERRED."
+msgstr ""
+
+#: scripts/story_wing.gd:956
+msgid "Family relocated to priority housing. Case closed."
+msgstr ""
+
+#: scripts/story_wing.gd:957
+msgid "PUBLIC COMMUNICATIONS: THE PROTEKTOR INITIATIVE. Public-facing materials must depict autonomous units."
+msgstr ""
+
+#: scripts/story_wing.gd:958
+msgid "Imagery of pilots, and of minors in particular, is prohibited. The public must never picture a child."
+msgstr ""
+
+#: scripts/story_wing.gd:959
+msgid "Tested phrasing: 'brave machines'. 'Steel that never sleeps.' 'The Protektor never sleeps, so you can.'"
+msgstr ""
+
+#: scripts/story_wing.gd:960
+msgid "SYNCHRONIZATION THRESHOLDS"
+msgstr ""
+
+#: scripts/story_wing.gd:960
+msgid "Above 85%, ego boundaries begin to degrade. Pilots report reduced appetite, flattened affect, and a sense of 'being everywhere'."
+msgstr ""
+
+#: scripts/story_wing.gd:961
+msgid "Recommended action: continue deployment."
+msgstr ""
+
+#: scripts/story_wing.gd:970
+msgid "[LOCKED]"
+msgstr ""
+
+#: scripts/story_wing.gd:971
+msgid "Log off"
+msgstr ""
+
+#: scripts/story_wing.gd:995
+msgid "The wall of names, engraved small. LISE HALE is here. A. DELACROIX is here, near the top, the letters worn soft by fingers."
+msgstr ""
+
+#: scripts/story_wing.gd:999
+msgid "MIDAS. Someone has tucked a little tin rocket into the gap beside it."
 msgstr ""
 
 #: scripts/title_screen.gd:339
@@ -7022,7 +7663,6 @@ msgstr ""
 msgid "REMAIN CALM"
 msgstr ""
 
-#. speaker: narrator
 #: scripts/tv_screen.gd:241
 msgid "%s - back after this."
 msgstr ""
@@ -7089,6 +7729,7 @@ msgstr ""
 
 #. speaker: BRICK
 #: scripts/tv_serial.gd:108
+#: scripts/tv_serial.gd:16
 msgid "Veronica... I've waited three tours to say this."
 msgstr ""
 
@@ -7099,6 +7740,7 @@ msgstr ""
 
 #. speaker: DR. NOIR
 #: scripts/tv_serial.gd:116
+#: scripts/tv_serial.gd:16
 msgid "Not so fast!"
 msgstr ""
 
@@ -7124,6 +7766,7 @@ msgstr ""
 
 #. speaker: BRICK
 #: scripts/tv_serial.gd:144
+#: scripts/tv_serial.gd:17
 msgid "...I don't."
 msgstr ""
 
@@ -7144,6 +7787,7 @@ msgstr ""
 
 #. speaker: BRICK
 #: scripts/tv_serial.gd:168
+#: scripts/tv_serial.gd:18
 msgid "Who... who am I?"
 msgstr ""
 
@@ -7252,6 +7896,90 @@ msgstr ""
 msgid "THE END?"
 msgstr ""
 
+#: scripts/tv_serial.gd:16
+#: scripts/tv_serial.gd:17
+#: scripts/tv_serial.gd:18
+#: scripts/tv_serial.gd:96
+#: scripts/tv_serial.gd:108
+#: scripts/tv_serial.gd:144
+#: scripts/tv_serial.gd:168
+#: scripts/tv_serial.gd:172
+#: scripts/tv_serial.gd:186
+#: scripts/tv_serial.gd:195
+#: scripts/tv_serial.gd:221
+#: scripts/tv_serial.gd:238
+#: scripts/tv_serial.gd:252
+#: scripts/tv_serial.gd:265
+msgid "BRICK"
+msgstr ""
+
+#: scripts/tv_serial.gd:16
+#: scripts/tv_serial.gd:116
+#: scripts/tv_serial.gd:127
+#: scripts/tv_serial.gd:148
+#: scripts/tv_serial.gd:246
+#: scripts/tv_serial.gd:248
+msgid "DR. NOIR"
+msgstr ""
+
+#: scripts/tv_serial.gd:17
+#: scripts/tv_serial.gd:95
+#: scripts/tv_serial.gd:110
+#: scripts/tv_serial.gd:135
+#: scripts/tv_serial.gd:136
+#: scripts/tv_serial.gd:171
+#: scripts/tv_serial.gd:185
+#: scripts/tv_serial.gd:229
+#: scripts/tv_serial.gd:263
+msgid "VERONICA"
+msgstr ""
+
+#: scripts/tv_serial.gd:17
+msgid "How could you not tell me you had a TWIN?"
+msgstr ""
+
+#: scripts/tv_serial.gd:19
+msgid "BRACK"
+msgstr ""
+
+#: scripts/tv_serial.gd:19
+msgid "Hello, brother."
+msgstr ""
+
+#: scripts/tv_serial.gd:20
+msgid "BRICK & BRACK"
+msgstr ""
+
+#: scripts/tv_serial.gd:20
+msgid "WE OBJECT!"
+msgstr ""
+
+#: scripts/tv_serial.gd:163
+#: scripts/tv_serial.gd:164
+msgid "NURSE PEARL"
+msgstr ""
+
+#: scripts/tv_serial.gd:192
+#: scripts/tv_serial.gd:196
+#: scripts/tv_serial.gd:222
+msgid "BRACK STEELE"
+msgstr ""
+
+#: scripts/tv_serial.gd:213
+#: scripts/tv_serial.gd:214
+#: scripts/tv_serial.gd:216
+msgid "PRIEST"
+msgstr ""
+
+#: scripts/tv_serial.gd:274
+#: scripts/tv_shows.gd:9
+msgid "HEARTS OF THE SHIELD GRID"
+msgstr ""
+
+#: scripts/tv_serial.gd:274
+msgid "Thank you for watching"
+msgstr ""
+
 #. TV broadcast ticker text
 #: scripts/tv_shows.gd:59
 msgid "SHIELD GRID AT 100%  *  RATIONS UNCHANGED  *  PARADE TOMORROW 0900  *  SMILE, BLOCK 7  *"
@@ -7292,7 +8020,6 @@ msgstr ""
 msgid "Goodnight."
 msgstr ""
 
-#. speaker: CORVIN VALE
 #: scripts/tv_shows.gd:121
 msgid "A special bulletin! This week, over %s..."
 msgstr ""
@@ -7365,6 +8092,149 @@ msgstr ""
 #. speaker: SUNNY ROLLINS
 #: scripts/tv_shows.gd:242
 msgid "Stay safe, and thank a Protektor!"
+msgstr ""
+
+#: scripts/tv_shows.gd:6
+#: scripts/tv_shows.gd:55
+msgid "HELION NEWS"
+msgstr ""
+
+#: scripts/tv_shows.gd:8
+#: scripts/tv_shows.gd:189
+msgid "RATION KITCHEN"
+msgstr ""
+
+#: scripts/tv_shows.gd:10
+#: scripts/tv_shows.gd:224
+msgid "PLANET OF THE WEEK"
+msgstr ""
+
+#: scripts/tv_shows.gd:22
+msgid "Terra Virex: mild, with scattered drones."
+msgstr ""
+
+#: scripts/tv_shows.gd:22
+msgid "Perfect parade weather, folks!"
+msgstr ""
+
+#: scripts/tv_shows.gd:23
+msgid "Glacien IX: highs of minus two hundred."
+msgstr ""
+
+#: scripts/tv_shows.gd:23
+msgid "Lows: lower. Pack a scarf!"
+msgstr ""
+
+#: scripts/tv_shows.gd:24
+msgid "Ignara Prime: hot. Very hot."
+msgstr ""
+
+#: scripts/tv_shows.gd:24
+msgid "Leave the chocolate at home!"
+msgstr ""
+
+#: scripts/tv_shows.gd:25
+msgid "Tempestris: storms. Always storms."
+msgstr ""
+
+#: scripts/tv_shows.gd:25
+msgid "Hold onto your hats, pilots!"
+msgstr ""
+
+#: scripts/tv_shows.gd:26
+msgid "Viscera Nova: warm, humid, and... breathing?"
+msgstr ""
+
+#: scripts/tv_shows.gd:26
+msgid "Nothing to worry about!"
+msgstr ""
+
+#: scripts/tv_shows.gd:27
+msgid "Umbra Vacua: dark. That's the whole forecast."
+msgstr ""
+
+#: scripts/tv_shows.gd:27
+msgid "Bring a flashlight!"
+msgstr ""
+
+#: scripts/tv_shows.gd:28
+msgid "Mechanon Ascens: precise. Clear. Calculated."
+msgstr ""
+
+#: scripts/tv_shows.gd:28
+msgid "Like clockwork, folks!"
+msgstr ""
+
+#: scripts/tv_shows.gd:55
+msgid "The Evening Bulletin"
+msgstr ""
+
+#: scripts/tv_shows.gd:60
+#: scripts/tv_shows.gd:61
+#: scripts/tv_shows.gd:104
+#: scripts/tv_shows.gd:106
+#: scripts/tv_shows.gd:109
+#: scripts/tv_shows.gd:121
+#: scripts/tv_shows.gd:140
+#: scripts/tv_shows.gd:142
+msgid "CORVIN VALE"
+msgstr ""
+
+#: scripts/tv_shows.gd:152
+msgid "Steel that never sleeps!"
+msgstr ""
+
+#: scripts/tv_shows.gd:155
+#: scripts/tv_shows.gd:158
+msgid "NARRATOR"
+msgstr ""
+
+#: scripts/tv_shows.gd:157
+msgid "SLIME LORD"
+msgstr ""
+
+#: scripts/tv_shows.gd:177
+#: scripts/tv_shows.gd:179
+msgid "ROBO-PROTEKTOR"
+msgstr ""
+
+#: scripts/tv_shows.gd:183
+msgid "Every week on Helion Kids"
+msgstr ""
+
+#: scripts/tv_shows.gd:189
+msgid "with Chef Dilly"
+msgstr ""
+
+#: scripts/tv_shows.gd:197
+#: scripts/tv_shows.gd:199
+#: scripts/tv_shows.gd:209
+#: scripts/tv_shows.gd:212
+#: scripts/tv_shows.gd:217
+msgid "CHEF DILLY"
+msgstr ""
+
+#: scripts/tv_shows.gd:201
+msgid "Way one: sliced!"
+msgstr ""
+
+#: scripts/tv_shows.gd:201
+msgid "Way two: cubed!"
+msgstr ""
+
+#: scripts/tv_shows.gd:201
+msgid "Way three..."
+msgstr ""
+
+#: scripts/tv_shows.gd:224
+msgid "Your interplanetary forecast"
+msgstr ""
+
+#: scripts/tv_shows.gd:232
+#: scripts/tv_shows.gd:234
+#: scripts/tv_shows.gd:239
+#: scripts/tv_shows.gd:242
+msgid "SUNNY ROLLINS"
 msgstr ""
 
 #: scripts/workshop.gd:97
@@ -7790,11 +8660,6 @@ msgstr ""
 msgid "I don't really want to play anymore. My hands keep turning to block."
 msgstr ""
 
-#. speaker: sefa, mood: sad, NPC talk commons.sefa
-#: data/npc_talk.json:commons.sefa
-msgid "I don't remember my sister's voice anymore. I mean, I do. I just can't hear it."
-msgstr ""
-
 #. speaker: sefa, NPC talk commons.sefa
 #: data/npc_talk.json:commons.sefa
 msgid "Do you write letters? I write them and keep them. It's cheaper than sending."
@@ -7813,11 +8678,6 @@ msgstr ""
 #. speaker: sefa, mood: worried, NPC talk commons.sefa
 #: data/npc_talk.json:commons.sefa
 msgid "They asked if I wanted my letters forwarded to my new posting. I'm not going anywhere. Am I?"
-msgstr ""
-
-#. speaker: kit, mood: smile, NPC talk commons.kit
-#: data/npc_talk.json:commons.kit
-msgid "Did you see the leaderboard? Nobody's beaten Hiro's turn speed."
 msgstr ""
 
 #. speaker: kit, mood: smile, NPC talk commons.kit

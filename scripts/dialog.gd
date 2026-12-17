@@ -47,7 +47,9 @@ func _init() -> void:
 	box.position = Vector2(6, 128)
 	box.size = Vector2(308, 46)
 	add_child(box)
-	text = Label.new()
+	# lines and names arrive translated (say/ask, Story.speaker): the Labels
+	# must not translate again (a pilot named "Stay")
+	text = Lang.raw(Label.new())
 	text.position = Vector2(8, 5)
 	text.size = Vector2(TEXT_W, 38)
 	box.add_child(text)
@@ -55,7 +57,7 @@ func _init() -> void:
 	name_box.position = Vector2(10, 116)
 	name_box.size = Vector2(60, 15)
 	add_child(name_box)
-	name_label = Label.new()
+	name_label = Lang.raw(Label.new())
 	name_label.position = Vector2(5, 3)
 	name_box.add_child(name_label)
 	arrow = TextureRect.new()
@@ -200,7 +202,7 @@ func say(lines: Array, speaker: String = "", opts: Dictionary = {}) -> void:
 	text.add_theme_color_override("font_color", opts.get("color", Pal.TEXT if speaker != "" else Pal.CREAM))
 	var pages := []
 	for l in lines:
-		pages.append_array(paginate(str(l)))
+		pages.append_array(paginate(_line(l, opts)))
 	for i in pages.size():
 		var auto: bool = opts.get("auto", false) and i == pages.size() - 1
 		await _type(pages[i], opts.get("voice", "narrator"), auto)
@@ -214,6 +216,14 @@ func say(lines: Array, speaker: String = "", opts: Dictionary = {}) -> void:
 		arrow.visible = false
 	if not opts.get("keep", false):
 		close()
+
+
+func _line(l, opts: Dictionary) -> String:
+	## A line as shown: translated here, before it is wrapped, typed and
+	## timed, so the typewriter and auto-advance follow the translated length.
+	## opts.raw: the caller translated it already (Story.say's thought
+	## brackets, quote wraps).
+	return str(l) if opts.get("raw", false) else tr(str(l))
 
 
 func _wait_page(page: String) -> void:
@@ -280,7 +290,7 @@ func ask(question: String, options: Array, speaker: String = "", opts: Dictionar
 	text.add_theme_color_override("font_color", opts.get("color", Pal.TEXT if speaker != "" else Pal.CREAM))
 	# Wrap the question like any other line; a question longer than one page
 	# advances like dialog, and the choices come up with its last page.
-	var pages := paginate(question)
+	var pages := paginate(_line(question, opts))
 	if pages.is_empty():
 		pages = [""]
 	for i in pages.size() - 1:

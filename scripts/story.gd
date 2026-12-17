@@ -237,7 +237,7 @@ func hub_minigame(kind: String) -> void:
 				await say("", "They stare at the ball, then at you. \"Where did THAT come from?\"")
 		"cards":
 			good = sc >= 5
-			await say("", "\"%s\"" % ("Beginner's luck runs out." if sc < 3 else ("You're counting. Are you counting?" if sc < 7 else "Okay, nobody plays with you anymore.")))
+			await say_quoted("Beginner's luck runs out." if sc < 3 else ("You're counting. Are you counting?" if sc < 7 else "Okay, nobody plays with you anymore."))
 		"drill":
 			good = sc > 0 and sc <= 380
 			if sc <= 0:
@@ -288,15 +288,16 @@ func speaker(who: String, mood: String = "") -> Array:
 		"system", "system_far", "system_close":
 			# machine voices (the academy system, the Protektor through the
 			# badge) speak with no portrait: just a name and the text
-			var nm: String = {"system": "System", "system_far": "System (distant)", "system_close": "System (close)"}[who]
+			var nm: String = {"system": tr("System"), "system_far": tr("System (distant)"), "system_close": tr("System (close)")}[who]
 			return [nm, {"sys": true, "voice": "system", "side": "left"}]
 		"parent":
-			return ["Parent", {"portrait": "comm", "voice": "woman", "side": "left"}]
+			return [tr("Parent"), {"portrait": "comm", "voice": "woman", "side": "left"}]
 		"voice":
-			return ["Voice (distant)", {"portrait": "comm", "voice": "woman", "side": "left"}]
+			return [tr("Voice (distant)"), {"portrait": "comm", "voice": "woman", "side": "left"}]
+	# names shown in the box are translated here; ids (who) stay English
 	var spec := Game.cast(who)
 	var side := "left"
-	return [spec.get("name", who.capitalize()), {"portrait": spec, "mood": mood, "side": side, "voice": spec.get("voice", "adult_flat")}]
+	return [tr(spec.get("name", who.capitalize())), {"portrait": spec, "mood": mood, "side": side, "voice": spec.get("voice", "adult_flat")}]
 
 
 func say(who: String, text, mood: String = "", extra: Dictionary = {}) -> void:
@@ -305,13 +306,21 @@ func say(who: String, text, mood: String = "", extra: Dictionary = {}) -> void:
 	opts.merge(extra, true)
 	var lines: Array = text if text is Array else [text]
 	if who == "~":
-		lines = lines.map(func(l): return "(" + str(l) + ")")
+		# translate the thought, then bracket it
+		lines = lines.map(func(l): return "(" + tr(str(l)) + ")")
+		opts["raw"] = true
 	var actor := _actor_for(who)
 	if actor and mood != "" and who != "you":
 		actor.set_mood(MOOD.get(mood, mood))
 	touch()
 	await m.dialog.say(lines, sp[0], opts)
 	touch()
+
+
+func say_quoted(line: String) -> void:
+	## Narration of something overheard: "line", in quotes. The line is
+	## translated before the quotes go on.
+	await say("", "\"%s\"" % tr(line), "", {"raw": true})
 
 
 func ask(question: String, options: Array, who: String = "", mood: String = "") -> int:
