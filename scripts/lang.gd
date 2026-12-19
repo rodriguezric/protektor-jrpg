@@ -12,8 +12,9 @@ class_name Lang
 ##   zh_CN   Simplified Chinese, the first target language.
 ##   Languages are named in their own script. CJK text is drawn by the
 ##   fallback font behind PixFont (PixFont.build_cjk, set up in apply()).
-##   The test languages are debug builds only, and need
-##   locale/messages.pot (editor and debug runs from the project). Both are
+##   The test languages only show when the game runs from the project with
+##   the editor binary (the editor, godot --path ., autotests), never in an
+##   exported build, debug or release; they also need locale/messages.pot. Both are
 ##   built from it at run time: every string tools/l10n.py extract found is
 ##   "translated", anything else shows as it is.
 ##   pseudo  each string as [like this~~~], about 35% longer, in ASCII so
@@ -31,7 +32,7 @@ class_name Lang
 ##   hangul  each string as hangul syllables between spaces, like Korean.
 ##
 ## The first launch picks the language from the OS (any zh_* -> zh_CN, else
-## en). PK_LANG=<id> overrides it for a debug run without touching settings.
+## en). PK_LANG=<id> overrides it for a run from the project without touching settings.
 
 const LANGS := ["en", "zh_CN"]
 const NAMES := {"en": "English", "zh_CN": "简体中文", "pseudo": "Pseudo (test)", "catalog": "Catalog (test)",
@@ -43,8 +44,9 @@ static var _tests := {}
 
 
 static func choices() -> Array:
-	## The languages the Options row cycles through.
-	if not OS.is_debug_build():
+	## The languages the Options row cycles through. Exports (debug ones too)
+	## offer only the real languages.
+	if not OS.has_feature("editor"):
 		return LANGS
 	return LANGS + (["pseudo", "catalog", "cjk", "hangul"] if FileAccess.file_exists(POT) else [])
 
@@ -54,7 +56,7 @@ static func detect() -> String:
 
 
 static func clean_settings(s: Dictionary) -> void:
-	## A missing, unknown or (in a release build) pseudo language becomes the
+	## A missing, unknown or (in an export) test language becomes the
 	## OS's language.
 	if not s.has("language") or str(s.language) not in choices():
 		s.language = detect()
