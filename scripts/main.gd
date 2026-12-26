@@ -459,6 +459,17 @@ func training() -> void:
     await fade_in(0.35)
 
 
+func orientation() -> bool:
+    ## The sim pod's guided orientation (Orientation). True if it was finished,
+    ## false if the player left it from the pause menu.
+    await fade_out(0.35)
+    var data := Orientation.build()
+    var res: Dictionary = await start_mission(data.level_id, false, false, null, data, true)
+    Sfx.music("low_mechanical_ambient", 1.0)
+    await fade_in(0.35)
+    return res.get("result", "") == "win"
+
+
 func tv(start_channel: int = 0) -> Dictionary:
     ## A television, its own screen over the field. Returns which channels
     ## were watched and the one it was left on.

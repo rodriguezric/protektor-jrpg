@@ -130,25 +130,20 @@ func orientation() -> void:
 
 
 func pre_badge_training() -> void:
-	## Optional calibration drills before the badge, as orientation promised
+	## An optional calibration drill before the badge, as orientation promised
 	## ('Participation is optional'). No neural link yet: the sim pods only.
-	## Clears pay credits and save as usual (a reload replays orientation).
-	## Game.vars.pretrained is set if any drill was cleared here.
+	## It is the guided orientation, which teaches a deployment one rule at a
+	## time; the full training modules are in the Commons and the gym later.
+	## Game.vars.pretrained is set if it was finished here.
 	var m = s.m
 	await s.say("instructor", ["One more thing. The sim pods are open until issuance.", "Calibration drills. No link, no Protektor. Only the machine.", "Optional."])
 	var c := await s.ask("Run a calibration drill before the badge?", ["Run a calibration drill", "Proceed to issuance"], "system")
 	if c != 0:
 		await s.say("~", "Later. Maybe.")
 		return
-	var before: Dictionary = Game.story.get("training", {}).duplicate()
-	await m.training()
+	var finished: bool = await m.orientation()
 	Sfx.music("low_sync_hum", 1.0)
-	var after: Dictionary = Game.story.get("training", {})
-	var cleared := false
-	for k in after:
-		if int(after[k]) > int(before.get(k, 0)):
-			cleared = true
-	if cleared:
+	if finished:
 		Game.vars.pretrained = true
 		await s.say("", ["You step out of the pod. Your hands are still buzzing.", "The hall is quiet now. Somewhere ahead, a door unlocks."])
 	else:

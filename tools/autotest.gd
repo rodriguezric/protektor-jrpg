@@ -1060,6 +1060,92 @@ func _trailer(seg: String) -> void:
 	get_tree().quit()
 
 
+func _orientation_story() -> void:
+	Game.testing = true
+	Game.new_game()
+	Game.player_name = "Ari"
+	Game.chapter = "academy"
+	bot = true
+	Engine.time_scale = 3.0
+	main.story.begin("academy")
+	var played := false
+	var t := 0.0
+	while t < 240.0:
+		await wait(0.25)
+		t += 0.25
+		if main.mission_layer.get_child_count() > 0:
+			played = played or main.mission_layer.get_child(0).lessons != null
+		elif played and Game.vars.get("pretrained", false):
+			break
+	pcheck("the story reaches the orientation and finishes it (%.0fs)" % t, played and bool(Game.vars.get("pretrained", false)))
+	for i in 4:
+		await wait(5.0)
+		await shot("orientation_after_%d" % i)
+
+
+func _orientation_test(mode: String) -> void:
+	Game.testing = true
+	Game.new_game()
+	Game.player_name = "Ari"
+	Game.chapter = "academy"
+	auto_talk = true
+	main.load_map(Maps.hall(), Vector2i(9, 9), 1)
+	var st := {"done": false}
+	var go := func() -> void:
+		await main.story.academy.pre_badge_training()
+		st.done = true
+	go.call()
+	var m: Mission = null
+	while m == null or not m.running:
+		await get_tree().process_frame
+		if main.mission_layer.get_child_count() > 0:
+			m = main.mission_layer.get_child(0)
+	pcheck("orientation opens, not the module select", m.lessons != null and not _has_training())
+	for l: Dictionary in Orientation.LESSONS:
+		for k in ["say", "ok", "miss"]:
+			pcheck("comms text fits one page: %s" % l[k], m._comms_pages(m._comms_wrap(tr(l[k]))).size() == 1)
+	for sch in ["touch", "pad", "keys"]:
+		Prompts.set_scheme_for_test(sch)
+		for l: Dictionary in Orientation.LESSONS:
+			var hint := Prompts.text(l["keys"], l.touch)
+			pcheck("%s hint fits: %s" % [sch, l.touch if sch == "touch" else l["keys"]], Art.text_width(hint) < 170 and not hint.contains("{"))
+	if mode == "leave":
+		await wait(2.0)
+		await tap("cancel", 0.5)
+		await shot("orientation_pause")
+		await tap("down", 0.2)
+		await tap("accept", 0.2)
+	elif mode == "idle":
+		m.lessons._begin(1)
+		await wait(12.0)
+		await shot("orientation_idle")
+		pcheck("hits cost nothing (%d taken)" % m.hits_taken, m.hits_taken > 1 and m.hp == Mission.MAX_HP and m.alive)
+		# facing up, the rock from below meets the shield by itself: one of three
+		pcheck("the lesson waits (%d of 3)" % m.lessons.got, m.lessons.n == 1 and m.lessons.got <= 1)
+		bot = true
+	else:
+		bot = true
+	var seen := -1
+	var t := 0.0
+	while not st.done and t < 120.0:
+		await wait(0.1)
+		t += 0.1
+		if is_instance_valid(m) and m.lessons.n != seen:
+			seen = m.lessons.n
+			print("lesson %d at %.1fs" % [seen + 1, t])
+			await wait(2.6)
+			t += 2.6
+			if is_instance_valid(m):
+				await shot("orientation_%d" % (seen + 1))
+		if is_instance_valid(m) and m.finished and seen < 90:
+			seen = 99
+			await wait(2.5)
+			await shot("orientation_result")
+	pcheck("the story carries on", st.done)
+	pcheck("pretrained is %s" % (mode != "leave"), bool(Game.vars.get("pretrained", false)) == (mode != "leave"))
+	pcheck("module progress untouched", Game.training_level("block") + Game.training_level("shoot") + Game.training_level("combo") == 0)
+
+
 func _has_training() -> bool:
 	for c in main.cine_layer.get_children():
 		if c is Training:
@@ -2004,6 +2090,9 @@ func _bot() -> void:
 				best_d = d
 				best = {"lp": th.lp, "rock": th.is_asteroid}
 		if best == null:
+			if m.lessons and m.lessons.marker() != Vector2.ZERO:
+				m._aim_mode = "key"
+				m.facing = m.lessons.marker()
 			return
 		var to: Vector2 = (best.lp - m.CENTER).normalized()
 		if best.rock:
@@ -4852,6 +4941,17 @@ func _run(scenario: String) -> void:
 				await wait(0.3)
 			img.resize(img.get_width() * 3, img.get_height() * 3, Image.INTERPOLATE_NEAREST)
 			img.save_png(out + "/weapons.png")
+			get_tree().quit()
+		"orientation":
+			# the story's guided orientation, from the choice before the badge.
+			# PK_MODE: "" the bot plays it; idle: nobody turns or fires (a hit
+			# must cost nothing and the lesson must not advance); leave: retreat
+			# from the pause menu. The story has to carry on after each.
+			# story: the whole chapter from its opening to the badge, at 3x.
+			if OS.get_environment("PK_MODE") == "story":
+				await _orientation_story()
+			else:
+				await _orientation_test(OS.get_environment("PK_MODE"))
 			get_tree().quit()
 		"trainlap":
 			Game.testing = true

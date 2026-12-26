@@ -63,6 +63,9 @@ var paused := false
 var hp := MAX_HP
 var red_hp := 0.0
 var training := false
+## The guided orientation (data has "orientation": true), else null: it
+## sends the threats and ends the mission instead of a timeline.
+var lessons: Orientation = null
 var lo := {}
 var wstat := {}
 var fire_cd_base := 0.14
@@ -159,6 +162,7 @@ var comms_clip: Control
 var _comms_scroll: Tween
 const COMMS_W := 60.0
 var score_label: Label
+var level_label: Label
 var streak_label: Label
 var cells: Array = []
 var sync_label: Label
@@ -289,6 +293,9 @@ func _load() -> void:
 	if training:
 		# the sim pod draws a wireframe globe on a grid, not a planet in space
 		planet_key = ArtMission.SIM_GLOBE
+	if bool(data.get("orientation", false)):
+		lessons = Orientation.new(self)
+		_keep_face = true   # the Instructor stays on the comms throughout
 	for e in data.get("events", []):
 		if typeof(e) != TYPE_DICTIONARY:
 			continue
@@ -371,6 +378,11 @@ func _build() -> void:
 	core.m = self
 	core.position = (CENTER * K).round()
 	view.add_child(core)
+	if lessons:
+		var mk := Orientation.Marker.new()
+		mk.m = self
+		mk.position = core.position
+		view.add_child(mk)
 	fx = Fx.new()
 	view.add_child(fx)
 	popups = Node2D.new()
@@ -479,7 +491,8 @@ func _build_right() -> void:
 	nm.add_theme_constant_override("line_spacing", 0 if Art.has_cjk(nm.text) else -2)
 	nm.add_theme_color_override("font_color", Pal.TEXT)
 	pb.add_child(nm)
-	var lv := Art.label(tr("LEVEL %02d") % level_index, Pal.SYNC)
+	var lv := Art.label(tr("LESSON %d") % level_index if lessons else tr("LEVEL %02d") % level_index, Pal.SYNC)
+	level_label = lv
 	lv.position = Vector2(4, 22)
 	pb.add_child(lv)
 	var widest := 0
@@ -555,7 +568,7 @@ func _build_right() -> void:
 	sync_bar.position = Vector2(6, 16)
 	sync_bar.size = Vector2(0, 3)
 	yb.add_child(sync_bar)
-	var wl := Art.label("THREAT WAVES", Pal.TEXT_DIM)
+	var wl := Art.label("THREAT WAVES" if not lessons else "LESSONS", Pal.TEXT_DIM)  # l10n
 	wl.position = Vector2(5, 25)
 	yb.add_child(wl)
 	var pbb := ColorRect.new()
@@ -888,6 +901,8 @@ func _process(delta: float) -> void:
 			break
 		t_index += 1
 		_run_event(e)
+	if lessons:
+		lessons.tick(delta)
 	for th in threats.duplicate():
 		if is_instance_valid(th):
 			th.tick(delta)
@@ -1519,9 +1534,10 @@ func _spawn(e: Dictionary) -> void:
 			th.enemy_name = str(cfg[k])
 		elif k in th:
 			th.set(k, cfg[k])
-	for k in ["move_speed", "sine_lateral_strength", "sine_wave_speed", "size", "max_hp", "hold_dist", "hold_sec", "release_at", "lunge_mult"]:
+	for k in ["move_speed", "sine_lateral_strength", "sine_wave_speed", "size", "max_hp", "hold_dist", "hold_sec", "release_at", "lunge_mult", "tank_move_interval_sec"]:
 		if e.has(k):
 			th.set(k, float(e[k]))
+	th.steady = bool(e.get("steady", false))
 	if e.has("move_speed"):
 		# level speeds are written against the base (build_levels.py RAMP);
 		# a roster that tunes the speed scales them by the same ratio
@@ -2160,6 +2176,8 @@ func remove_threat(th: Threat, _died: bool) -> void:
 
 
 func _check_all_destroyed() -> void:
+	if lessons:
+		return
 	for i in range(t_index, timeline.size()):
 		if ["spawn_enemy", "spawn_boss", "spawn_miniboss"].has(str(timeline[i].get("type", ""))):
 			return
@@ -2202,7 +2220,9 @@ func damage_player(amount: float, _src) -> bool:
 	Achievements.took_damage()
 	streak = 0
 	streak_label.text = ""
-	if red_hp > 0.0:
+	if lessons:
+		pass   # a lesson shows the hit and costs nothing
+	elif red_hp > 0.0:
 		# red integrity takes the hit first
 		red_hp = maxf(0.0, red_hp - amount)
 		var ridx := int(red_hp)
@@ -2251,6 +2271,10 @@ func _update_shake(delta: float) -> void:
 	frame_box.position = ARENA.position - Vector2(2, 2) + o
 
 
+func set_lesson(k: int) -> void:
+	level_label.text = tr("LESSON %d") % k
+
+
 func _set_mood(mood: String, t: float = 0.0) -> void:
 	_mood = mood
 	_mood_t = t
@@ -2276,7 +2300,7 @@ func _update_hud(delta: float) -> void:
 	_update_boss_bar()
 	pause_hint.visible = not Game.touch_active
 	if running:
-		prog_bar.size.x = 56.0 * clampf(level_t / maxf(1.0, last_spawn_t), 0.0, 1.0)
+		prog_bar.size.x = 56.0 * (lessons.progress() if lessons else clampf(level_t / maxf(1.0, last_spawn_t), 0.0, 1.0))
 		_update_sync()
 	for c in right_panel.get_children():
 		for g in c.get_children():
@@ -2901,7 +2925,7 @@ func _pause_menu() -> void:
 	var title := Art.shadow_label("PAUSED", Pal.SYNC, 2)
 	title.position = Vector2(160 - Art.text_width("PAUSED", 2) / 2.0, 50)
 	dim.add_child(title)
-	var opts := ["Resume", "Retreat (counts as failed)" if not arcade else "Abort mission"]  # l10n
+	var opts := ["Resume", "Leave the sim pod" if lessons else ("Retreat (counts as failed)" if not arcade else "Abort mission")]  # l10n
 	if CrashGuard.can_quit():
 		opts.append("Quit game")
 	var m := Menu.make(dim, opts, Vector2(100, 84), Vector2(130, opts.size() * 10 + 7))

@@ -96,6 +96,8 @@ var m  # Mission
 var lp := Vector2.ZERO
 var hp := 0.0
 var _hit_stun_left := 0.0
+## Keeps moving and firing through hits (the orientation's tank).
+var steady := false
 var _flash_t := 0.0
 var dying := false
 var _move_dir := Vector2.ZERO
@@ -263,7 +265,7 @@ func tick(delta: float) -> void:
 	if _check_hold(sd):
 		_visual_tick(sd)
 		return
-	if _hit_stun_left <= 0.0 and m.alive:
+	if (_hit_stun_left <= 0.0 or steady) and m.alive:
 		_update_movement(sd)
 		_handle_target_contact()
 		if dying:
