@@ -1,5 +1,16 @@
 # Patch Notes
 
+## 2026-12-25 07:05 EST — `feature_story_guided_orientation` (v0.98.0)
+
+The calibration drill before the badge is now a guided orientation. It used to open the full training module list before anyone had explained the rules.
+
+- **Six short lessons:** aim, block rocks with the shield at your back, shoot drones, do both at once, beat a charger to its strike, and catch a tank's shot on the shield. Each one moves on once you've done it, in about 40 seconds altogether.
+- **Help while you play:** the Instructor explains each lesson on the comms and gives a hint after a hit. A marker by the planet shows where to face and turns yellow when you're on it. The control you need is shown at the bottom, for keyboard, gamepad or touch.
+- **No penalty:** hits in a lesson cost no integrity, and "Leave the sim pod" in the pause menu takes you back to the story. The orientation pays no credits.
+- The full training modules are unchanged in the Commons sim pod and the training gym.
+- Code: new `scripts/orientation.gd` (`Orientation`, run by a training `Mission` through `Mission.lessons`), `Main.orientation()`, `Threat.steady` (keeps moving and firing through hits). Autotest: `PK_TEST=orientation` with `PK_MODE=idle|leave|story`.
+- **Not done:** the new lines aren't in the Chinese draft yet, so they show in English until the next translation pass.
+
 ## 2026-12-17 11:23 EST — `feature_translation_pipeline` (v0.97.0)
 
 The game now has a full Simplified Chinese draft: choose 简体中文 in Options > Language. The translation was drafted with AI (Claude) from a glossary and a style guide, and native speakers haven't reviewed it yet.
