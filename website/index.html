@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Protektor: Children of the Void</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A story-driven sci-fi JRPG about children drafted to pilot war machines. Meet the pilots, read Helion's files, and fly a training drill in your browser.">
+<link rel="icon" href="assets/icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#setting">Skip to content</a>
+<header id="bar">
+  <a href="#top" class="mark"><img src="assets/logo.png" alt="Protektor, back to top" width="172" height="28"></a>
+  <nav aria-label="Sections">
+    <a href="#setting">Setting</a><a href="#lore">Lore</a><a href="#characters">Characters</a><a href="#training">Training room</a><a href="#demo">Demo</a>
+  </nav>
+  <button id="music" class="small" aria-pressed="false">Music: off</button>
+</header>
+
+<main id="top">
+<section id="hero">
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <div class="herotext">
+    <h1><img src="assets/logo.png" alt="Protektor" width="172" height="28"><span>Children of the Void</span></h1>
+    <p>The posters say the colonies are guarded by chrome robots. They aren't. They're guarded by children, and you are one of them.</p>
+    <div class="row">
+      <a class="btn main" href="#training">Enter the training room</a>
+      <a class="btn" href="https://mizzcc.itch.io/protektor-children-of-void">Play the free demo</a>
+    </div>
+  </div>
+</section>
+
+<section id="setting" class="band">
+  <div class="wrap">
+    <h2>The setting</h2>
+    <p class="lead">Every night a shield grid pulses over Block 7 in slow blue waves. Past it, asteroids and drones fall toward the colony worlds. Helion runs the grid, the rations, the housing, and the machines that hold the line: the Protektors.</p>
+    <div class="map">
+      <div id="starmap" role="group" aria-label="Star map: pick a world"></div>
+      <div id="world" class="box sys" aria-live="polite">
+        <i class="planet"></i>
+        <h3></h3>
+        <p class="blurb"></p>
+        <p class="guard"></p>
+      </div>
+    </div>
+  </div>
+  <div class="places wrap">
+    <figure><img src="assets/shots/4.png" alt="A kitchen and living room at night, two parents standing by a table with a letter on it" width="960" height="540" loading="lazy">
+      <figcaption><b>Block 7</b>A kitchen, a living room, bedrooms up a creaking staircase. The wall clock runs four minutes fast and nobody has ever fixed it.</figcaption></figure>
+    <figure><img src="assets/scenes/academy_ext.png" alt="The Academy at night: a stone tower with red banners and searchlights" width="320" height="180" loading="lazy">
+      <figcaption><b>The Academy</b>It doesn't look like a school. Clean lines, lights that never flicker, and somewhere beneath the floor, something waiting.</figcaption></figure>
+    <figure><img src="assets/shots/3.png" alt="Recruits standing around a steel-floored common room while Hiro talks" width="960" height="540" loading="lazy">
+      <figcaption><b>The Pilot Commons</b>Where you live between deployments: ping-pong, a TV with its own shows, a Starbox console, and the people you came up with.</figcaption></figure>
+  </div>
+</section>
+
+<section id="lore" class="band">
+  <div class="wrap">
+    <h2>The lore</h2>
+    <p class="lead">It starts with an envelope. Read the first days the way the game tells them.</p>
+    <div id="story" class="stage">
+      <img id="scene" src="assets/scenes/city.png" alt="" width="320" height="180">
+      <div id="storybox"></div>
+    </div>
+    <div class="row under">
+      <button id="restart" class="small">Start again</button>
+      <span id="storypos" class="dim"></span>
+    </div>
+
+    <h3 class="sub">Helion's version of events</h3>
+    <p class="lead">Nobody outside the Academy is told that Protektors have pilots. The cover story is scattered through the game in thirteen pieces, and finding one files it. Nine are open here.</p>
+    <div class="files">
+      <div id="filelist" role="group" aria-label="Files"></div>
+      <article id="file" class="box" aria-live="polite">
+        <div class="exhibit"><img alt=""></div>
+        <div><h4></h4><p class="where dim"></p><p class="says"></p></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="characters" class="band">
+  <div class="wrap">
+    <h2>The characters</h2>
+    <p class="lead">Who you spend your time with, and what you say to them, shapes who they become. Pick someone to talk to.</p>
+    <div class="row tabs" role="group" aria-label="Where">
+      <button class="small" data-group="academy" aria-pressed="true">At the Academy</button>
+      <button class="small" data-group="home" aria-pressed="false">Back in Block 7</button>
+    </div>
+  </div>
+  <div id="floor"><div id="cast" class="wrap" role="group" aria-label="Characters"></div></div>
+  <div class="wrap">
+    <div id="bio">
+      <div class="talk"><div id="castbox"></div></div>
+      <div class="about" aria-live="polite"><h3></h3><p></p><div id="looks" class="row"></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="training" class="band">
+  <div class="wrap">
+    <h2>The training room</h2>
+    <p class="lead">A sim pod, running the same rules as a deployment. Your cannon points where you face and your shield covers your back. Start with orientation, then try the drills.</p>
+    <div id="sim">
+      <div class="modules" id="modules" role="group" aria-label="Training modules"></div>
+      <div class="pod">
+        <div class="left">
+          <div class="box bar pic"><i class="face" id="commface"></i></div>
+          <div class="box sys comms"><b id="commwho">Instructor</b><p id="comm" aria-live="polite"></p></div>
+        </div>
+        <div class="mid">
+          <div id="arena" class="box sys" tabindex="0" role="application" aria-label="Training arena. Arrow keys turn, Z or Space fires, Escape pauses.">
+            <canvas id="game" width="176" height="176"></canvas>
+            <div id="over"></div>
+          </div>
+          <button id="fire" class="btn main">Fire</button>
+        </div>
+        <div class="right">
+          <div class="box bar"><span class="dim">Module</span><b id="hname">Orientation</b></div>
+          <div class="box"><span class="dim">Integrity</span><div id="cells" role="img" aria-label="5 of 5"></div></div>
+          <div class="box"><span class="dim">Score</span><b id="hscore" class="lemon">0</b><span id="hstreak"></span></div>
+          <div class="box sys"><span class="dim" id="hproglabel">Threat waves</span><div class="meter"><i id="hprog"></i></div></div>
+          <div class="row"><button id="pause" class="small">Pause</button><button id="snd" class="small" aria-pressed="true">Sound: on</button></div>
+        </div>
+      </div>
+    </div>
+    <div class="keys">
+      <p><b>Mouse</b>Move to face, click to fire.</p>
+      <p><b>Keyboard</b>Arrow keys or WASD to face, Z, Enter or Space to fire, Esc to pause.</p>
+      <p><b>Touch</b>Drag on the arena to face, press Fire with your other thumb.</p>
+    </div>
+    <h3 class="sub">What the pod will throw at you</h3>
+    <div id="threats"></div>
+  </div>
+</section>
+
+<section id="demo" class="band">
+  <div class="wrap two">
+    <div>
+      <h2>Play the free demo</h2>
+      <p class="lead">Home, the letter and the parade. Training at the Academy, your first deployments on Terra Virex, the Pilot Commons between them, and the world's guardian at the end.</p>
+      <p>It runs in your browser, phones included, or as a download for Windows and Linux. Downloaded demo saves carry over to the full game on the same computer.</p>
+      <div class="row"><a class="btn main" href="https://mizzcc.itch.io/protektor-children-of-void">Get the demo on itch.io</a></div>
+      <p>The full game is in development: six more worlds and their bosses, the rest of the Academy, and five endings.</p>
+    </div>
+    <figure><img src="assets/shots/1.png" alt="A deployment over Terra Virex: a violet beam firing from the planet, the shield arc behind it" width="960" height="540" loading="lazy">
+      <figcaption>A real deployment over Terra Virex, with the Beam Shot unlocked.</figcaption></figure>
+  </div>
+</section>
+</main>
+<footer class="band">
+  <div class="wrap">
+    <p><b>Content note.</b> Children serve as soldiers in this story. It deals with propaganda, loss and death, without graphic violence.</p>
+    <p class="dim">Protektor: Children of the Void, by BAYERIAN. Every sprite on this page is drawn by the game's own code. The soundtrack was generated with Suno.</p>
+  </div>
+</footer>
+<script src="js/content.js"></script>
+<script src="js/site.js"></script>
+<script src="js/sim_assets.js"></script>
+<script src="js/training.js"></script>
+</body>
+</html>
