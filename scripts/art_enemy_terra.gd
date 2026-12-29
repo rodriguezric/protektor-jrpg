@@ -192,3 +192,69 @@ static func _gun_platform(b: PixBuf, c: Vector2, r: float, dir: Vector2, nrm: Ve
 				_px(b, P.call(1.3 - kick, v), Pal.LEMON.lerp(Pal.WHITE, 0.5))
 		_:
 			_px(b, mz, HULL.lerp(Pal.INK, 0.4))
+
+
+## Steps the escort's core shutters are drawn at, shut (0) to open.
+const ESCORT_STEPS := 3
+
+
+static func escort(d: int, look: int, frame: int, plates: int, charge: bool) -> PixBuf:
+	## The Relay Sentinel, Terra Virex's mini-boss: a relay escort, a stout
+	## little cousin of the Aegis Relay. A blunt armoured prow with a signal
+	## dish across it, swept slate wings, twin green engines and a reactor
+	## core amidships behind two shutters. look: whole degrees, like the
+	## fleet's. plates: 0 shut (core dark) .. ESCORT_STEPS open (shutters
+	## slid apart, the core blazing green). charge: the dish gathers light,
+	## a shot is coming.
+	var pad := 8
+	var b := PixBuf.new(d + pad * 2, d + pad * 2)
+	var c := Vector2(b.w / 2.0, b.h / 2.0)
+	var r := d / 2.0
+	var dir := Vector2.from_angle(deg_to_rad(look))
+	var nrm := Vector2(-dir.y, dir.x)
+	var P := func(u: float, v: float) -> Vector2: return c + dir * (u * r) + nrm * (v * r)
+	var hull := HULL.lerp(Pal.SLATE, 0.2)
+	var k := float(plates) / ESCORT_STEPS
+	# engine flames, under the hull
+	var fl: float = [0.0, 0.14, 0.05, 0.2][frame % 4]
+	for sg in [-1.0, 1.0]:
+		b.poly([P.call(-0.85, 0.12 * sg), P.call(-0.85, 0.46 * sg), P.call(-1.2 - fl, 0.29 * sg)], Pal.GLOW)
+		_px(b, P.call(-1.0, 0.29 * sg), Pal.WHITE)
+	for sg in [-1.0, 1.0]:
+		# a swept wing, its fleet stripe and the running light at its tip
+		ArtMission.lit_poly(b, c, r, dir, nrm, [P.call(0.35, 0.42 * sg), P.call(-0.45, 1.12 * sg), P.call(-0.85, 1.12 * sg), P.call(-0.7, 0.42 * sg)], WING, 0.75 * sg, 0.45, -0.85, 0.35)
+		_ln(b, P.call(-0.08, 0.7 * sg), P.call(-0.64, 0.7 * sg), Pal.GLOW.lerp(WING, 0.45))
+		_ln(b, P.call(-0.36, 0.9 * sg), P.call(-0.74, 0.9 * sg), WING.lerp(Pal.INK, 0.4))
+		var on: bool = (frame % 4 < 2) == (sg < 0.0)
+		_px(b, P.call(-0.62, 1.06 * sg), Pal.GLOW.lerp(Pal.WHITE, 0.3) if on else WING.lerp(Pal.INK, 0.3))
+	# the hull: a blunt prow, broad amidships
+	ArtMission.lit_poly(b, c, r, dir, nrm, [P.call(1.1, 0.2), P.call(0.55, 0.42), P.call(0.2, 0.56), P.call(-0.7, 0.56), P.call(-0.95, 0.4),
+		P.call(-0.95, -0.4), P.call(-0.7, -0.56), P.call(0.2, -0.56), P.call(0.55, -0.42), P.call(1.1, -0.2)], hull, 0.0, 0.62, -0.95, 1.1)
+	# plating seams fore and aft of the core
+	for u in [0.52, -0.72]:
+		_ln(b, P.call(u, -0.36), P.call(u, 0.36), hull.lerp(Pal.INK, 0.35))
+	# the signal dish, a pale arc across the prow
+	var dish := Pal.GLOW.lerp(Pal.WHITE, 0.6) if charge else Pal.FROST.lerp(Pal.STEEL, 0.35)
+	for i in range(-5, 6):
+		var v := i * 0.09
+		_px(b, P.call(1.12 - v * v * 1.3, v), dish)
+	_px(b, P.call(0.86, 0.0), Pal.SYNC if not charge else Pal.WHITE)
+	if charge:
+		var mz: Vector2 = P.call(1.28, 0.0)
+		b.circ(mz.x, mz.y, 1.6, Pal.GLOW)
+		_px(b, mz, Pal.WHITE)
+	# the reactor well and its core
+	var cc: Vector2 = P.call(-0.1, 0.0)
+	b.circ(cc.x, cc.y, r * 0.5, Pal.INK2)
+	if plates > 0:
+		b.circ(cc.x, cc.y, r * (0.24 + 0.2 * k), Pal.GLOW)
+		b.circ(cc.x, cc.y, r * (0.1 + 0.16 * k + (0.04 if frame % 2 == 0 else 0.0)), Pal.GLOW.lerp(Pal.WHITE, 0.75))
+	# two shutters: meeting over the core, or slid out over the flanks
+	for sg in [-1.0, 1.0]:
+		var v0 := 0.03 + 0.5 * k
+		var v1 := v0 + 0.44 - 0.16 * k
+		ArtMission.lit_poly(b, c, r, dir, nrm, [P.call(0.36, v0 * sg), P.call(0.28, v1 * sg), P.call(-0.48, v1 * sg), P.call(-0.56, v0 * sg)], hull.lerp(Pal.STEEL, 0.5), (v0 + v1) / 2.0 * sg, 0.34, -0.56, 0.36)
+	if plates == 0:
+		_ln(b, P.call(0.34, 0.0), P.call(-0.54, 0.0), Pal.INK2)
+	b.outline()
+	return b

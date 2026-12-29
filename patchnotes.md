@@ -1,5 +1,15 @@
 # Patch Notes
 
+## 2026-12-28 15:13 EST — `bugfix_relay_sentinel_off_theme` (v0.98.1)
+
+The Relay Sentinel, the mini-boss of Terra Virex level 2, now looks like part of the Virex fleet and hints at the Aegis Relay in level 3. It used to be a plain blue ball with a big red eye.
+
+- **A relay escort ship.** A small armoured gunmetal ship with a signal dish on its prow, swept slate wings, green running lights and twin green engines. Its prow stays on the planet all the way round its orbit.
+- **Block to expose.** Two shutters cover the reactor core. Block a shot and they slide apart over a blazing green core, instead of an eye opening.
+- **Green pulses.** It fires the same signal pulses as the Aegis Relay, and its dish lights up green just before a shot. Colour assist still turns them yellow.
+- The fight is the same: health, size, attack timing and shot speeds haven't changed.
+- Code: `ArtEnemyTerra.escort()` and `Art.escort()`; the `escort` art shape in `Boss`; `shot_max_speed` in `data/bosses.json` lifts the 190 speed cap on styled shots for one boss (this one keeps its 200 and 220). Autotest: `PK_TEST=shipsheet` draws escort bosses, and `PK_TEST=bosscheck` takes `PK_ASSIST=1`.
+
 ## 2026-12-25 07:05 EST — `feature_story_guided_orientation` (v0.98.0)
 
 The calibration drill before the badge is now a guided orientation. It used to open the full training module list before anyone had explained the rules.

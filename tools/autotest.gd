@@ -2974,12 +2974,15 @@ func _run(scenario: String) -> void:
 			# bot fighting it: logs each second whether it can take damage, its
 			# HP and the player's, so armor and damage windows can be checked.
 			# PK_SECS caps the fight (default 60); PK_GOD=1 keeps you alive.
+			# PK_ASSIST=1 turns colour assist on.
 			var bid := OS.get_environment("PK_BOSS") if OS.get_environment("PK_BOSS") != "" else "aegis_relay"
 			bot = true
 			auto_talk = false
 			Game.player_name = "Ari"
 			Game.chapter = "hub"
 			Game.testing = true
+			if OS.get_environment("PK_ASSIST") != "":
+				Game.settings.colour_assist = true
 			_apply_loadout()
 			main.start_mission("terra_virex_level_01", false, false)
 			var m: Mission = null
@@ -5650,13 +5653,22 @@ func _shipsheet() -> void:
 	var col := Color(bc[0], bc[1], bc[2])
 	var d := int(round(float(bd.get("size", 150)) * Mission.K))
 	var cells := []
-	for h in ArtMission.SHIP_HEADINGS:
+	if str(bd.art.get("shape", "")) == "escort":
+		# shut and open round the compass, the shutters sliding, the charge
+		for h in 16:
+			cells.append(ArtEnemyTerra.escort(d, h * 45 / 2, h % 4, 0 if h < 8 else ArtEnemyTerra.ESCORT_STEPS, false))
+		for k in ArtEnemyTerra.ESCORT_STEPS + 1:
+			cells.append(ArtEnemyTerra.escort(d, 90, k, k, false))
+		for h in 4:
+			cells.append(ArtEnemyTerra.escort(d, h * 90, h, 0, true))
+	for h in (0 if not cells.is_empty() else ArtMission.SHIP_HEADINGS):
 		cells.append(ArtMission.warship(bd.art, col, d, h, h % 4, h % 2 == 1, 0, {}))
-	for dmg in 3:
-		cells.append(ArtMission.warship(bd.art, col, d, 12, 0, false, dmg, {}))
-		cells.append(ArtMission.warship(bd.art, col, d, 12, 1, true, dmg, {}))
-	for p in [{"wings": 0.0, "bays": 0.0, "dish": 0.0}, {"wings": 0.5, "bays": 0.5, "dish": 0.5}, {"wings": 1.0, "bays": 1.0, "dish": 1.0}]:
-		cells.append(ArtMission.warship(bd.art, col, d, 12, 2, false, 0, p))
+	if str(bd.art.get("shape", "")) == "warship":
+		for dmg in 3:
+			cells.append(ArtMission.warship(bd.art, col, d, 12, 0, false, dmg, {}))
+			cells.append(ArtMission.warship(bd.art, col, d, 12, 1, true, dmg, {}))
+		for p in [{"wings": 0.0, "bays": 0.0, "dish": 0.0}, {"wings": 0.5, "bays": 0.5, "dish": 0.5}, {"wings": 1.0, "bays": 1.0, "dish": 1.0}]:
+			cells.append(ArtMission.warship(bd.art, col, d, 12, 2, false, 0, p))
 	var cw: int = cells[0].w
 	var cols := 8
 	var rows := int(ceil(cells.size() / float(cols)))

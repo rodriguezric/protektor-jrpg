@@ -20,7 +20,8 @@ extends Threat
 ##
 ## Fairness rules (every boss follows them; PK_TEST=bossfair checks a fight):
 ##   - every attack has a tell of at least FAIR_TELL s (0.5);
-##   - enemy shots fly no faster than SHOT_MAX_SPEED (190);
+##   - enemy shots fly no faster than SHOT_MAX_SPEED (190) unless the boss sets
+##     shot_max_speed;
 ##   - shots that reach the planet from directions more than 90 degrees
 ##     apart arrive at least FAIR_GAP_BASE s + FAIR_GAP_PER_90 s per 90
 ##     degrees of separation apart (0.35 + 0.45 per 90: a full turn-around
@@ -114,6 +115,10 @@ const ENTER_SEC := 1.6
 ## where it's flying. pose (wings, bays, dish; 0..1) is the hull's current
 ## configuration, for phase transforms and the drone bays.
 var ship := false
+## A relay escort (art shape escort, the Relay Sentinel): drawn to the degree
+## with its prow on the planet. _plates (0..1) slides its core shutters.
+var escort := false
+var _plates := 0.0
 var heading := 0.0
 var pose := {"wings": 1.0, "bays": 0.0, "dish": 1.0}
 var _prev_lp := Vector2.ZERO
@@ -144,6 +149,8 @@ func setup_boss(id: String, deg: float) -> void:
 	var c: Array = def.get("color", [0.8, 0.4, 0.5])
 	color = Color(c[0], c[1], c[2])
 	ship = str(def.get("art", {}).get("shape", "")) == "warship"
+	escort = str(def.get("art", {}).get("shape", "")) == "escort"
+	shot_cap = float(def.get("shot_max_speed", SHOT_MAX_SPEED))
 	fair_planned = bool(def.get("fair", false))
 	seed_lines = bool(def.get("seed_lines", false))
 	seed_speed = float(def.get("seed_speed", 0.0))
@@ -610,13 +617,13 @@ func _edge_eta(ang: float, spd: float) -> float:
 func _edge_speed(spd: float) -> float:
 	## Shots dropped by seed lines come in fast (seed_speed), the line and
 	## its node having been their warning.
-	return seed_speed if seed_lines and seed_speed > 0.0 else minf(spd, SHOT_MAX_SPEED)
+	return seed_speed if seed_lines and seed_speed > 0.0 else minf(spd, shot_cap)
 
 
 func _plan(a: Dictionary, tell: float) -> Array:
 	## Predicted arrivals [[seconds from now, angle_deg], ...] of an attack.
 	var out := []
-	var spd := minf(float(a.get("speed", 220.0)), SHOT_MAX_SPEED) if str(a.get("shot", "")) != "" else float(a.get("speed", 220.0))
+	var spd := minf(float(a.get("speed", 220.0)), shot_cap) if str(a.get("shot", "")) != "" else float(a.get("speed", 220.0))
 	match str(a.get("type", "")):
 		"arc_burst":
 			var count := int(a.get("count", 5))
@@ -670,6 +677,8 @@ func _commit(plan: Array) -> void:
 ## Styled shots never go faster than SHOT_MAX_SPEED, so they can be read
 ## and reacted to.
 const SHOT_MAX_SPEED := 190.0
+## This boss's own limit (its shot_max_speed, else SHOT_MAX_SPEED).
+var shot_cap := SHOT_MAX_SPEED
 
 
 func _bow_shot(spd: float, r: float, dmg: float, sty: String) -> void:
@@ -696,7 +705,7 @@ func _shoot_from(p: Vector2, spd: float, r: float, dmg: float, style: String = "
 	if not m._xf.is_empty():
 		return   # a phase transform holds fire
 	if style != "":
-		spd = minf(spd, SHOT_MAX_SPEED)
+		spd = minf(spd, shot_cap)
 		var dirs: Vector2 = (m.CENTER - p).normalized()
 		m.spawn_enemy_shot(p, dirs, spd, dmg, r, "boss", style)
 		return
@@ -934,6 +943,12 @@ func _refresh_sprite() -> void:
 		spr.scale = Vector2.ONE
 		spr.modulate.a = _warp_alpha()
 		return
+	if escort:
+		var deg := posmod(roundi(rad_to_deg((m.CENTER - lp).angle())), 360)
+		spr.texture = Art.escort(d, deg, frame, roundi(_plates * ArtEnemyTerra.ESCORT_STEPS), _tell_t > 0.0)
+		spr.scale = Vector2.ONE
+		spr.modulate.a = _warp_alpha()
+		return
 	var look := posmod(int(round((m.CENTER - lp).angle() / (TAU / 8.0))), 8)
 	spr.texture = Art.boss(boss_id, def.get("art", {}), color, d, look, frame, open)
 	spr.scale = Vector2.ONE
@@ -941,6 +956,8 @@ func _refresh_sprite() -> void:
 
 
 func _visual_tick(delta: float) -> void:
+	if escort:
+		_plates = move_toward(_plates, 1.0 if open else 0.0, delta * 6.0)
 	_refresh_sprite()
 	var flash := 0.0
 	var fcol := Pal.WHITE
@@ -983,6 +1000,12 @@ func _visual_tick(delta: float) -> void:
 	_trail_t -= delta
 	if _trail_t <= 0.0:
 		_trail_t = 0.08
+		if escort:
+			# exhaust off its twin engines
+			var fwd: Vector2 = (m.CENTER - lp).normalized()
+			var eng: Vector2 = position - fwd * d * 0.55 + fwd.orthogonal() * d * 0.15 * (1.0 if randf() < 0.5 else -1.0)
+			m.fx.particle(eng, -fwd * randf_range(12.0, 20.0), 0.35, Pal.GLOW.lerp(Pal.WHITE, 0.2), {"size": 2.0, "size_end": 0.5})
+			return
 		var a := randf() * TAU
 		m.fx.particle(position + Vector2.from_angle(a) * d * 0.45, Vector2.from_angle(a) * 6.0, 0.4, color.lerp(Pal.WHITE, 0.3), {"size": 2.0, "size_end": 0.5})
 
@@ -1249,7 +1272,7 @@ func _strafe(mv: Dictionary, sd: float) -> void:
 				# wouldn't be fair alongside what's already coming
 				var plan := []
 				var n := int(mv.get("shots", 3))
-				var sspd := minf(float(mv.get("speed", 160.0)), SHOT_MAX_SPEED)
+				var sspd := minf(float(mv.get("speed", 160.0)), shot_cap)
 				for j in n:
 					var f := (j + 1.0) / (n + 1.0)
 					var pos: Vector2 = Vector2(_ms.a).lerp(_ms.b, smoothstep(0.0, 1.0, f))
