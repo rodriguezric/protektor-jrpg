@@ -1,0 +1,37 @@
+{
+  "_about": "ktui cards exported from protektor-jrpg/kanban.sqlite3 on 2026-12-31: everything open when the Steam release tickets went on the board. Listed bottom-to-top (import_tickets.py adds in file order and the newest card sits on top). Re-import with: python3 future_tickets/import_tickets.py future_tickets/open_tickets.json",
+  "cards": [
+    {
+      "id": "116",
+      "title": "bugfix comms_orphan_last_page",
+      "description": "Where: mission COMMS box, Mission._comms_pages (scripts/mission.gd ~2733). A message longer than the box is split into box-full pages, each filled to the maximum, so the last page can be a single word, and the last page holds until the next message. Seen (in a run): Terra Virex 02, PK_DEMO=1 PK_TEST=mission PK_LEVEL=terra_virex_level_02, frames ~/.cache/pk_bugs/tv2/mission_40-43: SYSTEM 'Relay signal hardening. Block to expose its core.' shows four lines with '>' and then a page with only 'core.', which then sits alone in the box for the whole Relay Sentinel fight. Expected: no lone-word page; balance the lines over the pages (e.g. 3+2 instead of 4+1) or merge a short tail. Affects every long pilot and system line, in every language.",
+      "status": "todo",
+      "created_at": "2026-12-19T17:16:48Z",
+      "updated_at": "2026-12-19T17:16:48Z"
+    },
+    {
+      "id": "117",
+      "title": "bugfix boss_sprite_over_boss_bar",
+      "description": "Where: mission boss name and HP bar at the top of the field, Mission._show_boss_bar (scripts/mission.gd ~1109, added to 'overlay'). The bar and name draw underneath the boss. Seen (in a run): Terra Virex 03, PK_DEMO=1 PK_TEST=mission PK_LEVEL=terra_virex_level_03, frames ~/.cache/pk_bugs/tv3/mission_36-41: the Aegis Relay's sprite and its white hit flash cover 'THE AEGIS RELAY' and the bar when it sits near the top. Terra Virex 02 (tv2/mission_43): the Relay Sentinel's '!' tell orb sits on the 'RELAY SENTINEL' label. Expected: the boss name and bar always readable on top of boss sprites, hit flashes and tells. Fix direction: raise the bar's z / draw order above the boss layer, or keep the boss's top edge below the bar.",
+      "status": "todo",
+      "created_at": "2026-12-19T17:16:48Z",
+      "updated_at": "2026-12-19T17:16:48Z"
+    },
+    {
+      "id": "118",
+      "title": "bugfix hud_threat_waves_label_clipped",
+      "description": "Where: mission HUD right panel, the 'THREAT WAVES' label (scripts/mission.gd ~558). In English the label runs into the panel's right border, so the final S touches or is clipped by the frame. Seen (in a run): every mission frame, e.g. ~/.cache/pk_bugs/tv3/mission_40 (PK_DEMO=1 PK_TEST=mission PK_LEVEL=terra_virex_level_03). Expected: the label fits inside the panel with the same right margin as INTEGRITY, SCORE and SYNC. Fix direction: a shorter label (e.g. 'WAVES' or 'THREATS'), or move/shrink it; recheck the zh_CN label after.",
+      "status": "todo",
+      "created_at": "2026-12-19T17:16:48Z",
+      "updated_at": "2026-12-19T17:16:48Z"
+    },
+    {
+      "id": "121",
+      "title": "feature cross_traffic_other_planets",
+      "description": "Follow-up to feature cross_traffic_terra_virex, which adds movement that passes the planet instead of closing on it: drifting asteroid belts that stop shots, and strafing gunships that cross the arena firing but never approach. The mechanics (behavior_type flyby in scripts/threat.gd, base ids asteroid_drift and strafer_drone in data/enemies.json, belt / belt_cover / strafers / convoy helpers in tools/build_levels.py) work on any planet; only Terra Virex's levels use them. Do: mix them into the levels of Glacien IX, Ignara Prime, Tempestris, Viscera Nova, Umbra Vacua and Mechanon Ascens, each bent to that planet's own idea, not copied from Terra Virex. Ideas: Glacien - an ice belt that freezes in place as a wall, then moves on; Ignara - fast belts with few gaps and quick single strafing passes; Tempestris - belts that change direction with the storm front; Viscera - strafers that only fire when shot at or when you turn; Umbra - one lone ship passing in the void, no shots until it is level with you; Mechanon - mirrored pairs of strafers and belts on opposite sides. Give each planet its own names and art for both in data/enemy_rosters.json (they fall back to the sim look otherwise). Tune after the Terra Virex version has been played by hand. Accept: every level still inside its target time in tools/level_report.py, the levelcheck bot's result no worse than before for each level, PK_TEST=traffic passes, enemysheet looked at per planet.",
+      "status": "todo",
+      "created_at": "2026-12-30T21:40:24Z",
+      "updated_at": "2026-12-30T21:40:24Z"
+    }
+  ]
+}
