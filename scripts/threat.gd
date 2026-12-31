@@ -21,6 +21,50 @@ void fragment() {
 """
 static var _shader: Shader
 
+## Motion blur for a drifting rock: a quad three times the sprite's size, drawn
+## behind it. Each pixel looks up to `reach` px ahead along the flight for the
+## rock and takes its colour, fading in steps; streaks differ row by row so
+## the tail is ragged, not a smooth smear.
+const BLUR_SHADER := """
+shader_type canvas_item;
+uniform vec2 dir = vec2(1.0, 0.0);
+uniform float reach = 14.0;
+void vertex() {
+	VERTEX *= 3.0;
+	UV = (UV - 0.5) * 3.0 + 0.5;
+}
+void fragment() {
+	vec2 px = floor(UV / TEXTURE_PIXEL_SIZE) + 0.5;
+	float row = floor(dot(px, vec2(-dir.y, dir.x)) / 1.5);
+	float len = reach * (0.35 + 0.65 * fract(sin(row * 12.9898) * 43758.5453));
+	vec3 sum = vec3(0.0);
+	float n = 0.0;
+	float first = -1.0;
+	for (float i = 1.0; i <= len; i += 1.0) {
+		vec2 at = (floor(px + dir * i) + 0.5) * TEXTURE_PIXEL_SIZE;
+		if (at.x < 0.0 || at.y < 0.0 || at.x > 1.0 || at.y > 1.0) {
+			continue;
+		}
+		vec4 c = textureLod(TEXTURE, at, 0.0);
+		if (c.a > 0.5) {
+			if (first < 0.0) {
+				first = i;
+			}
+			sum += c.rgb;
+			n += 1.0;
+		}
+	}
+	float a = first < 0.0 ? 0.0 : ceil((1.0 - first / (len + 1.0)) * 4.0) / 4.0;
+	COLOR = vec4(sum / max(n, 1.0), a * 0.62);
+}
+"""
+static var _blur_shader: Shader
+## Tail length: a share of the rock's own size, so big ones streak further.
+const BLUR_REACH := 0.75
+var _blur: Sprite2D
+## Loose rubble travelling with a drifting rock: [sprite, offset, wobble]
+var _rubble := []
+
 # --- config (same names as the original enemies.json / EnemySquare) -----
 var move_speed := 100.0
 var size := 22.0
@@ -88,6 +132,30 @@ var _turn_cd := 0.0
 var _hold_facing := Vector2.ZERO
 var _hold_blocks := 0
 var _ret_t := -1.0
+## Cross traffic (behavior_type "flyby"): a threat that passes the planet on
+## a straight line and never closes on it. Mission sets the line from the
+## spawn event (spawn_side "pass"): pass_mid is its nearest point to the
+## planet, pass_dir the way it flies. It leaves at the far edge, scoring
+## nothing. passes > 1: it turns round PATROL_HALF past the middle and flies
+## the line again, that many times in all.
+## With fire_every > 0 it shoots at the planet on that beat while it is in
+## view, after a fire_tell wind-up. gun_art is a turret drawn over the hull
+## that tracks the planet ("<gun_art>_charge" while winding up).
+var pass_mid := Vector2.ZERO
+var pass_dir := Vector2.ZERO
+var passes := 1
+var fire_first := 0.9
+var fire_every := 0.0
+var fire_tell := 0.6
+var flyby_projectile_speed := 230.0
+var gun_art := ""
+var shot_style := ""
+const PATROL_HALF := 150.0
+const FLYBY_TURN_SEC := 0.9
+var _fly_v := 0.0
+var _fly_look := 0.0
+var _fly_t := -1.0
+var _gun: Sprite2D
 const RETALIATE_SEC := 0.45
 const RELEASE_TELL := 0.8
 
@@ -192,8 +260,23 @@ func _ready() -> void:
 	mat.shader = _shader
 	spr.material = mat
 	add_child(spr)
+	if gun_art != "":
+		_gun = Sprite2D.new()
+		_gun.material = mat
+		add_child(_gun)
+	if is_passing():
+		_move_dir = pass_dir
+		_fly_v = move_speed
+		_fly_look = pass_dir.angle()
+		_fly_t = fire_first
 	_rock_v = randi() % 5
-	_rock_spin = randf_range(-9.0, 9.0)
+	# hazard frames a second: every rock makes at least one full turn while
+	# it is on screen, either way round
+	var turn_sec: float = randf_range(0.7, 0.95) * m.L * 0.5 / maxf(move_speed, 1.0)
+	if is_cover():
+		turn_sec = randf_range(2.6, 3.6) * sqrt(size / 35.0)   # big ones turn slower
+		_dress_rock()
+	_rock_spin = ArtMission.HAZARD_FRAMES / clampf(turn_sec, 0.6, 5.0) * (1.0 if randf() < 0.5 else -1.0)
 	_anim = randf() * 10.0
 	if not is_asteroid and drone_type == "drone_fast":
 		_spawn_intro = FAST_SPAWN_PORTAL_SEC
@@ -211,6 +294,36 @@ func _ready() -> void:
 		# a roster enemy lighting its engines as it arrives
 		var back := -Vector2.from_angle(deg_to_rad(_look()))
 		m.fx.burst(position + back * d * 0.45, 6, [Color(spawn_flare), Pal.WHITE], Vector2(12, 40), Vector2(0.1, 0.25), {"dir": back.angle(), "spread": 0.5})
+
+
+func _dress_rock() -> void:
+	## A drifting rock's motion blur and the rubble around it. Only for show:
+	## shots pass the rubble.
+	if m.training:
+		return   # drills are outlines only
+	# it never flashes, and the flash shader darkens what it draws
+	spr.material = null
+	if _blur_shader == null:
+		_blur_shader = Shader.new()
+		_blur_shader.code = BLUR_SHADER
+	_blur = Sprite2D.new()
+	var bm := ShaderMaterial.new()
+	bm.shader = _blur_shader
+	bm.set_shader_parameter("dir", pass_dir)
+	bm.set_shader_parameter("reach", maxf(6.0, d * BLUR_REACH))
+	_blur.material = bm
+	_blur.show_behind_parent = true
+	add_child(_blur)
+	move_child(_blur, 0)
+	var side := Vector2(-pass_dir.y, pass_dir.x)
+	for k in randi_range(2, 4):
+		var bit := Sprite2D.new()
+		bit.texture = Art.hazard(vis_kind, randi_range(2, 5), k, randi() % ArtMission.HAZARD_FRAMES)
+		bit.modulate = Color(0.8, 0.8, 0.86)
+		var at := side * randf_range(0.45, 0.8) * d * (1.0 if randf() < 0.5 else -1.0) - pass_dir * randf_range(-0.3, 1.0) * d
+		add_child(bit)
+		move_child(bit, 1)
+		_rubble.append([bit, at, randf() * TAU])
 
 
 func sync_pos() -> void:
@@ -267,6 +380,8 @@ func tick(delta: float) -> void:
 		return
 	if (_hit_stun_left <= 0.0 or steady) and m.alive:
 		_update_movement(sd)
+		if is_queued_for_deletion():
+			return   # flew out of the arena
 		_handle_target_contact()
 		if dying:
 			return
@@ -334,6 +449,8 @@ func _update_movement(delta: float) -> void:
 			_update_sine(delta)
 		"spiral":
 			_update_spiral(delta)
+		"flyby":
+			_update_flyby(delta)
 		_:
 			if not is_asteroid and drone_type == "drone_tank":
 				_update_tank(delta)
@@ -480,6 +597,53 @@ func _update_spiral(delta: float) -> void:
 	_move_dir = (lp - prev).normalized()
 
 
+func is_passing() -> bool:
+	## Cross traffic: goes past the planet, never at it.
+	return behavior_type == "flyby"
+
+
+func is_cover() -> bool:
+	## A drifting rock: stops every shot, yours and theirs.
+	return is_asteroid and is_passing()
+
+
+func lead_point(from: Vector2, shot_speed: float) -> Vector2:
+	## Where to aim so a shot leaving `from` now meets this ship.
+	if not is_passing() or shot_speed <= 0.0:
+		return lp
+	var t := lp.distance_to(from) / shot_speed
+	for i in 2:
+		t = (lp + pass_dir * _fly_v * t).distance_to(from) / shot_speed
+	return lp + pass_dir * _fly_v * t
+
+
+func _update_flyby(delta: float) -> void:
+	# _fly_v is signed along pass_dir, so a turning ship slows, stops and
+	# picks up again the other way
+	var along := (lp - pass_mid).dot(pass_dir)
+	if passes > 1 and along >= PATROL_HALF:
+		passes -= 1
+		pass_dir = -pass_dir
+		_fly_v = -_fly_v
+	_fly_v = move_toward(_fly_v, move_speed, move_speed * 2.0 / FLYBY_TURN_SEC * delta)
+	lp += pass_dir * _fly_v * delta
+	_move_dir = pass_dir
+	_fly_look = rotate_toward(_fly_look, pass_dir.angle(), PI / FLYBY_TURN_SEC * delta)
+	var box := Rect2(Vector2.ZERO, Vector2(m.L, m.L))
+	if (lp - pass_mid).dot(pass_dir) > 0.0 and not box.grow(size).has_point(lp):
+		m.remove_threat(self, false)
+		return
+	if fire_every <= 0.0 or not box.grow(-14.0).has_point(lp):
+		return
+	var before := _fly_t
+	_fly_t -= delta
+	if before > fire_tell and _fly_t <= fire_tell:
+		Sfx.play("tell", 1.1, -13.0)
+	if _fly_t <= 0.0:
+		_fly_t = fire_every
+		_fire(flyby_projectile_speed, 1.0, 7.0, "circle")
+
+
 func _update_circle_shooter(delta: float) -> void:
 	if not _cs_init:
 		_cs_init = true
@@ -599,7 +763,7 @@ func _fire(speed: float, dmg: float, radius: float, kind: String) -> void:
 	var dirv := (target() - lp).normalized()
 	if dirv.length_squared() <= 0.0001:
 		dirv = Vector2.DOWN
-	m.spawn_enemy_shot(lp, dirv, speed, dmg, radius, kind)
+	m.spawn_enemy_shot(lp, dirv, speed, dmg, radius, kind, shot_style)
 
 
 # --------------------------------------------------------------- contact ---
@@ -624,6 +788,8 @@ func can_be_blocked() -> bool:
 
 
 func _handle_target_contact() -> void:
+	if is_passing():
+		return
 	var dist := lp.distance_to(target())
 	# The Extended Shield upgrade catches blockable threats further out.
 	if m.block_reach > m.PLAYER_RADIUS and dist <= m.block_reach + hit_radius() and _is_blocked():
@@ -654,6 +820,8 @@ func _is_blocked() -> bool:
 func apply_damage(amount: float) -> bool:
 	if not can_be_hit() or amount <= 0.0:
 		return false
+	if is_cover():
+		return false   # nothing breaks a drifting rock; it doesn't even flinch
 	hp -= amount
 	_hit_stun_left = maxf(_hit_stun_left, hit_stun_sec)
 	_flash_t = 0.17
@@ -684,6 +852,8 @@ func die(was_blocked: bool) -> void:
 # ---------------------------------------------------------------- visuals --
 
 func _look() -> int:
+	if is_passing():
+		return posmod(int(round(rad_to_deg(_fly_look))), 360)
 	var v := target() - lp
 	if not is_asteroid and drone_type == "drone_fast" and _move_dir.length() > 0.1:
 		v = _move_dir
@@ -703,7 +873,11 @@ func _refresh_sprite() -> void:
 	if is_asteroid:
 		# vis_kind is "asteroid" or a planet roster's hazard art
 		# a training drill draws its targets as neon outlines (ArtMission.NEON)
-		spr.texture = Art.hazard((ArtMission.NEON if m.training else "") + vis_kind, d, _rock_v, posmod(int(_anim * _rock_spin), 16))
+		spr.texture = Art.hazard((ArtMission.NEON if m.training else "") + vis_kind, d, _rock_v, posmod(int(_anim * _rock_spin), ArtMission.HAZARD_FRAMES))
+		if _blur:
+			_blur.texture = spr.texture
+		for r in _rubble:
+			(r[0] as Sprite2D).position = ((r[1] as Vector2) + Vector2.from_angle(_anim * 0.9 + r[2]) * 1.5).round()
 	else:
 		var k := vis_kind
 		var tk := _tell_k()
@@ -722,6 +896,10 @@ func _refresh_sprite() -> void:
 			# the sim rotor shows which way it turns
 			k = "spiral_drone_ccw"
 		spr.texture = Art.drone((ArtMission.NEON if m.training else "") + k, d, _look(), int(_anim * 5.0) % 2)
+		if _gun:
+			var charging := _tell_k() >= 0.0
+			var at := posmod(int(round(rad_to_deg((target() - lp).angle()))), 360)
+			_gun.texture = Art.drone(gun_art + ("_charge" if charging else ""), d, at, int(_anim * 14.0) % 2)
 
 
 func _tell_k() -> float:
@@ -730,6 +908,8 @@ func _tell_k() -> float:
 		return 1.0 - _charger_left / maxf(charger_tell_sec, 0.001)
 	if not is_asteroid and drone_type == "drone_tank" and behavior_type == "" and _tank_state == "tell":
 		return 1.0 - _tank_left / maxf(tank_tell_sec, 0.001)
+	if is_passing() and fire_every > 0.0 and _fly_t <= fire_tell:
+		return 1.0 - _fly_t / maxf(fire_tell, 0.001)
 	if behavior_type == "circle_shooter" and _cs_init and _cs_state == "hold" and _cs_fire == 1:
 		return 1.0 - _cs_left / maxf(circle_shooter_hold_sec, 0.001)
 	return -1.0
@@ -783,7 +963,11 @@ func _visual_tick(delta: float) -> void:
 	# trails
 	_trail_t -= delta
 	if _trail_t <= 0.0:
-		if is_asteroid:
+		if is_cover():
+			# a drifting rock isn't burning in: just a little dust behind it
+			_trail_t = 0.1
+			m.fx.particle(position - pass_dir * d * 0.45 + Vector2(randf_range(-3, 3), randf_range(-3, 3)), -pass_dir * randf_range(1, 5), randf_range(0.5, 0.9), Pal.SLATE, {"size": 1.0, "size_end": 0.5})
+		elif is_asteroid:
 			_trail_t = 0.03
 			var back := -(target() - lp).normalized()
 			# a roster hazard trails its own colour (trail_color) with slate dust

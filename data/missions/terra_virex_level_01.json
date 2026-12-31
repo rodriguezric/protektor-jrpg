@@ -34,17 +34,21 @@
       "start_sec": 28.4
     },
     {
+      "phase_id": "cross_traffic",
+      "start_sec": 51.8
+    },
+    {
       "phase_id": "signature",
-      "start_sec": 54.12
+      "start_sec": 61.8
     },
     {
       "phase_id": "final_clear",
-      "start_sec": 80.32
+      "start_sec": 88.0
     }
   ],
   "authoring": {
     "built_by": "tools/build_levels.py",
-    "timeline_sec": 93.3
+    "timeline_sec": 93.4
   },
   "events": [
     {
@@ -67,7 +71,7 @@
       "type": "spawn_enemy",
       "enemy_type": "asteroid",
       "spawn_side": "degrees",
-      "degrees": 195,
+      "degrees": 105,
       "id": "terra_virex_level_01_003",
       "time": 4.2
     },
@@ -75,7 +79,7 @@
       "type": "spawn_enemy",
       "enemy_type": "asteroid",
       "spawn_side": "degrees",
-      "degrees": 285,
+      "degrees": 105,
       "id": "terra_virex_level_01_004",
       "time": 6.4
     },
@@ -272,244 +276,298 @@
       "time": 49.6
     },
     {
-      "type": "spawn_enemy",
-      "enemy_type": "asteroid",
-      "spawn_side": "degrees",
-      "degrees": 265,
+      "type": "fx_async_message",
+      "text": "Debris field. Shoot through the gaps.",
+      "type_speed_cps": 24,
+      "hold_sec": 1.4,
       "id": "terra_virex_level_01_029",
       "time": 51.8
     },
     {
       "type": "spawn_enemy",
-      "enemy_type": "asteroid",
-      "spawn_side": "degrees",
-      "degrees": 245,
+      "enemy_type": "asteroid_drift",
+      "spawn_side": "pass",
+      "degrees": 75,
+      "pass_dist": 113,
+      "sense": -1,
+      "move_speed": 62,
+      "size": 30,
       "id": "terra_virex_level_01_030",
-      "time": 51.92
+      "time": 51.8
+    },
+    {
+      "type": "spawn_enemy",
+      "enemy_type": "asteroid_drift",
+      "spawn_side": "pass",
+      "degrees": 75,
+      "pass_dist": 108,
+      "sense": -1,
+      "move_speed": 62,
+      "size": 44,
+      "id": "terra_virex_level_01_031",
+      "time": 52.59
+    },
+    {
+      "type": "spawn_enemy",
+      "enemy_type": "drone_basic",
+      "spawn_side": "degrees",
+      "degrees": 75,
+      "id": "terra_virex_level_01_036",
+      "time": 54.4
+    },
+    {
+      "type": "spawn_enemy",
+      "enemy_type": "asteroid_drift",
+      "spawn_side": "pass",
+      "degrees": 75,
+      "pass_dist": 104,
+      "sense": -1,
+      "move_speed": 62,
+      "size": 46,
+      "id": "terra_virex_level_01_032",
+      "time": 54.87
+    },
+    {
+      "type": "spawn_enemy",
+      "enemy_type": "asteroid_drift",
+      "spawn_side": "pass",
+      "degrees": 75,
+      "pass_dist": 119,
+      "sense": -1,
+      "move_speed": 62,
+      "size": 22,
+      "id": "terra_virex_level_01_033",
+      "time": 55.6
+    },
+    {
+      "type": "spawn_enemy",
+      "enemy_type": "drone_basic",
+      "spawn_side": "degrees",
+      "degrees": 63,
+      "id": "terra_virex_level_01_037",
+      "time": 57.0
+    },
+    {
+      "type": "spawn_enemy",
+      "enemy_type": "asteroid_drift",
+      "spawn_side": "pass",
+      "degrees": 75,
+      "pass_dist": 114,
+      "sense": -1,
+      "move_speed": 62,
+      "size": 24,
+      "id": "terra_virex_level_01_034",
+      "time": 57.52
+    },
+    {
+      "type": "spawn_enemy",
+      "enemy_type": "asteroid_drift",
+      "spawn_side": "pass",
+      "degrees": 75,
+      "pass_dist": 104,
+      "sense": -1,
+      "move_speed": 62,
+      "size": 50,
+      "id": "terra_virex_level_01_035",
+      "time": 58.3
+    },
+    {
+      "type": "spawn_enemy",
+      "enemy_type": "drone_basic",
+      "spawn_side": "degrees",
+      "degrees": 85,
+      "id": "terra_virex_level_01_038",
+      "time": 59.6
     },
     {
       "type": "fx_async_message",
       "text": "Opposing vectors detected.",
       "type_speed_cps": 24,
       "hold_sec": 1.4,
-      "id": "terra_virex_level_01_031",
-      "time": 54.12
-    },
-    {
-      "type": "spawn_enemy",
-      "enemy_type": "asteroid",
-      "spawn_side": "degrees",
-      "degrees": 285,
-      "id": "terra_virex_level_01_032",
-      "time": 54.12
-    },
-    {
-      "type": "spawn_enemy",
-      "enemy_type": "drone_basic",
-      "spawn_side": "degrees",
-      "degrees": 105,
-      "id": "terra_virex_level_01_033",
-      "time": 54.82
-    },
-    {
-      "type": "spawn_enemy",
-      "enemy_type": "asteroid",
-      "spawn_side": "degrees",
-      "degrees": 105,
-      "id": "terra_virex_level_01_034",
-      "time": 57.02
-    },
-    {
-      "type": "spawn_enemy",
-      "enemy_type": "drone_basic",
-      "spawn_side": "degrees",
-      "degrees": 285,
-      "id": "terra_virex_level_01_035",
-      "time": 57.72
-    },
-    {
-      "type": "spawn_enemy",
-      "enemy_type": "asteroid",
-      "spawn_side": "degrees",
-      "degrees": 15,
-      "id": "terra_virex_level_01_036",
-      "time": 59.92
-    },
-    {
-      "type": "spawn_enemy",
-      "enemy_type": "drone_basic",
-      "spawn_side": "degrees",
-      "degrees": 195,
-      "id": "terra_virex_level_01_037",
-      "time": 60.62
-    },
-    {
-      "type": "spawn_enemy",
-      "enemy_type": "asteroid",
-      "spawn_side": "degrees",
-      "degrees": 195,
-      "id": "terra_virex_level_01_038",
-      "time": 62.82
-    },
-    {
-      "type": "spawn_enemy",
-      "enemy_type": "drone_basic",
-      "spawn_side": "degrees",
-      "degrees": 15,
       "id": "terra_virex_level_01_039",
-      "time": 63.52
+      "time": 61.8
     },
     {
       "type": "spawn_enemy",
       "enemy_type": "asteroid",
       "spawn_side": "degrees",
-      "degrees": 60,
+      "degrees": 285,
       "id": "terra_virex_level_01_040",
-      "time": 65.72
+      "time": 61.8
+    },
+    {
+      "type": "spawn_enemy",
+      "enemy_type": "drone_basic",
+      "spawn_side": "degrees",
+      "degrees": 105,
+      "id": "terra_virex_level_01_041",
+      "time": 62.5
+    },
+    {
+      "type": "spawn_enemy",
+      "enemy_type": "asteroid",
+      "spawn_side": "degrees",
+      "degrees": 105,
+      "id": "terra_virex_level_01_042",
+      "time": 64.7
+    },
+    {
+      "type": "spawn_enemy",
+      "enemy_type": "drone_basic",
+      "spawn_side": "degrees",
+      "degrees": 285,
+      "id": "terra_virex_level_01_043",
+      "time": 65.4
+    },
+    {
+      "type": "spawn_enemy",
+      "enemy_type": "asteroid",
+      "spawn_side": "degrees",
+      "degrees": 15,
+      "id": "terra_virex_level_01_044",
+      "time": 67.6
+    },
+    {
+      "type": "spawn_enemy",
+      "enemy_type": "drone_basic",
+      "spawn_side": "degrees",
+      "degrees": 195,
+      "id": "terra_virex_level_01_045",
+      "time": 68.3
+    },
+    {
+      "type": "spawn_enemy",
+      "enemy_type": "asteroid",
+      "spawn_side": "degrees",
+      "degrees": 195,
+      "id": "terra_virex_level_01_046",
+      "time": 70.5
+    },
+    {
+      "type": "spawn_enemy",
+      "enemy_type": "drone_basic",
+      "spawn_side": "degrees",
+      "degrees": 15,
+      "id": "terra_virex_level_01_047",
+      "time": 71.2
+    },
+    {
+      "type": "spawn_enemy",
+      "enemy_type": "asteroid",
+      "spawn_side": "degrees",
+      "degrees": 60,
+      "id": "terra_virex_level_01_048",
+      "time": 73.4
     },
     {
       "type": "spawn_enemy",
       "enemy_type": "drone_basic",
       "spawn_side": "degrees",
       "degrees": 240,
-      "id": "terra_virex_level_01_041",
-      "time": 66.42
+      "id": "terra_virex_level_01_049",
+      "time": 74.1
     },
     {
       "type": "spawn_enemy",
       "enemy_type": "asteroid",
       "spawn_side": "degrees",
       "degrees": 240,
-      "id": "terra_virex_level_01_042",
-      "time": 68.62
+      "id": "terra_virex_level_01_050",
+      "time": 76.3
     },
     {
       "type": "spawn_enemy",
       "enemy_type": "drone_basic",
       "spawn_side": "degrees",
       "degrees": 60,
-      "id": "terra_virex_level_01_043",
-      "time": 69.32
+      "id": "terra_virex_level_01_051",
+      "time": 77.0
     },
     {
       "type": "spawn_enemy",
       "enemy_type": "charger_drone",
       "spawn_side": "degrees",
       "degrees": 270,
-      "id": "terra_virex_level_01_044",
-      "time": 71.52
+      "id": "terra_virex_level_01_052",
+      "time": 79.2
+    },
+    {
+      "type": "fx_async_message",
+      "text": "Gunship at range. It won't close in.",
+      "type_speed_cps": 24,
+      "hold_sec": 1.4,
+      "id": "terra_virex_level_01_053",
+      "time": 81.4
     },
     {
       "type": "spawn_enemy",
-      "enemy_type": "drone_basic",
-      "spawn_side": "degrees",
-      "degrees": 300,
-      "id": "terra_virex_level_01_045",
-      "time": 73.72
-    },
-    {
-      "type": "spawn_enemy",
-      "enemy_type": "asteroid",
-      "spawn_side": "degrees",
-      "degrees": 120,
-      "id": "terra_virex_level_01_046",
-      "time": 73.72
-    },
-    {
-      "type": "spawn_enemy",
-      "enemy_type": "drone_basic",
-      "spawn_side": "degrees",
-      "degrees": 120,
-      "id": "terra_virex_level_01_047",
-      "time": 75.92
-    },
-    {
-      "type": "spawn_enemy",
-      "enemy_type": "asteroid",
-      "spawn_side": "degrees",
-      "degrees": 300,
-      "id": "terra_virex_level_01_048",
-      "time": 75.92
+      "enemy_type": "strafer_drone",
+      "spawn_side": "pass",
+      "degrees": 330,
+      "pass_dist": 178,
+      "sense": 1,
+      "passes": 2,
+      "id": "terra_virex_level_01_054",
+      "time": 81.4
     },
     {
       "type": "spawn_enemy",
       "enemy_type": "charger_drone",
       "spawn_side": "degrees",
       "degrees": 90,
-      "id": "terra_virex_level_01_049",
-      "time": 78.12
+      "id": "terra_virex_level_01_055",
+      "time": 83.6
+    },
+    {
+      "type": "spawn_enemy",
+      "enemy_type": "strafer_drone",
+      "spawn_side": "pass",
+      "degrees": 45,
+      "pass_dist": 178,
+      "sense": -1,
+      "passes": 1,
+      "id": "terra_virex_level_01_056",
+      "time": 85.8
     },
     {
       "type": "fx_async_message",
       "text": "Final contact sweep.",
       "type_speed_cps": 24,
       "hold_sec": 1.4,
-      "id": "terra_virex_level_01_050",
-      "time": 80.32
-    },
-    {
-      "type": "spawn_enemy",
-      "enemy_type": "drone_basic",
-      "spawn_side": "degrees",
-      "degrees": 45,
-      "id": "terra_virex_level_01_051",
-      "time": 80.32
-    },
-    {
-      "type": "spawn_enemy",
-      "enemy_type": "drone_sine",
-      "spawn_side": "degrees",
-      "degrees": 345,
-      "id": "terra_virex_level_01_052",
-      "time": 82.12
-    },
-    {
-      "type": "spawn_enemy",
-      "enemy_type": "drone_basic",
-      "spawn_side": "degrees",
-      "degrees": 285,
-      "id": "terra_virex_level_01_053",
-      "time": 83.92
-    },
-    {
-      "type": "spawn_enemy",
-      "enemy_type": "drone_sine",
-      "spawn_side": "degrees",
-      "degrees": 225,
-      "id": "terra_virex_level_01_054",
-      "time": 85.72
-    },
-    {
-      "type": "spawn_enemy",
-      "enemy_type": "drone_basic",
-      "spawn_side": "degrees",
-      "degrees": 165,
-      "id": "terra_virex_level_01_055",
-      "time": 87.52
-    },
-    {
-      "type": "spawn_enemy",
-      "enemy_type": "drone_sine",
-      "spawn_side": "degrees",
-      "degrees": 105,
-      "id": "terra_virex_level_01_056",
-      "time": 89.32
-    },
-    {
-      "type": "spawn_enemy",
-      "enemy_type": "drone_basic",
-      "spawn_side": "degrees",
-      "degrees": 120,
       "id": "terra_virex_level_01_057",
-      "time": 91.12
+      "time": 88.0
     },
     {
       "type": "spawn_enemy",
       "enemy_type": "drone_basic",
       "spawn_side": "degrees",
-      "degrees": 300,
+      "degrees": 90,
       "id": "terra_virex_level_01_058",
-      "time": 93.32
+      "time": 88.0
+    },
+    {
+      "type": "spawn_enemy",
+      "enemy_type": "drone_sine",
+      "spawn_side": "degrees",
+      "degrees": 150,
+      "id": "terra_virex_level_01_059",
+      "time": 89.8
+    },
+    {
+      "type": "spawn_enemy",
+      "enemy_type": "drone_basic",
+      "spawn_side": "degrees",
+      "degrees": 210,
+      "id": "terra_virex_level_01_060",
+      "time": 91.6
+    },
+    {
+      "type": "spawn_enemy",
+      "enemy_type": "drone_sine",
+      "spawn_side": "degrees",
+      "degrees": 270,
+      "id": "terra_virex_level_01_061",
+      "time": 93.4
     },
     {
       "id": "terra_virex_level_01_completion_message",
