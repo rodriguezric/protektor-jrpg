@@ -2083,12 +2083,12 @@ func _bot() -> void:
 				best_d = d
 				best = {"lp": s.lp, "rock": true}
 		for th in m.threats:
-			if not th.can_be_hit():
+			if not th.can_be_hit() or th.is_cover():
 				continue
 			var d: float = th.lp.distance_to(m.CENTER) * (0.6 if th.is_asteroid else 1.0)
 			if d < best_d:
 				best_d = d
-				best = {"lp": th.lp, "rock": th.is_asteroid}
+				best = {"lp": th.lead_point(m.CENTER, float(m.wstat.speed)), "rock": th.is_asteroid}
 		if best == null:
 			if m.lessons and m.lessons.marker() != Vector2.ZERO:
 				m._aim_mode = "key"
@@ -2104,7 +2104,7 @@ func _bot() -> void:
 				if d < 170.0:
 					sum += (s.lp - m.CENTER).normalized() / maxf(20.0, d)
 			for th in m.threats:
-				if th.is_asteroid:
+				if th.is_asteroid and not th.is_cover():
 					var d: float = th.lp.distance_to(m.CENTER)
 					if d < 170.0:
 						sum += (th.lp - m.CENTER).normalized() / maxf(20.0, d)
@@ -2119,7 +2119,7 @@ func _bot() -> void:
 		else:
 			# back to the rocks: still shoot whatever the front is facing
 			for th in m.threats:
-				if not th.is_asteroid and th.can_be_hit() and (th.lp - m.CENTER).normalized().dot(m.facing) > 0.97:
+				if not th.is_asteroid and th.can_be_hit() and (th.lead_point(m.CENTER, float(m.wstat.speed)) - m.CENTER).normalized().dot(m.facing) > 0.97:
 					m._try_fire(true)
 					break
 
@@ -2131,7 +2131,8 @@ func _levelcheck() -> void:
 	## bot and prints one result line per level. PK_LEVEL=<id>|<substring>|all
 	## (default all); PK_SPEED=<n> runs the game n times faster (times are
 	## still reported in game seconds); PK_LIMIT=<s> gives up on a level after
-	## s game seconds (default 300). Pair with tools/level_report.py, which
+	## s game seconds (default 300). Sped up with several games running, long
+	## frames make shots skip targets: confirm a LOSE at speed 1. Pair with tools/level_report.py, which
 	## checks the timelines without playing them.
 	Game.testing = true
 	Game.player_name = "Ari"
@@ -2165,6 +2166,15 @@ func _levelcheck() -> void:
 				m = main.mission_layer.get_child(n - 1)
 		while not m.running:
 			await get_tree().process_frame
+		# the mission sets its own speed as it starts; the bot run's wins
+		Game.dev_speed = speed
+		Engine.time_scale = speed
+		if OS.get_environment("PK_FROM") != "":
+			# PK_FROM=<s>: skip the timeline up to s (for filming one moment)
+			m.level_t = float(OS.get_environment("PK_FROM"))
+			while m.t_index < m.timeline.size() and float(m.timeline[m.t_index].get("time", 0.0)) < m.level_t:
+				m.t_index += 1
+			m._pilot_script = m._pilot_script.filter(func(c): return c.t >= m.level_t)
 		var t0 := Time.get_ticks_msec()
 		var game_t := 0.0
 		var outcome := ""
@@ -2214,6 +2224,7 @@ func _levelcheck() -> void:
 		while is_instance_valid(m) and not m.is_queued_for_deletion():
 			await get_tree().process_frame
 		Engine.time_scale = 1.0
+		Game.dev_speed = 1.0
 		await wait(0.5)
 	bot = false
 	print("[levelcheck] ---- summary (standard kit, speed x%.0f) ----" % speed)
@@ -2221,10 +2232,137 @@ func _levelcheck() -> void:
 		print(r)
 
 
+func _traffic() -> void:
+	## Cross traffic rules (Threat behavior_type "flyby"): belts and strafers
+	## pass the planet, never touch it and leave without scoring; a drifting
+	## rock stops bolts, missiles' aim and enemy shots but not the beam; a
+	## strafer fires, patrols its passes, and a led keyboard shot hits it.
+	auto_talk = false
+	Game.testing = true
+	Game.story.weapons = ["basic", "beam"]
+	Game.story.weapon = "basic"
+	main.start_mission("terra_virex_level_01", true, false)
+	await wait(1.0)
+	var m: Mission = main.mission_layer.get_child(0)
+	while not m.running:
+		await get_tree().process_frame
+	m.timeline = []
+	m.triggers = [{"id": "never", "trigger": {"type": "none"}}]
+	m._aim_mode = "key"
+	m.facing = Vector2.DOWN
+	# a drone parked far off so an empty arena never ends the mission
+	m._spawn({"enemy_type": "drone_basic", "spawn_side": "south", "move_speed": 0.0})
+	var add := func(kind: String, deg: float, dist: float, extra: Dictionary = {}) -> Threat:
+		var e := {"enemy_type": kind, "spawn_side": "pass", "degrees": deg, "pass_dist": dist}
+		e.merge(extra)
+		m._spawn(e)
+		return m.threats[m.threats.size() - 1]
+	# every rock, incoming or drifting, turns right round while in view
+	var full := true
+	for k in 20:
+		var turner: Threat
+		if k % 2 == 0:
+			turner = add.call("asteroid_drift", 0, 105.0)
+		else:
+			m._spawn({"enemy_type": "asteroid" if k % 4 == 1 else "asteroid_slow", "spawn_side": "north"})
+			turner = m.threats[m.threats.size() - 1]
+		var view := (480.0 if turner.is_cover() else 240.0) / turner.move_speed
+		full = full and absf(turner._rock_spin) * view >= ArtMission.HAZARD_FRAMES
+		m.remove_threat(turner, false)
+	pcheck("traffic: every rock makes a full turn on screen", full)
+	Engine.time_scale = 4.0
+	# every side, both ways: starts outside, never comes close, leaves
+	var watch := []
+	for k in 12:
+		var kind := "asteroid_drift" if k % 2 == 0 else "strafer_drone"
+		var want := 105.0 if k % 2 == 0 else 178.0
+		var th: Threat = add.call(kind, k * 30.0, want, {"sense": 1 if k % 4 < 2 else -1})
+		th.fire_every = 0.0
+		watch.append({"th": th, "want": want, "near": INF, "out": not Rect2(0, 0, 480, 480).has_point(th.lp)})
+	var score := m.score
+	var hits := m.hits_taken
+	for i in 4000:
+		var left := 0
+		for w in watch:
+			if is_instance_valid(w.th) and m.threats.has(w.th):
+				w.near = minf(w.near, w.th.lp.distance_to(m.CENTER))
+				left += 1
+		if left == 0:
+			break
+		await get_tree().process_frame
+	pcheck("traffic: every line starts outside the arena", watch.all(func(w): return w.out))
+	pcheck("traffic: nearest approach is pass_dist", watch.all(func(w): return absf(w.near - w.want) < 4.0))
+	pcheck("traffic: all of them leave", watch.all(func(w): return not is_instance_valid(w.th) or not m.threats.has(w.th)))
+	pcheck("traffic: leaving scores nothing and hurts nobody", m.score == score and m.hits_taken == hits)
+	Engine.time_scale = 1.0
+	# a rock straight above the planet
+	var rock: Threat = add.call("asteroid_drift", 0, 105.0, {"move_speed": 0.001})
+	rock.lp = m.CENTER + Vector2(0, -105)
+	var ship: Threat = add.call("strafer_drone", 0, 178.0, {"move_speed": 0.001})
+	ship.lp = m.CENTER + Vector2(0, -178)
+	ship.fire_every = 0.0
+	m.facing = Vector2.UP
+	m._fire_cd = 0.0
+	m._try_fire()
+	await wait(0.7)
+	pcheck("traffic: a rock stops the player's shot", ship.hp == ship.max_hp and m.bolts.is_empty())
+	pcheck("traffic: missiles never chase a rock", m._nearest_threat(rock.lp) != rock)
+	hits = m.hits_taken
+	var blocked := m.block_count
+	m.spawn_enemy_shot(ship.lp, Vector2.DOWN, 220.0, 1.0, 7.0, "circle", "drone_spark")
+	await wait(1.2)
+	pcheck("traffic: a rock stops the enemy's shot", m.shots.is_empty() and m.hits_taken == hits and m.block_count == blocked)
+	m.lo.weapon = "beam"
+	m._fire_cd = 0.0
+	m._try_fire()
+	await wait(0.4)
+	pcheck("traffic: the beam goes through the rock", ship.hp < ship.max_hp)
+	m.beam = {}
+	m.lo.weapon = "basic"
+	m.remove_threat(rock, false)
+	m.remove_threat(ship, false)
+	# keyboard aim, 8 ways: a ship crossing overhead is led and hit
+	for dirs in [1, -1]:
+		var s2: Threat = add.call("strafer_drone", 0, 178.0, {"sense": dirs})
+		s2.fire_every = 0.0
+		s2.lp = m.CENTER + Vector2(-40.0 * dirs, -178)
+		m._fire_cd = 0.0
+		m._try_fire()
+		await wait(0.6)
+		pcheck("traffic: aim assist leads a ship flying %s" % ("right" if dirs > 0 else "left"), s2.hp < s2.max_hp)
+		m.remove_threat(s2, false)
+	# a patrol: turns back, faces its way, fires, then goes
+	m.facing = Vector2.DOWN
+	var pat: Threat = add.call("strafer_drone", 0, 178.0, {"passes": 3})
+	var turns := 0
+	var dir0 := pat.pass_dir
+	var shots := 0
+	var had := 0
+	var near := INF
+	var inside := true
+	Engine.time_scale = 3.0
+	for i in 6000:
+		if not is_instance_valid(pat) or not m.threats.has(pat):
+			break
+		if pat.pass_dir != dir0:
+			turns += 1
+			dir0 = pat.pass_dir
+			inside = inside and Rect2(0, 0, 480, 480).has_point(pat.lp)
+		if m.shots.size() > had:
+			shots += 1
+		had = m.shots.size()
+		near = minf(near, pat.lp.distance_to(m.CENTER))
+		await get_tree().process_frame
+	Engine.time_scale = 1.0
+	pcheck("traffic: a patrol turns inside the arena (%d turns), fires (%d) and leaves" % [turns, shots], turns == 2 and inside and shots >= 5 and not m.threats.has(pat))
+	pcheck("traffic: a patrol keeps its distance", near > 170.0)
+	print("[traffic] %s" % ("ALL PASS" if pad_fails.is_empty() else "FAILED: %s" % ", ".join(pad_fails)))
+
+
 func _enemysheet(planet: String) -> void:
 	## One row per base enemy id: its planet name (or the base id) and, when
 	## a roster changes it, "<- base id"; then 16 cells: look octants 0-7 on
-	## frame 0, then 0-7 on frame 1 (hazards: 16 tumble frames, variant = column % 5). An
+	## frame 0, then 0-7 on frame 1 (hazards: variants 0-3, each at four quarter turns). An
 	## enemy with tell_art gets a row for its wind-up art, one with bank_art
 	## a row for each banked art.
 	const CELL := 30
@@ -2241,7 +2379,7 @@ func _enemysheet(planet: String) -> void:
 		if art == "spiral_drone" and int(cfg.get("spiral_turn_direction", 1)) < 0:
 			art = "spiral_drone_ccw"
 		var d := ArtMission.sprite_size("asteroid" if rock else art, float(cfg.get("size", 22.0)))
-		rows.append({"name": str(cfg.get("name", kind)), "sub": ("<- " + kind) if rostered else "", "rostered": rostered, "art": art, "rock": rock, "d": d})
+		rows.append({"name": str(cfg.get("name", kind)), "sub": ("<- " + kind) if rostered else "", "rostered": rostered, "art": art, "rock": rock, "d": d, "gun": str(cfg.get("gun_art", ""))})
 		if str(cfg.get("tell_art", "")) != "":
 			rows.append({"name": "  (wind-up)", "sub": "", "rostered": rostered, "art": str(cfg.tell_art), "rock": rock, "d": d})
 		if str(cfg.get("recoil_art", "")) != "":
@@ -2274,9 +2412,15 @@ func _enemysheet(planet: String) -> void:
 			vp.add_child(base_l)
 		for c in 16:
 			var spr := Sprite2D.new()
-			spr.texture = Art.hazard(row.art, row.d, c % 5, c) if row.rock else Art.drone(row.art, row.d, int(c * 22.5), c % 2)
+			spr.texture = Art.hazard(row.art, row.d, c / 4, c % 4 * ArtMission.HAZARD_FRAMES / 4) if row.rock else Art.drone(row.art, row.d, int(c * 22.5), c % 2)
 			spr.position = Vector2(LABEL_W + c * CELL + CELL / 2, y + CELL / 2)
 			vp.add_child(spr)
+			if str(row.get("gun", "")) != "":
+				# a turret over the hull, a quarter turn off it; winding up on frame 1
+				var gun := Sprite2D.new()
+				gun.texture = Art.drone(str(row.gun) + ("_charge" if c >= 8 else ""), row.d, posmod(int(c * 22.5) + 90, 360), c % 2)
+				gun.position = spr.position
+				vp.add_child(gun)
 	await RenderingServer.frame_post_draw
 	await RenderingServer.frame_post_draw
 	var img := vp.get_texture().get_image()
@@ -4706,6 +4850,9 @@ func _run(scenario: String) -> void:
 			await wait(1.5)
 			await shot("endflow")
 			print("returned to title: ", got, " chapter=", Game.chapter)
+			get_tree().quit()
+		"traffic":
+			await _traffic()
 			get_tree().quit()
 		"beamcheck":
 			# Beam Shot: pierces a line of tanks at once and can be swept onto a target

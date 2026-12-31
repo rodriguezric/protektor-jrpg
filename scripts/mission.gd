@@ -146,6 +146,8 @@ var stars: StarLayer
 var danger: ColorRect
 var vignette: ColorRect
 var threat_root: Node2D
+## Drifting rocks (Threat.is_cover), drawn over the ships they shield.
+var drift_root: Node2D
 var shot_layer: ShotLayer
 var core: PlayerCore
 var fx: Fx
@@ -371,6 +373,8 @@ func _build() -> void:
 	view.add_child(danger)
 	threat_root = Node2D.new()
 	view.add_child(threat_root)
+	drift_root = Node2D.new()
+	view.add_child(drift_root)
 	shot_layer = ShotLayer.new()
 	shot_layer.m = self
 	view.add_child(shot_layer)
@@ -1018,7 +1022,8 @@ func _assist(f: Vector2) -> Vector2:
 	for th in threats:
 		if not th.can_be_hit() or th.is_asteroid:
 			continue
-		var to: Vector2 = th.lp - CENTER
+		# a ship flying past is led, so the shot meets it (the beam is instant)
+		var to: Vector2 = (th.lp if str(lo.weapon) == "beam" else th.lead_point(CENTER, float(wstat.speed))) - CENTER
 		var a := absf(f.angle_to(to))
 		if a < best_a and to.length() < 330.0:
 			best_a = a
@@ -1534,7 +1539,7 @@ func _spawn(e: Dictionary) -> void:
 			th.enemy_name = str(cfg[k])
 		elif k in th:
 			th.set(k, cfg[k])
-	for k in ["move_speed", "sine_lateral_strength", "sine_wave_speed", "size", "max_hp", "hold_dist", "hold_sec", "release_at", "lunge_mult", "tank_move_interval_sec"]:
+	for k in ["move_speed", "sine_lateral_strength", "sine_wave_speed", "size", "max_hp", "hold_dist", "hold_sec", "release_at", "lunge_mult", "tank_move_interval_sec", "fire_first", "fire_every"]:
 		if e.has(k):
 			th.set(k, float(e[k]))
 	th.steady = bool(e.get("steady", false))
@@ -1557,7 +1562,18 @@ func _spawn(e: Dictionary) -> void:
 		th.fire_on_turn = bool(e.fire_on_turn)
 	var side := str(e.get("spawn_side", "top")).strip_edges()
 	th.spawn_side = side
-	th.lp = _spawn_pos(e, side, kind)
+	if side == "pass":
+		# cross traffic: a line past the planet. degrees is the side it
+		# passes on, pass_dist how far out, sense which way it flies
+		# (1 clockwise round the planet), passes how often it crosses
+		var out := Vector2.from_angle(deg_to_rad(float(e.get("degrees", 0)) - 90.0))
+		th.pass_mid = CENTER + out * float(e.get("pass_dist", 170.0))
+		th.pass_dir = Vector2(-out.y, out.x) * (1.0 if int(e.get("sense", 1)) >= 0 else -1.0)
+		th.passes = int(e.get("passes", 1))
+		th.steady = th.is_asteroid   # shots never stall a belt
+		th.lp = _pass_start(th.pass_mid, th.pass_dir)
+	else:
+		th.lp = _spawn_pos(e, side, kind)
 	if bool(e.get("equalize_arrival_time", false)):
 		var margin := _margin(kind)
 		var ex := Rect2(Vector2.ZERO, Vector2(L, L)).grow(margin)
@@ -1565,7 +1581,7 @@ func _spawn(e: Dictionary) -> void:
 		var dist := th.lp.distance_to(CENTER)
 		if ref > 0.0 and dist > 0.0:
 			th.move_speed = th.move_speed * dist / ref
-	threat_root.add_child(th)
+	(drift_root if th.is_cover() else threat_root).add_child(th)
 	threats.append(th)
 	if DevPanel.enabled():
 		dev_spawn_log.append([snappedf(level_t, 0.01), th.lp.round(), kind])
@@ -1616,6 +1632,25 @@ func _spawn_pos(e: Dictionary, side: String, kind: String) -> Vector2:
 		r = ranges[s]
 	var ang := spawn_rng.randf_range(r[0] * PI, r[1] * PI)
 	return _edge_point(Vector2(cos(ang), sin(ang)), margin)
+
+
+func _pass_start(mid: Vector2, dirv: Vector2) -> Vector2:
+	## Where a line through mid along dirv comes in, SPAWN_MARGIN outside.
+	var ex := Rect2(Vector2.ZERO, Vector2(L, L)).grow(SPAWN_MARGIN)
+	var t := INF
+	for ax in 2:
+		if absf(dirv[ax]) > 0.0001:
+			var wall: float = ex.position[ax] if dirv[ax] > 0.0 else ex.end[ax]
+			t = minf(t, (mid[ax] - wall) / dirv[ax])
+	return mid - dirv * t
+
+
+func covered(p: Vector2, r: float) -> Threat:
+	## The drifting rock a shot of radius r at p has run into, or null.
+	for th in threats:
+		if th.is_cover() and th.lp.distance_to(p) <= th.hit_radius() + r:
+			return th
+	return null
 
 
 func _edge_point(dirv: Vector2, margin: float) -> Vector2:
@@ -1790,6 +1825,12 @@ func _update_shots(delta: float) -> void:
 			shots.erase(s)
 			continue
 		var r: float = s.r
+		if covered(s.lp, r * 0.5) != null:
+			# a drifting rock takes it: cover works both ways
+			shots.erase(s)
+			fx.burst((s.lp * K).round(), 6, [Pal.STONE, Pal.SLATE, Pal.WHITE], Vector2(15, 50), Vector2(0.1, 0.3))
+			Sfx.play("block", 1.4, -18.0)
+			continue
 		if not area.grow(r).has_point(s.lp):
 			shots.erase(s)
 			continue
@@ -1922,7 +1963,7 @@ func _missile_target(ms: Dictionary):
 	var best = null
 	var bd := INF
 	for th in threats:
-		if not th.can_be_hit() or taken.has(th):
+		if not th.can_be_hit() or th.is_cover() or taken.has(th):
 			continue
 		var d: float = th.lp.distance_to(ms.lp)
 		if d < bd:
@@ -1935,7 +1976,7 @@ func _nearest_threat(from: Vector2):
 	var best = null
 	var bd := INF
 	for th in threats:
-		if not th.can_be_hit():
+		if not th.can_be_hit() or th.is_cover():
 			continue
 		var d: float = th.lp.distance_to(from)
 		if d < bd:

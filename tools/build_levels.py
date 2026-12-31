@@ -74,6 +74,16 @@ PLANET_TIER = {"terra_virex": 1, "ignara_prime": 2, "glacien_ix": 2,
                "umbra_vacua": 3, "viscera_nova": 3, "mechanon_ascens": 3, "tempestris": 3}
 
 
+## Seconds from a belt's first rock entering to it standing between its side
+## and the planet, less the time a drone takes to fly in behind it.
+BELT_LEAD = 2.6
+## Seconds for a belt to stretch over the whole of its side.
+BELT_ACROSS = 6.4
+## A belt's clumps, (size, size) in flight order: a big rock with a smaller
+## companion, never two alike side by side.
+CLUMPS = [(52, 26), (30, 44), (46, 22), (24, 50), (40, 32)]
+
+
 class Level:
     """A clock plus the events laid on it."""
 
@@ -441,6 +451,78 @@ class Level:
         self.t += len(degs) * gap
         return self
 
+    # -- cross traffic: threats that pass the planet and never close on it ----
+    def _pass(self, kind: str, deg: float, dist: float, sense: int, dt: float = 0.0, **extra):
+        """One threat on a straight line past the planet: deg is the side it
+        passes on, dist its nearest approach (the arena's edge is 240), sense
+        1 flies clockwise. A mirrored pattern flies the other way."""
+        e = {"type": "spawn_enemy", "enemy_type": kind, "spawn_side": "pass", "degrees": self._deg(deg),
+             "pass_dist": dist, "sense": int(sense * self._flip)}
+        e.update(extra)
+        self._ev(e, self.t + dt)
+
+    def belt(self, deg: float, n: int, sense: int = 1, dist: float = 105, clump: int = 2, hole: float = 62,
+             speed: float = 62, dt: float = 0.0, advance: float = None):
+        """An asteroid belt drifts across one side of the sky. Its rocks stop
+        every shot, yours and theirs; shoot through the holes. n rocks in
+        clumps of `clump`, `hole` px of open sky between clumps. The head
+        reaches the middle about BELT_LEAD seconds after it enters."""
+        # its own dice, so the rest of the level doesn't change with it
+        rng = random.Random("belt:%s:%d:%d" % (self.planet, self.index, self._n))
+        order = rng.sample(CLUMPS, len(CLUMPS))
+        sizes = [order[i // 2 % len(order)][i % 2] for i in range(n)]
+        at = 0.0
+        for i, size in enumerate(sizes):
+            # small rocks stray off the line, big ones hold it
+            off = rng.uniform(-1, 1) * (52 - size) * 0.6
+            self._pass("asteroid_drift", deg, round(dist + off), sense, dt + at / speed, move_speed=speed, size=size)
+            near = (size + sizes[(i + 1) % n]) / 2
+            at += near + (rng.uniform(10, 15) if (i + 1) % clump else 12 + hole)
+        self.t += at / speed if advance is None else advance
+        return self
+
+    def belt_cover(self, deg: float, n: int, degs: list, gap: float, kinds: list, sense: int = 1, hole: float = 62,
+                   speed: float = 62, early: float = 0.0):
+        """A belt with threats coming in behind it: they are covered until a
+        hole passes or they come out in front. degs are offsets from the
+        belt's side. early: seconds the belt starts before this pattern's
+        clock, under the end of the one before."""
+        self.belt(deg, n, sense, hole=hole, speed=speed, dt=-early, advance=BELT_LEAD - early)
+        for i, d in enumerate(degs):
+            self.spawn(kinds[i % len(kinds)], deg + d, i * gap)
+        self.t += len(degs) * gap
+        return self
+
+    def strafers(self, degs: list, gap: float, passes: int = 1, dist: float = 178, sense: int = 1):
+        """Gunships cross at range, firing at the planet, and leave. They
+        never come to you: lead them, or turn your back when they charge.
+        Every other one flies the other way."""
+        for i, d in enumerate(degs):
+            self._pass("strafer_drone", d, dist, sense if i % 2 == 0 else -sense, i * gap, passes=passes)
+        self.t += len(degs) * gap
+        return self
+
+    def convoy(self, deg: float, rocks: int, ships: int, gap: float, sense: int = 1, passes: int = 1, hole: float = 62,
+               early: float = 0.0):
+        """Gunships strafe from behind a belt drifting the other way: the
+        same rocks that hide them stop their shots. Fire when a hole lines
+        up. The ships enter once the belt stretches right across; early
+        starts it that much sooner, under the end of the pattern before."""
+        self.belt(deg, rocks, -sense, hole=hole, dt=-early, advance=BELT_ACROSS - early)
+        for i in range(ships):
+            self._pass("strafer_drone", deg, 178, sense, i * gap, passes=passes)
+        self.t += ships * gap
+        return self
+
+    def crossfire(self, deg: float, n: int, gap: float, passes: int = 2, kind: str = "asteroid"):
+        """A gunship patrols one side while rocks come in from the other:
+        your back takes the rocks while your cannon tracks the ship."""
+        self._pass("strafer_drone", deg, 178, 1, 0.0, passes=passes)
+        for i in range(n):
+            self.spawn(kind, deg + 180 + (i % 3 - 1) * 20, 1.6 + i * gap)
+        self.t += 1.6 + n * gap
+        return self
+
     def _escorts(self):
         """Ramped levels: some arrivals bring a basic drone from the far
         side, so there's always something to turn for. Frozen, watching and echo
@@ -486,7 +568,7 @@ PATTERNS = ["single_lane_block", "drone_cleanup", "block_then_shoot", "alternati
             "staggered_lane_freeze", "accumulation_wall", "chain_ignition", "double_lane_rush", "rapid_burst",
             "alternating_sides", "storm_front", "false_scramble", "mirrored_arcs", "chargers", "retaliators", "watchers",
             "turn_sentries", "symmetric_pairs", "symmetry_break", "pressure_wave", "pincer", "fan_sweep", "cluster",
-            "feint", "stutter", "orbiters"]
+            "feint", "stutter", "orbiters", "belt", "belt_cover", "strafers", "convoy", "crossfire"]
 
 
 def _varied(fn):
@@ -513,6 +595,8 @@ for _name in PATTERNS:
 # Earth-descendant baseline defense. Core skill: block_then_shoot.
 # Pool: asteroid, drone_basic, charger_drone, drone_sine.
 # Rhythm: L1 teach_cleanly, L2 steady_layering, L3 compressed_but_readable.
+# Cross traffic (belts and strafing Corsairs that pass and never close in):
+# L1 shows each on its own, L2 pairs them with the core skill, L3 layers them.
 # Signature: block_then_shoot. Mini-boss: Relay Sentinel (opens after you
 # block its shot). Boss: The Aegis Relay.
 
@@ -527,15 +611,17 @@ def terra_virex():
     L.phase("development", "Threat complexity rising.")
     L.block_then_shoot([0, 90, 180, 270, 45], 3.4, lag=0.8)
     L.stutter([30, 210, 120, 300], [2.0, 3.2, 2.0, 3.2], ["drone_basic", "drone_sine"])
-    L.cluster(180, 2, 20, after=2.4)
+    L.phase("cross_traffic", "Debris field. Shoot through the gaps.")
+    L.belt_cover(0, 6, [0, 12, -10], 2.6, ["drone_basic"], hole=84)
     L.phase("signature", "Opposing vectors detected.")
     L.block_then_shoot([135, 315, 45, 225, 0, 180], 3.0, lag=0.7)
     L.spawn("charger_drone", 270).wait(3.0)
-    L.pincer([60, 240], 3.4)
+    L.msg("Gunship at range. It won't close in.")
+    L.strafers([90], 5.0, passes=2)
     L.spawn("charger_drone", 90).wait(3.0)
+    L.strafers([0], 4.0)
     L.phase("final_clear", "Final contact sweep.")
-    L.slow_encircle(0, 60, 6, 1.8, ["drone_basic", "drone_sine"])
-    L.drone_cleanup([30, 210], 2.6)
+    L.slow_encircle(0, 60, 4, 1.8, ["drone_basic", "drone_sine"])
     out.append(L)
 
     # ---- L2: Crossfire Watch (~120 s), steady layering, mini-boss ----
@@ -545,18 +631,16 @@ def terra_virex():
     L.stutter([90, 270, 0, 180, 45], [1.6, 2.6, 1.6, 2.6], ["drone_basic", "drone_basic", "drone_sine"])
     L.phase("development", "Threat complexity rising.")
     L.block_then_shoot([0, 90, 180, 270], 3.2, lag=0.7)
-    L.fan_sweep(225, 120, 5, 1.6)
-    L.pincer([45, 225, 135], 2.8, kinds=("drone_sine", "asteroid"))
-    L.cluster(90, 3, 26)
+    L.belt_cover(225, 7, [0, 14, -14, 0], 1.9, ["drone_basic", "drone_sine"], early=2.0)
+    L.crossfire(45, 4, 1.5)
     L.orbiters([300], 1.0, "circle_shooter_drone").wait(3.0)
     L.phase("compression", "Pressure increasing.")
     L.alternating_lanes([0, 90, 180, 270], 10, 1.4, ["asteroid", "asteroid", "drone_basic"])
-    L.spawn("charger_drone", 45).wait(2.0)
+    L.convoy(90, 8, 2, 3.0, early=5.0)
     L.spawn("charger_drone", 225).wait(2.0)
     L.breather(3.0)  # brace: the signature is constant pressure
     L.phase("signature", "Opposing vectors detected.")
     L.block_then_shoot([0, 180, 90, 270, 45, 225], 2.6, lag=0.6, drone="drone_sine")
-    L.pincer([0, 120, 240], 2.2)
     L.gate()
     L.phase("mini_boss", "Relay signal hardening. Block to expose its core.")
     L.boss("relay_sentinel", 0, mini=True)
@@ -570,12 +654,13 @@ def terra_virex():
     L.block_then_shoot([0, 90, 180, 270], 2.8, lag=0.6)
     L.phase("development", "Threat complexity rising.")
     L.alternating_lanes([45, 225, 135, 315], 6, 1.4, ["asteroid", "drone_basic"])
-    L.stutter([0, 180, 90, 270, 45, 225], [1.2, 2.2], ["charger_drone", "drone_sine"])
-    L.fan_sweep(0, 140, 6, 1.2)
+    L.stutter([0, 180, 90], [1.2, 2.2], ["charger_drone", "drone_sine"])
+    L.belt_cover(0, 8, [0, 15, -15, 0], 1.6, ["charger_drone", "drone_basic"], early=2.4)
     L.phase("compression", "Pressure increasing.")
     L.pincer([0, 90, 180, 270], 1.8, split=150, kinds=("drone_basic", "asteroid"))
-    L.cluster(135, 3, 24, after=1.2).cluster(315, 3, 24, after=1.4)
-    L.alternating_lanes([0, 90, 180, 270], 8, 1.2, ["asteroid", "drone_sine", "asteroid", "charger_drone"])
+    L.crossfire(135, 4, 1.2)
+    L.convoy(315, 8, 2, 2.2, early=5.0)
+    L.alternating_lanes([0, 90, 180, 270], 4, 1.2, ["asteroid", "drone_sine", "asteroid", "charger_drone"])
     L.breather(3.0)  # brace: the signature is constant pressure
     L.phase("signature", "Opposing vectors detected.")
     L.block_then_shoot([0, 180, 45, 225, 90, 270], 2.3, lag=0.5)

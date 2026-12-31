@@ -133,7 +133,8 @@ static func _surface(key: String, x: float, y: float, z: float, frame: int) -> C
 static func sprite_size(kind: String, logical_size: float) -> int:
 	var d := int(round(logical_size * 0.37 * 1.45))
 	if kind == "asteroid":
-		d = int(round(logical_size * 0.37 * 1.5))
+		# the big drifting rocks go past the ships' size limit
+		return clampi(int(round(logical_size * 0.37 * 1.5)), 8, 32)
 	return clampi(d, 8, 22)
 
 
@@ -216,6 +217,18 @@ static func drone(kind: String, d: int, look: int, frame: int) -> PixBuf:
 				if k % 2 == int(f):
 					var a := k * TAU / 6.0 + 0.5
 					lead.append(c + Vector2(cos(a), sin(a)) * r * 0.83)
+		"strafer_drone":
+			# a long slab that flies past side-on, its nose lit
+			b.poly([P.call(1.15, 0.0), P.call(0.7, 0.4), P.call(-0.9, 0.46), P.call(-1.1, 0.25), P.call(-1.1, -0.25), P.call(-0.9, -0.46), P.call(0.7, -0.4)], HOLO)
+			b.ell(c.x, c.y, r * 0.34, r * 0.34, HOLO_D)
+			lead = [[P.call(1.05, 0.0), P.call(0.7, 0.32)], [P.call(1.05, 0.0), P.call(0.7, -0.32)]]
+		"strafer_drone_gun", "strafer_drone_gun_charge":
+			# its turret: a barrel on the planet
+			var gt: Vector2 = P.call(0.85, 0.0)
+			b.cap(c.x, c.y, gt.x, gt.y, maxf(1.0, r * 0.13), HOLO)
+			lead = [P.call(0.85, 0.0)]
+			if kind.ends_with("_charge"):
+				lead = [P.call(0.85, 0.0), P.call(1.0, 0.0), P.call(0.9, 0.16), P.call(0.9, -0.16)]
 		"spiral_drone", "spiral_drone_ccw":
 			# a rotor: three blades swept back against the spin, so which way
 			# it turns shows in the shape (and steps that way each frame)
@@ -620,6 +633,7 @@ static func warship(art: Dictionary, col: Color, d: int, heading: int, frame: in
 
 
 static func asteroid(d: int, v: int, frame: int) -> PixBuf:
+	var rock := Pal.STONE.lerp(Pal.WOOD, 0.35)
 	var b := PixBuf.new(d + 4, d + 4)
 	var c := Vector2(b.w / 2.0, b.h / 2.0)
 	var r := d / 2.0
@@ -628,7 +642,6 @@ static func asteroid(d: int, v: int, frame: int) -> PixBuf:
 		var a := k * TAU / 9.0 + frame * TAU / 16.0
 		var rr := r * (0.78 + Pal.hash2(k, v, 3) * 0.28)
 		pts.append(c + Vector2(cos(a), sin(a)) * rr)
-	var rock := Pal.STONE.lerp(Pal.WOOD, 0.35)
 	b.poly(pts, rock)
 	b.recolor(func(x: int, y: int, col: Color) -> Color:
 		var nx := (x + 0.5 - c.x) / r
@@ -646,6 +659,62 @@ static func asteroid(d: int, v: int, frame: int) -> PixBuf:
 	return b
 
 
+## Frames in one full turn of any hazard.
+const HAZARD_FRAMES := 32
+
+
+static func meteor(d: int, v: int, frame: int, rock: Color, vein: Color) -> PixBuf:
+	## A lumpy, lopsided rock (variant v), one of HAZARD_FRAMES steps round a
+	## full turn. Outline, craters and mineral patches are all fixed to the
+	## rock and turn with it; the light stays top left.
+	var b := PixBuf.new(d + 4, d + 4)
+	var c := Vector2(b.w / 2.0, b.h / 2.0)
+	var r := d / 2.0
+	var turn := frame * TAU / HAZARD_FRAMES
+	var h := func(k: int) -> float: return Pal.hash2(k, v, 17)
+	var long: float = 0.10 + 0.10 * h.call(1)
+	# bites taken out of the edge: [angle, half width, depth]
+	var bites := []
+	for k in 2:
+		bites.append([TAU * (h.call(10 + k) * 0.35 + k * 0.5), 0.35 + 0.3 * h.call(20 + k), 0.16 + 0.12 * h.call(30 + k)])
+	# craters: [centre on the rock, radius], no two alike
+	var craters := []
+	for k in (2 if d < 15 else (3 if d < 22 else 5)):
+		var ca: float = k * 2.4 + h.call(40 + k) * 1.2
+		craters.append([Vector2.from_angle(ca) * (0.2 + 0.42 * h.call(50 + k)), 0.13 + 0.17 * h.call(60 + k)])
+	var w3: float = TAU * h.call(2)
+	var w5: float = TAU * h.call(3)
+	var w8: float = TAU * h.call(4)
+	for y in b.h:
+		for x in b.w:
+			var p := (Vector2(x + 0.5, y + 0.5) - c) / r
+			if p.length_squared() > 1.09:
+				continue   # past any edge
+			var q := p.rotated(-turn)
+			var a := q.angle()
+			var edge: float = 0.84 + long * cos(2.0 * a) + 0.06 * sin(3.0 * a + w3) + 0.045 * sin(5.0 * a + w5) + 0.03 * sin(8.0 * a + w8)
+			for bite in bites:
+				var off: float = absf(angle_difference(a, bite[0])) / bite[1]
+				if off < 1.0:
+					edge -= bite[2] * (1.0 - off * off)
+			edge = minf(edge, 1.04)
+			if q.length() > edge:
+				continue
+			var n := p / edge
+			var grain := Pal.noise(q.x * 14.0 + v * 31.0, q.y * 14.0, float(v))
+			var l := -(n.x + n.y) * 0.72 + 0.22 + grain * 0.38
+			var base := rock.lerp(vein, 0.55) if Pal.noise(q.x * 9.0 - v * 17.0, q.y * 9.0, v + 5.0) > 0.42 else rock
+			for cr in craters:
+				var o: Vector2 = (q - cr[0]) / cr[1]
+				if o.length_squared() < 1.0:
+					# a bowl: dark on the lit side, bright on the far wall
+					var w := o.rotated(turn)
+					l = (w.x + w.y) * 0.75 - 0.3
+			b.pset(x, y, Pal.band(base, l))
+	b.outline()
+	return b
+
+
 static func hazard(kind: String, d: int, v: int, frame: int) -> PixBuf:
 	if kind.begins_with(NEON):
 		return neon_outline(hazard(kind.trim_prefix(NEON), d, v, frame), NEON_ROCK)
@@ -654,27 +723,31 @@ static func hazard(kind: String, d: int, v: int, frame: int) -> PixBuf:
 	## sim pod's boulder.
 	match kind:
 		"rock":
-			return asteroid(d, v, frame)
+			return meteor(d, v, frame, Pal.STONE.lerp(Pal.WOOD, 0.35), Pal.WOOD)
+		"rock_drift":
+			# drifts past and stops shots: cold slate, never the warm brown
+			# of a rock that is coming in to be blocked
+			return meteor(d, v, frame, Pal.SLATE.lerp(Pal.STEEL, 0.35), Pal.INK2)
 		_:
 			return sim_boulder(d, v, frame)
 
 
 static func sim_boulder(d: int, v: int, frame: int) -> PixBuf:
 	## The training hologram of an asteroid: a faceted amber block that
-	## tumbles (16 frames), amber so it never reads as a drone to shoot.
+	## turns (HAZARD_FRAMES), amber so it never reads as a drone to shoot.
 	var b := PixBuf.new(d + 4, d + 4)
 	var c := Vector2(b.w / 2.0, b.h / 2.0)
 	var r := d / 2.0
 	var pts := []
 	for k in 6:
-		var a := k * TAU / 6.0 + frame * TAU / 16.0
+		var a := k * TAU / 6.0 + frame * TAU / HAZARD_FRAMES
 		pts.append(c + Vector2(cos(a), sin(a)) * r * (0.82 + Pal.hash2(k, v, 5) * 0.18))
 	b.poly(pts, HOLO_ROCK)
 	# facet lines from the centre to every other corner
 	for k in [0, 2, 4]:
 		var q: Vector2 = pts[(k + v) % 6]
 		b.line(int(round(c.x)), int(round(c.y)), int(round(q.x)), int(round(q.y)), HOLO_ROCK_D)
-	_holo_finish(b, c, r, frame / 4, [pts[(1 + v) % 6].lerp(c, 0.2)], Pal.LEMON.lerp(Pal.WHITE, 0.4))
+	_holo_finish(b, c, r, frame / 8, [pts[(1 + v) % 6].lerp(c, 0.2)], Pal.LEMON.lerp(Pal.WHITE, 0.4))
 	return b
 
 

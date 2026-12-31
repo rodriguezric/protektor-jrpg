@@ -32,6 +32,17 @@
   "asteroid_slow": {
    "name": "Asteroid",
    "art": "rock"
+  },
+  "asteroid_drift": {
+   "name": "Drifting Asteroid",
+   "art": "rock_drift"
+  },
+  "strafer_drone": {
+   "name": "Virex Corsair",
+   "art": "virex_corsair",
+   "gun_art": "virex_corsair_gun",
+   "shot_style": "drone_spark",
+   "contrail": "9cf08c"
   }
  },
  "glacien_ix": {},

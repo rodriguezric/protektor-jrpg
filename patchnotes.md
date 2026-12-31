@@ -1,5 +1,16 @@
 # Patch Notes
 
+## 2026-12-30 16:48 EST — `feature_cross_traffic_terra_virex` (v0.99.0)
+
+Not everything flies at you any more. Terra Virex's three missions now have threats that cross the sky and never close in.
+
+- **Asteroid belts.** Big, cold grey rocks drift past the planet in a line. They never hit you, but they stop every shot, yours and the enemy's, so ships use them as cover. Shoot through the gaps. The Beam Shot goes straight through them.
+- **Rocks that look like rocks.** Belts mix big and small asteroids, lumpy and cratered, with loose rubble around them and a motion-blur trail behind. Incoming asteroids get the same uneven shapes, and every asteroid now turns the full way round while it's on screen.
+- **Virex Corsairs.** A new gunboat that crosses at long range, or patrols back and forth, firing as it goes. Its turret stays on the planet and glows green before a shot. Lead your shots, or turn your back and block. One that gets away scores nothing.
+- **Aim help.** Keyboard and stick aim now leads a ship that is flying past.
+- **How they arrive.** Mission 1 shows each on its own, mission 2 pairs them with rocks to block and Corsairs hiding behind a belt, mission 3 layers them. Mission lengths, the Relay Sentinel and the Aegis Relay haven't changed.
+- Code: `behavior_type` `flyby` in `Threat` (`is_passing`, `is_cover`, `lead_point`), spawn side `pass` and `Mission.covered()`; base enemies `asteroid_drift` and `strafer_drone`, with Terra Virex versions in `data/enemy_rosters.json`; `belt`, `belt_cover`, `strafers`, `convoy` and `crossfire` in `tools/build_levels.py`. All of it works on any planet. Rocks are drawn by `ArtMission.meteor()` (`HAZARD_FRAMES` steps a turn), the trail is `Threat.BLUR_SHADER`, and belt sizes are `CLUMPS` in `build_levels.py`. Tests: `PK_TEST=traffic`; `levelcheck` now really runs at `PK_SPEED` and takes `PK_FROM=<seconds>`.
+
 ## 2026-12-28 15:13 EST — `bugfix_relay_sentinel_off_theme` (v0.98.1)
 
 The Relay Sentinel, the mini-boss of Terra Virex level 2, now looks like part of the Virex fleet and hints at the Aegis Relay in level 3. It used to be a plain blue ball with a big red eye.

@@ -25,6 +25,10 @@ static func drone(kind: String, d: int, look: int, frame: int) -> PixBuf:
 			_skimmer(b, c, r, dir, nrm, P, f, 1.0 if kind.ends_with("_p") else (-1.0 if kind.ends_with("_n") else 0.0))
 		"virex_gun_platform", "virex_gun_platform_charge", "virex_gun_platform_recoil":
 			_gun_platform(b, c, r, dir, nrm, P, f, kind.trim_prefix("virex_gun_platform").trim_prefix("_"))
+		"virex_corsair":
+			_corsair(b, c, r, dir, nrm, P, f)
+		"virex_corsair_gun", "virex_corsair_gun_charge":
+			_corsair_gun(b, c, r, P, f, kind.ends_with("_charge"))
 		_:
 			_picket(b, c, r, dir, nrm, P, f)
 	b.outline()
@@ -130,6 +134,43 @@ static func _skimmer(b: PixBuf, c: Vector2, r: float, dir: Vector2, nrm: Vector2
 	_ln(b, P.call(0.5, 0.0), P.call(-0.15, 0.0), WING.lerp(Pal.INK, 0.35))
 	_px(b, P.call(0.62, 0.0), Pal.FROST.lerp(Pal.WHITE, 0.35))
 	_px(b, P.call(-0.38, 0.0), Pal.GLOW.lerp(Pal.WHITE, 0.4 if f == 0 else 0.1))
+
+
+static func _corsair(b: PixBuf, c: Vector2, r: float, dir: Vector2, nrm: Vector2, P: Callable, f: int) -> void:
+	## Virex Corsair: a strafing gunboat, long and narrow, that flies past
+	## and never noses at the planet. A raked prow, a keel fin to each side
+	## well aft, and a round turret bed amidships for the gun
+	## (virex_corsair_gun) that does the aiming.
+	for sg in [-1.0, 1.0]:
+		ArtMission.lit_poly(b, c, r, dir, nrm, [P.call(-0.35, 0.3 * sg), P.call(-0.95, 0.82 * sg), P.call(-1.2, 0.8 * sg), P.call(-0.95, 0.3 * sg)], WING, 0.5 * sg, 0.35, -1.2, -0.35)
+		_px(b, P.call(-1.1, 0.76 * sg), Pal.GLOW if (f == 0) == (sg < 0.0) else WING.lerp(Pal.INK, 0.3))
+	ArtMission.lit_poly(b, c, r, dir, nrm, [P.call(1.3, 0.0), P.call(0.72, 0.3), P.call(0.1, 0.42), P.call(-0.8, 0.4), P.call(-1.1, 0.24),
+		P.call(-1.1, -0.24), P.call(-0.8, -0.4), P.call(0.1, -0.42), P.call(0.72, -0.3)], HULL, 0.0, 0.46, -1.1, 1.3)
+	# plating seams, the bridge glint and a fleet stripe behind the prow
+	for u in [0.55, -0.62]:
+		_ln(b, P.call(u, -0.24), P.call(u, 0.24), HULL.lerp(Pal.INK, 0.35))
+	_ln(b, P.call(0.72, -0.18), P.call(0.72, 0.18), Pal.GLOW.lerp(HULL, 0.35))
+	_px(b, P.call(0.92, 0.0), Pal.FROST.lerp(Pal.WHITE, 0.35))
+	# the turret bed
+	b.circ(c.x, c.y, r * 0.34, WING.lerp(Pal.INK, 0.45))
+	# twin engines
+	for sg in [-1.0, 1.0]:
+		_px(b, P.call(-1.14, 0.14 * sg), Pal.GLOW.lerp(Pal.WHITE, 0.4 if f == 0 else 0.0))
+		if f == 0:
+			_px(b, P.call(-1.32, 0.14 * sg), Pal.GLOW.lerp(Pal.INK, 0.3))
+
+
+static func _corsair_gun(b: PixBuf, c: Vector2, r: float, P: Callable, f: int, charge: bool) -> void:
+	## The Corsair's turret, turned to the planet: a domed housing and one
+	## barrel; charge: green light gathers at the muzzle, a shot is coming.
+	var tip: Vector2 = P.call(0.88, 0.0)
+	b.cap(c.x, c.y, tip.x, tip.y, maxf(0.9, r * 0.1), HULL.lerp(Pal.INK, 0.2))
+	b.circ(c.x, c.y, r * 0.24, HULL.lerp(Pal.WHITE, 0.15))
+	_px(b, c + Vector2(-1, -1), HULL.lerp(Pal.WHITE, 0.6))
+	if charge:
+		var mz: Vector2 = P.call(1.0, 0.0)
+		b.circ(mz.x, mz.y, 2.0 if f == 0 else 1.4, Pal.GLOW)
+		_px(b, mz, Pal.WHITE)
 
 
 static func _gun_platform(b: PixBuf, c: Vector2, r: float, dir: Vector2, nrm: Vector2, P: Callable, f: int, state: String) -> void:
