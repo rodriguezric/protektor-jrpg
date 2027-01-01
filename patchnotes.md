@@ -1,5 +1,14 @@
 # Patch Notes
 
+## 2026-12-31 23:14 EST — `feature_steam_cloud_saves` (v0.99.0, no version change)
+
+Saves are safer everywhere, and ready for Steam Cloud.
+
+- **Safer saves:** a save is written in full before it replaces the old one, and the previous save is kept as a backup. If a save file is damaged or missing, the game loads the backup instead of showing an empty slot.
+- **On Steam:** saves, unlocks, achievements and options can follow you between computers. Window size, fullscreen, VSync and the frame cap stay with each computer, so a Steam Deck never takes on a desktop's window.
+- Code: `Game._write` / `Game._read` handle every save file; `user://protektor_machine.json` holds the settings that belong to one computer, and older settings files still load. What to enter in Steamworks is in `docs/steam/cloud_saves.md`. Tests are in `PK_TEST=steam`.
+- **Not checked:** an actual sync between two computers, which needs the Steamworks settings published.
+
 ## 2026-12-31 23:12 EST — `feature_steam_achievements` (v0.99.0, no version change)
 
 All 66 achievements are ready for Steam.

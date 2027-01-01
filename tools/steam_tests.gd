@@ -14,6 +14,7 @@ func _init(autotest: Node) -> void:
 func run() -> void:
 	Game.testing = true
 	_achievements()
+	_saves()
 	await _service()
 	SteamService.stop()
 	print("[steam] %s" % ("ALL PASS" if t.pad_fails.is_empty() else "FAILED: %s" % ", ".join(t.pad_fails)))
@@ -120,4 +121,48 @@ func _achievements() -> void:
 	SteamService.stop()
 	fake.stored = 0
 	Game.new_game()
+	Game.testing = true
+
+
+func _saves() -> void:
+	## Whole-file writes, the backup, and settings split by machine. On the
+	## autotest's own save folder.
+	Game.testing = false
+	var path := Game.slot_path(2)
+	var write := func(name: String) -> void:
+		Game.slot = 2
+		Game.in_story = true
+		Game.player_name = name
+		Game.save()
+	var spoil := func(p: String, text: String) -> void:
+		FileAccess.open(p, FileAccess.WRITE).store_string(text)
+	write.call("One")
+	write.call("Two")
+	t.pcheck("save: the newest save loads, no temp file left", Game.slot_info(2).get("name") == "Two" and not FileAccess.file_exists(path + ".tmp"))
+	spoil.call(path, '{"player_name": "Tw')
+	t.pcheck("save: a cut-off file falls back to the one before", Game.slot_info(2).get("name") == "One" and Game.load_slot(2) and Game.player_name == "One")
+	write.call("Three")
+	spoil.call(path, "")
+	t.pcheck("save: a damaged file never replaces the backup", Game.slot_info(2).get("name") == "One")
+	DirAccess.remove_absolute(path)
+	t.pcheck("save: a missing file falls back too", Game.slot_info(2).get("name") == "One")
+	spoil.call(path, "[1, 2]")
+	spoil.call(path + ".bak", "nonsense")
+	t.pcheck("save: both damaged reads as an empty slot", Game.slot_info(2).is_empty() and not Game.load_slot(2))
+	# another machine's settings arrive; this one's window stays
+	Game.settings.music = 3
+	Game.settings.fps_cap = 2
+	Game.save_settings()
+	var shared: Dictionary = Game._parse(Game._p(Game.SETTINGS_PATH))
+	t.pcheck("save: window settings stay out of the synced file", shared.music == 3 and not shared.has("fps_cap") and not shared.has("fullscreen"))
+	shared.music = 7
+	shared.fps_cap = 4   # as an older version's file would have
+	spoil.call(Game._p(Game.SETTINGS_PATH), JSON.stringify(shared))
+	Game.load_settings()
+	t.pcheck("save: synced settings apply, this machine's win", Game.settings.music == 7 and Game.settings.fps_cap == 2)
+	for ext in ["", ".bak"]:
+		DirAccess.remove_absolute(Game._p(Game.MACHINE_PATH) + ext)
+	Game.load_settings()
+	t.pcheck("save: an older settings file still sets the window", Game.settings.fps_cap == 4)
+	Game.settings.fps_cap = 0
 	Game.testing = true
