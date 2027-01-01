@@ -761,12 +761,39 @@ func _itchshot() -> void:
 	quiet = true
 	_trailer(OS.get_environment("PK_SEG"))  # not awaited: we cut in mid-scene
 	await wait(float(OS.get_environment("PK_AT")))
-	await RenderingServer.frame_post_draw
-	var img := get_viewport().get_texture().get_image()
+	# PK_BEST=<seconds>: watch that long and keep the busiest picture, so a
+	# fight isn't caught between two waves
+	var until := float(OS.get_environment("PK_BEST"))
+	var img: Image = null
+	var best := -1
+	while img == null or until > 0.0:
+		await RenderingServer.frame_post_draw
+		var now := get_viewport().get_texture().get_image()
+		var n := _busy(now) if until > 0.0 else 0
+		if n > best:
+			best = n
+			img = now
+		if until > 0.0:
+			await wait(0.2)
+			until -= 0.2
 	img.resize(img.get_width() * 6, img.get_height() * 6, Image.INTERPOLATE_NEAREST)
 	img.save_png("%s/%s.png" % [out, OS.get_environment("PK_NAME")])
 	print("itchshot ", OS.get_environment("PK_NAME"), " ", img.get_size())
 	get_tree().quit()
+
+
+func _busy(img: Image) -> int:
+	## How much is going on in the arena: edges between its coloured pixels
+	## (enemies, shots, sparks). Edges, not area, so a boss flashing white or
+	## red doesn't win over a screen full of shots.
+	var n := 0
+	for y in range(16, 176, 2):
+		for x in range(74, 246):
+			var a := img.get_pixel(x, y)
+			var b := img.get_pixel(x + 1, y)
+			if maxf(a.v, b.v) > 0.35 and absf(a.r - b.r) + absf(a.g - b.g) + absf(a.b - b.b) > 0.3:
+				n += 1
+	return n
 
 
 func caption(text: String, at: float, hold: float, y: float = 132.0) -> void:
@@ -870,6 +897,7 @@ func _trailer(seg: String) -> void:
 			await wait(16.5)
 		"play":
 			bot = true
+			Game.chapter = "hub"   # in uniform
 			OS.set_environment("PK_GOD", "1")
 			var lv := OS.get_environment("PK_LEVEL")
 			Game.story.weapons = ["basic", "wave", "beam", "auto"]
@@ -1054,6 +1082,62 @@ func _trailer(seg: String) -> void:
 			await wait(0.5)
 			main.story.say(who, lines[who][0], lines[who][1])
 			await wait(float(OS.get_environment("PK_LEN")) if OS.get_environment("PK_LEN") != "" else 4.0)
+		"boss":
+			# a boss fight from its entrance (PK_BOSS), bot play, full loadout
+			bot = true
+			Game.chapter = "hub"
+			OS.set_environment("PK_GOD", "1")
+			Game.story.weapons = ["basic", "wave", "beam", "auto"]
+			Game.story.weapon = OS.get_environment("PK_WEAPON") if OS.get_environment("PK_WEAPON") != "" else "beam"
+			Game.story.upgrades = {"cooldown": 3, "armor": 3, "missile": 3}
+			Game.story.specials = ["missile", "ext_shield"]
+			var bd: Dictionary = main.boss_fight_data(OS.get_environment("PK_BOSS"), false)
+			main.start_mission(str(bd.level_id), false, false, null, bd)
+			await wait(120.0)
+		"stargaze":
+			# Pala names the constellations at the observation deck's glass
+			Game.new_game()
+			Game.player_name = "Ari"
+			Game.chapter = "hub"
+			Game.story.completed_levels["terra_virex"] = 3
+			Game.story.relationships = {"hiro": 1, "pala": 1, "midas": 1}
+			main.load_map(Building.map("room_observation"), Vector2i(10, 6), 1)
+			auto_talk = true
+			main.story.wing._stargazing()
+			# let her draw a few strokes, then hold on the line she's saying
+			await wait(float(OS.get_environment("PK_HOLD")) if OS.get_environment("PK_HOLD") != "" else 10.6)
+			auto_talk = false
+			await wait(20.0)
+		"choice":
+			# Midas' dorm room: will you post his letter? (held on the choice)
+			Game.new_game()
+			Game.player_name = "Ari"
+			Game.chapter = "hub"
+			Game.story.completed_levels["terra_virex"] = 3
+			Game.story.relationships = {"hiro": 1, "pala": 1, "midas": 1}
+			var mp: Dictionary = Building.map("dorm_midas")
+			mp.npcs = mp.npcs.duplicate()
+			mp.npcs.append({"id": "away_midas", "who": "midas", "tile": Vector2i(5, 3), "dir": 1})
+			main.load_map(mp, Vector2i(4, 4), 2)
+			auto_talk = true
+			main.story.scenes._midas_letter()
+			while main.dialog.get_children().filter(func(n): return n is Menu).is_empty():
+				await get_tree().process_frame
+			auto_talk = false
+			await wait(20.0)
+		"starbox":
+			# the toy console at home, its game playing itself
+			Game.new_game()
+			Game.player_name = "Ari"
+			var c := ConsoleScreen.new()
+			main.ui.add_child(c)
+			c.run()
+			await wait(3.2)
+			await tap("accept", 0.5)
+			while c.state == "playing":
+				if c.game and is_instance_valid(c.game) and "auto" in c.game:
+					c.game.auto = true
+				await wait(0.2)
 		"title":
 			main.title()
 			await wait(7.0)
