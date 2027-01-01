@@ -1,5 +1,14 @@
 # Patch Notes
 
+## 2026-12-31 23:52 EST — `feature_store_page_copy` (v0.99.0, no version change)
+
+Text for the Steam store page.
+
+- `docs/steam/store_page.md` has every field ready to paste: short and long descriptions, tags, languages, controller support, system requirements, mature content answers, the AI disclosure and the demo's own page.
+- Lines marked **Your call** need a decision before publishing: price, release date, the AI disclosure wording, and the Chinese translation.
+- System requirements are estimates. Memory and disk use were measured on one laptop; no low-end computer was tested.
+- Nothing in the game changes.
+
 ## 2026-12-31 23:51 EST — `feature_steam_trailer_capture` (v0.99.0, no version change)
 
 One command cuts the Steam trailer.
