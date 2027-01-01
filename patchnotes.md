@@ -1,5 +1,15 @@
 # Patch Notes
 
+## 2026-12-31 23:26 EST — `feature_credits_and_licenses` (v0.99.0, no version change)
+
+A credits roll and a licenses page.
+
+- **Credits** play after every ending, and can be opened from the title menu. Hold confirm to roll faster; back skips. They cover the studio, the soundtrack with its song titles (music created with Suno), and the tools the game is made with.
+- **Licenses:** press Right in the credits, or tap the bottom line on a phone, to read the full notices for the engine, its libraries and the font. Steam builds list GodotSteam and Steamworks too.
+- Code: `CreditsScreen`, `LicensesScreen`, `main.credits()`. Song titles are in `data/soundtrack.json`, extra notices in `data/licenses.json`. Sources and rights are in `docs/steam/licenses.md`. Tests: `PK_TEST=credits` (`PK_PART=title` or `ending`).
+- **Before release:** two music files and two sounds have no recorded source (`mellow_loop.wav`, `mission_complete.ogg`, `gasp.ogg`, `shield_up.wav`). They're listed in `docs/steam/licenses.md`.
+- The new lines aren't translated into Chinese yet.
+
 ## 2026-12-31 23:22 EST — `feature_steam_deck_ready` (v0.99.0, no version change)
 
 Ready for the Steam Deck.

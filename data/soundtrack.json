@@ -1,0 +1,31 @@
+{
+ "_about": "The soundtrack, in listening order: the credits roll (CreditsScreen), the Music Room and the soundtrack release (tools/build_ost.sh) all read this. Titles follow the ones in the files' own tags, without working numbers, and without giving the story away (the Suno title of 'Let Go' names who it is for). Rename them here. by: suno = generated with Suno; game = written for the game as note data (music/*.chipwave). low_sync_hum is a 7-second drone and isn't listed.",
+ "artist": "BAYERIAN",
+ "credit": "Music created with Suno, suno.com",
+ "tracks": [
+  {"file": "title.mp3", "title": "Protektor", "by": "suno"},
+  {"file": "parade.mp3", "title": "Our, the, Protektors", "by": "suno"},
+  {"file": "letter_discussion.mp3", "title": "Letter Discussion", "by": "suno"},
+  {"file": "academy_battle.mp3", "title": "Academy Battles", "by": "suno"},
+  {"file": "claustrophobia_1.mp3", "title": "Claustrophobia", "by": "suno"},
+  {"file": "low_mechanical_ambient.mp3", "title": "Low Mechanical Ambient", "by": "suno"},
+  {"file": "hiro_theme.mp3", "title": "Hiro's Exuberance", "by": "suno"},
+  {"file": "pala_conversation.mp3", "title": "Whisper in the Wires", "by": "suno"},
+  {"file": "midas_theme.mp3", "title": "Ordem A", "by": "suno"},
+  {"file": "level_select.mp3", "title": "Danger", "by": "suno"},
+  {"file": "zooming_loop2.mp3", "title": "Zooming", "by": "suno"},
+  {"file": "ice_planet.mp3", "title": "Intrigue", "by": "suno"},
+  {"file": "ignara_prime.mp3", "title": "Fire Planet", "by": "suno"},
+  {"file": "tempestris.mp3", "title": "Conspiracy", "by": "suno"},
+  {"file": "viscera_nova.mp3", "title": "Real Energy", "by": "suno"},
+  {"file": "umbra_vacua.mp3", "title": "Battle Gen Funk", "by": "suno"},
+  {"file": "mechanon_ascens.mp3", "title": "Mechanon Ascens", "by": "suno"},
+  {"file": "boss_theme.mp3", "title": "Wine Glass Empty", "by": "suno"},
+  {"file": "midas_death.mp3", "title": "Let Go", "by": "suno"},
+  {"file": "good_ending.mp3", "title": "Ending", "by": "suno"},
+  {"file": "starbox_menu.ogg", "title": "Starbox", "by": "game"},
+  {"file": "starbox_protektor.ogg", "title": "Starbox PROTEKTOR", "by": "game"},
+  {"file": "starbox_duel.ogg", "title": "Duel Striders", "by": "game"},
+  {"file": "starbox_sword.ogg", "title": "Sword Story", "by": "game"}
+ ]
+}

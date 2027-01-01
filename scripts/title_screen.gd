@@ -343,6 +343,7 @@ func run() -> String:
 	# no Starbox here: it's only played in the game, on the consoles by the
 	# TVs (your room at home, the rec room)
 	opts.append("Options")  # l10n
+	opts.append("Credits")  # l10n
 	if CrashGuard.can_quit():
 		opts.append("Quit")  # l10n
 	menu = Menu.make(self, opts, Vector2(22, 186), Vector2(84, opts.size() * 10 + 7))
@@ -369,6 +370,8 @@ func run() -> String:
 			5:
 				await _options()
 			6:
+				return "credits"
+			7:
 				get_tree().quit()
 	return "new"
 

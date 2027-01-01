@@ -251,7 +251,7 @@ func _end_card(c: Cinema) -> void:
 	c.add_child(seen)
 	var press := Art.shadow_label("", Pal.TEXT)
 	press.position.y = 150
-	Prompts.watch_press(press, "to return to the title", 160)
+	Prompts.watch_press(press, "", 160)
 	c.add_child(press)
 	await m.get_tree().process_frame
 	while not (Input.is_action_just_pressed("accept") or Input.is_action_just_pressed("cancel")
@@ -262,6 +262,7 @@ func _end_card(c: Cinema) -> void:
 	Sfx.stop_music(2.0)
 	await m.fade_out(1.5)
 	c.queue_free()
+	await m.credits()
 	m.title()
 
 

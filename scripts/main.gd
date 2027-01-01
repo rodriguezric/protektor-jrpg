@@ -298,6 +298,20 @@ func title() -> void:
             await fade_out(0.4)
             a.queue_free()
             title()
+        "credits":
+            await credits(true)
+            title()
+
+
+func credits(from_title: bool = false) -> void:
+    ## The credits roll. From the title it can open the licenses; after an
+    ## ending it just plays. Ends on black.
+    var c := CreditsScreen.new()
+    cine_layer.add_child(c)
+    await fade_in(0.6)
+    await c.run(from_title)
+    await fade_out(0.6)
+    c.queue_free()
 
 
 var _new_stripped := false

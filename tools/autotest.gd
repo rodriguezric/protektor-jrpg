@@ -4851,6 +4851,9 @@ func _run(scenario: String) -> void:
 			await shot("endflow")
 			print("returned to title: ", got, " chapter=", Game.chapter)
 			get_tree().quit()
+		"credits":
+			await _credits()
+			get_tree().quit()
 		"steam":
 			await load("res://tools/steam_tests.gd").new(self).run()
 			get_tree().quit()
@@ -6695,3 +6698,101 @@ func _uiscreens(only: String) -> void:
 		m._begin_victory()
 		await wait(4.5)
 		await shot("ui_victory")
+
+
+func _credits() -> void:
+	## Credits from the title and after an ending, the licenses page, and that
+	## every song and every engine license is listed.
+	Game.testing = true
+	var songs: Array = CreditsScreen.soundtrack().tracks
+	pcheck("credits: every listed song exists", songs.all(func(s): return ResourceLoader.exists("res://music/" + s.file)))
+	var listed := songs.map(func(s): return s.file)
+	var left := []
+	for f in DirAccess.get_files_at("res://music"):
+		if f.get_extension() in ["mp3", "ogg", "wav"] and not f in listed:
+			left.append(f)
+	print("[credits] songs not listed: ", left)
+	# PK_PART=title|ending runs one half
+	if OS.get_environment("PK_PART") != "ending":
+		await _credits_title()
+	if OS.get_environment("PK_PART") != "title":
+		await _credits_ending()
+
+
+func _credits_title() -> void:
+	main.title()
+	var ts: TitleScreen = null
+	while ts == null or ts.menu == null or not ts.menu.active:
+		await wait(0.2)
+		for c in main.cine_layer.get_children():
+			if c is TitleScreen:
+				ts = c
+	await shot("credits_title")
+	var texts := ts.menu.entries.map(func(e): return e.text if e is Dictionary else e)
+	ts.menu.index = texts.find("Credits")
+	await tap("accept", 2.2)
+	var cs := _find_credits()
+	pcheck("credits: open from the title", cs != null)
+	if cs == null:
+		return
+	for i in 7:
+		cs.y = cs.length * i / 6.0
+		await wait(0.15)
+		await shot("credits_%d" % i)
+	pcheck("credits: nothing wider than the screen", cs.rows.all(func(r): return r[0].position.x >= 2))
+	await tap("right", 0.4)
+	var ls: LicensesScreen = cs.get_children().filter(func(c): return c is LicensesScreen)[0]
+	await shot("licenses_0")
+	var names := ls.items.map(func(i): return i[0])
+	print("[credits] notices: ", names)
+	pcheck("licenses: the engine, the font and the libraries", names.has("Godot Engine") and names.has("Fusion Pixel Font") and names.has("Godot's libraries"))
+	pcheck("licenses: GodotSteam only in Steam builds", names.has("GodotSteam") == Build.is_store("steam"))
+	pcheck("licenses: none is empty", ls.items.all(func(i): return str(i[1]).strip_edges().length() > 40))
+	var odd := ls.items.filter(func(i): return LicensesScreen.printable(i[1]).count("?") > str(i[1]).count("?")).map(func(i): return i[0])
+	pcheck("licenses: every letter can be shown %s" % [odd], odd.is_empty())
+	await tap("down", 0.2)
+	pcheck("licenses: down picks the next notice", ls.sel == 1)
+	await tap("right", 0.2)
+	await tap("down", 0.2)
+	pcheck("licenses: right, then down scrolls the text", ls.reading and ls.top == 1 and ls.sel == 1)
+	await shot("licenses_1")
+	ls.scroll_by(35.0)
+	pcheck("licenses: a finger drag scrolls too", ls.top == 4)
+	await tap("cancel", 0.2)
+	await tap("cancel", 0.4)
+	pcheck("licenses: back twice returns to the credits", not is_instance_valid(ls) and is_instance_valid(cs))
+	cs.y = cs.length
+	await wait(0.2)
+	await tap("accept", 2.0)
+	pcheck("credits: confirm at the end leaves", not is_instance_valid(cs))
+	# leave the title for whatever runs next
+	for c in main.cine_layer.get_children():
+		if c is TitleScreen:
+			c.queue_free()
+
+
+func _credits_ending() -> void:
+	Game.new_game()
+	var ends = main.story.endings
+	ends.kind = "ascended"
+	ends._end_card(Cinema.open())
+	for i in 40:
+		await wait(0.3)
+		if _find_credits():
+			break
+		if i > 16:
+			await tap("accept", 0.1)
+	var cs := _find_credits()
+	pcheck("credits: roll after an ending", cs != null)
+	if cs:
+		await wait(1.0)
+		await shot("credits_after_ending")
+		await tap("cancel", 3.0)
+		pcheck("credits: then the title", main.cine_layer.get_children().any(func(c): return c is TitleScreen))
+
+
+func _find_credits() -> CreditsScreen:
+	for c in main.cine_layer.get_children():
+		if c is CreditsScreen and not c.is_queued_for_deletion():
+			return c
+	return null
