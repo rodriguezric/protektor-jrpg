@@ -6,10 +6,12 @@ class_name Build
 ## The answers come from custom feature tags set on each export preset
 ## (custom_features in export_presets.cfg):
 ##   demo         the demo edition (absent = full game)
+##   playtest     Steam Playtest: the full game under its own app ID
 ##   steam / itch the storefront (absent = the rodriguezric.com site builds)
 ## Preset matrix (the export scripts create / check these):
 ##   web, Android, Windows Desktop (site builds) ...... ""
 ##   Steam Windows, Steam Linux ....................... "steam"
+##   Steam Windows Playtest, Steam Linux Playtest ..... "steam,playtest"
 ##   Steam Windows Demo, Steam Linux Demo ............. "steam,demo"
 ##   itch Windows, itch Linux, itch Web ............... "itch"
 ##   itch Windows Demo, itch Linux Demo, itch Web Demo  "itch,demo"
@@ -32,9 +34,13 @@ static func is_demo() -> bool:
 	return OS.has_feature("demo") or dev_env("PK_DEMO").to_lower() not in ["", "0"]
 
 
+static func is_playtest() -> bool:
+	return OS.has_feature("playtest") or dev_env("PK_PLAYTEST") == "1"
+
+
 static func edition() -> String:
-	## "demo" or "full".
-	return "demo" if is_demo() else "full"
+	## "demo", "playtest" or "full".
+	return "demo" if is_demo() else ("playtest" if is_playtest() else "full")
 
 
 static func store() -> String:

@@ -85,8 +85,9 @@ func _exit_tree() -> void:
 
 
 static func app_id() -> int:
-	## This edition's app ID: the demo is an app of its own on Steam.
-	return int(Demo.links().get("steam_demo_app_id" if Build.is_demo() else "steam_app_id", 0))
+	## This edition's app ID: the demo and the playtest are apps of their own
+	## on Steam.
+	return int(Demo.links().get({"demo": "steam_demo_app_id", "playtest": "steam_playtest_app_id"}.get(Build.edition(), "steam_app_id"), 0))
 
 
 func _on_overlay(active: bool, _by_user: bool = true, _app: int = 0) -> void:
