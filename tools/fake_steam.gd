@@ -140,3 +140,14 @@ func isSteamInBigPictureMode() -> bool:
 func showGamepadTextInput(_mode: int, _lines: int, _about: String, _max: int, _preset: String) -> bool:
 	(func(): gamepad_text_input_dismissed.emit(typing != null, str(typing) if typing != null else "", 0)).call_deferred()
 	return true
+
+
+var pages: Array = []
+
+
+func isOverlayEnabled() -> bool:
+	return true
+
+
+func activateGameOverlayToWebPage(url: String, _mode: int = 0) -> void:
+	pages.append(url)

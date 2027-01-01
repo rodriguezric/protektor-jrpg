@@ -3,6 +3,7 @@
 	"steam_store_url": "",
 	"steam_app_id": 6057630,
 	"steam_demo_app_id": 0,
+	"steam_playtest_app_id": 0,
 	"itch_url": "https://mizzcc.itch.io/protektor-children-of-void",
 	"site_url": ""
 }

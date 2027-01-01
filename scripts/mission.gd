@@ -2967,17 +2967,24 @@ func _pause_menu() -> void:
 	title.position = Vector2(160 - Art.text_width("PAUSED", 2) / 2.0, 50)
 	dim.add_child(title)
 	var opts := ["Resume", "Leave the sim pod" if lessons else ("Retreat (counts as failed)" if not arcade else "Abort mission")]  # l10n
+	opts.append("Feedback")  # l10n
 	if CrashGuard.can_quit():
 		opts.append("Quit game")
 	var m := Menu.make(dim, opts, Vector2(100, 84), Vector2(130, opts.size() * 10 + 7))
 	var r := await m.ask()
-	while r == 2:
-		var sure := Menu.make(dim, ["Keep playing", "Quit game (this mission is lost)"], Vector2(84, 120), Vector2(162, 27))
-		var q := await sure.ask()
-		sure.queue_free()
-		if q == 1:
-			get_tree().quit()
-			return
+	while r >= 2:
+		if r == 2:
+			var f := Feedback.new()
+			dim.add_child(f)
+			await f.run()
+			f.queue_free()
+		else:
+			var sure := Menu.make(dim, ["Keep playing", "Quit game (this mission is lost)"], Vector2(84, 130), Vector2(162, 27))
+			var q := await sure.ask()
+			sure.queue_free()
+			if q == 1:
+				get_tree().quit()
+				return
 		r = await m.ask()
 	dim.queue_free()
 	paused = false

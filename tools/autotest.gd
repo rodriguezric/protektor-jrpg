@@ -4938,6 +4938,9 @@ func _run(scenario: String) -> void:
 		"credits":
 			await _credits()
 			get_tree().quit()
+		"feedback":
+			await _feedback()
+			get_tree().quit()
 		"steam":
 			await load("res://tools/steam_tests.gd").new(self).run()
 			get_tree().quit()
@@ -6880,3 +6883,99 @@ func _find_credits() -> CreditsScreen:
 		if c is CreditsScreen and not c.is_queued_for_deletion():
 			return c
 	return null
+
+
+func _feedback() -> void:
+	## Feedback from both pause menus: what it copies, what it leaves out,
+	## where it leads, and that progress is only added when asked for.
+	Game.testing = true
+	auto_talk = false
+	Game.new_game()
+	Game.player_name = "Zephyrine"
+	Game.chapter = "hub"
+	Game.settings.share_progress = false
+	OS.set_environment("PK_STORE", "itch")
+	pcheck("feedback: itch leads to the itch page", Feedback.url() == str(Demo.links().itch_url))
+	OS.set_environment("PK_STORE", "")
+	pcheck("feedback: never an empty link", Feedback.url() != "")
+	OS.set_environment("PK_STORE", "steam")
+	pcheck("feedback: Steam leads to the discussions", Feedback.url() == "https://steamcommunity.com/app/6057630/discussions/")
+	OS.set_environment("PK_PLAYTEST", "1")
+	pcheck("feedback: a playtest has its own app ID, and the game's discussions", Build.describe() == "playtest/steam" and SteamService.app_id() == int(Demo.links().steam_playtest_app_id) and Feedback.url().contains("6057630"))
+	OS.set_environment("PK_PLAYTEST", "")
+	var dirty := "%s/logs/x.txt %s/thing Zephyrine" % [OS.get_user_data_dir(), OS.get_environment("HOME")]
+	pcheck("feedback: no folders or names (%s)" % Feedback.scrub(dirty), Feedback.scrub(dirty) == "user://logs/x.txt ~/thing (name)")
+	# in the field: open the menu, pick Feedback, confirm
+	main.fade_rect.color.a = 0.0
+	main.load_map(main.story.hub._map(), Vector2i(12, 12), 1)
+	await wait(0.5)
+	main.world.busy = true   # as when the game opens the menu
+	var ps := PilotStatus.new()
+	main.ui.add_child(ps)
+	ps.run()
+	await wait(0.5)
+	await shot("feedback_field_menu")
+	var fm: Menu = ps.get_children().filter(func(c): return c is Menu)[0]
+	var fm_rows := fm.entries.map(func(e): return e.text if e is Dictionary else e)
+	fm.index = fm_rows.find("Feedback")
+	DisplayServer.clipboard_set("")
+	await tap("accept", 0.4)
+	var fb: Array = ps.get_children().filter(func(c): return c is Feedback)
+	pcheck("feedback: opens from the field menu", fb.size() == 1)
+	if fb.is_empty():
+		return
+	await shot("feedback_panel")
+	var rep := Feedback.report()
+	pcheck("feedback: version, place and log are in the report", rep.contains("v" + str(ProjectSettings.get_setting("application/config/version"))) and rep.contains("Where: hub, commons") and rep.contains("--- log ---") and rep.contains("[padplay]"))
+	pcheck("feedback: no progress unless asked", not rep.contains("[progress]"))
+	print("[feedback] clipboard holds the report: ", DisplayServer.clipboard_get().begins_with("Protektor v"))
+	var fake = load("res://tools/fake_steam.gd").new()
+	SteamService.start(fake)
+	await tap("accept", 0.3)
+	pcheck("feedback: confirm opens the discussions in the Steam overlay", fake.pages == [Feedback.url()])
+	SteamService.stop()
+	await tap("down", 0.2)
+	await tap("accept", 0.3)
+	pcheck("feedback: progress can be turned on here", bool(Game.settings.share_progress) and Feedback.report().contains("[progress] chapter=hub missions_won=0"))
+	await shot("feedback_progress_on")
+	await tap("accept", 0.3)
+	pcheck("feedback: and off again", not bool(Game.settings.share_progress))
+	await tap("cancel", 0.4)
+	pcheck("feedback: back returns to the menu", ps.get_children().filter(func(c): return c is Feedback).is_empty())
+	# the rows after Feedback still do what they say
+	for row in ["Controls", "Title"]:
+		fm.index = fm_rows.find(row)
+		await tap("accept", 1.2)
+		pcheck("field menu: %s still works (%s)" % [row, main.dialog.text.text.left(30)], main.dialog.visible and (row != "Title" or main.dialog.text.text.contains("title")))
+		if row == "Title":
+			await tap("accept", 0.6)   # Stay
+		for i in 30:
+			if not main.dialog.visible:
+				break
+			await tap("accept", 0.3)
+	await tap("cancel", 0.5)
+	pcheck("field menu: back closes it", not is_instance_valid(ps) or not fm.active)
+	if is_instance_valid(ps):
+		ps.queue_free()
+	# in a mission
+	main.start_mission("terra_virex_level_01", true, false)
+	await wait(0.6)
+	var m: Mission = main.mission_layer.get_child(main.mission_layer.get_child_count() - 1)
+	while not m.running:
+		await get_tree().process_frame
+	m._pause_menu()
+	await wait(0.4)
+	await shot("feedback_mission_pause")
+	await tap("down", 0.15)
+	await tap("down", 0.15)
+	await tap("accept", 0.4)
+	await shot("feedback_mission")
+	pcheck("feedback: a mission report names the mission", Feedback.report().contains("Where: mission terra_virex_level_01"))
+	await tap("cancel", 0.4)
+	pcheck("feedback: the mission is still paused", m.paused)
+	await tap("down", 0.15)
+	await tap("accept", 0.4)
+	await shot("feedback_mission_quit")
+	await tap("accept", 0.4)   # keep playing
+	await tap("cancel", 0.4)
+	pcheck("feedback: and resumes", not m.paused and not m.finished)

@@ -120,7 +120,7 @@ static func controls_lines() -> Array:  # l10n
 
 
 func run() -> String:
-	var opts := ["Close", "Save", "Options", "Files", "Controls", "Title"]  # l10n
+	var opts := ["Close", "Save", "Options", "Files", "Controls", "Feedback", "Title"]  # l10n
 	if CrashGuard.can_quit():
 		opts.append("Quit game")  # l10n
 	var m := Menu.make(self, opts, Vector2(6, 6), Vector2(70, opts.size() * 10 + 7))
@@ -145,8 +145,16 @@ func run() -> String:
 			await f.run()
 			f.queue_free()
 			continue
-		if r >= 4:
-			r -= 3
+		if r == 5:
+			var fb := Feedback.new()
+			add_child(fb)
+			await fb.run()
+			fb.queue_free()
+			continue
+		if r == 4:
+			r = 1
+		elif r > 5:
+			r -= 4
 		if r == 1:
 			await Game.main.dialog.say(controls_lines(), "", {"sys": true, "voice": "system"})
 			continue

@@ -1,5 +1,16 @@
 # Patch Notes
 
+## 2026-12-31 23:54 EST — `feature_steam_playtest_and_feedback` (v0.99.0, no version change)
+
+Report a problem from inside the game, and a Steam Playtest build.
+
+- **Feedback** is in both pause menus. Picking it copies your version, where you are and the end of the game's log; confirm opens the place to paste it (Steam discussions, the itch.io page or the site). Computer user names, Steam names and pilot names are taken out. The game sends nothing itself.
+- **Add my progress** in the same window is off by default. Turned on, it adds one line with your chapter and missions won.
+- `./export_steam --playtest` builds the Steam Playtest edition for Windows and Linux. It needs its own app ID in `data/store.json` (`steam_playtest_app_id`) before Steam features work in it. Steps are in `docs/steam/playtest.md`.
+- Code: `scripts/feedback.gd`, `Build.is_playtest()`. Tests: `PK_TEST=feedback`.
+- The new lines aren't translated into Chinese yet.
+- **Not checked:** opening the discussions in the real Steam overlay.
+
 ## 2026-12-31 23:52 EST — `feature_store_page_copy` (v0.99.0, no version change)
 
 Text for the Steam store page.

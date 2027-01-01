@@ -553,6 +553,7 @@ func save() -> void:
 		"edition": Build.edition(), "store": Build.store()}
 	_write(slot_path(slot), data)
 	save_profile()
+	Feedback.note_progress()
 
 
 func save_profile() -> void:
@@ -747,7 +748,7 @@ const SETTINGS_PATH := "user://protektor_settings.json"
 const MACHINE_PATH := "user://protektor_machine.json"
 const TEXT_SPEEDS := [  # l10n
 	["Slow", 28.0], ["Normal", 48.0], ["Fast", 96.0], ["Instant", 0.0]]
-var settings := {"music": 8, "sfx": 8, "text": 1, "vibration": true, "touch_arrows": 0, "fullscreen": -1, "bindings": {}, "language": ""}
+var settings := {"music": 8, "sfx": 8, "text": 1, "vibration": true, "touch_arrows": 0, "fullscreen": -1, "bindings": {}, "language": "", "share_progress": false}
 const TOUCH_ARROWS := ["Swipe", "Buttons", "Both"]  # l10n
 
 
