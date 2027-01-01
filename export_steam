@@ -4,7 +4,8 @@
 #   ./export_steam --demo             the demo edition instead
 #   ./export_steam windows|linux      one platform only
 #   ./export_steam debug              debug templates (dev hooks such as PK_TEST work)
-# Output (one folder per depot; each holds the whole game in one file):
+# Output (one folder per depot: the game in one file, with the GodotSteam and
+# Steamworks libraries beside it):
 #   exports/steam/windows/Protektor.exe        exports/steam_demo/windows/Protektor Demo.exe
 #   exports/steam/linux/protektor.x86_64       exports/steam_demo/linux/protektor_demo.x86_64
 # Nothing is uploaded: point SteamPipe's depot build scripts at those folders.
@@ -24,6 +25,11 @@ cd "$(dirname "$0")"
 python3 tools/subset_fonts.py || exit 1
 # keep the editor from importing anything that lands in exports/
 mkdir -p exports && touch exports/.gdignore
+# the Steamworks plug-in (scripts/steam_service.gd); only these builds carry it
+tools/get_godotsteam.sh || exit 1
+if ! grep -qs godotsteam .godot/extension_list.cfg; then
+	godot --headless --import > /dev/null 2>&1   # let the editor find it
+fi
 mode=release
 demo=0
 platforms=(windows linux)
@@ -64,10 +70,15 @@ open("export_presets.cfg", "w").write("".join(out))
 PY
 	mkdir -p "$dir/$p"
 	out="$dir/$p/$file"
-	rm -f "$out"
-	godot --headless --export-$mode "$preset" "$out" > "$dir/$p/export.log" 2>&1
+	rm -f "$dir/$p"/*   # a depot folder holds only what ships
+	log="$dir/$p-export.log"
+	godot --headless --export-$mode "$preset" "$out" > "$log" 2>&1
 	if [ ! -f "$out" ]; then
-		echo "Export failed for $preset (see $dir/$p/export.log; check the export templates)." >&2
+		echo "Export failed for $preset (see $log; check the export templates)." >&2
+		exit 1
+	fi
+	if [ "$(ls "$dir/$p" | grep -ci "godotsteam\|steam_api")" != 2 ]; then
+		echo "$preset: the Steam libraries are missing from $dir/$p (see $log)." >&2
 		exit 1
 	fi
 	echo "Built $out ($preset, v$version, $mode)"

@@ -1,5 +1,14 @@
 # Patch Notes
 
+## 2026-12-31 23:11 EST — `feature_steamworks_integration` (v0.99.0, no version change)
+
+Groundwork for the Steam version. Nothing changes in the other builds.
+
+- **On Steam:** opening the Steam overlay pauses the game, and closing it during a mission brings up the pause menu. A new pilot's name starts as your Steam name, cut down to what the registry can spell.
+- Without Steam (client closed, Android, web, itch, the site) the game plays exactly as before.
+- Code: new autoload `SteamService` (`scripts/steam_service.gd`); app ID 6057630 in `data/store.json`; `Display.overlay_changed`. `tools/get_godotsteam.sh` fetches the pinned GodotSteam 4.24 plug-in, which isn't committed, and `./export_steam` runs it. `tools/preset_features.sh` keeps Steam files out of every other preset, and the ticket JSON and docs out of all of them. Test: `PK_TEST=steam`, against `tools/fake_steam.gd`.
+- **Not checked:** the real overlay and a real Steam login, which need the Steam client. The demo's own app ID isn't set yet, so the Steam demo runs without Steam features.
+
 ## 2026-12-30 16:48 EST — `feature_cross_traffic_terra_virex` (v0.99.0)
 
 Not everything flies at you any more. Terra Virex's three missions now have threats that cross the sky and never close in.

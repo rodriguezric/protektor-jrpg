@@ -24,6 +24,7 @@ config/icon="res://icon.png"
 
 Art="*res://scripts/art.gd"
 Sfx="*res://scripts/sfx.gd"
+SteamService="*res://scripts/steam_service.gd"
 Game="*res://scripts/game.gd"
 Prompts="*res://scripts/input_prompts.gd"
 Nav="*res://scripts/nav.gd"

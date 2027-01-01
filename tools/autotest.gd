@@ -4851,6 +4851,9 @@ func _run(scenario: String) -> void:
 			await shot("endflow")
 			print("returned to title: ", got, " chapter=", Game.chapter)
 			get_tree().quit()
+		"steam":
+			await load("res://tools/steam_tests.gd").new(self).run()
+			get_tree().quit()
 		"traffic":
 			await _traffic()
 			get_tree().quit()

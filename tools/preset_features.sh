@@ -8,9 +8,9 @@
 # preset gets which tags is listed in scripts/build.gd.
 cd "$(dirname "$0")/.."
 preset="$1"; tags="$2"
-EXCLUDE="tools/* exports/*"      # always left out of every pack
-# itch builds never carry Steam-only files
-if [[ ",$tags," == *",itch,"* ]]; then
+EXCLUDE="tools/* exports/* docs/* future_tickets/*"      # always left out of every pack
+# only Steam builds carry the Steam files
+if [[ ",$tags," != *",steam,"* ]]; then
 	EXCLUDE="$EXCLUDE addons/godotsteam/* steam_appid.txt"
 fi
 # demo presets also leave out the content the demo can't reach

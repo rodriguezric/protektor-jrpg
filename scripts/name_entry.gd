@@ -84,6 +84,8 @@ func _init() -> void:
 	help.position = Vector2(12, 148)
 	add_child(help)
 	name_text = Game.player_name
+	if name_text == Game.DEFAULT_NAME and SteamService.suggested_name() != "":
+		name_text = SteamService.suggested_name()
 
 
 func _process(delta: float) -> void:
