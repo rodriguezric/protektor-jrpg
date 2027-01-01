@@ -1,5 +1,14 @@
 # Patch Notes
 
+## 2026-12-31 23:36 EST — `feature_steam_store_assets` (v0.99.0, no version change)
+
+Graphics for the Steam store page and library.
+
+- `tools/make_steam_assets.sh` builds everything into `tools/steam_assets/` at Steam's exact sizes: capsules, library art, transparent logo, page background, icons and twelve 1920x1080 screenshots. The title stays readable with the small capsule shrunk to 120 pixels wide.
+- The pictures are drawn by the game's own art code (`tools/make_steam_art.gd`): Terra Virex, a Protektor, and the four children. Where each file goes on Steam is in `docs/steam/store_assets.md`.
+- Screenshots are real moments from missions, bosses and the story, with no ending or death shown. Fights keep the busiest moment of a stretch (`PK_BEST`). New capture scenes: `boss`, `stargaze`, `choice`, `starbox`.
+- Nothing in the game changes.
+
 ## 2026-12-31 23:26 EST — `feature_credits_and_licenses` (v0.99.0, no version change)
 
 A credits roll and a licenses page.
