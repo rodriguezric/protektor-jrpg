@@ -72,3 +72,55 @@ func setRichPresence(k: String, v: String) -> bool:
 	else:
 		presence[k] = v
 	return true
+
+
+signal leaderboard_find_result(handle: int, found: int)
+signal leaderboard_score_uploaded(success: bool, handle: int, score: Dictionary)
+signal leaderboard_scores_downloaded(message: String, handle: int, entries: Array)
+
+const ME := 1
+## Board name -> {steam id: score}; people by steam id, 1-5 are friends.
+var boards := {}
+var people := {2: "Mara", 3: "星の子", 4: "LongNameOfAFriendIndeed", 5: "☃☃", 6: "ZeroSync", 7: "Kestrel", 8: "oak", 9: "Halcyon9", 10: "Vex", 11: "Tam"}
+var details := {}
+## Set to leave every question unanswered.
+var silent := false
+
+
+func getSteamID() -> int:
+	return ME
+
+
+func getFriendPersonaName(id: int) -> String:
+	return people.get(id, "[unknown]")
+
+
+func findOrCreateLeaderboard(n: String, _sort: int, _show: int) -> void:
+	if silent:
+		return
+	if not boards.has(n):
+		boards[n] = {}
+	leaderboard_find_result.emit(boards.keys().find(n) + 1, 1)
+
+
+func getLeaderboardEntryCount(h: int) -> int:
+	return boards.values()[h - 1].size()
+
+
+func uploadLeaderboardScore(score: int, keep_best: bool, det: PackedInt32Array, h: int) -> void:
+	var b: Dictionary = boards.values()[h - 1]
+	b[ME] = maxi(score, int(b.get(ME, 0))) if keep_best else score
+	details[boards.keys()[h - 1]] = det
+	leaderboard_score_uploaded.emit(true, h, {"score": score})
+
+
+func downloadLeaderboardEntries(from: int, to: int, whose: int, h: int) -> void:
+	var b: Dictionary = boards.values()[h - 1]
+	var ids := b.keys()
+	ids.sort_custom(func(x, y): return b[x] > b[y])
+	var out := []
+	for i in ids.size():
+		var mine: int = ids.find(ME)
+		if (whose == 0 and i + 1 >= from and i + 1 <= to) or (whose == 1 and i >= mine + from and i <= mine + to) or (whose == 2 and ids[i] <= 5):
+			out.append({"steam_id": ids[i], "global_rank": i + 1, "score": b[ids[i]]})
+	leaderboard_scores_downloaded.emit("", h, out)

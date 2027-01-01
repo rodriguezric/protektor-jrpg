@@ -1,5 +1,14 @@
 # Patch Notes
 
+## 2026-12-31 23:19 EST — `feature_steam_leaderboards` (v0.99.0, no version change)
+
+Steam leaderboards for every mission.
+
+- **On Steam:** winning a mission shows a ranking beside the results: your place, your friends' scores, and the top of the world. Up and Down switch between the two lists. There's also a board for your total across all missions. If Steam doesn't answer, the results work as usual and your best score goes up the next time you win that mission.
+- Missions flown with Assist on, training drills and the demo aren't ranked. Without Steam, the results screen hasn't changed.
+- Code: `SteamService.submit_score()` and `RankPanel` (`scripts/rank_panel.gd`); `Game.record_best()` keeps each mission's best in the profile. Boards, score details and limits are in `docs/steam/leaderboards.md`. Tests are in `PK_TEST=steam`, with screenshots.
+- **Not checked:** real boards on Steam.
+
 ## 2026-12-31 23:15 EST — `feature_steam_rich_presence` (v0.99.0, no version change)
 
 Steam friends can see what you're up to.

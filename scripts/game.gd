@@ -235,6 +235,21 @@ func highest(planet: String) -> int:
 	return int(story.completed_levels.get(planet, 0))
 
 
+func record_best(level_id: String, score: int) -> void:
+	## The best score on each mission, over every playthrough.
+	var best: Dictionary = profile.get("best_scores", {})
+	best[level_id] = maxi(score, int(best.get(level_id, 0)))
+	profile.best_scores = best
+	save_profile()
+
+
+func total_best_score() -> int:
+	var t := 0
+	for v in profile.get("best_scores", {}).values():
+		t += int(v)
+	return t
+
+
 func completed_count() -> int:
 	var t := 0
 	for v in story.completed_levels.values():
