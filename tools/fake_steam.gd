@@ -61,3 +61,14 @@ func indicateAchievementProgress(n: String, now: int, of: int) -> bool:
 func storeStats() -> bool:
 	stored += 1
 	return true
+
+
+var presence := {}
+
+
+func setRichPresence(k: String, v: String) -> bool:
+	if v == "":
+		presence.erase(k)
+	else:
+		presence[k] = v
+	return true

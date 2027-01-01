@@ -16,6 +16,7 @@ func run() -> void:
 	_achievements()
 	_saves()
 	await _service()
+	await _presence()
 	SteamService.stop()
 	print("[steam] %s" % ("ALL PASS" if t.pad_fails.is_empty() else "FAILED: %s" % ", ".join(t.pad_fails)))
 	fake.free()
@@ -166,3 +167,54 @@ func _saves() -> void:
 	t.pcheck("save: an older settings file still sets the window", Game.settings.fps_cap == 4)
 	Game.settings.fps_cap = 0
 	Game.testing = true
+
+
+func _presence() -> void:
+	## Follows on from _service, whose mission is still up. Every state must
+	## be a token with text for everything it mentions.
+	var main: Node = t.main
+	var words: Dictionary = load("res://tools/export_rich_presence.gd").tokens(0)
+	var seen := {}
+	var look := func(want: String) -> void:
+		SteamService.update_presence()
+		var line := str(words.get(str(fake.presence.get("steam_display", "")).trim_prefix("#"), "?"))
+		for k in fake.presence:
+			line = line.replace("%" + k + "%", fake.presence[k])
+		for w in words:
+			line = line.replace("{#" + w + "}", words[w])
+		seen[line] = true
+		t.pcheck("steam: friends see '%s'" % line, line == want)
+	var m: Mission = main.mission_layer.get_child(0)
+	look.call("Defending Terra Virex, level 1")
+	var b := m.spawn_boss({"type": "spawn_boss", "boss_id": "aegis_relay", "degrees": 0, "intro": false})
+	look.call("Fighting the Aegis Relay on Terra Virex")
+	m.bosses.erase(b)
+	m.training = true
+	look.call("Running drills in the sim pod")
+	m.queue_free()
+	await t.get_tree().process_frame
+	for c in [[TitleScreen.new(), "At the title screen"], [StarMap.new(), "Choosing a world on the star map"], [Training.new(), "Running drills in the sim pod"]]:
+		main.cine_layer.add_child(c[0])
+		if c[0] is StarMap:
+			c[0].setup(false, false)
+		look.call(c[1])
+		c[0].queue_free()
+		await t.get_tree().process_frame
+	Game.chapter = "hub"
+	Game.story.interval_count = 4
+	look.call("Between missions at the Academy, interval 4")
+	t.pcheck("steam: keys no longer needed are cleared", not fake.presence.has("planet") and not fake.presence.has("boss"))
+	var con := ConsoleScreen.new()
+	main.ui.add_child(con)
+	look.call("Picking a Starbox game")
+	con.playing = "duel"
+	look.call("Playing DUEL STRIDERS on the Starbox")
+	con.queue_free()
+	for c in [[TvScreen.new(), "Watching television"], [Workshop.new(), "Refitting the Protektor"]]:
+		main.ui.add_child(c[0])
+		look.call(c[1])
+		c[0].queue_free()
+		await t.get_tree().process_frame
+	Game.chapter = "done"
+	look.call("Reaching an ending")
+	Game.new_game()
