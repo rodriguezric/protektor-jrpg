@@ -3015,8 +3015,12 @@ func _begin_victory() -> void:
 			credits_earned = Data.mission_reward(planet_type, level_index)
 	if credits_earned > 0:
 		Game.add_credits(credits_earned)
+	# scores flown with assist on don't count, as with the combat medals
+	var ranked := not training and not Access.assist()
 	if not training:
 		Achievements.mission_cleared(level_index, hits_taken)
+	if ranked:
+		Game.record_best(level_id, score)
 	var after := Game.sync_percent()
 	var banner := Art.shadow_label("SIMULATION CLEARED" if training else "THREATS NEUTRALIZED", Pal.SYNC)
 	overlay.add_child(banner)
@@ -3026,6 +3030,10 @@ func _begin_victory() -> void:
 	await get_tree().create_timer(0.6).timeout
 	var panel := Art.make_box("sys_box")
 	panel.position = Vector2(26, 36)
+	if ranked and SteamService.has_boards():
+		# room for the Steam ranking on the right
+		panel.position.x = 6
+		RankPanel.open(self, Vector2(206, 38), level_id, score, SteamService.loadout_details(lo))
 	var n_rows := 6 if credits_earned > 0 else 5
 	panel.size = Vector2(124, 5 + n_rows * 11 + 25 + unlocks.size() * 10 + 4)
 	panel.scale = Vector2(1, 0)

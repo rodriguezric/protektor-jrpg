@@ -17,6 +17,7 @@ func run() -> void:
 	_saves()
 	await _service()
 	await _presence()
+	await _boards()
 	SteamService.stop()
 	print("[steam] %s" % ("ALL PASS" if t.pad_fails.is_empty() else "FAILED: %s" % ", ".join(t.pad_fails)))
 	fake.free()
@@ -218,3 +219,61 @@ func _presence() -> void:
 	Game.chapter = "done"
 	look.call("Reaching an ending")
 	Game.new_game()
+
+
+func _boards() -> void:
+	## Every mission has a board; a win sends the score and shows the ranking
+	## beside the results, in a real mission's victory.
+	var names := {}
+	for p in Data.PLANETS:
+		for l in 3:
+			names[SteamService.board_name("%s_level_%02d" % [p, l + 1])] = true
+	t.pcheck("steam: 21 boards, such as %s" % names.keys()[0], names.size() == 21 and names.has("LEVEL_TERRA_VIREX_01"))
+	fake.persona = "Nova"
+	var rivals := {2: 5200, 3: 4100, 4: 900, 5: 300, 6: 9000, 7: 8000, 8: 7000, 9: 6000, 10: 5900, 11: 5800}
+	fake.boards = {"LEVEL_TERRA_VIREX_01": rivals.duplicate()}
+	Game.testing = false
+	Game.profile.best_scores = {"glacien_ix_level_01": 1000}
+	var m: Mission = await _win(3000)
+	await t.shot("steam_rank_friends")
+	var rp: RankPanel = m.get_children().filter(func(c): return c is RankPanel)[0]
+	t.pcheck("steam: the score is ranked among everyone (%d of %d)" % [rp.board.rank, rp.board.total], rp.board.rank == 9 and rp.board.total == 11)
+	t.pcheck("steam: friends are listed, and only friends", rp.tab == 0 and rp.board.friends.size() == 5)
+	t.pcheck("steam: the total adds up each mission's best", fake.boards.TOTAL_SCORE[1] == 4000)
+	t.pcheck("steam: the loadout goes along %s" % fake.details.LEVEL_TERRA_VIREX_01, fake.details.LEVEL_TERRA_VIREX_01.size() == 6)
+	rp.flip()
+	await t.shot("steam_rank_world")
+	t.pcheck("steam: a low rank still shows on the world list", RankPanel.visible_rows(rp.board.top)[-1].me)
+	m.queue_free()
+	await t.wait(0.2)
+	m = await _win(2000)
+	t.pcheck("steam: a worse run doesn't lower the best", fake.boards.LEVEL_TERRA_VIREX_01[1] == 3000 and Game.profile.best_scores.terra_virex_level_01 == 3000)
+	m.queue_free()
+	Game.settings.assist = true
+	m = await _win(9999)
+	t.pcheck("steam: an assisted run isn't ranked", fake.boards.LEVEL_TERRA_VIREX_01[1] == 3000 and not m.get_children().any(func(c): return c is RankPanel))
+	Game.settings.assist = false
+	m.queue_free()
+	fake.silent = true
+	m = await _win(3500)
+	await t.wait(SteamService.ANSWER_SEC)
+	await t.shot("steam_rank_silent")
+	t.pcheck("steam: no answer leaves a note and the results work on", not SteamService._board_busy and m.get_children().any(func(c): return c is RankPanel))
+	m.queue_free()
+	fake.silent = false
+	m = await _win(100)
+	t.pcheck("steam: a best Steam missed goes up with the next win", fake.boards.LEVEL_TERRA_VIREX_01[1] == 3500)
+	m.queue_free()
+	Game.testing = true
+
+
+func _win(score: int) -> Mission:
+	t.main.start_mission("terra_virex_level_01", true, false)
+	await t.wait(0.6)
+	var m: Mission = t.main.mission_layer.get_child(t.main.mission_layer.get_child_count() - 1)
+	while not m.running:
+		await t.get_tree().process_frame
+	m.score = score
+	m._begin_victory()
+	await t.wait(5.0)
+	return m

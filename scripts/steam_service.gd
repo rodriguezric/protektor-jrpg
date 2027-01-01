@@ -182,3 +182,115 @@ func update_presence() -> void:
 			api.setRichPresence(k, now[k])
 	api.setRichPresence("steam_display", now.get("steam_display", ""))
 	_presence = now
+
+
+# ----------------------------------------------------------- leaderboards ---
+
+## One board per mission (best score) and one for the sum of them all. Steam
+## creates a board the first time it's asked for, so there is nothing to set
+## up; docs/steam/leaderboards.md has the names and the score details.
+const BOARD_TOTAL := "TOTAL_SCORE"
+## GodotSteam's values for descending, a plain number, and whose entries.
+const SORT_DESCENDING := 2
+const SHOW_NUMERIC := 1
+const ENTRIES_GLOBAL := 0
+const ENTRIES_AROUND_USER := 1
+const ENTRIES_FRIENDS := 2
+const TOP_N := 10
+## Seconds to wait for each of Steam's answers.
+const ANSWER_SEC := 8.0
+
+var _board_busy := false
+
+
+static func board_name(level_id: String) -> String:
+	return "LEVEL_" + level_id.to_upper().replace("_LEVEL_", "_")
+
+
+func has_boards() -> bool:
+	## The demo is its own Steam app, and its missions don't count.
+	return on and not Build.is_demo()
+
+
+static func loadout_details(lo: Dictionary) -> PackedInt32Array:
+	## How a score was made (Mission.lo), kept with it on Steam: [format,
+	## weapon, cooldown, armor, missile level, extended shield]. Weapons count
+	## in Data.WEAPONS order.
+	return PackedInt32Array([1, Data.WEAPONS.keys().find(lo.get("weapon", "basic")), int(lo.get("cooldown", 0)),
+		int(lo.get("armor", 0)), int(lo.get("missile", 0)), int(lo.get("ext_shield", false))])
+
+
+func submit_score(level_id: String, score: int, details: PackedInt32Array) -> Dictionary:
+	## Sends a mission's score (Steam keeps the best) and the new total, then
+	## returns the mission's board: {rank, total, friends, top}, each entry
+	## {rank, name, score, me}. {} if Steam doesn't answer.
+	if not has_boards():
+		return {}
+	# Steam's answers don't say which question they're for: one at a time
+	while _board_busy:
+		await get_tree().process_frame
+	_board_busy = true
+	var board := {}
+	var h := await _find_board(board_name(level_id))
+	# an earlier best that never got through (offline) goes up now
+	var best := maxi(score, int(Game.profile.get("best_scores", {}).get(level_id, 0)))
+	if h != 0 and await _upload(h, best, details):
+		board = {"rank": 0, "total": int(api.getLeaderboardEntryCount(h))}
+		board.friends = await _entries(h, ENTRIES_FRIENDS, 0, 0)
+		board.top = await _entries(h, ENTRIES_GLOBAL, 1, TOP_N)
+		for e in await _entries(h, ENTRIES_AROUND_USER, 0, 0):
+			if e.me:
+				board.rank = e.rank
+		var t := await _find_board(BOARD_TOTAL)
+		if t != 0:
+			await _upload(t, Game.total_best_score(), PackedInt32Array())
+	_board_busy = false
+	return board
+
+
+func _find_board(n: String) -> int:
+	if not on:
+		return 0
+	api.findOrCreateLeaderboard.call_deferred(n, SORT_DESCENDING, SHOW_NUMERIC)
+	var r := await _answer("leaderboard_find_result")
+	return int(r[0]) if r.size() == 2 and int(r[1]) == 1 else 0
+
+
+func _upload(h: int, score: int, details: PackedInt32Array) -> bool:
+	if not on:
+		return false
+	api.uploadLeaderboardScore.call_deferred(score, true, details, h)
+	var r := await _answer("leaderboard_score_uploaded")
+	return not r.is_empty() and bool(r[0])
+
+
+func _entries(h: int, whose: int, from: int, to: int) -> Array:
+	if not on:
+		return []
+	api.downloadLeaderboardEntries.call_deferred(from, to, whose, h)
+	var r := await _answer("leaderboard_scores_downloaded")
+	var out := []
+	if r.size() == 3 and on:
+		var me: int = api.getSteamID()
+		for e in r[2]:
+			var id := int(e.get("steam_id", 0))
+			out.append({"rank": int(e.get("global_rank", 0)), "score": int(e.get("score", 0)), "me": id == me,
+				"name": str(api.getPersonaName() if id == me else api.getFriendPersonaName(id))})
+	return out
+
+
+func _answer(sig: String) -> Array:
+	## The arguments of the next `sig` from Steam, or [] after ANSWER_SEC.
+	var got := [null]
+	var take := func(a = null, b = null, c = null) -> void:
+		got[0] = [a, b] if sig == "leaderboard_find_result" else [a, b, c]
+	var steam := api
+	steam.connect(sig, take, CONNECT_ONE_SHOT)
+	var until := Time.get_ticks_msec() + int(ANSWER_SEC * 1000.0)
+	while got[0] == null and on and Time.get_ticks_msec() < until:
+		await get_tree().process_frame
+	if got[0] != null:
+		return got[0]
+	if is_instance_valid(steam) and steam.is_connected(sig, take):
+		steam.disconnect(sig, take)
+	return []
