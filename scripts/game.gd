@@ -474,17 +474,12 @@ func _ach_path() -> String:
 func save_achievements() -> void:
 	if testing:
 		return
-	var f := FileAccess.open(_ach_path(), FileAccess.WRITE)
-	if f:
-		f.store_string(JSON.stringify({"achieved": achieved, "stats": achv_stats}))
+	_write(_ach_path(), {"achieved": achieved, "stats": achv_stats})
 	SteamService.sync_achievements()
 
 
 func load_achievements() -> void:
-	if not FileAccess.file_exists(_ach_path()):
-		return
-	var f := FileAccess.open(_ach_path(), FileAccess.READ)
-	var d = JSON.parse_string(f.get_as_text()) if f else null
+	var d = _read(_ach_path())
 	if d is Dictionary:
 		achieved = d.get("achieved", {})
 		achv_stats = d.get("stats", {})
@@ -541,18 +536,14 @@ func save() -> void:
 	var data := {"player_name": player_name, "look": look, "brows": brows, "vars": vars, "story": story, "chapter": chapter, "location": location,
 		"saved_at": int(Time.get_unix_time_from_system()),
 		"edition": Build.edition(), "store": Build.store()}
-	var f := FileAccess.open(slot_path(slot), FileAccess.WRITE)
-	if f:
-		f.store_string(JSON.stringify(data))
+	_write(slot_path(slot), data)
 	save_profile()
 
 
 func save_profile() -> void:
 	if testing:
 		return
-	var f := FileAccess.open(_p(PROFILE_PATH), FileAccess.WRITE)
-	if f:
-		f.store_string(JSON.stringify(profile))
+	_write(_p(PROFILE_PATH), profile)
 
 
 func load_profile() -> void:
@@ -570,12 +561,48 @@ func load_profile() -> void:
 
 
 func _read(path: String):
+	## A save file's contents, or its backup's if the file is missing or
+	## damaged, or null.
+	var d = _parse(path)
+	if d is Dictionary:
+		return d
+	var b = _parse(path + ".bak")
+	if b is Dictionary:
+		push_warning("[save] %s is missing or damaged; using its backup" % path.get_file())
+	return b
+
+
+static func _parse(path: String):
 	if not FileAccess.file_exists(path):
 		return null
 	var f := FileAccess.open(path, FileAccess.READ)
 	if f == null:
 		return null
-	return JSON.parse_string(f.get_as_text())
+	var j := JSON.new()
+	return j.data if j.parse(f.get_as_text()) == OK else null
+
+
+static func _write(path: String, data: Dictionary) -> bool:
+	## Every save goes through here. The new file is written whole beside the
+	## old one and then takes its place, so neither a crash nor Steam Cloud can
+	## catch a half-written save. The one before it stays as .bak (only if it
+	## reads: a damaged file never replaces a good backup).
+	var tmp := path + ".tmp"
+	var f := FileAccess.open(tmp, FileAccess.WRITE)
+	if f == null:
+		push_warning("[save] can't write %s (%s)" % [tmp, error_string(FileAccess.get_open_error())])
+		return false
+	var ok := f.store_string(JSON.stringify(data))
+	f.close()
+	if not ok:
+		push_warning("[save] couldn't finish writing %s" % tmp)
+		return false
+	if _parse(path) is Dictionary:
+		DirAccess.rename_absolute(path, path + ".bak")
+	var err := DirAccess.rename_absolute(tmp, path)
+	if err != OK:
+		push_warning("[save] couldn't replace %s (%s)" % [path, error_string(err)])
+	return err == OK
 
 
 func slot_info(n: int) -> Dictionary:
@@ -676,14 +703,10 @@ func _migrate_legacy_save() -> void:
 	pr.specials = st.get("specials", [])
 	pr.weapons = st.get("weapons", ["basic"])
 	pr.weapon = str(st.get("weapon", "basic"))
-	var f := FileAccess.open(_p(PROFILE_PATH), FileAccess.WRITE)
-	if f:
-		f.store_string(JSON.stringify(pr))
+	_write(_p(PROFILE_PATH), pr)
 	if not FileAccess.file_exists(slot_path(1)):
 		d["saved_at"] = int(Time.get_unix_time_from_system())
-		var g := FileAccess.open(slot_path(1), FileAccess.WRITE)
-		if g:
-			g.store_string(JSON.stringify(d))
+		_write(slot_path(1), d)
 	DirAccess.rename_absolute(ProjectSettings.globalize_path(_p(LEGACY_SAVE_PATH)), ProjectSettings.globalize_path(_p(LEGACY_SAVE_PATH + ".migrated")))
 
 
@@ -703,6 +726,10 @@ func buzz(ms: int) -> void:
 ## first picked from the OS).
 ## Kept in their own file, shared by every slot.
 const SETTINGS_PATH := "user://protektor_settings.json"
+## The settings that belong to one machine, not the player: the window, VSync
+## and so on. They have their own file, which Steam Cloud leaves alone
+## (docs/steam/cloud_saves.md), so a Steam Deck never inherits a desktop's.
+const MACHINE_PATH := "user://protektor_machine.json"
 const TEXT_SPEEDS := [  # l10n
 	["Slow", 28.0], ["Normal", 48.0], ["Fast", 96.0], ["Instant", 0.0]]
 var settings := {"music": 8, "sfx": 8, "text": 1, "vibration": true, "touch_arrows": 0, "fullscreen": -1, "bindings": {}, "language": ""}
@@ -712,11 +739,14 @@ const TOUCH_ARROWS := ["Swipe", "Buttons", "Both"]  # l10n
 func load_settings() -> void:
 	settings.merge(Display.DEFAULTS)
 	settings.merge(Access.DEFAULTS)
-	var d = _read(_p(SETTINGS_PATH))
-	if d is Dictionary:
-		for k in settings:
-			if d.has(k):
-				settings[k] = d[k]
+	# the machine file second: settings files from before it was split off
+	# still hold the window settings, and count until it exists
+	for path in [SETTINGS_PATH, MACHINE_PATH]:
+		var d = _read(_p(path))
+		if d is Dictionary:
+			for k in settings:
+				if d.has(k):
+					settings[k] = d[k]
 	settings.music = clampi(int(settings.music), 0, 10)
 	settings.sfx = clampi(int(settings.sfx), 0, 10)
 	settings.text = clampi(int(settings.text), 0, TEXT_SPEEDS.size() - 1)
@@ -732,9 +762,13 @@ func load_settings() -> void:
 
 func save_settings() -> void:
 	Sfx.apply_volumes(settings.music, settings.sfx)
-	var f := FileAccess.open(_p(SETTINGS_PATH), FileAccess.WRITE)
-	if f:
-		f.store_string(JSON.stringify(settings))
+	var player := settings.duplicate()
+	var machine := {}
+	for k in ["fullscreen"] + Display.DEFAULTS.keys():
+		machine[k] = player[k]
+		player.erase(k)
+	_write(_p(SETTINGS_PATH), player)
+	_write(_p(MACHINE_PATH), machine)
 
 
 func text_cps() -> float:
