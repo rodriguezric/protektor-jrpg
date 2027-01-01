@@ -1,0 +1,5 @@
+# store GIFs: name, beat in steam.json, seconds into its clip, length
+boss hook 0 3
+stars stars 0 3.9
+mission viscera 0 1.9
+parade parade 0 2.9

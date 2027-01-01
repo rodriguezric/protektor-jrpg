@@ -1,0 +1,195 @@
+{
+ "name": "steam",
+ "purpose": "steam",
+ "length": 48,
+ "ref": "current",
+ "demo_only": false,
+ "music": {
+  "path": "music/boss_theme.mp3",
+  "start": 0.031,
+  "bpm": 124,
+  "gain_db": -3,
+  "fade_out": 2.0
+ },
+ "sfx_db": -9,
+ "formats": [
+  "landscape"
+ ],
+ "beats": [
+  {
+   "id": "hook",
+   "type": "clip",
+   "spec": {
+    "boss": "cyclarch",
+    "after": 8,
+    "no_intro": true,
+    "anchor": "fight",
+    "args": [
+     "--weapon=beam",
+     "--upgrades=max"
+    ],
+    "sec": 3.0
+   },
+   "caption": "DEFEND THE COLONIES."
+  },
+  {
+   "id": "city",
+   "type": "segment",
+   "seg": "city",
+   "in": 0.3,
+   "dur": 3.9,
+   "transition": "fade"
+  },
+  {
+   "id": "home",
+   "type": "segment",
+   "seg": "home",
+   "in": 1.4,
+   "dur": 2.9
+  },
+  {
+   "id": "parade",
+   "type": "segment",
+   "seg": "parade",
+   "in": 0.5,
+   "dur": 2.9
+  },
+  {
+   "id": "sync",
+   "type": "segment",
+   "seg": "sync",
+   "in": 1.0,
+   "dur": 5.8,
+   "transition": "fade"
+  },
+  {
+   "id": "terra",
+   "type": "clip",
+   "spec": {
+    "mission": "terra_virex_level_03",
+    "at": 60,
+    "after": 6.0,
+    "sec": 1.95
+   },
+   "transition": "flash"
+  },
+  {
+   "id": "talk_hiro",
+   "type": "segment",
+   "seg": "talk",
+   "in": 1.1,
+   "dur": 1.45,
+   "env": {
+    "PK_WHO": "hiro"
+   }
+  },
+  {
+   "id": "storm",
+   "type": "clip",
+   "spec": {
+    "mission": "tempestris_level_02",
+    "at": 36,
+    "after": 6.0,
+    "sec": 1.95
+   }
+  },
+  {
+   "id": "talk_pala",
+   "type": "segment",
+   "seg": "talk",
+   "in": 1.1,
+   "dur": 1.45,
+   "env": {
+    "PK_WHO": "pala"
+   }
+  },
+  {
+   "id": "viscera",
+   "type": "clip",
+   "spec": {
+    "mission": "viscera_nova_level_02",
+    "at": 28,
+    "after": 6.0,
+    "sec": 1.95
+   }
+  },
+  {
+   "id": "talk_midas",
+   "type": "segment",
+   "seg": "talk",
+   "in": 1.1,
+   "dur": 1.45,
+   "env": {
+    "PK_WHO": "midas"
+   }
+  },
+  {
+   "id": "stars",
+   "type": "segment",
+   "seg": "stargaze",
+   "in": 11.6,
+   "dur": 3.9,
+   "transition": "fade"
+  },
+  {
+   "id": "letter",
+   "type": "segment",
+   "seg": "choice",
+   "in": 11.0,
+   "dur": 2.4
+  },
+  {
+   "id": "colossus",
+   "type": "clip",
+   "spec": {
+    "boss": "boreal_colossus",
+    "after": 8,
+    "no_intro": true,
+    "anchor": "fight",
+    "args": [
+     "--weapon=beam",
+     "--upgrades=max"
+    ],
+    "sec": 2.4
+   },
+   "transition": "flash"
+  },
+  {
+   "id": "crucible",
+   "type": "clip",
+   "spec": {
+    "boss": "solar_crucible",
+    "after": 10,
+    "no_intro": true,
+    "anchor": "fight",
+    "args": [
+     "--weapon=beam",
+     "--upgrades=max"
+    ],
+    "sec": 2.4
+   }
+  },
+  {
+   "id": "aegis",
+   "type": "clip",
+   "spec": {
+    "boss": "aegis_relay",
+    "anchor": "mission",
+    "after": 8.8,
+    "sec": 4.35
+   }
+  },
+  {
+   "id": "end",
+   "type": "card",
+   "card": {
+    "style": "end",
+    "lines": [
+     "Wishlist on Steam"
+    ]
+   },
+   "dur": 4.0,
+   "transition": "fade"
+  }
+ ]
+}
