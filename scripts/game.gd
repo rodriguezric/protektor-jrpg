@@ -12,7 +12,8 @@ const LEVELS := 3
 const FAILURE_ENDING_COUNT := 3
 
 var main: Node
-var player_name := "Ari"
+const DEFAULT_NAME := "Ari"
+var player_name := DEFAULT_NAME
 var look := 0
 ## The player's eyebrow type, chosen at name entry (ArtPeople.BROW_TYPES).
 var brows := "straight"
@@ -619,7 +620,7 @@ func load_slot(n: int) -> bool:
 		return false
 	slot = n
 	new_game()
-	player_name = str(d.get("player_name", "Ari"))
+	player_name = str(d.get("player_name", DEFAULT_NAME))
 	look = int(d.get("look", 0))
 	brows = str(d.get("brows", "straight"))
 	if not ArtPeople.BROW_TYPES.has(brows):

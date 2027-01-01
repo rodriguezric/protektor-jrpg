@@ -20,6 +20,7 @@ const DEFAULTS := {"fs_kind": "borderless", "window_scale": 4, "scaling": 0, "bo
 	"vsync": true, "fps_cap": 0, "unfocused": 1}
 
 static var _focus_paused := false
+static var _overlay_on := false
 static var _focus_muted := false
 
 
@@ -139,6 +140,25 @@ static func focus_changed(focused: bool) -> void:
 	if _focus_muted:
 		AudioServer.set_bus_mute(0, false)
 		_focus_muted = false
+	if _overlay_on:
+		return   # still behind the Steam overlay
+	_resume(tree)
+
+
+static func overlay_changed(open: bool) -> void:
+	## SteamService: the Steam overlay always pauses, whatever the setting for
+	## unfocused windows, and closing it comes back the same way.
+	var tree := Engine.get_main_loop() as SceneTree
+	_overlay_on = open
+	if open:
+		if not tree.paused:
+			tree.paused = true
+			_focus_paused = true
+	else:
+		_resume(tree)
+
+
+static func _resume(tree: SceneTree) -> void:
 	if _focus_paused:
 		_focus_paused = false
 		tree.paused = false

@@ -12,3 +12,9 @@ __pycache__/
 
 # per-machine settings for the export scripts (see .env.example)
 .env
+
+# GodotSteam and the Steamworks library: fetched by tools/get_godotsteam.sh
+addons/godotsteam/*
+!addons/godotsteam/README.md
+# dev runs only, written by ./run_steam; never shipped
+steam_appid.txt
