@@ -1,5 +1,14 @@
 # Patch Notes
 
+## 2026-12-31 23:12 EST — `feature_steam_achievements` (v0.99.0, no version change)
+
+All 66 achievements are ready for Steam.
+
+- **On Steam:** earning an achievement in the game unlocks it on Steam too. Anything earned earlier or offline, or carried over from the demo, is sent the next time the game starts. Counters such as shot streaks and flawless missions show their progress.
+- Code: `SteamService.sync_achievements()`, called when progress is loaded and saved. `tools/export_steam_achievements.gd` writes the 132 icons, text and stats to enter on the partner site (`tools/steam_assets/achievements/`); the steps are in `docs/steam/achievements.md`.
+- `PK_TEST=steam` also checks that every achievement can be earned.
+- **Not checked:** the real Steam pop-up. The achievements have to be entered and published on the partner site first.
+
 ## 2026-12-31 23:11 EST — `feature_steamworks_integration` (v0.99.0, no version change)
 
 Groundwork for the Steam version. Nothing changes in the other builds.

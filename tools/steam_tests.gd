@@ -13,6 +13,7 @@ func _init(autotest: Node) -> void:
 
 func run() -> void:
 	Game.testing = true
+	_achievements()
 	await _service()
 	SteamService.stop()
 	print("[steam] %s" % ("ALL PASS" if t.pad_fails.is_empty() else "FAILED: %s" % ", ".join(t.pad_fails)))
@@ -60,3 +61,63 @@ func _service() -> void:
 	for i in 3:
 		await t.get_tree().process_frame
 	t.pcheck("steam: closing it opens the pause menu", not t.get_tree().paused and m.paused and not SteamService.overlay_open)
+
+
+func _achievements() -> void:
+	## Runs on the autotest's own save folder, so testing can be off.
+	var defs := Achievements.defs()
+	var names := {}
+	for a in defs:
+		names[SteamService.achievement_name(a.id)] = false
+	t.pcheck("steam: %d achievements, each with its own name, within Steam's 100" % defs.size(), names.size() == defs.size() and defs.size() <= 100)
+	Game.testing = false
+	Game.achieved = {"aim_10": 1}
+	Game.achv_stats = {"best_shot_streak": 12, "flawless_count": 4}
+	fake.achievements = names.duplicate()
+	SteamService.start(fake)
+	SteamService.sync_achievements()
+	t.pcheck("steam: an achievement earned offline is sent at launch", fake.achievements.ACH_AIM_10 and fake.stored == 1)
+	t.pcheck("steam: counters are sent", fake.stats.STAT_BEST_SHOT_STREAK == 12 and fake.stats.STAT_FLAWLESS_COUNT == 4)
+	t.pcheck("steam: a grown counter shows progress to the next one", fake.popups.has(["ACH_AIM_25", 12, 25]) and fake.popups.has(["ACH_FLAWLESS_10", 4, 10]))
+	SteamService.sync_achievements()
+	t.pcheck("steam: nothing new, nothing sent", fake.stored == 1)
+	Game.achv_stats.best_shot_streak = 5
+	SteamService.sync_achievements()
+	t.pcheck("steam: a counter never goes down", fake.stats.STAT_BEST_SHOT_STREAK == 12)
+	OS.set_environment("PK_DEMO", "1")
+	Game.achieved.aim_25 = 1
+	SteamService.sync_achievements()
+	t.pcheck("steam: the demo sends none", not fake.achievements.ACH_AIM_25)
+	OS.set_environment("PK_DEMO", "")
+	# everything done: every achievement comes, through the game's own checks
+	Game.achieved = {}
+	var st := {"flawless_l3": 1, "clean_endings": 1, "serial_eps": TvSerial.EPISODES.size(), "hg_drill_fast": 1, "bosses": {}, "console_played": {}}
+	for a in defs:
+		if a.has("stat") and not a.stat in ["endings_seen", "training_tiers", "bosses_defeated", "propaganda_found", "console_played", "console_scored", "upgrades_owned"]:
+			st[a.stat] = maxi(int(st.get(a.stat, 0)), int(a.target))
+	for p in Achievements.BOSSES:
+		st.bosses[Achievements.BOSSES[p][0]] = 1
+	for g in Achievements.CONSOLE_GAMES:
+		st.console_played[g] = true
+		ConsoleScreen.record_score(g, 100)
+	Game.achv_stats = st
+	Game.unlocked = Data.PLANETS.duplicate()
+	for p in Data.PLANETS:
+		Game.story.completed_levels[p] = 3
+	Game.history = Achievements.ENDING_NAMES.keys().map(func(e): return {"ending": e})
+	for m in Data.TRAINING_MODULES:
+		Game.story.training[m] = 3
+	Game.story.upgrades = {"cooldown": 3, "armor": 3, "missile": 3}
+	Game.story.specials = ["missile", "ext_shield"]
+	Game.story.weapons = ["basic", "wave", "beam", "auto"]
+	for id in Propaganda.ORDER:
+		Propaganda.find(id)
+	Achievements.check()
+	var missing := defs.filter(func(a): return not Game.has_achievement(a.id)).map(func(a): return a.id)
+	t.pcheck("steam: every achievement can be earned %s" % [missing], missing.is_empty())
+	t.pcheck("steam: and every one reaches Steam", fake.achievements.values().all(func(v): return v))
+	t.pcheck("steam: no stat target is out of reach", SteamService.stat_targets().keys().all(func(s): return Achievements.stat(s) >= int(SteamService.stat_targets()[s][-1])))
+	SteamService.stop()
+	fake.stored = 0
+	Game.new_game()
+	Game.testing = true

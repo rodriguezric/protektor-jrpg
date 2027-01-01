@@ -1,0 +1,20 @@
+api_name,type,increment_only,max_value,display_name
+STAT_BEST_SHOT_STREAK,INT,yes,,Best shot streak
+STAT_BEST_BLOCK_CHAIN,INT,yes,,Best block chain
+STAT_FLAWLESS_COUNT,INT,yes,,Flawless missions
+STAT_BOSSES_DEFEATED,INT,yes,,Bosses defeated
+STAT_ENDINGS_SEEN,INT,yes,,Endings seen
+STAT_PROPAGANDA_FOUND,INT,yes,,Propaganda filed
+STAT_TRAINING_TIERS,INT,yes,,Training tiers cleared
+STAT_UPGRADES_OWNED,INT,yes,,Upgrades owned
+STAT_CONSOLE_PLAYED,INT,yes,,Starbox games played
+STAT_CONSOLE_SCORED,INT,yes,,Starbox games scored
+STAT_SERIAL_EPS,INT,yes,,TV episodes watched
+STAT_HG_PINGPONG_BEST,INT,yes,,Best ping-pong rally
+STAT_HG_CARDS_BEST,INT,yes,,Best high-low streak
+STAT_CG_PROTEKTOR_SCORE,INT,yes,,PROTEKTOR best score
+STAT_CG_PROTEKTOR_SURVIVE,INT,yes,,PROTEKTOR longest run (seconds)
+STAT_CG_PROTEKTOR_CHAIN,INT,yes,,PROTEKTOR best block chain
+STAT_CG_DUEL_WINS,INT,yes,,DUEL STRIDERS best run
+STAT_CG_SWORD_WAVE,INT,yes,,SWORD STORY best wave
+STAT_CG_SWORD_COMBO,INT,yes,,SWORD STORY best combo

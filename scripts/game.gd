@@ -477,6 +477,7 @@ func save_achievements() -> void:
 	var f := FileAccess.open(_ach_path(), FileAccess.WRITE)
 	if f:
 		f.store_string(JSON.stringify({"achieved": achieved, "stats": achv_stats}))
+	SteamService.sync_achievements()
 
 
 func load_achievements() -> void:
@@ -487,6 +488,7 @@ func load_achievements() -> void:
 	if d is Dictionary:
 		achieved = d.get("achieved", {})
 		achv_stats = d.get("stats", {})
+	SteamService.sync_achievements()
 
 
 # ------------------------------------------------------------------- save ---
