@@ -1,5 +1,15 @@
 # Patch Notes
 
+## 2026-12-31 23:55 EST — `feature_soundtrack_dlc` (v0.99.0, no version change)
+
+A Music Room, and the soundtrack ready to release.
+
+- **Music Room:** after you reach any ending, it appears on the title menu. It plays all 24 songs, with their titles and the Suno credit, by keyboard, gamepad or touch.
+- `tools/build_ost.sh` makes the release: 24 tagged MP3s in order, a cover and a track list, in `exports/soundtrack/` (not in git).
+- **Don't release it yet:** the rights aren't fully confirmed. Suno's current terms need each song to have been downloaded on a paid plan, and don't allow selling remixes. The two checks left are in `docs/steam/soundtrack.md`.
+- Code: `scripts/music_room.gd`; the title menu now goes by row names, not positions. Tests: `PK_TEST=musicroom`.
+- The new lines aren't translated into Chinese yet.
+
 ## 2026-12-31 23:54 EST — `feature_steam_playtest_and_feedback` (v0.99.0, no version change)
 
 Report a problem from inside the game, and a Steam Playtest build.

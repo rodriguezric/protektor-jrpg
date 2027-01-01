@@ -298,6 +298,14 @@ func title() -> void:
             await fade_out(0.4)
             a.queue_free()
             title()
+        "music":
+            var mr := MusicRoom.new()
+            cine_layer.add_child(mr)
+            await fade_in(0.3)
+            await mr.run()
+            await fade_out(0.3)
+            mr.queue_free()
+            title()
         "credits":
             await credits(true)
             title()
