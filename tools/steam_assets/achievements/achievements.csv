@@ -1,0 +1,67 @@
+api_name,progress_stat,progress_max,name_english,description_english,name_schinese,description_schinese,icon,icon_locked
+ACH_AIM_10,STAT_BEST_SHOT_STREAK,10,Dead Eye I,Land 10 shots in a row without a miss.,百发百中 I,连续命中10发，无一落空。,ACH_AIM_10.png,ACH_AIM_10_locked.png
+ACH_AIM_25,STAT_BEST_SHOT_STREAK,25,Dead Eye II,Land 25 shots in a row without a miss.,百发百中 II,连续命中25发，无一落空。,ACH_AIM_25.png,ACH_AIM_25_locked.png
+ACH_AIM_50,STAT_BEST_SHOT_STREAK,50,Dead Eye III,Land 50 shots in a row without a miss.,百发百中 III,连续命中50发，无一落空。,ACH_AIM_50.png,ACH_AIM_50_locked.png
+ACH_AIM_100,STAT_BEST_SHOT_STREAK,100,Dead Eye IV,Land 100 shots in a row without a miss.,百发百中 IV,连续命中100发，无一落空。,ACH_AIM_100.png,ACH_AIM_100_locked.png
+ACH_AIM_250,STAT_BEST_SHOT_STREAK,250,Dead Eye V,Land 250 shots in a row without a miss.,百发百中 V,连续命中250发，无一落空。,ACH_AIM_250.png,ACH_AIM_250_locked.png
+ACH_BLOCK_10,STAT_BEST_BLOCK_CHAIN,10,Bulwark I,Block 10 threats in a row without taking a hit.,铜墙铁壁 I,连续格挡10次威胁，且不受任何伤害。,ACH_BLOCK_10.png,ACH_BLOCK_10_locked.png
+ACH_BLOCK_25,STAT_BEST_BLOCK_CHAIN,25,Bulwark II,Block 25 threats in a row without taking a hit.,铜墙铁壁 II,连续格挡25次威胁，且不受任何伤害。,ACH_BLOCK_25.png,ACH_BLOCK_25_locked.png
+ACH_BLOCK_50,STAT_BEST_BLOCK_CHAIN,50,Bulwark III,Block 50 threats in a row without taking a hit.,铜墙铁壁 III,连续格挡50次威胁，且不受任何伤害。,ACH_BLOCK_50.png,ACH_BLOCK_50_locked.png
+ACH_BLOCK_100,STAT_BEST_BLOCK_CHAIN,100,Bulwark IV,Block 100 threats in a row without taking a hit.,铜墙铁壁 IV,连续格挡100次威胁，且不受任何伤害。,ACH_BLOCK_100.png,ACH_BLOCK_100_locked.png
+ACH_BLOCK_250,STAT_BEST_BLOCK_CHAIN,250,Bulwark V,Block 250 threats in a row without taking a hit.,铜墙铁壁 V,连续格挡250次威胁，且不受任何伤害。,ACH_BLOCK_250.png,ACH_BLOCK_250_locked.png
+ACH_FLAWLESS_1,,,Untouched,Clear a mission without taking damage.,毫发无伤,无伤完成一次任务。,ACH_FLAWLESS_1.png,ACH_FLAWLESS_1_locked.png
+ACH_FLAWLESS_L3,,,Untouchable,Clear a level 3 mission without taking damage.,刀枪不入,无伤完成一次3级任务。,ACH_FLAWLESS_L3.png,ACH_FLAWLESS_L3_locked.png
+ACH_FLAWLESS_10,STAT_FLAWLESS_COUNT,10,Pristine Record,Clear 10 missions without taking damage.,完美记录,无伤完成10次任务。,ACH_FLAWLESS_10.png,ACH_FLAWLESS_10_locked.png
+ACH_CLEAR_TERRA_VIREX,,,Terra Virex Secured,Clear all three levels of Terra Virex.,泰拉·维雷克斯已守住,通关泰拉·维雷克斯的全部三个关卡。,ACH_CLEAR_TERRA_VIREX.png,ACH_CLEAR_TERRA_VIREX_locked.png
+ACH_UNLOCK_GLACIEN_IX,,,Coordinates: Glacien IX,Unlock Glacien IX on the star map.,坐标：格拉辛九号,在星图上解锁格拉辛九号。,ACH_UNLOCK_GLACIEN_IX.png,ACH_UNLOCK_GLACIEN_IX_locked.png
+ACH_CLEAR_GLACIEN_IX,,,Glacien IX Secured,Clear all three levels of Glacien IX.,格拉辛九号已守住,通关格拉辛九号的全部三个关卡。,ACH_CLEAR_GLACIEN_IX.png,ACH_CLEAR_GLACIEN_IX_locked.png
+ACH_UNLOCK_IGNARA_PRIME,,,Coordinates: Ignara Prime,Unlock Ignara Prime on the star map.,坐标：伊格纳拉主星,在星图上解锁伊格纳拉主星。,ACH_UNLOCK_IGNARA_PRIME.png,ACH_UNLOCK_IGNARA_PRIME_locked.png
+ACH_CLEAR_IGNARA_PRIME,,,Ignara Prime Secured,Clear all three levels of Ignara Prime.,伊格纳拉主星已守住,通关伊格纳拉主星的全部三个关卡。,ACH_CLEAR_IGNARA_PRIME.png,ACH_CLEAR_IGNARA_PRIME_locked.png
+ACH_UNLOCK_TEMPESTRIS,,,Coordinates: Tempestris,Unlock Tempestris on the star map.,坐标：坦佩斯特里斯,在星图上解锁坦佩斯特里斯。,ACH_UNLOCK_TEMPESTRIS.png,ACH_UNLOCK_TEMPESTRIS_locked.png
+ACH_CLEAR_TEMPESTRIS,,,Tempestris Secured,Clear all three levels of Tempestris.,坦佩斯特里斯已守住,通关坦佩斯特里斯的全部三个关卡。,ACH_CLEAR_TEMPESTRIS.png,ACH_CLEAR_TEMPESTRIS_locked.png
+ACH_UNLOCK_VISCERA_NOVA,,,Coordinates: Viscera Nova,Unlock Viscera Nova on the star map.,坐标：维塞拉新星,在星图上解锁维塞拉新星。,ACH_UNLOCK_VISCERA_NOVA.png,ACH_UNLOCK_VISCERA_NOVA_locked.png
+ACH_CLEAR_VISCERA_NOVA,,,Viscera Nova Secured,Clear all three levels of Viscera Nova.,维塞拉新星已守住,通关维塞拉新星的全部三个关卡。,ACH_CLEAR_VISCERA_NOVA.png,ACH_CLEAR_VISCERA_NOVA_locked.png
+ACH_UNLOCK_UMBRA_VACUA,,,Coordinates: Umbra Vacua,Unlock Umbra Vacua on the star map.,坐标：安布拉·瓦库亚,在星图上解锁安布拉·瓦库亚。,ACH_UNLOCK_UMBRA_VACUA.png,ACH_UNLOCK_UMBRA_VACUA_locked.png
+ACH_CLEAR_UMBRA_VACUA,,,Umbra Vacua Secured,Clear all three levels of Umbra Vacua.,安布拉·瓦库亚已守住,通关安布拉·瓦库亚的全部三个关卡。,ACH_CLEAR_UMBRA_VACUA.png,ACH_CLEAR_UMBRA_VACUA_locked.png
+ACH_UNLOCK_MECHANON_ASCENS,,,Coordinates: Mechanon Ascens,Unlock Mechanon Ascens on the star map.,坐标：梅卡农·阿森斯,在星图上解锁梅卡农·阿森斯。,ACH_UNLOCK_MECHANON_ASCENS.png,ACH_UNLOCK_MECHANON_ASCENS_locked.png
+ACH_CLEAR_MECHANON_ASCENS,,,Mechanon Ascens Secured,Clear all three levels of Mechanon Ascens.,梅卡农·阿森斯已守住,通关梅卡农·阿森斯的全部三个关卡。,ACH_CLEAR_MECHANON_ASCENS.png,ACH_CLEAR_MECHANON_ASCENS_locked.png
+ACH_BOSS_AEGIS_RELAY,,,Relay Silenced,Defeat the Aegis Relay on Terra Virex.,中继站沉寂,击败神盾中继站（位于泰拉·维雷克斯）。,ACH_BOSS_AEGIS_RELAY.png,ACH_BOSS_AEGIS_RELAY_locked.png
+ACH_BOSS_BOREAL_COLOSSUS,,,Thaw,Defeat the Boreal Colossus on Glacien IX.,解冻,击败北境巨像（位于格拉辛九号）。,ACH_BOSS_BOREAL_COLOSSUS.png,ACH_BOSS_BOREAL_COLOSSUS_locked.png
+ACH_BOSS_SOLAR_CRUCIBLE,,,Heat Death,Defeat the Solar Crucible on Ignara Prime.,热寂,击败太阳熔炉（位于伊格纳拉主星）。,ACH_BOSS_SOLAR_CRUCIBLE.png,ACH_BOSS_SOLAR_CRUCIBLE_locked.png
+ACH_BOSS_CYCLARCH,,,Eye of the Storm,Defeat the Cyclarch on Tempestris.,风暴中心,击败旋暴君（位于坦佩斯特里斯）。,ACH_BOSS_CYCLARCH.png,ACH_BOSS_CYCLARCH_locked.png
+ACH_BOSS_GESTALT_HEART,,,Still Heart,Defeat the Gestalt Heart on Viscera Nova.,静止之心,击败格式塔之心（位于维塞拉新星）。,ACH_BOSS_GESTALT_HEART.png,ACH_BOSS_GESTALT_HEART_locked.png
+ACH_BOSS_OBSERVER,,,Unobserved,Defeat the Observer on Umbra Vacua.,无人注视,击败观察者（位于安布拉·瓦库亚）。,ACH_BOSS_OBSERVER.png,ACH_BOSS_OBSERVER_locked.png
+ACH_BOSS_PARAGON_PROTEKTOR,,,Imperfect,Defeat the Paragon Protektor on Mechanon Ascens.,不完美,击败典范守护者（位于梅卡农·阿森斯）。,ACH_BOSS_PARAGON_PROTEKTOR.png,ACH_BOSS_PARAGON_PROTEKTOR_locked.png
+ACH_ALL_BOSSES,STAT_BOSSES_DEFEATED,7,Every Shield Broken,Defeat every planetary boss.,护盾尽碎,击败所有星球首领。,ACH_ALL_BOSSES.png,ACH_ALL_BOSSES_locked.png
+ACH_ENDING_PARTIAL_PALA,,,Somewhere Quiet,Escape with Pala.,安静的地方,和帕拉一起逃走。,ACH_ENDING_PARTIAL_PALA.png,ACH_ENDING_PARTIAL_PALA_locked.png
+ACH_ENDING_PARTIAL_PARENTS,,,The Kitchen Light,Go home with your parents.,厨房的灯光,和父母一起回家。,ACH_ENDING_PARTIAL_PARENTS.png,ACH_ENDING_PARTIAL_PARENTS_locked.png
+ACH_ENDING_FULL_SYNCHRONIZATION,,,Ready for a New Child,Reach full synchronization.,准备迎接新的孩子,达到完全同步。,ACH_ENDING_FULL_SYNCHRONIZATION.png,ACH_ENDING_FULL_SYNCHRONIZATION_locked.png
+ACH_ENDING_FULL_SYNCHRONIZATION_PARENTS,,,They Came Anyway,Reach full synchronization with your parents waiting.,他们还是来了,在父母等你回家时达到完全同步。,ACH_ENDING_FULL_SYNCHRONIZATION_PARENTS.png,ACH_ENDING_FULL_SYNCHRONIZATION_PARENTS_locked.png
+ACH_ENDING_ASCENDED,,,Beyond the Academy,Ascend.,学院之外,升华。,ACH_ENDING_ASCENDED.png,ACH_ENDING_ASCENDED_locked.png
+ACH_ALL_ENDINGS,STAT_ENDINGS_SEEN,5,Every Version of You,See all five endings.,每一个你,看完全部五个结局。,ACH_ALL_ENDINGS.png,ACH_ALL_ENDINGS_locked.png
+ACH_ALL_PROPAGANDA,STAT_PROPAGANDA_FOUND,13,Read Between the Lines,File every piece of Protektor propaganda.,读懂言外之意,归档所有守护者宣传品。,ACH_ALL_PROPAGANDA.png,ACH_ALL_PROPAGANDA_locked.png
+ACH_NO_UPGRADES,,,As They Made You,Reach an ending without buying a single upgrade.,如他们所塑,不购买任何升级，达成一个结局。,ACH_NO_UPGRADES.png,ACH_NO_UPGRADES_locked.png
+ACH_ALL_TRAINING,STAT_TRAINING_TIERS,9,Top of the Class,Clear every training module at every tier.,全班第一,在所有等级下完成全部训练模块。,ACH_ALL_TRAINING.png,ACH_ALL_TRAINING_locked.png
+ACH_ALL_UPGRADES,STAT_UPGRADES_OWNED,13,Fully Outfitted,"Own every upgrade, special and weapon.",全副武装,拥有所有升级、特殊技能和武器。,ACH_ALL_UPGRADES.png,ACH_ALL_UPGRADES_locked.png
+ACH_CONSOLE_ON,,,Player One,Play a game on the Starbox.,一号玩家,用星盒玩一次游戏。,ACH_CONSOLE_ON.png,ACH_CONSOLE_ON_locked.png
+ACH_CONSOLE_ALL,STAT_CONSOLE_PLAYED,3,Cartridge Collector,Play all three Starbox games.,卡带收藏家,玩遍全部三款星盒游戏。,ACH_CONSOLE_ALL.png,ACH_CONSOLE_ALL_locked.png
+ACH_CONSOLE_SCORES,STAT_CONSOLE_SCORED,3,Name on Every Board,Set a high score in every Starbox game.,榜榜留名,在每款星盒游戏中创下最高分。,ACH_CONSOLE_SCORES.png,ACH_CONSOLE_SCORES_locked.png
+ACH_TV_SERIAL,STAT_SERIAL_EPS,6,Must-See TV,Watch every episode of Hearts of the Shield Grid.,必看节目,看完《护盾网之心》的每一集。,ACH_TV_SERIAL.png,ACH_TV_SERIAL_locked.png
+ACH_HUB_PONG,STAT_HG_PINGPONG_BEST,20,Table Tennis Ace,Keep a ping-pong rally going for 20 hits in the rec room.,乒乓球高手,在娱乐室里把乒乓球连续对打20回合。,ACH_HUB_PONG.png,ACH_HUB_PONG_locked.png
+ACH_HUB_CARDS,STAT_HG_CARDS_BEST,7,Card Shark,Guess 7 cards in a row at high-low.,牌桌高手,在猜大小中连续猜对7张牌。,ACH_HUB_CARDS.png,ACH_HUB_CARDS_locked.png
+ACH_HUB_DRILL,,,Too Fast to Feel,Average under 300 ms in the sync-reflex drill.,快到无从感受,在同步反应训练中，平均反应时间低于300毫秒。,ACH_HUB_DRILL.png,ACH_HUB_DRILL_locked.png
+ACH_CG_PROTEKTOR_S1K,STAT_CG_PROTEKTOR_SCORE,1000,Rookie Robot,"Score 1,000 in Starbox PROTEKTOR.",新手机器人,"在星盒《守护者》中得到1,000分。",ACH_CG_PROTEKTOR_S1K.png,ACH_CG_PROTEKTOR_S1K_locked.png
+ACH_CG_PROTEKTOR_S5K,STAT_CG_PROTEKTOR_SCORE,5000,Ace Robot,"Score 5,000 in Starbox PROTEKTOR.",王牌机器人,"在星盒《守护者》中得到5,000分。",ACH_CG_PROTEKTOR_S5K.png,ACH_CG_PROTEKTOR_S5K_locked.png
+ACH_CG_PROTEKTOR_S20K,STAT_CG_PROTEKTOR_SCORE,20000,Robot Legend,"Score 20,000 in Starbox PROTEKTOR.",传奇机器人,"在星盒《守护者》中得到20,000分。",ACH_CG_PROTEKTOR_S20K.png,ACH_CG_PROTEKTOR_S20K_locked.png
+ACH_CG_PROTEKTOR_SURVIVE,STAT_CG_PROTEKTOR_SURVIVE,180,Three-Minute Hero,Survive 3 minutes in Starbox PROTEKTOR.,三分钟英雄,在星盒《守护者》中坚持3分钟。,ACH_CG_PROTEKTOR_SURVIVE.png,ACH_CG_PROTEKTOR_SURVIVE_locked.png
+ACH_CG_PROTEKTOR_CHAIN,STAT_CG_PROTEKTOR_CHAIN,50,Unbreakable Bot,Block 50 in a row in Starbox PROTEKTOR.,坚不可摧,在星盒《守护者》中连续格挡50次。,ACH_CG_PROTEKTOR_CHAIN.png,ACH_CG_PROTEKTOR_CHAIN_locked.png
+ACH_CG_DUEL_W3,STAT_CG_DUEL_WINS,3,Rookie Strider,Beat 3 opponents in Starbox DUEL STRIDERS.,新手行者,在星盒《决斗行者》中击败3名对手。,ACH_CG_DUEL_W3.png,ACH_CG_DUEL_W3_locked.png
+ACH_CG_DUEL_W10,STAT_CG_DUEL_WINS,10,Grid Champion,Beat 10 opponents in Starbox DUEL STRIDERS.,网格冠军,在星盒《决斗行者》中击败10名对手。,ACH_CG_DUEL_W10.png,ACH_CG_DUEL_W10_locked.png
+ACH_CG_DUEL_W25,STAT_CG_DUEL_WINS,25,Legend of the Grid,Beat 25 opponents in Starbox DUEL STRIDERS.,网格传奇,在星盒《决斗行者》中击败25名对手。,ACH_CG_DUEL_W25.png,ACH_CG_DUEL_W25_locked.png
+ACH_CG_DUEL_FLAWLESS,,,Not a Scratch,Win a DUEL STRIDERS round without taking a hit.,毫发无伤,在《决斗行者》中无伤赢下一局。,ACH_CG_DUEL_FLAWLESS.png,ACH_CG_DUEL_FLAWLESS_locked.png
+ACH_CG_DUEL_BUSTER,,,Buster Purist,Win a DUEL STRIDERS round with the buster alone.,主炮纯粹派,在《决斗行者》中只用主炮赢下一局。,ACH_CG_DUEL_BUSTER.png,ACH_CG_DUEL_BUSTER_locked.png
+ACH_CG_SWORD_WAVE5,STAT_CG_SWORD_WAVE,5,Squire,Clear wave 5 in Starbox SWORD STORY.,见习骑士,在星盒《剑之物语》中通过第5波。,ACH_CG_SWORD_WAVE5.png,ACH_CG_SWORD_WAVE5_locked.png
+ACH_CG_SWORD_WAVE10,STAT_CG_SWORD_WAVE,10,Knight of the Meadow,Clear wave 10 in Starbox SWORD STORY.,草原骑士,在星盒《剑之物语》中通过第10波。,ACH_CG_SWORD_WAVE10.png,ACH_CG_SWORD_WAVE10_locked.png
+ACH_CG_SWORD_WAVE20,STAT_CG_SWORD_WAVE,20,Hero of the Story,Clear wave 20 in Starbox SWORD STORY.,故事的主角,在星盒《剑之物语》中通过第20波。,ACH_CG_SWORD_WAVE20.png,ACH_CG_SWORD_WAVE20_locked.png
+ACH_CG_SWORD_NOHIT,,,Flawless Blade,Beat the Slime King without taking a hit.,无瑕之刃,无伤击败史莱姆王。,ACH_CG_SWORD_NOHIT.png,ACH_CG_SWORD_NOHIT_locked.png
+ACH_CG_SWORD_COMBO,STAT_CG_SWORD_COMBO,30,Blade Dancer,Land a 30-hit combo in SWORD STORY.,剑舞者,在《剑之物语》中打出30连击。,ACH_CG_SWORD_COMBO.png,ACH_CG_SWORD_COMBO_locked.png

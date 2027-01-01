@@ -9,6 +9,11 @@ var persona := "xX_Nova-77_Xx"
 var status := 0
 var inited := 0
 var callbacks := 0
+## Achievements the partner site knows (name -> unlocked), and the stats.
+var achievements := {}
+var stats := {}
+var stored := 0
+var popups := []
 
 
 func steamInitEx(app_id: int, _embed: bool) -> Dictionary:
@@ -26,3 +31,33 @@ func steamShutdown() -> void:
 
 func getPersonaName() -> String:
 	return persona
+
+
+func getAchievement(n: String) -> Dictionary:
+	return {"ret": achievements.has(n), "achieved": bool(achievements.get(n, false))}
+
+
+func setAchievement(n: String) -> bool:
+	if not achievements.has(n):
+		return false
+	achievements[n] = true
+	return true
+
+
+func getStatInt(n: String) -> int:
+	return int(stats.get(n, 0))
+
+
+func setStatInt(n: String, v: int) -> bool:
+	stats[n] = v
+	return true
+
+
+func indicateAchievementProgress(n: String, now: int, of: int) -> bool:
+	popups.append([n, now, of])
+	return true
+
+
+func storeStats() -> bool:
+	stored += 1
+	return true

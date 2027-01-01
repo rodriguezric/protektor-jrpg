@@ -99,3 +99,59 @@ func suggested_name() -> String:
 			out += c
 	out = out.left(NameEntry.MAXLEN)
 	return out if out.length() >= 2 else ""
+
+
+# ----------------------------------------------------------- achievements ---
+
+## Steam names for the game's own achievements (Achievements.defs). The ids
+## are in players' save files, so neither they nor these may ever change.
+## tools/export_steam_achievements.gd writes the list to enter on the partner
+## site. Full game only: the demo is a separate Steam app with no list.
+
+static func achievement_name(id: String) -> String:
+	return "ACH_" + id.to_upper()
+
+
+static func stat_name(stat: String) -> String:
+	return "STAT_" + stat.to_upper()
+
+
+static func stat_targets() -> Dictionary:
+	## Counters that lead to an achievement: stat -> its targets, rising. Each
+	## is a Steam integer stat, so Steam can show how far along it is.
+	var out := {}
+	for a in Achievements.defs():
+		if a.has("stat") and int(a.get("target", 1)) > 1:
+			out[a.stat] = out.get(a.stat, []) + [int(a.target)]
+	for s in out:
+		out[s].sort()
+	return out
+
+
+func sync_achievements() -> void:
+	## Sends Steam whatever it doesn't have yet: achievements earned here (also
+	## ones from before, or from playing offline) and counters that have grown,
+	## with a progress pop-up for a grown one that is still short of its next
+	## achievement. Called at launch and whenever progress is saved.
+	if not on or Build.is_demo():
+		return
+	var changed := false
+	for id in Game.achieved:
+		var got: Dictionary = api.getAchievement(achievement_name(id))
+		if bool(got.get("ret", false)) and not bool(got.get("achieved", false)):
+			api.setAchievement(achievement_name(id))
+			changed = true
+	var targets := stat_targets()
+	for s in targets:
+		var now := Achievements.stat(s)
+		var had := int(api.getStatInt(stat_name(s)))
+		if now <= had:
+			continue   # some counters belong to one playthrough; never go back
+		api.setStatInt(stat_name(s), now)
+		changed = true
+		for a in Achievements.defs():
+			if a.get("stat", "") == s and now < int(a.target):
+				api.indicateAchievementProgress(achievement_name(a.id), now, int(a.target))
+				break
+	if changed:
+		api.storeStats()
