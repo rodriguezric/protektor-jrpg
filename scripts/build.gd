@@ -50,6 +50,12 @@ static func is_store(s: String) -> bool:
 	return store() == s
 
 
+static func on_deck() -> bool:
+	## Running on a Steam Deck. Steam sets SteamDeck=1 for everything it starts
+	## there, other stores' builds included. Dev runs can pretend: PK_DECK=1.
+	return OS.get_environment("SteamDeck") == "1" or dev_env("PK_DECK") == "1"
+
+
 static func describe() -> String:
 	## For logs and crash reports, e.g. "demo/steam" or "full/site".
 	return "%s/%s" % [edition(), store() if store() != "" else "site"]

@@ -27,8 +27,9 @@ static func is_on() -> bool:
 
 static func default_on() -> bool:
 	## First run: phones in a browser go fullscreen (they always did);
-	## desktop browsers and desktop builds start in a window.
-	return OS.has_feature("web_android") or OS.has_feature("web_ios")
+	## desktop browsers and desktop builds start in a window. A Steam Deck
+	## has no use for one.
+	return Build.on_deck() or OS.has_feature("web_android") or OS.has_feature("web_ios")
 
 
 static func set_on(on: bool) -> void:
@@ -133,7 +134,7 @@ class CornerButton extends Control:
 
 	func _process(_d: float) -> void:
 		# only for mouse players: hide once touch takes over
-		visible = not Game.touch_active
+		visible = not Game.touch_active and not Build.on_deck()
 
 	func _draw() -> void:
 		## Corner brackets: pointing out = go fullscreen, pointing in = back

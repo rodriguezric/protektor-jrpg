@@ -30,6 +30,9 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	if OS.has_feature("mobile") or OS.has_feature("web_android") or OS.has_feature("web_ios"):
 		scheme = "touch"
+	elif Build.on_deck():
+		pad = "deck"
+		scheme = "pad"
 	else:
 		for d in Input.get_connected_joypads():
 			if _family(Input.get_joy_name(d)) == "deck":
@@ -43,7 +46,9 @@ func _input(e: InputEvent) -> void:
 	elif e is InputEventKey and e.pressed and not e.echo:
 		_set_scheme("keys")
 	elif e is InputEventMouseButton and e.pressed:
-		_set_scheme("keys")
+		# a Deck's trackpad is a mouse too; its buttons are still at hand
+		if not Build.on_deck():
+			_set_scheme("keys")
 	elif e is InputEventJoypadButton and e.pressed:
 		_use_pad(e.device)
 	elif e is InputEventJoypadMotion and absf(e.axis_value) > 0.5:
@@ -63,6 +68,8 @@ func _family(joy_name: String) -> String:
 	var n := joy_name.to_lower()
 	if n.contains("steam deck"):
 		return "deck"
+	# Steam shows a Deck's own controls to games as an Xbox 360 pad
+	var deck := Build.on_deck()
 	for k in ["playstation", "dualshock", "dualsense", "ps3", "ps4", "ps5", "sony"]:
 		if n.contains(k):
 			return "ps"
@@ -71,8 +78,8 @@ func _family(joy_name: String) -> String:
 			return "switch"
 	for k in ["xbox", "xinput", "microsoft", "x-box"]:
 		if n.contains(k):
-			return "xbox"
-	return "generic"
+			return "deck" if deck else "xbox"
+	return "deck" if deck else "generic"
 
 
 func _set_scheme(s: String) -> void:
@@ -195,8 +202,8 @@ func pad_glyph(button: JoyButton) -> String:
 			_:
 				return _g("pad_" + {"south": "A", "east": "B", "west": "X", "north": "Y"}[pos])
 	var shoulder := {
-		JOY_BUTTON_LEFT_SHOULDER: {"ps": "L1", "switch": "L", "_": "LB"},
-		JOY_BUTTON_RIGHT_SHOULDER: {"ps": "R1", "switch": "R", "_": "RB"},
+		JOY_BUTTON_LEFT_SHOULDER: {"ps": "L1", "deck": "L1", "switch": "L", "_": "LB"},
+		JOY_BUTTON_RIGHT_SHOULDER: {"ps": "R1", "deck": "R1", "switch": "R", "_": "RB"},
 		JOY_BUTTON_LEFT_STICK: {"_": "L3"}, JOY_BUTTON_RIGHT_STICK: {"_": "R3"},
 	}
 	if shoulder.has(button):

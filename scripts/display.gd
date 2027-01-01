@@ -158,6 +158,29 @@ static func overlay_changed(open: bool) -> void:
 		_resume(tree)
 
 
+## The gap, in seconds, between the calendar clock and the running clock.
+static var _clock_gap := NAN
+const SLEEP_SEC := 4.0
+
+
+static func watch_sleep() -> void:
+	## Every frame (Shell). The running clock stands still while a Deck or a
+	## laptop sleeps and the calendar doesn't, so a jump between them means
+	## the machine has just woken: a running mission goes to its pause menu
+	## instead of straight back into the volley.
+	var gap := Time.get_unix_time_from_system() - Time.get_ticks_msec() / 1000.0
+	var slept := gap - _clock_gap > SLEEP_SEC   # false on the first call (NAN)
+	_clock_gap = gap
+	if slept and available():
+		woke()
+
+
+static func woke() -> void:
+	focus_changed(false)
+	if not _overlay_on:
+		focus_changed(true)
+
+
 static func _resume(tree: SceneTree) -> void:
 	if _focus_paused:
 		_focus_paused = false

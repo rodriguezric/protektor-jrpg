@@ -13,11 +13,17 @@ func _init(autotest: Node) -> void:
 
 func run() -> void:
 	Game.testing = true
-	_achievements()
-	_saves()
-	await _service()
-	await _presence()
-	await _boards()
+	# PK_PART=saves|ranks|deck runs one part; they don't depend on each other
+	var part := OS.get_environment("PK_PART")
+	if part in ["", "saves"]:
+		_achievements()
+		_saves()
+		await _service()
+		await _presence()
+	if part in ["", "ranks"]:
+		await _boards()
+	if part in ["", "deck"]:
+		await _deck()
 	SteamService.stop()
 	print("[steam] %s" % ("ALL PASS" if t.pad_fails.is_empty() else "FAILED: %s" % ", ".join(t.pad_fails)))
 	fake.free()
@@ -230,6 +236,7 @@ func _boards() -> void:
 			names[SteamService.board_name("%s_level_%02d" % [p, l + 1])] = true
 	t.pcheck("steam: 21 boards, such as %s" % names.keys()[0], names.size() == 21 and names.has("LEVEL_TERRA_VIREX_01"))
 	fake.persona = "Nova"
+	SteamService.start(fake)
 	var rivals := {2: 5200, 3: 4100, 4: 900, 5: 300, 6: 9000, 7: 8000, 8: 7000, 9: 6000, 10: 5900, 11: 5800}
 	fake.boards = {"LEVEL_TERRA_VIREX_01": rivals.duplicate()}
 	Game.testing = false
@@ -277,3 +284,50 @@ func _win(score: int) -> Mission:
 	m._begin_victory()
 	await t.wait(5.0)
 	return m
+
+
+func _deck() -> void:
+	## As on a Steam Deck: 1280x800, its buttons, Steam's keyboard, sleep.
+	OS.set_environment("PK_DECK", "1")
+	SteamService.start(fake)
+	t.pcheck("deck: starts in fullscreen", Fullscreen.default_on())
+	Prompts._ready()
+	t.pcheck("deck: Deck buttons before anything is pressed", Prompts.scheme == "pad" and Prompts.pad == "deck")
+	t.pcheck("deck: its virtual Xbox pad still shows Deck buttons", Prompts._family("Microsoft X-Box 360 pad") == "deck" and Prompts.pad_glyph(JOY_BUTTON_RIGHT_SHOULDER) == Glyphs.char_for("pad_R1"))
+	t.pcheck("deck: a DualSense plugged in is still a DualSense", Prompts._family("Sony DualSense") == "ps")
+	t.pcheck("deck: the picture is a sharp 4x with bars of 40", Shell.scale_for(Vector2(1280, 800)) == 4.0)
+	t.get_tree().root.size = Vector2i(1280, 800)
+	await t.wait(0.5)
+	var main: Node = t.main
+	for typed in ["Zoë-4Star", null]:
+		fake.typing = typed
+		Game.player_name = Game.DEFAULT_NAME
+		fake.persona = "Nova"
+		main.name_entry()
+		await t.wait(1.2)
+		var ne: NameEntry = main.cine_layer.get_children().filter(func(c): return c is NameEntry)[0]
+		if typed != null:
+			t.pcheck("deck: Steam's keyboard types the name (%s), cursor on End" % ne.name_text, ne.name_text == "ZoStar" and ne.cy == ne.grid.size() - 1)
+			await t.window_shot("deck_name")
+		else:
+			t.pcheck("deck: backing out leaves the letter grid", ne.name_text == "Nova" and ne.cy == 0)
+			ne.cy = ne.grid.size() - 1
+			ne.cx = 3
+		await t.tap("accept", 0.8)
+	main.start_mission("terra_virex_level_01", true, false)
+	await t.wait(0.6)
+	var m: Mission = main.mission_layer.get_child(main.mission_layer.get_child_count() - 1)
+	while not m.running:
+		await t.get_tree().process_frame
+	await t.wait(3.0)
+	await t.window_shot("deck_mission")
+	OS.set_environment("PK_FOCUS", "1")
+	Display._clock_gap -= 60.0   # as if a minute had passed asleep
+	for i in 3:
+		await t.get_tree().process_frame
+	OS.set_environment("PK_FOCUS", "")
+	await t.wait(0.5)
+	t.pcheck("deck: waking up opens the pause menu", m.paused and not t.get_tree().paused)
+	await t.window_shot("deck_pause")
+	m.queue_free()
+	OS.set_environment("PK_DECK", "")

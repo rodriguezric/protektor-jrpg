@@ -124,3 +124,19 @@ func downloadLeaderboardEntries(from: int, to: int, whose: int, h: int) -> void:
 		if (whose == 0 and i + 1 >= from and i + 1 <= to) or (whose == 1 and i >= mine + from and i <= mine + to) or (whose == 2 and ids[i] <= 5):
 			out.append({"steam_id": ids[i], "global_rank": i + 1, "score": b[ids[i]]})
 	leaderboard_scores_downloaded.emit("", h, out)
+
+
+signal gamepad_text_input_dismissed(submitted: bool, text: String, app_id: int)
+
+var big_picture := false
+## What the player types on Steam's keyboard; null backs out of it.
+var typing = "Zoë-4Star"
+
+
+func isSteamInBigPictureMode() -> bool:
+	return big_picture
+
+
+func showGamepadTextInput(_mode: int, _lines: int, _about: String, _max: int, _preset: String) -> bool:
+	(func(): gamepad_text_input_dismissed.emit(typing != null, str(typing) if typing != null else "", 0)).call_deferred()
+	return true
