@@ -96,12 +96,30 @@ func _on_overlay(active: bool, _by_user: bool = true, _app: int = 0) -> void:
 
 
 func suggested_name() -> String:
-	## The player's Steam name cut down to what the pilot registry can spell
-	## (NameEntry: A-Z and a-z, up to 8), or "" if too little is left.
-	if not on:
+	## The player's Steam name, or "" if too little of it can be spelled.
+	return spellable(api.getPersonaName()) if on else ""
+
+
+func has_keyboard() -> bool:
+	## Steam's own on-screen keyboard is the one to type on: on a Deck, or on
+	## a TV in Big Picture.
+	return on and (Build.on_deck() or api.isSteamInBigPictureMode())
+
+
+func ask_text(prompt: String, preset: String, max_len: int) -> String:
+	## Text from Steam's on-screen keyboard, or "" if the player backed out or
+	## Steam wouldn't show it.
+	if not has_keyboard() or not api.showGamepadTextInput(0, 0, prompt, max_len, preset):
 		return ""
+	var r := await _answer("gamepad_text_input_dismissed", INF)
+	return str(r[1]) if r.size() == 3 and bool(r[0]) else ""
+
+
+static func spellable(s: String) -> String:
+	## Cut down to what the pilot registry can spell (NameEntry: A-Z and a-z,
+	## up to 8), or "" if that leaves fewer than two letters.
 	var out := ""
-	for c in str(api.getPersonaName()):
+	for c in s:
 		if (c >= "A" and c <= "Z") or (c >= "a" and c <= "z"):
 			out += c
 	out = out.left(NameEntry.MAXLEN)
@@ -279,14 +297,14 @@ func _entries(h: int, whose: int, from: int, to: int) -> Array:
 	return out
 
 
-func _answer(sig: String) -> Array:
-	## The arguments of the next `sig` from Steam, or [] after ANSWER_SEC.
+func _answer(sig: String, secs: float = ANSWER_SEC) -> Array:
+	## The arguments of the next `sig` from Steam, or [] after secs.
 	var got := [null]
 	var take := func(a = null, b = null, c = null) -> void:
 		got[0] = [a, b] if sig == "leaderboard_find_result" else [a, b, c]
 	var steam := api
 	steam.connect(sig, take, CONNECT_ONE_SHOT)
-	var until := Time.get_ticks_msec() + int(ANSWER_SEC * 1000.0)
+	var until := Time.get_ticks_msec() + secs * 1000.0
 	while got[0] == null and on and Time.get_ticks_msec() < until:
 		await get_tree().process_frame
 	if got[0] != null:

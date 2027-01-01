@@ -144,6 +144,16 @@ func _brow_text() -> String:
 
 func run() -> void:
 	await get_tree().process_frame
+	if SteamService.has_keyboard():
+		# a Deck or a TV: type on Steam's keyboard, then look things over here
+		# (backing out of it leaves the letter grid)
+		var typed := SteamService.spellable(await SteamService.ask_text(tr("Pilot name"), name_text, MAXLEN))
+		if typed != "":
+			name_text = typed
+			cy = grid.size() - 1
+			cx = (grid[cy] as Array).size() - 1
+			Sfx.play("blip", 1.2)
+		await get_tree().process_frame
 	add_to_group("tap_targets")
 	while true:
 		await get_tree().process_frame

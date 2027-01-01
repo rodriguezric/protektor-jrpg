@@ -70,6 +70,7 @@ func _layout() -> void:
 
 func _process(_d: float) -> void:
 	Fullscreen.guard_alt_enter()
+	Display.watch_sleep()
 
 
 static func scale_for(win: Vector2) -> float:

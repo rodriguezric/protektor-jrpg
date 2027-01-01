@@ -1,5 +1,15 @@
 # Patch Notes
 
+## 2026-12-31 23:22 EST — `feature_steam_deck_ready` (v0.99.0, no version change)
+
+Ready for the Steam Deck.
+
+- **On a Steam Deck:** the game starts fullscreen and shows Deck buttons from the first screen. Naming your pilot opens Steam's keyboard, and backing out of it leaves the letter grid. The trackpad no longer switches prompts to keyboard keys.
+- **After sleep:** if the computer wakes from sleep during a mission, the pause menu opens instead of dropping you straight back into the fight. This works on any desktop or laptop with pausing in the background turned on, which is the default.
+- Code: `Build.on_deck()` (dev: `PK_DECK=1`), `Display.watch_sleep()`, `SteamService.ask_text()`. Valve's checklist, and what still needs a real Deck, is in `docs/steam/deck.md`.
+- `PK_TEST=steam` can run in parts: `PK_PART=saves`, `ranks` or `deck`.
+- **Not checked:** on an actual Steam Deck.
+
 ## 2026-12-31 23:19 EST — `feature_steam_leaderboards` (v0.99.0, no version change)
 
 Steam leaderboards for every mission.
