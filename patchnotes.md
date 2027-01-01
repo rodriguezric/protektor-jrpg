@@ -1,5 +1,13 @@
 # Patch Notes
 
+## 2026-12-31 23:51 EST — `feature_steam_trailer_capture` (v0.99.0, no version change)
+
+One command cuts the Steam trailer.
+
+- `tools/make_trailer.sh` films the scenes and cuts a 48-second 1920x1080 trailer with sound, plus four GIFs for the store description, into `exports/trailers/steam/` (not in git). It opens on a boss fight, tells how a pilot is drafted, and ends on "Wishlist on Steam". No ending or death is shown.
+- The cut is a shot list, `tools/trailers/steam.json`, so scenes can be changed or filmed again one at a time. It uses the trailer-creator skill.
+- Nothing in the game changes.
+
 ## 2026-12-31 23:36 EST — `feature_steam_store_assets` (v0.99.0, no version change)
 
 Graphics for the Steam store page and library.
