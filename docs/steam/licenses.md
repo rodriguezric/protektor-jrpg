@@ -18,6 +18,8 @@ Every Suno file carries a "made with suno" tag. The developer confirmed on 2026-
 were made on a paid Suno plan that allows commercial use. Keep the invoices covering those months,
 in case Steam or anyone else asks. They don't belong in this repository.
 
+Suno's current terms add two conditions, on downloads and remixes. They're still to be checked: see `soundtrack.md`.
+
 The short drone `low_sync_hum.mp3` is also from Suno, but isn't listed as a song.
 
 ## Still to confirm

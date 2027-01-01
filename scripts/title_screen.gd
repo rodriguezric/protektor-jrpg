@@ -342,6 +342,8 @@ func run() -> String:
 	opts.append("Achievements")  # l10n
 	# no Starbox here: it's only played in the game, on the consoles by the
 	# TVs (your room at home, the rec room)
+	if MusicRoom.unlocked():
+		opts.append("Music Room")  # l10n
 	opts.append("Options")  # l10n
 	opts.append("Credits")  # l10n
 	if CrashGuard.can_quit():
@@ -356,22 +358,24 @@ func run() -> String:
 	await mt.finished
 	while true:
 		var r := await menu.ask()
-		match r:
-			0:
+		match opts[r].text if opts[r] is Dictionary else opts[r]:
+			"Continue":
 				return "continue"
-			1:
+			"New Game":
 				return "new"
-			2:
+			"Load Game":
 				return "load"
-			3:
+			"Free Missions":
 				return "arcade"
-			4:
+			"Achievements":
 				return "achievements"
-			5:
+			"Music Room":
+				return "music"
+			"Options":
 				await _options()
-			6:
+			"Credits":
 				return "credits"
-			7:
+			"Quit":
 				get_tree().quit()
 	return "new"
 

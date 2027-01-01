@@ -4938,6 +4938,9 @@ func _run(scenario: String) -> void:
 		"credits":
 			await _credits()
 			get_tree().quit()
+		"musicroom":
+			await _musicroom()
+			get_tree().quit()
 		"feedback":
 			await _feedback()
 			get_tree().quit()
@@ -6979,3 +6982,49 @@ func _feedback() -> void:
 	await tap("accept", 0.4)   # keep playing
 	await tap("cancel", 0.4)
 	pcheck("feedback: and resumes", not m.paused and not m.finished)
+
+
+func _musicroom() -> void:
+	## The Music Room: hidden until an ending, then every song plays.
+	Game.testing = true
+	Sfx.muted_music = false
+	AudioServer.set_bus_mute(0, true)
+	for seen in [false, true]:
+		Game.history = [{"ending": "ascended"}] if seen else []
+		main.title()
+		var ts: TitleScreen = null
+		while ts == null or ts.menu == null or not ts.menu.active:
+			await wait(0.2)
+			for c in main.cine_layer.get_children():
+				if c is TitleScreen and not c.is_queued_for_deletion():
+					ts = c
+		var texts := ts.menu.entries.map(func(e): return e.text if e is Dictionary else e)
+		pcheck("music room: on the title only after an ending (%s)" % seen, texts.has("Music Room") == seen)
+		if not seen:
+			ts.queue_free()
+			await wait(0.2)
+			continue
+		await shot("music_title")
+		ts.menu.index = texts.find("Music Room")
+		await tap("accept", 1.5)
+	var mr: MusicRoom = null
+	for c in main.cine_layer.get_children():
+		if c is MusicRoom:
+			mr = c
+	pcheck("music room: opens", mr != null)
+	if mr == null:
+		return
+	pcheck("music room: has the whole soundtrack (%d)" % mr.songs.size(), mr.songs.size() == CreditsScreen.soundtrack().tracks.size())
+	var silent := []
+	for i in mr.songs.size():
+		if i > 0:
+			await tap("down", 0.1)
+		await tap("accept", 0.8)
+		var p := mr._player()
+		if mr.playing != i or p == null or p.get_playback_position() <= 0.0:
+			silent.append(mr.songs[i].title)
+		if i in [3, mr.songs.size() - 1]:
+			await shot("music_%02d" % i)
+	pcheck("music room: every song plays %s" % [silent], silent.is_empty())
+	await tap("cancel", 2.0)
+	pcheck("music room: back to the title", not is_instance_valid(mr) and main.cine_layer.get_children().any(func(c): return c is TitleScreen))
