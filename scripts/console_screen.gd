@@ -56,6 +56,8 @@ var picture: TextureRect
 var screen_root: Node2D
 var shelf: Node2D
 var game: ConsoleGame
+## The id (GAMES) of the game being played, "" on the shelf.
+var playing := ""
 var game_def: Dictionary = {}
 var sel := 0
 var state := "boot"
@@ -140,7 +142,9 @@ func run() -> void:
 			await _no_cartridge()
 			continue
 		while true:
+			playing = def.id
 			var sc := await _play(def)
+			playing = ""
 			var again := await _game_over(def, sc)
 			if not again:
 				break

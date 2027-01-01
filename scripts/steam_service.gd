@@ -21,6 +21,8 @@ var on := false
 ## The Steamworks singleton (or a stand-in), null while off.
 var api: Object
 var overlay_open := false
+var _presence := {}
+var _presence_t := 0.0
 
 
 func _ready() -> void:
@@ -66,11 +68,16 @@ func stop() -> void:
 	on = false
 	api = null
 	overlay_open = false
+	_presence = {}
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if on:
 		api.run_callbacks()
+		_presence_t -= delta
+		if _presence_t <= 0.0:
+			_presence_t = 1.0
+			update_presence()
 
 
 func _exit_tree() -> void:
@@ -155,3 +162,23 @@ func sync_achievements() -> void:
 				break
 	if changed:
 		api.storeStats()
+
+
+# ---------------------------------------------------------- rich presence ---
+
+func update_presence() -> void:
+	## Tells friends what's going on (RichPresence), when it has changed.
+	if not on:
+		return
+	var now := RichPresence.state()
+	if now == _presence:
+		return
+	for k in _presence:
+		if not now.has(k):
+			api.setRichPresence(k, "")
+	# the display line last, once everything it mentions is there
+	for k in now:
+		if k != "steam_display":
+			api.setRichPresence(k, now[k])
+	api.setRichPresence("steam_display", now.get("steam_display", ""))
+	_presence = now

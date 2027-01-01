@@ -1,5 +1,14 @@
 # Patch Notes
 
+## 2026-12-31 23:15 EST — `feature_steam_rich_presence` (v0.99.0, no version change)
+
+Steam friends can see what you're up to.
+
+- **On Steam:** your status in the friends list follows the game: "Defending Terra Virex, level 2", "Fighting the Aegis Relay on Terra Virex", "Playing DUEL STRIDERS on the Starbox", and so on. Endings are never named.
+- Code: `RichPresence` (`scripts/rich_presence.gd`) reads the state off whatever is on screen, and `SteamService.update_presence()` checks it once a second and sends changes. `tools/export_rich_presence.gd` writes `docs/steam/rich_presence.vdf`, in English and draft Chinese, to upload at Steamworks under Community > Rich Presence Localization.
+- Tests in `PK_TEST=steam` check the full wording of every kind of status.
+- **Not checked:** how it looks in a real friends list. The file has to be uploaded and published first.
+
 ## 2026-12-31 23:14 EST — `feature_steam_cloud_saves` (v0.99.0, no version change)
 
 Saves are safer everywhere, and ready for Steam Cloud.
