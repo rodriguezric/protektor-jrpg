@@ -1,5 +1,16 @@
 # Patch Notes
 
+## 2027-01-01 01:41 EST — `bugfix_hud_threat_waves_label_clipped` (v0.99.0, no version change)
+
+The mission panel's wave label no longer runs into its frame.
+
+- "THREAT WAVES" is now "WAVES", which fits its box like the labels around it. The Chinese label is the same as before.
+- Six Steam screenshots and the trailer's fight scenes were made again with the new label. The trailer is also encoded at a higher bitrate, as Steam asks.
+- Filming a clip no longer freezes when another window takes the focus (`Display.focus_changed`, development only).
+- Steam system requirements, checked against the Windows build: `docs/steam/store_page.md`.
+- The demo's end screen now has its "Wishlist on Steam" button (`steam_store_url` in `data/store.json`), and the demo has its own Steam app ID.
+- `tools/steam_upload.sh demo|full|playtest` builds the Windows version and uploads it to Steam from Linux. `--check` and `--preview` send nothing. Only Windows goes to Steam for now.
+
 ## 2026-12-31 23:55 EST — `feature_soundtrack_dlc` (v0.99.0, no version change)
 
 A Music Room, and the soundtrack ready to release.

@@ -1634,7 +1634,7 @@ msgid "SYNC"
 msgstr ""
 
 #: scripts/mission.gd:558
-msgid "THREAT WAVES"
+msgid "WAVES"
 msgstr ""
 
 #. control prompt: {name} is a button glyph, keep it as is
