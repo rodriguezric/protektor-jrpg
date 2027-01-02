@@ -1,0 +1,6 @@
+{
+	"_note": "The Windows depot of each Steam app, for tools/steam_upload.sh. 0 means not set yet. App IDs are in data/store.json.",
+	"full": 0,
+	"demo": 6067791,
+	"playtest": 0
+}

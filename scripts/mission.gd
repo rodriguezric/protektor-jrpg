@@ -572,7 +572,7 @@ func _build_right() -> void:
 	sync_bar.position = Vector2(6, 16)
 	sync_bar.size = Vector2(0, 3)
 	yb.add_child(sync_bar)
-	var wl := Art.label("THREAT WAVES" if not lessons else "LESSONS", Pal.TEXT_DIM)  # l10n
+	var wl := Art.label("WAVES" if not lessons else "LESSONS", Pal.TEXT_DIM)  # l10n
 	wl.position = Vector2(5, 25)
 	yb.add_child(wl)
 	var pbb := ColorRect.new()

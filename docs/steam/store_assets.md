@@ -32,8 +32,8 @@ Place the logo at the **lower left** of the hero: that side is empty sky.
 
 | Steam's name | File | Size |
 |---|---|---|
-| Community Icon | `community_icon.jpg` | 184 x 184 |
-| Client Icon | `client_icon.ico` | 16 to 256 |
+| App Icon | `community_icon.jpg` | 184 x 184 |
+| Shortcut Icon (upload this one first) | `client_icon.ico` | 16 to 256 |
 
 Achievement icons are in `achievements/` (see `achievements.md`).
 

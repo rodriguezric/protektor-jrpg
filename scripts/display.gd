@@ -125,6 +125,9 @@ static func focus_changed(focused: bool) -> void:
 	# autotest windows often lack focus; PK_FOCUS=1 tests this anyway
 	if not available() or Build.dev_env("PK_TEST") != "" and Build.dev_env("PK_FOCUS") == "":
 		return
+	# nor freeze a clip being filmed (tools/clip.gd) when someone uses the computer
+	if Build.dev_env("CLIP_SEC") != "":
+		return
 	var tree := Engine.get_main_loop() as SceneTree
 	if tree == null:
 		return

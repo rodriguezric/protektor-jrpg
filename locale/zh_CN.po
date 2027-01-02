@@ -2027,7 +2027,7 @@ msgstr "同步"
 
 # draft: claude-opus-5-5 2026-12-17
 #: scripts/mission.gd:558
-msgid "THREAT WAVES"
+msgid "WAVES"
 msgstr "威胁波次"
 
 # draft: claude-opus-5-5 2026-12-17

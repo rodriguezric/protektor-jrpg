@@ -18,14 +18,6 @@
       "updated_at": "2026-12-19T17:16:48Z"
     },
     {
-      "id": "118",
-      "title": "bugfix hud_threat_waves_label_clipped",
-      "description": "Where: mission HUD right panel, the 'THREAT WAVES' label (scripts/mission.gd ~558). In English the label runs into the panel's right border, so the final S touches or is clipped by the frame. Seen (in a run): every mission frame, e.g. ~/.cache/pk_bugs/tv3/mission_40 (PK_DEMO=1 PK_TEST=mission PK_LEVEL=terra_virex_level_03). Expected: the label fits inside the panel with the same right margin as INTEGRITY, SCORE and SYNC. Fix direction: a shorter label (e.g. 'WAVES' or 'THREATS'), or move/shrink it; recheck the zh_CN label after.",
-      "status": "todo",
-      "created_at": "2026-12-19T17:16:48Z",
-      "updated_at": "2026-12-19T17:16:48Z"
-    },
-    {
       "id": "121",
       "title": "feature cross_traffic_other_planets",
       "description": "Follow-up to feature cross_traffic_terra_virex, which adds movement that passes the planet instead of closing on it: drifting asteroid belts that stop shots, and strafing gunships that cross the arena firing but never approach. The mechanics (behavior_type flyby in scripts/threat.gd, base ids asteroid_drift and strafer_drone in data/enemies.json, belt / belt_cover / strafers / convoy helpers in tools/build_levels.py) work on any planet; only Terra Virex's levels use them. Do: mix them into the levels of Glacien IX, Ignara Prime, Tempestris, Viscera Nova, Umbra Vacua and Mechanon Ascens, each bent to that planet's own idea, not copied from Terra Virex. Ideas: Glacien - an ice belt that freezes in place as a wall, then moves on; Ignara - fast belts with few gaps and quick single strafing passes; Tempestris - belts that change direction with the storm front; Viscera - strafers that only fire when shot at or when you turn; Umbra - one lone ship passing in the void, no shots until it is level with you; Mechanon - mirrored pairs of strafers and belts on opposite sides. Give each planet its own names and art for both in data/enemy_rosters.json (they fall back to the sim look otherwise). Tune after the Terra Virex version has been played by hand. Accept: every level still inside its target time in tools/level_report.py, the levelcheck bot's result no worse than before for each level, PK_TEST=traffic passes, enemysheet looked at per planet.",

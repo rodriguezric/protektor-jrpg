@@ -14,7 +14,7 @@ Lines marked **Your call** need a decision or a check from you before publishing
 | Developer, publisher | `BAYERIAN` |
 | Website | Leave empty until `site_url` in `data/store.json` is set |
 | Release date | **Your call.** Until then: "Coming soon" |
-| Platforms | Windows, Linux + SteamOS |
+| Platforms | Windows only. Steam Deck and Linux players run it through Proton. |
 | Supported languages | English: interface, subtitles. Simplified Chinese: interface, subtitles. No full audio (there is no voice acting). |
 | Genres | RPG (primary), Action, Indie |
 | Players | Single-player |
@@ -106,17 +106,31 @@ For your own planning and for press. Don't put them on the page.
 
 ## System requirements
 
-| | Windows, minimum | Linux, minimum | Recommended, both |
-|---|---|---|---|
-| OS | Windows 10 (64-bit) | Ubuntu 20.04 or SteamOS 3 (64-bit) | Windows 11, or a current Linux |
-| Processor | Dual-core, 2 GHz | Dual-core, 2 GHz | Quad-core, 2.5 GHz |
-| Memory | 2 GB RAM | 2 GB RAM | 4 GB RAM |
-| Graphics | Vulkan 1.0 support (integrated graphics are fine) | The same | The same |
-| Storage | 300 MB | 300 MB | 300 MB |
+Tick **Requires a 64-bit processor and operating system**.
 
-These are estimates. What was measured, on a Ryzen 5 5625U laptop with the Linux release build:
-520 MB of memory on the title screen, and 175 MB on disk. That run drew on the processor alone,
-with no graphics card, and used about 2.3 cores. **Your call:** try the Windows build on the weakest
+| Field | Windows, minimum | Windows, recommended |
+|---|---|---|
+| OS | Windows 10 (64-bit) | Windows 11 |
+| Processor | Dual-core 2 GHz with SSE4.2 | Quad-core 2.5 GHz |
+| Memory | 4 GB RAM | 8 GB RAM |
+| Graphics | Integrated graphics with Vulkan 1.0 or Direct3D 12 (Intel HD 510, Radeon R5) | Any with Vulkan 1.2 |
+| DirectX | Leave empty (Vulkan comes first) | Leave empty |
+| Network | Leave empty: no connection needed to play | Leave empty |
+| Storage | 500 MB | 500 MB |
+| Sound card | Leave empty | Leave empty |
+| Additional notes | Plays with keyboard or controller. | The same |
+
+Leave macOS and Linux + SteamOS empty: only the Windows build is uploaded.
+
+Where these come from: the OS, processor features and graphics are
+[Godot 4.6's own minimums](https://docs.godotengine.org/en/4.6/about/system_requirements.html) for exported games.
+Memory is rounded up to leave room for the system, and storage for updates. Measured on a
+Ryzen 5 5625U laptop with its built-in Radeon graphics, Windows 11, at the title screen:
+
+- up to 617 MB of memory, and 207 MB on disk (Linux: 520 MB and 175 MB);
+- it starts and draws correctly with Vulkan, Direct3D 12 and OpenGL 3.3.
+
+The minimum hasn't been tried on hardware that weak. **Your call:** play a mission on the weakest
 computer you can borrow, and on a Steam Deck, before you publish these.
 
 ## Mature content
@@ -153,13 +167,14 @@ same thing.
 
 ## Demo page
 
-A demo is its own app, with its own ID (`steam_demo_app_id` in `data/store.json`, still 0).
+A demo is its own app, with its own ID (6067790, `steam_demo_app_id` in `data/store.json`).
 Create it under **All Associated Packages, DLC, Demos > Add Demo**. Next Fest needs it published.
 
 | Field | Value |
 |---|---|
 | Name | `Protektor: Children of the Void Demo` |
-| Builds | `./export_steam --demo` |
+| Builds | `tools/steam_upload.sh demo` (Windows; builds, then uploads) |
+| Launch option | `Protektor Demo.exe`, Windows |
 | Graphics | The same files |
 | Requirements, languages, controller | The same as the game |
 
